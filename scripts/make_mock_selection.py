@@ -18,6 +18,10 @@ Writes mock/nbody_mock_selection_sigmaDM<sigma>_N<n>k.hdf5:
   Galactic l, b), dist_edges and S_dist, R_edges and S_R, so that S can be evaluated anywhere (e.g. to weight the
   orbit library).
 Diagnostic figure: figures/test2_nbody_mock_selection_vs_dr3_miras_sigmaDM<sigma>.png
+
+--g-max G (user, 2026-11-26): the target is only the DR3 Miras brighter than G (phot_g_mean_mag < G), so the mock
+follows the magnitude-limited sample the real model uses. With G = 16 the target is 35,824 Miras (DM_err < 0.4,
+R < 8 kpc). Files get "_g16" after "mock_selection" and the figure "_G_below_16" after "dr3_miras".
 """
 import argparse
 
@@ -43,9 +47,12 @@ SEED_ERR = 2031
 SEED_SEL = 2032
 
 
-def mira_target():
-    df = pd.read_csv(MIRA_DR3_FILE, usecols=["l", "b", "DM_err", "luminosity_distance", "x", "y", "z"]).dropna()
+def mira_target(g_max=None):
+    cols = ["l", "b", "DM_err", "luminosity_distance", "x", "y", "z"] + (["phot_g_mean_mag"] if g_max else [])
+    df = pd.read_csv(MIRA_DR3_FILE, usecols=cols).dropna()
     df = df[(df.DM_err < SIGMA_DM_CUT) & (np.hypot(df.x, df.y) < R_MAX)]
+    if g_max:
+        df = df[df.phot_g_mean_mag < g_max]
     return df
 
 
@@ -74,6 +81,8 @@ def main():
                          "records the NOMINAL value, so a model that reads it assumes a uniform "
                          "error - which is the mismatch this is built to test.")
     ap.add_argument("--n", type=int, default=50000)
+    ap.add_argument("--g-max", type=float, default=None, metavar="G",
+                    help="target only the DR3 Miras with phot_g_mean_mag < G (e.g. 16)")
     ap.add_argument("--seed-err", type=int, default=SEED_ERR, help="distance-error draw")
     ap.add_argument("--seed-sel", type=int, default=SEED_SEL, help="Bernoulli selection draw")
     add_galaxy_argument(ap)
@@ -87,7 +96,10 @@ def main():
     tag = "" if (args.seed_err, args.seed_sel) == (SEED_ERR, SEED_SEL) else f"_s{args.seed_err}"
     if args.sigma_dm_scatter > 0:
         tag += f"_scat{args.sigma_dm_scatter:.3f}"
-    out = MOCK_DIR / f"{g['prefix']}_mock_selection_sigmaDM{args.sigma_dm:.3f}_N{args.n // 1000}k{tag}.hdf5"
+    gtag = f"_g{args.g_max:g}" if args.g_max else ""
+    gfig = f"_G_below_{args.g_max:g}" if args.g_max else ""
+    gtxt = f", G < {args.g_max:g}" if args.g_max else ""
+    out = MOCK_DIR / f"{g['prefix']}_mock_selection{gtag}_sigmaDM{args.sigma_dm:.3f}_N{args.n // 1000}k{tag}.hdf5"
 
     with h5py.File(g["stars"], "r") as f:
         cols = {k: f[k][:] for k in ("x", "y", "z", "vx", "vy", "vz", "mass")}
@@ -113,7 +125,7 @@ def main():
     edges = np.arange(0.0, D_MAX + 1e-9, D_BIN)
     pix_all = hp.ang2pix(NSIDE, obs_true["l"], obs_true["b"], lonlat=True)
     dbin_all = np.clip(np.digitize(d_obs, edges) - 1, 0, len(edges) - 2)
-    tgt = mira_target()
+    tgt = mira_target(args.g_max)
     t_sky = np.bincount(hp.ang2pix(NSIDE, tgt.l.values, tgt.b.values, lonlat=True), minlength=hp.nside2npix(NSIDE))
     t_dist = np.bincount(np.clip(np.digitize(tgt.luminosity_distance.values, edges) - 1, 0, len(edges) - 2),
                          minlength=len(edges) - 1)
@@ -142,7 +154,7 @@ def main():
         f["S_sky"], f["dist_edges"], f["S_dist"], f["R_edges"], f["S_R"] = s_sky, edges, s_dist, r_edges, s_R
         f.attrs.update(dict(
             description="N-body star particles observed with Mira-like distance errors (Gaussian in DM; l, b, pm, "
-                        "v_los exact) and selected like the DR3 Miras (DM_err < 0.4, R < 8 kpc): S(l, b, d_obs) = "
+                        f"v_los exact) and selected like the DR3 Miras (DM_err < 0.4, R < 8 kpc{gtxt}): S(l, b, d_obs) = "
                         "S_sky[HEALPix(l, b)] * S_dist[d_obs bin] * S_R[R_obs bin] for observed R < 8 kpc, kept with probability "
                         "min(S, 1). Observed values under the usual names, true values as <name>_true.",
             source=g["stars"].name, galaxy=args.galaxy, snapshot_time=g.get("time", float("nan")),
@@ -152,7 +164,7 @@ def main():
             sigma_DM_per_star=bool(args.sigma_dm_scatter > 0),
             frac_distance_error=np.log(10) / 5 * args.sigma_dm, n_expected=args.n, n=len(idx),
             healpix_nside=NSIDE, healpix_nest=False, d_bin_kpc=D_BIN, R_bin_kpc=R_BIN, R_max_obs=R_MAX, sigma_DM_cut_target=SIGMA_DM_CUT,
-            n_target_miras=len(tgt), seed_distance_error=args.seed_err, seed_selection=args.seed_sel,
+            n_target_miras=len(tgt), g_max_target=float(args.g_max or np.nan), seed_distance_error=args.seed_err, seed_selection=args.seed_sel,
             frac_particles_with_S_above_1=float(capped[inside].mean()), R0=R0_KPC, z_sun=Z_SUN_KPC, v_sun=V_SUN_KMS))
 
     # diagnostics: margins of mock vs target, and what the selection does to the face-on distribution
@@ -165,7 +177,7 @@ def main():
                sky_corr=float(np.corrcoef(sky_mock[occupied], t_sky[occupied] * len(idx) / t_sky.sum())[0, 1]))
     fig, axes = plt.subplots(2, 3, figsize=(16, 9.5), gridspec_kw=dict(hspace=0.32, wspace=0.28))
     le, be = np.arange(-90, 90.01, 2.0), np.arange(-20, 20.01, 1.0)
-    for ax, (lv, bv, title) in zip(axes[0, :2], ((lt, bt, f"DR3 Miras (σ_DM < 0.4, R < 8 kpc), {len(tgt):,}"),
+    for ax, (lv, bv, title) in zip(axes[0, :2], ((lt, bt, f"DR3 Miras (σ_DM < 0.4, R < 8 kpc{gtxt}), {len(tgt):,}"),
                                                 (lm, bm, f"mock, {len(idx):,} stars"))):
         h = np.histogram2d(lv, bv, bins=[le, be])[0].T / len(lv)
         im = ax.pcolormesh(le, be, h, cmap=CMAP_SEQ_W, vmin=0, vmax=0.004, rasterized=True)
@@ -207,9 +219,11 @@ def main():
     ax.set_title("radial distribution", fontsize=10)
     fig.suptitle(f"{g['label']} mock with distance errors "
                  f"(σ_DM = {args.sigma_dm:.3f} mag, {100 * np.log(10) / 5 * args.sigma_dm:.1f}%) "
-                 f"and a DR3-Mira-like selection in (l, b), distance and R; HEALPix nside {NSIDE}, distance and R "
+                 f"and a DR3-Mira-like selection{' (Miras with' + gtxt[1:] + ')' if gtxt else ''} in (l, b), "
+                 f"distance and R; HEALPix nside {NSIDE}, distance and R "
                  f"bins {D_BIN} kpc", fontsize=11, y=0.995)
-    savefig(fig, f"mock_validation/test2_{g['prefix']}_mock_selection_vs_dr3_miras_sigmaDM{args.sigma_dm:.3f}")
+    savefig(fig, f"mock_validation/test2_{g['prefix']}_mock_selection_vs_dr3_miras{gfig}_sigmaDM{args.sigma_dm:.3f}")
+    print(f"target   {len(tgt):,} DR3 Miras (DM_err < {SIGMA_DM_CUT}, R < {R_MAX} kpc{gtxt})")
     print(f"wrote {rel(out)}: {len(idx):,} stars (expected {args.n:,}); particles with S > 1 (capped): "
           f"{100 * res['frac_capped']:.2f}%; sky-map correlation mock vs target {res['sky_corr']:.3f}")
     print(f"  distance median: Miras {np.median(tgt.luminosity_distance):.2f}, mock {np.median(d_obs[idx]):.2f} kpc; "

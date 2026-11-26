@@ -64,6 +64,18 @@ for _h in _AXIFIX_AURIGA:
     CASES[f"au{_h}_axifix"] = dict(label=f"Auriga Au{_h} mock, own family (axi files rebuilt)",
                                    run=f"test2_au{_h}_sf_12p5pct_axifix", galaxy=f"au{_h}",
                                    mock=f"au{_h}_mock_selection_sigmaDM0.271_N50k.hdf5", omegas=None)
+# The same suite on G < 16 mocks (user 2026-11-26, run on the Linux workstation): the mock follows only the DR3 Miras
+# with G < 16 (35,824 in the modelling volume; make_mock_selection.py --g-max 16 --n 36000), trial families as
+# "_axifix". Cases "<galaxy>_g16_axifix", runs "test2_<t|auN>_sf_12p5pct_g16_axifix".
+for _t in _AXIFIX_NBODY:
+    _g = "nbody" if _t == "7" else f"nbody_t{_t}"
+    CASES[f"{_g}_g16_axifix"] = dict(label=f"N-body t = {_t} G < 16 mock, own family (axi files rebuilt)",
+                                     run=f"test2_t{_t}_sf_12p5pct_g16_axifix", galaxy=_g,
+                                     mock=f"{_g}_mock_selection_g16_sigmaDM0.271_N36k.hdf5", omegas=None)
+for _h in _AXIFIX_AURIGA:
+    CASES[f"au{_h}_g16_axifix"] = dict(label=f"Auriga Au{_h} G < 16 mock, own family (axi files rebuilt)",
+                                       run=f"test2_au{_h}_sf_12p5pct_g16_axifix", galaxy=f"au{_h}",
+                                       mock=f"au{_h}_mock_selection_g16_sigmaDM0.271_N36k.hdf5", omegas=None)
 
 RINGS = [r for r in range(fs.N_RING_DEFAULT) if 0.5 * (fs.RING_EDGES[r] + fs.RING_EDGES[r + 1]) <= 5.0]
 

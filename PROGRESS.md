@@ -6345,6 +6345,117 @@ pulls 24% harder at 1 kpc than the cluster's (4.7% at 3 kpc, 2% at 5 kpc), while
 
 **Instructions:** next step 0 (rewritten 2026-11-26 for this scope).
 
+## 2026-11-26 (Linux workstation) — Test 2 suite re-run locally: G < 16 mocks (36k), trial families fixed (RUNNING)
+
+**User:** run the 25-galaxy 12.5% re-run (next step 0) on this machine, with the library outputs on the portable
+drive. Keep exactly the same set-up, including the cadence, except for the correct potential build. Also build the
+mocks to match the G < 16 Miras instead of the whole Mira sample, and use those for the orbit libraries. Every
+result needs numbers and figures.
+
+**Decision (user, 2026-11-26):**
+- G < 16 mocks with **N = 36k** expected stars, the real G < 16 count in the modelling volume.
+- Run on the Linux workstation, not the cluster. Next step 0's cluster commands are therefore not run; this entry
+  replaces them.
+
+**1. Why 35,824 and not ~43,000 G < 16 Miras.** The ~43k is the whole catalogue. The mock target adds the modelling
+volume, R < 8 kpc, which removes 6,864 G < 16 Miras. The target has always been R < 8 kpc, and particles enter a mock
+only if their observed R < 8 kpc.
+
+| cuts on `data/gaia_dr3_lpv_mira.csv` | all G | G < 16 |
+|---|---|---|
+| none | 55,074 | 43,161 |
+| DM_err < 0.4 | 54,573 | 42,688 |
+| DM_err < 0.4, \|z\| < 3 kpc | 53,693 | 41,915 |
+| DM_err < 0.4, R < 8 kpc (**mock target**) | 45,206 | **35,824** |
+
+Within the target, G < 16 vs all G: median distance 7.67 vs 8.02 kpc; 13,209 vs 19,163 stars beyond the Galactic
+centre (x > 0); median |b| 4.05° vs 3.39°.
+
+**2. Trial families fixed on the drive** (the drive's `mock/`, symlinked into the workstation repo).
+- **Backed up:** the 18 defective families (N-body t = 2, 3, 4, 5.5, 7 and the 13 Auriga), each to
+  `mock/<galaxy>_potential_defective_2026-11/`.
+- **Rebuilt:** only their axisymmetrised files, with `potential_family.py --galaxy <g>` (`mmax = 0`; component files
+  kept).
+- **Kept:** the 7 intermediate snapshots were already correct. They are laptop builds of 2026-11-21, of both the
+  components and the axisymmetrised files.
+- **Check:** `scripts/check_trial_families_after_axi_rebuild.py` → `results/trial_family_check_after_axi_rebuild.csv`,
+  for all 25 families:
+  - `check_family` 1.27–1.85e-16;
+  - m = 2 radial force at R = 4 kpc (relative to bar_frac = 1) at bar_frac 0 / 0.5 / 1.5 / 2 is
+    0.000100 / 0.500000 / 1.500000 / 2.000000 (max deviation 3e-6);
+  - bar turned by at most 1.5e-5°. Before the fix: bar_frac 0.5 gave 0.891, turned +13.5°.
+- **Rebuilt t = 7 vs `nbody_clusteraxifix`** (same component files, axi rebuilt on the laptop 2026-11-25), max
+  relative difference at 2,000 points with R < 8 kpc, |z| < 3 kpc:
+  - axisymmetric file: potential 5.8e-14, force 1.0e-11;
+  - trial potential at bar_frac 0.5 and 1.5: potential 2.4e-14, force 3.6e-12 and 3.8e-12.
+- **Still open: the components of the 7 intermediate snapshots** are laptop builds, while the other 18 families use
+  cluster-built components. For t = 7 the laptop halo pulls 24% harder at 1 kpc than the cluster's (2026-11-25); for
+  the intermediates this is unmeasured. The cluster copies can be put in before their turn in the queue (section 4).
+
+**3. G < 16 mocks** (`make_mock_selection.py`, new option `--g-max G`).
+- The target is the DR3 Miras with phot_g_mean_mag < G. Files get `_g16` after `mock_selection`.
+- Command: `python make_mock_selection.py --galaxy <g> --sigma-dm 0.271 --g-max 16 --n 36000` →
+  `mock/<g>_mock_selection_g16_sigmaDM0.271_N36k.hdf5`.
+- Figures: `figures/mock_validation/test2_<g>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png`, one per
+  galaxy. Each shows the l–b maps, the distance and R histograms, and the face-on maps.
+- Same seeds as before (2031 / 2032). Particles with S > 1: 0.00% (t = 2.375: 0.01%).
+
+| galaxy | stars | sky-map corr. | median d [kpc] | median R [kpc] | median \|b\| [°] |
+|---|---|---|---|---|---|
+| **target (DR3, G < 16)** | **35,824** | — | **7.67** | **3.34** | **4.05** |
+| t = 7 (`nbody`) | 36,140 | 0.995 | 7.69 | 3.33 | 4.07 |
+| t = 2 | 36,185 | 0.996 | 7.67 | 3.35 | 4.05 |
+| t = 2.375 | 36,183 | 0.996 | 7.69 | 3.35 | 4.07 |
+| t = 2.625 | 36,089 | 0.995 | 7.66 | 3.36 | 4.05 |
+| t = 3 | 36,150 | 0.996 | 7.69 | 3.34 | 4.05 |
+| t = 3.375 | 36,203 | 0.995 | 7.68 | 3.36 | 4.03 |
+| t = 3.625 | 35,988 | 0.995 | 7.69 | 3.35 | 4.02 |
+| t = 4 | 36,214 | 0.995 | 7.66 | 3.36 | 4.04 |
+| t = 4.5 | 36,327 | 0.996 | 7.72 | 3.34 | 4.03 |
+| t = 5 | 36,180 | 0.996 | 7.69 | 3.36 | 4.03 |
+| t = 5.5 | 36,198 | 0.995 | 7.64 | 3.33 | 4.03 |
+| t = 6.25 | 35,788 | 0.995 | 7.65 | 3.37 | 4.08 |
+
+- **Auriga mocks: not built yet.** The star files `mock/au<N>_stars_mwframe.hdf5` are not on the drive (only the
+  potentials were copied). The run driver builds each mock when its file appears.
+
+**4. The runs** (`scripts/run_test2_g16_local.sh`; RUNNING since 2026-11-26 16:35).
+- **Names:** run `test2_<t|auN>_sf_12p5pct_g16_axifix`, case `<galaxy>_g16_axifix` (added to
+  `scan_omega_at_fixed_bar.CASES`).
+- **Outputs:**
+  - orbits and per-point files: `$MIRA_DR4_RUNS/<run>/`, on the drive's `runs/`;
+  - logs: `runs/logs_test2_g16_axifix/`;
+  - tables: `results/<run>/`.
+- **Set-up,** as the 2026-11-05 pipeline:
+  - 257-point focused design, Ω axis × Ω_true/26.02;
+  - σ_DM 0.271;
+  - search `--cadence-step 2`: saved at 50 Myr, 21 of 41 snapshots; the library keeps the 15 at t ≥ 0.25 Gyr;
+  - rescore `sfratio`, K = 10, on the default grid and on geo20 (`--ring-scheme geo20 --z-max 2 --layer-width 2`);
+  - √(2N) emulator posteriors of both columns, only for comparison with the old runs;
+  - T1 per grid: `chi2_jitter_per_grid.py --case <galaxy>_g16_axifix --n 40`;
+  - posteriors at T1: `compare_grid_strategies.py --truth <Ω_true> 27 1 1`.
+- **Truth Ω_b:** for N-body, the simulation table's finite-difference column (Conventions), e.g. t = 7 25.20; for
+  Auriga, `omega_truth` from `run_meta.json`.
+- **Two queues:**
+  - `search` runs 2 workers × 10 OpenMP threads;
+  - `post` waits for each search, then rescores (3 workers) and runs the emulator, T1 and the posteriors.
+  - Both run under `systemd-inhibit --what=idle:sleep`. `caffeinate` is macOS only.
+- **Order:**
+  1. t = 7, the PILOT: its T1 and posteriors are checked before the rest are trusted;
+  2. t = 2, 3, 4, 5.5 (cluster-built components);
+  3. the 7 intermediate snapshots;
+  4. the 13 Auriga.
+- **Correction to next step 0, step 4:** `rescore_empirical_selection.py --cadence-step K` thins whatever it loads.
+  On a trajectory already saved at 50 Myr, `--cadence-step 2` therefore samples 100 Myr. The old t = 7 and Au18
+  files hold 41 snapshots, so step 4 was right for them. The old t = 2.375 file holds 21, so `--cadence-step 2` would
+  have thinned it to 100 Myr; whether its rescore did is unchecked. The new runs are rescored without it.
+- **Machine:**
+  - Intel i5-14500 (14 cores, 20 threads), 30 GB RAM.
+  - AGAMA 1.0.156 integrates 877 orbits/s at 20 threads, 627 at 10.
+  - The sfratio K = 10 rescore takes ~1 s per 10k orbits per grid.
+- **Estimate** for 25 × 257 points plus rescores and T1: ~4–5 days. Disk: ~5 GB per run, ~130 GB in all, against
+  446 GB free.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -6424,6 +6535,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `presentation/dr3_mira_face_on_number_density_by_G_magnitude_black.{png,pdf}` | DR3 Miras (DM_err < 0.4, \|z\| < 3 kpc) split by Gaia G (`phot_g_mean_mag`): G < 14 (16,155 stars; 2,297 at x > 0), G < 16 (41,915; 14,720), all (53,693; 22,294), on one colour scale. The LPV `mean_mag_g_fov` is 0.28 mag brighter at the median and would give 21,078 at G < 14 (2026-11-18) |
 | `presentation/dr3_mira_grvs_distribution_measured_and_estimated_black.{png,pdf}` | G_RVS of the 55,074 DR3 O-rich Miras (O-rich by the file's XP classification; Gaia's `is_cstar` would flag 8,764). Measured `grvs_mag` for 2,958 (5.4%; median 11.03, max 14.03); elsewhere G_RP − 0.64 (offset and 0.26 mag MAD-sigma from those 2,958; no colour term helps). Estimated median 12.43; 85% (46,719) brighter than G_RVS = 14, 98% than 15. Calibration stars are bluer than the sample (G − RP 1.18–1.84 vs 1.43–2.00), so the reddest are extrapolated. `scripts/plot_presentation_mira_grvs_distribution.py` (2026-11-20) |
 | `test1_nbody_density_stationarity.png` | density change of the libraries; counts statistic retracted (needs the selection function) |
+| `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 
 ## Next steps
 
@@ -6504,7 +6616,13 @@ entries).
 **Next steps, in order.**
 - **Offered, awaiting the user:** full posteriors of the t = 4 mock at 12.5% and 20% (~1.5–2 h each at OSARG N),
   to turn the response test into widths.
-0. **CLUSTER TASK — RE-RUN THE 25-GALAXY TEST 2 SUITE AT 12.5% WITH CORRECT TRIAL FAMILIES** (decision (user)
+0. **RUNNING ON THE LINUX WORKSTATION instead (user, 2026-11-26), with G < 16 mocks (36k):** entry
+   "2026-11-26 (Linux workstation) — Test 2 suite re-run locally". Driver `scripts/run_test2_g16_local.sh`, runs
+   `test2_<t|auN>_sf_12p5pct_g16_axifix`, outputs on the drive. Families rebuilt and verified there (step 2 done).
+   Waiting on the user: the 13 Auriga star files (`mock/au<N>_stars_mwframe.hdf5`) on the drive; optionally the
+   cluster component files of the 7 intermediate snapshots. Note: step 4's `--cadence-step 2` is wrong for runs
+   saved at 50 Myr (it gives 100 Myr). The text below is the original cluster plan, kept for reference.
+   **CLUSTER TASK — RE-RUN THE 25-GALAXY TEST 2 SUITE AT 12.5% WITH CORRECT TRIAL FAMILIES** (decision (user)
    2026-11-26: only this suite; all 25 galaxies). Why, and which old runs: entry "Every test affected by the defective
    trial families" (2026-11-26).
    - **Where:** calx207 (`ssh hz420@calx207.ast.cam.ac.uk`), shared tree
