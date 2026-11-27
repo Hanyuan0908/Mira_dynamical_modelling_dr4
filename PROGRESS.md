@@ -6514,6 +6514,74 @@ own prior box (focused box, Ω scaled) instead of OSARG's.
 
 **Speed:** 3 h 40 min (t = 7) and 4 h 21 min (t = 2) per search, running alongside the post-processing. That puts
 the end of the 25 searches at ~4.2 days, around 2026-11-30/12-01 if the Auriga star files arrive in time.
+**Corrected 2026-11-27 (next entry):** the post-processing, not the search, sets the pace, so the end is later.
+
+## 2026-11-27 — G < 16 re-run, galaxy 2 of 25 (t = 2): Ω_b −2.3% at T1, truth inside, 16.6% wide; post-processing is the bottleneck
+
+**Run** `test2_t2_sf_12p5pct_g16_axifix`.
+- Mock: 36,185 stars, G < 16.
+- Family: rebuilt t = 2 (check_family 1.63e-16).
+- Timing:
+  - search 2026-11-26 20:15 → 11-27 00:36;
+  - post 01:23 → 05:59 (rescore and √(2N) emulators by 02:02, T1 02:02 → 05:57).
+- Truth = finite-difference value 43.90. The old run's `run_meta.json` carried 44.25.
+- Corner plots made by hand, since the running queue's driver predates that step:
+  `python plot_corner_by_grid.py --run test2_t2_sf_12p5pct_g16_axifix --truth 43.89851037726599 27 1 1 --label "t2 G < 16 mock (36k), 12.5% distance error, own family (axi fixed)"`.
+
+**T1 per grid** (`results/chi2_jitter_per_grid_nbody_t2_g16_axifix.csv`):
+
+| grid | T1 | √(2N) |
+|---|---|---|
+| default | 54.8 | 36.4 |
+| geo20 one layer | 23.6 | 26.1 |
+| r0.5_z2 | 49.4 | |
+| r0.5_z2_dz2 | 27.9 | |
+| r1_z2_dz2 | 23.4 | |
+| r0.5_z3_dz3 | 27.6 | |
+| r0.3_z2_dz2 | 30.4 | |
+| geo32 | 27.0 | |
+| ilr01 | 30.2 | |
+| geo20_z2 | 35.1 | |
+
+On the default grid T1 is 1.5 × √(2N); for t = 7 it was 0.93 × (34.0 vs 36.4).
+
+**Posteriors:**
+
+| run | stars | family | grid, T | Ω_b | width | bias vs 43.90 | φ_b [°] | S | bar_frac | LOO |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `test2_t2_sf_12p5pct` (old) | 50k | defective | default, √(2N) | 42.11 (40.03–44.46) | 10.5% | −4.1% | 17.6 (15.7–21.5) | 1.05 (0.92–1.17) | 0.76 (0.64–0.90) | |
+| **`..._g16_axifix`** | 36,185 | fixed | default, √(2N) | 42.96 (39.98–46.21) | 14.5% | −2.1% | | | | 1.02 |
+| **`..._g16_axifix`** | 36,185 | fixed | **default, T1 = 54.8** | **42.89 (39.42–46.55)** | **16.6%** | **−2.3%** | 23.1 (18.5–28.2) | 1.08 (0.88–1.29) | 0.80 (0.60–1.14) | 1.02 |
+| **`..._g16_axifix`** | 36,185 | fixed | geo20, √(2N) | 42.27 (39.92–44.97) | 12.0% | −3.7% | | | | 0.78 |
+| **`..._g16_axifix`** | 36,185 | fixed | **geo20, T1 = 23.6** | **42.00 (39.80–44.58)** | **11.4%** | **−4.3%** | 22.0 (18.2–26.3) | 1.13 (0.94–1.36) | 0.82 (0.66–1.12) | 0.78 |
+
+- **Truth inside.** On the default grid, the truth (43.90, 27°, 1, 1) lies inside 16–84% for all four parameters.
+  On geo20 the same holds except φ_b: 27° is just above 18.2–26.3.
+- **The bar angle is no longer piled at the box edge.** The old run's φ_b was 17.6°, against the 15° edge; now it is
+  23.1°. The φ_b–bar_frac correlation at T1 is +0.12 (default) and +0.21 (geo20).
+- **The constraint is wide.** The emulator-free χ² profile (best χ² per 2.77-wide Ω bin above the best, in T1, Ω
+  30.9 → 64.1) reads 12.0 4.1 1.8 **0.0 0.3 1.5 0.9** 7.2 9.5 13.0 13.9 19.0: flat within ~2 T1 from ~36 to ~50.
+- **Hypothesis, untested:** the larger width than the old run (16.6% at T1 vs 10.5% at √(2N)) comes from the larger
+  T1 and the smaller sample. The old run's narrower width came with φ_b against the box edge, so it may not be a
+  real constraint.
+
+**Figures:**
+- `figures/corner_plots_by_grid/test2_t2_sf_12p5pct_g16_axifix/01_current_default_0.3kpc_rings_3_layers.png` and
+  `.../07_geometric_20_rings_one_layer_z2.png`: full corner plots at T1, truth in orange.
+- `figures/test2_t2_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png`: Ω_b posteriors at T1.
+- `figures/test2_t2_sf_12p5pct_g16_axifix_emulator_{corner,slices,loo}_logLs_<B>_sfratio{,_geo20_z2_dz2}.png`:
+  √(2N) emulator checks.
+
+**Timing correction: the post-processing sets the pace, not the search.**
+- Post-processing takes 4 h 36 min per galaxy (t = 2), of which T1 takes 3 h 55 min (41 integrations of ~300 s on 4
+  threads, beside the 20-thread search). A search takes 4.2–4.3 h (t3 4 h 13 min, t4 4 h 14 min).
+- So the post queue falls behind by ~0.4 h per galaxy, and the earlier end date (2026-11-30/12-01) counted only the
+  searches. Corrected end: around 2026-12-01/02.
+- Status at 10:10 on 11-27:
+  - searched: t7, t2, t3, t4;
+  - t5.5 search 26% done;
+  - fully done: t7, t2;
+  - t3 at the last T1 integration, expected done ~11:00.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
