@@ -63,11 +63,12 @@ def main():
     om = tr.Omega_abs.values
     jit = pd.read_csv(RESULTS_DIR / f"chi2_jitter_per_grid_{args.case}.csv")
     rows, chains = [], {}
-    # Omega bins for the chi2 profile and the histograms: OSARG's fixed 15-45 grid when the run lies inside it,
-    # else the run's own range (mock-suite runs, e.g. Au26 at 65; 2026-11-26). Posterior numbers do not use them.
-    inside = om.min() >= 15 and om.max() <= 45
-    edges = np.arange(15, 45.01, 2.5) if inside else np.linspace(om.min(), om.max(), 13)
-    hbins = np.arange(15, 45.01, 1.0) if inside else np.linspace(om.min(), om.max(), 31)
+    # Omega bins for the chi2 profile and the histograms: OSARG's fixed 15-45 grid when the run spans it, else the
+    # run's own range. Posterior numbers do not use them. (2026-11-26: "lies inside 15-45" was not enough - the t = 7
+    # mock design covers only 20-32, so most fixed bins were empty and min() failed; empty bins now give NaN.)
+    spans = om.min() < 17.5 and om.max() > 42.5 and om.min() >= 15 and om.max() <= 45
+    edges = np.arange(15, 45.01, 2.5) if spans else np.linspace(om.min(), om.max(), 13)
+    hbins = np.arange(15, 45.01, 1.0) if spans else np.linspace(om.min(), om.max(), 31)
     for label, tag, desc in GRIDS:
         col = f"chi2_{B}_sfratio{tag}"
         if col not in tr:
@@ -83,7 +84,8 @@ def main():
         q = np.percentile(post, [16, 50, 84], axis=0)
         pj = RESULTS_DIR / args.run / f"emulator_results_logLs_{B}_sfratio{tag}.json"
         pipe = json.load(open(pj)) if pj.exists() else None
-        prof = [(chi2[(om >= a) & (om < b)].min() - chi2.min()) / s2 for a, b in zip(edges[:-1], edges[1:])]
+        prof = [(chi2[(om >= a) & (om < b)].min() - chi2.min()) / s2 if ((om >= a) & (om < b)).any() else np.nan
+                for a, b in zip(edges[:-1], edges[1:])]
         r = dict(grid=desc, tag=label, N_data=nd, best_chi2_per_N=chi2.min() / nd, T1=s2, sqrt_2N=np.sqrt(2 * nd),
                  chi2_span_over_sigma2=(np.percentile(chi2, 90) - chi2.min()) / s2,
                  Om_p16=q[0, 0], Om_p50=q[1, 0], Om_p84=q[2, 0], Om_width_pct=100 * (q[2, 0] - q[0, 0]) / q[1, 0],
@@ -101,7 +103,8 @@ def main():
               + (f"; sqrt(2N): {r['pipe_Om']} {r['pipe_width_pct']:.1f}%" if pipe else "")
               + f"; S {q[1, 2]:.2f} ({q[0, 2]:.2f}-{q[2, 2]:.2f}), f {q[1, 3]:.2f} ({q[0, 3]:.2f}-{q[2, 3]:.2f}); LOO {r['loo_rms_tempered']:.2f}",
               flush=True)
-        print(f"{'':30s} best chi2 per 2.5 bin above the best, in T1, Omega 15 -> 45: "
+        print(f"{'':30s} best chi2 per bin of {edges[1] - edges[0]:.2f} above the best, in T1, Omega "
+              f"{edges[0]:.1f} -> {edges[-1]:.1f}: "
               + " ".join(f"{v:4.1f}" for v in prof), flush=True)
     pd.DataFrame(rows).to_csv(RESULTS_DIR / args.run / "grid_strategies.csv", index=False)
     np.savez(RESULTS_DIR / args.run / "grid_strategies_chains.npz", **chains)   # (n, 4): |Omega_b|, phi_b, S, bar_frac

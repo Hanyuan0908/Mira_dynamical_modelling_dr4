@@ -6456,6 +6456,65 @@ centre (x > 0); median |b| 4.05° vs 3.39°.
 - **Estimate** for 25 × 257 points plus rescores and T1: ~4–5 days. Disk: ~5 GB per run, ~130 GB in all, against
   446 GB free.
 
+## 2026-11-27 — Pilot of the G < 16 re-run (t = 7): Ω_b recovered to −1%, 9.2% wide at T1 (6.8% on geo20); bug fixed in the T1 posterior step
+
+**Run** `test2_t7_sf_12p5pct_g16_axifix`, from the 2026-11-26 (Linux workstation) entry.
+- Mock: 36,140 stars, G < 16.
+- Family: rebuilt t = 7.
+- Timing:
+  - search 16:36 → 20:15 (257 points);
+  - rescore of both grids and √(2N) emulators by 20:56;
+  - T1 (41 integrations, 10 grids) by 01:23.
+
+**Bug fixed: `compare_grid_strategies.py` crashed** (`min()` of an empty array).
+- The Ω bins used OSARG's fixed 15–45 grid whenever a run lay inside 15–45. The t = 7 design covers 18.2–37.7, so
+  bins outside that were empty.
+- The fixed grid is now used only when the run spans 15–45 (OSARG and steady-state runs: 15.01–44.95/44.98,
+  unchanged). Any other run gets its own range, and an empty bin gives NaN.
+- Re-run by hand for t = 7; the queue picks up the fixed file for the next galaxies.
+
+**Also changed: `plot_corner_by_grid.py`.** For a mock-suite run without `design_box.json`, it now draws the run's
+own prior box (focused box, Ω scaled) instead of OSARG's.
+- t = 7 box: Ω 20.0–32.0, φ_b 15–39°, S 0.60–1.65, bar_frac 0.45–2.0.
+- The driver now makes these corner plots too, but only in launches after 2026-11-27 01:40. The queues already
+  running do not, so the corner plots of galaxies they finish are made separately.
+
+**T1 per grid** (`results/chi2_jitter_per_grid_nbody_g16_axifix.csv`):
+- default 34.0 (√(2N) 36.4);
+- geo20 one layer 16.7 (√(2N) 26.1).
+- For comparison, OSARG T1: 32.1 and 11.6.
+
+**Posteriors.** Truth = the finite-difference value, 25.20.
+
+| run | stars | family | grid, T | Ω_b | width | bias | φ_b [°] | S | bar_frac | LOO |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `test2_t7_sf_12p5pct` (old) | 50,218 | defective | default, √(2N) | 24.83 (24.00–25.73) | 6.9% | −1.5% | 23.2 (17.5–29.9) | 1.09 | 0.78 | 1.06 |
+| `..._clusteraxifix` (laptop, 11-25) | 50,218 | fixed | default, √(2N) | 25.40 (24.39–26.50) | 8.3% | +0.8% | 25.9 (21.9–30.0) | 0.90 | 1.32 | 0.96 |
+| **`..._g16_axifix`** | 36,140 | fixed | default, √(2N) | 24.94 (23.83–26.22) | 9.6% | −1.0% | 25.7 (21.6–29.9) | 0.90 | 1.20 | 0.58 |
+| **`..._g16_axifix`** | 36,140 | fixed | **default, T1 = 34.0** | **24.95 (23.86–26.16)** | **9.2%** | **−1.0%** | 25.8 (21.8–30.0) | 0.88 (0.76–1.20) | 1.25 (0.80–1.66) | 0.58 |
+| **`..._g16_axifix`** | 36,140 | fixed | geo20, √(2N) | 24.98 (23.96–26.14) | 8.7% | −0.9% | 25.6 (21.9–29.8) | 0.97 | 1.09 | 0.51 |
+| **`..._g16_axifix`** | 36,140 | fixed | **geo20, T1 = 16.7** | **24.97 (24.16–25.86)** | **6.8%** | **−0.9%** | 25.4 (22.5–28.6) | 0.93 (0.81–1.18) | 1.14 (0.79–1.51) | 0.51 |
+
+- **Truth recovered.** The truth (25.20, 27°, 1, 1) lies inside 16–84% for all four parameters, on both grids.
+- **φ_b–bar_frac correlation stays gone.** At T1 it is +0.08 (default) and +0.12 (geo20); the laptop fixed-family
+  run had +0.09, the old defective one +0.70. S and bar_frac are anti-correlated, the bar length–strength trade (in
+  the corner plot).
+- **Hypothesis, untested:** the width ratio to the 50k fixed-family run at √(2N), 9.6 / 8.3 = 1.16, is about
+  √(50,218 / 36,140) = 1.18. A sample-size effect would explain it, but this single pair does not establish it.
+- **Pilot verdict:** the pipeline runs end to end on a mock-suite run, and the numbers agree with the laptop
+  fixed-family run. The queue continues (t = 2 searched by 00:36; t = 3 running).
+
+**Figures:**
+- `figures/test2_t7_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png`: Ω_b posteriors at T1, default and
+  geo20.
+- `figures/corner_plots_by_grid/test2_t7_sf_12p5pct_g16_axifix/01_current_default_0.3kpc_rings_3_layers.png`, and
+  `.../07_geometric_20_rings_one_layer_z2.png`: full corner plots at T1.
+- `figures/test2_t7_sf_12p5pct_g16_axifix_emulator_{corner,slices,loo}_logLs_<B>_sfratio{,_geo20_z2_dz2}.png`:
+  √(2N) emulator corner, slices and leave-one-out checks.
+
+**Speed:** 3 h 40 min (t = 7) and 4 h 21 min (t = 2) per search, running alongside the post-processing. That puts
+the end of the 25 searches at ~4.2 days, around 2026-11-30/12-01 if the Auriga star files arrive in time.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -6535,6 +6594,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `presentation/dr3_mira_face_on_number_density_by_G_magnitude_black.{png,pdf}` | DR3 Miras (DM_err < 0.4, \|z\| < 3 kpc) split by Gaia G (`phot_g_mean_mag`): G < 14 (16,155 stars; 2,297 at x > 0), G < 16 (41,915; 14,720), all (53,693; 22,294), on one colour scale. The LPV `mean_mag_g_fov` is 0.28 mag brighter at the median and would give 21,078 at G < 14 (2026-11-18) |
 | `presentation/dr3_mira_grvs_distribution_measured_and_estimated_black.{png,pdf}` | G_RVS of the 55,074 DR3 O-rich Miras (O-rich by the file's XP classification; Gaia's `is_cstar` would flag 8,764). Measured `grvs_mag` for 2,958 (5.4%; median 11.03, max 14.03); elsewhere G_RP − 0.64 (offset and 0.26 mag MAD-sigma from those 2,958; no colour term helps). Estimated median 12.43; 85% (46,719) brighter than G_RVS = 14, 98% than 15. Calibration stars are bluer than the sample (G − RP 1.18–1.84 vs 1.43–2.00), so the reddest are extrapolated. `scripts/plot_presentation_mira_grvs_distribution.py` (2026-11-20) |
 | `test1_nbody_density_stationarity.png` | density change of the libraries; counts statistic retracted (needs the selection function) |
+| `corner_plots_by_grid/test2_<t\|auN>_sf_12p5pct_g16_axifix/{01_current_default_0.3kpc_rings_3_layers,07_geometric_20_rings_one_layer_z2}.png` | G < 16 re-run (2026-11-26/27): full 4-parameter corner plots at T1, one per grid, on the run's own prior box; truth in orange. `scripts/plot_corner_by_grid.py` |
+| `test2_<t\|auN>_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png` | G < 16 re-run: Ω_b posteriors at T1, default and geo20, with the truth. `scripts/compare_grid_strategies.py` |
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 
 ## Next steps

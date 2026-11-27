@@ -15,7 +15,8 @@
 #           sqrt(2N) emulator posteriors of both columns (for comparison with the old runs only), T1 per grid
 #           (chi2_jitter_per_grid.py, 41 integrations at the best point), posteriors at T1 for each grid
 #           (compare_grid_strategies.py; truth: N-body = the simulation table's finite-difference column,
-#           Auriga = our own measurement in run_meta.json).
+#           Auriga = our own measurement in run_meta.json), and a full corner plot per grid at T1
+#           (plot_corner_by_grid.py -> figures/corner_plots_by_grid/<run>/).
 # Both are resumable: finished points, rescored points and jitter trajectories are skipped.
 #
 #   export MIRA_DR4_RUNS=/run/media/hanzhang/USB/hanyuan/projects/mira_dynamics_dr4/Mira_dynamical_modelling_dr4/runs
@@ -132,6 +133,8 @@ post_one() {
   OMP_NUM_THREADS=$POST_THREADS $PY -W ignore compare_grid_strategies.py --run "$RUN" --case "$CASE" --truth "$OM" 27 1 1 \
     > "$LOG/${RUN}_posterior_T1.log" 2>&1 || { echo "    ERROR: posterior at T1 failed (see $LOG/${RUN}_posterior_T1.log)"; return; }
   grep -v "^missing" "$LOG/${RUN}_posterior_T1.log" | sed 's/^/    /'
+  $PY -W ignore plot_corner_by_grid.py --run "$RUN" --truth "$OM" 27 1 1 \
+    --label "$(short "$g") G < 16 mock (36k), 12.5% distance error, own family (axi fixed)" 2>&1 | sed 's/^/    /'
   touch "$LOG/$RUN.post_done"
   echo "    done  $(stamp)"
 }
