@@ -6656,6 +6656,13 @@ re-run once all 25 are done):
   - Cause not established. Hypothesis, untested: the Auriga trial potential's bar (the expansion of the particle
     bar) is stronger than what sets the stars' kinematics, so the stars prefer a weaker bar. A test: fit the
     Auriga potential's bar amplitude directly against the particles' density, m = 2 by radius.
+  - Two facts from the T1 chains (default grid), checked on 11-30:
+    - In au5, au9, au10, au12, au14 and au17, 9–24% of the bar_frac posterior lies within 0.05 of the box's lower
+      edge (0.45). For au18, t7 and t4 it is 2%. So the box cuts these posteriors.
+    - Ω_b correlates with bar_frac: +0.34 to +0.52 for those six, +0.70 for au18, +0.22 for t7 and +0.52 for t4.
+      A low bar_frac therefore comes with a low Ω_b, as in au17 (corner plot).
+    - Whether the low bar_frac causes au17's −8.8% is not established. A test would be the Ω_b posterior with
+      bar_frac fixed at 1 (emulator conditional).
 
 **Figures:**
 - `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png`: Ω_b − truth (% of truth),
