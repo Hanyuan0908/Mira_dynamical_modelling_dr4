@@ -3,7 +3,7 @@ white background, for every galaxy finished so far.
 
 1. Pattern speed recovered against the truth, with the fractional bias beside it: N-body snapshots as blue circles,
    Auriga galaxies as orange diamonds (layout of figures/presentation/pattern_speed_recovered_vs_true_nbody_and_
-   auriga_12p5pct_black.png, the same two colours). Posterior: the default grid at its own T1, the chains of
+   auriga_12p5pct_black.png, the same two colours). Posterior: --grid's T1 chains (default geo20, the geometric 20-ring grid, user 2026-11-30; or the default grid), from
    compare_grid_strategies.py (median and 16-84%). Truths as in summarise_test2_g16_rerun.py: the finite-difference
    Omega_b for the N-body snapshots, omega_truth for Auriga.
 2. The bar strength profile A2/A0(R) of the midplane density, one panel per galaxy: the truth (the trial family at
@@ -15,8 +15,9 @@ white background, for every galaxy finished so far.
 Colours: blue #3987e5 and orange #d95926 as in the talk version, plus different markers; on white their contrast is
 3.6 and 3.9 (graphics need 3).
 
-Usage: python plot_test2_g16_recovery_figures.py [--n-draw 300] [--workers 10] [--galaxies t7 au17 ...]
-       [--skip-profiles]
+Usage: python plot_test2_g16_recovery_figures.py [--grid geo20|default] [--n-draw 300] [--workers 10]
+       [--galaxies t7 au17 ...] [--skip-profiles]
+File names carry "_geometric20_grid" for the geo20 posterior; the default-grid versions keep the plain names.
 Figures: figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga.png
          figures/key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered.png
 Tables:  results/test2_g16_axifix_bar_strength_profiles.npz (curves), results/test2_g16_axifix_bar_strength_peaks.csv
@@ -36,6 +37,10 @@ import summarise_test2_g16_rerun as summ
 BLUE, ORANGE = "#3987e5", "#d95926"
 BLUE_DARK, ORANGE_DARK = "#184f95", "#8f3412"
 LIM = (12.0, 72.0)
+# which Fourier grid's T1 posterior is shown: chains key, summary label, file-name suffix, words for the figure
+GRIDS = {"geo20": ("_geo20_z2_dz2", "geo20", "_geometric20_grid", "geometric 20-ring grid, one layer |z| < 2 kpc"),
+         "default": ("default", "default", "", "default grid, 0.3 kpc rings, 3 layers")}
+G = dict(zip(("chain", "summary", "suffix", "words"), GRIDS["geo20"]))
 
 
 def label(g):
@@ -43,7 +48,7 @@ def label(g):
 
 
 def plot_recovery(t):
-    d = t[t.grid == "default"]
+    d = t[t.grid == G["summary"]]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.0, 5.6), gridspec_kw=dict(wspace=0.28))
     a1.plot(LIM, LIM, ls=(0, (5, 4)), color=INK_2, lw=1.1, zorder=1)
     a2.axhspan(-5, 5, color="#f0efec", lw=0, zorder=0)
@@ -86,19 +91,19 @@ def plot_recovery(t):
     fig.subplots_adjust(top=0.80)
     fig.text(0.5, 0.995, f"Bar pattern speed recovered from G < 16 Mira-like mocks (36k stars, 12.5% distance "
              f"error, Gaia-like selection): {len(d)} of 25 galaxies", ha="center", va="top", color=INK, fontsize=13)
-    fig.text(0.5, 0.955, f"posterior median and 16–84%, default Fourier grid at its own temperature T1; "
+    fig.text(0.5, 0.955, f"posterior median and 16–84%, {G['words']}, at its own temperature T1; "
              f"all galaxies: mean bias {b.mean():+.1f}%, rms {np.sqrt(np.mean(b ** 2)):.1f}%", ha="center",
              va="top", color=INK_2, fontsize=10.5)
-    savefig(fig, "key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga")
+    savefig(fig, "key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga" + G["suffix"])
     plt.close(fig)
 
 
 def one_profile(job):
-    g, n_draw = job
+    g, n_draw, chain = job
     from plot_bar_strength_profile_recovery import a2_over_a0
     run = f"test2_{g}_sf_12p5pct_g16_axifix"
     gal = json.load(open(RESULTS_DIR / run / "run_meta.json"))["galaxy"]
-    post = np.load(RESULTS_DIR / run / "grid_strategies_chains.npz")["default"].astype(float)
+    post = np.load(RESULTS_DIR / run / "grid_strategies_chains.npz")[chain].astype(float)
     idx = np.random.default_rng(7).choice(len(post), n_draw, replace=True)
     curves = np.array([a2_over_a0(gal, post[i, 3], post[i, 2]) for i in idx])
     return g, dict(q=np.nanpercentile(curves, [16, 50, 84], axis=0), truth=a2_over_a0(gal, 1.0, 1.0))
@@ -107,7 +112,7 @@ def one_profile(job):
 def profiles(gals, n_draw, workers):
     from plot_bar_strength_profile_recovery import R_GRID
     with ProcessPoolExecutor(workers) as ex:
-        res = dict(ex.map(one_profile, [(g, n_draw) for g in gals]))
+        res = dict(ex.map(one_profile, [(g, n_draw, G["chain"]) for g in gals]))
     rows = []
     fit = (R_GRID >= 1) & (R_GRID <= 6)
     for g in gals:
@@ -119,10 +124,10 @@ def profiles(gals, n_draw, workers):
                          frac_R1to6_truth_inside=np.mean((q[0][fit] <= tr[fit]) & (tr[fit] <= q[2][fit])),
                          band_width_R1to6=np.mean(q[2][fit] - q[0][fit])))
     peaks = pd.DataFrame(rows)
-    np.savez_compressed(RESULTS_DIR / "test2_g16_axifix_bar_strength_profiles.npz", R=R_GRID, n_draw=n_draw,
+    np.savez_compressed(RESULTS_DIR / f"test2_g16_axifix_bar_strength_profiles{G['suffix']}.npz", R=R_GRID, n_draw=n_draw,
                         **{f"{g}_{k}": v for g in gals for k, v in res[g].items()})
-    peaks.to_csv(RESULTS_DIR / "test2_g16_axifix_bar_strength_peaks.csv", index=False)
-    print(f"wrote {rel(RESULTS_DIR / 'test2_g16_axifix_bar_strength_peaks.csv')}")
+    peaks.to_csv(RESULTS_DIR / f"test2_g16_axifix_bar_strength_peaks{G['suffix']}.csv", index=False)
+    print(f"wrote {rel(RESULTS_DIR / ('test2_g16_axifix_bar_strength_peaks' + G['suffix'] + '.csv'))}")
     return R_GRID, res, peaks
 
 
@@ -167,12 +172,12 @@ def plot_profiles(R, res, peaks, gals, n_draw):
     fit_cov = peaks.frac_R1to6_truth_inside.mean()
     fig.text(0.5, 1 - 0.08 / H, f"Bar strength profile recovered from the G < 16 mocks (36k stars, 12.5% distance "
              f"error): {len(gals)} of 25 galaxies", ha="center", va="top", color=INK, fontsize=13)
-    fig.text(0.5, 1 - 0.38 / H, f"trial potential rebuilt at {n_draw} draws of the T1 posterior (default grid).  "
+    fig.text(0.5, 1 - 0.38 / H, f"trial potential rebuilt at {n_draw} draws of the T1 posterior ({G['words']}).  "
              f"Peak A2/A0: mean |error| {peaks.peak_err_pct.abs().mean():.0f}%, mean "
              f"{peaks.peak_err_pct.mean():+.0f}%; truth inside the band over {100 * fit_cov:.0f}% of 1–6 kpc",
              ha="center", va="top", color=INK_2, fontsize=10.5)
     fig.tight_layout(rect=(0, 0, 1, 1 - head / H))
-    savefig(fig, "key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered")
+    savefig(fig, "key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered" + G["suffix"])
     plt.close(fig)
 
 
@@ -182,7 +187,10 @@ def main():
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--galaxies", nargs="+", default=None)
     ap.add_argument("--skip-profiles", action="store_true")
+    ap.add_argument("--grid", choices=list(GRIDS), default="geo20",
+                    help="whose T1 posterior to show (user 2026-11-30: the geometric 20-ring grid)")
     args = ap.parse_args()
+    G.update(zip(("chain", "summary", "suffix", "words"), GRIDS[args.grid]))
     set_style()
     t = summ.collect()
     if args.galaxies:

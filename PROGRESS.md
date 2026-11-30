@@ -6900,6 +6900,35 @@ Everything is in the MW-like frame of each stars file.
 - **N-body contrast:** the N-body family matched the simulation's own (softened) forces to 1.00–1.09 in every ring
   down to 0.5 kpc. Its bars also peak further out (2.5–3.5 kpc).
 
+## 2026-11-30 — The two recovery figures redrawn from the geometric 20-ring grid's posterior (user); bar_frac scans stopped
+
+**User:** which posterior did the A2/A0 profile figure use? It should be the geometric grid. Also: stop the other
+bar-strength scans and leave the computing power to the softening tests, but do not touch the suite's runs.
+- **Both figures had used the default grid** (0.3 kpc rings, 3 layers, at its T1).
+- `plot_test2_g16_recovery_figures.py` now takes `--grid geo20|default`, with geo20 as the default. The geo20 files
+  carry `_geometric20_grid`; the default-grid files keep their names.
+- Redrawn for the 20 finished galaxies (au20 added; 300 draws):
+  - `figures/key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered_geometric20_grid.png`
+  - `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga_geometric20_grid.png`
+- Geo20 numbers, against the default grid (19 galaxies):
+
+  | set | peak A2/A0, mean error | truth inside the band, share of 1–6 kpc |
+  |---|---|---|
+  | N-body (12) | −10.6% (default −9.1%) | 87% (default 94%) |
+  | Auriga (8) | −19.3% | 49% |
+  | Auriga, the six biased ones | −24% to −37% | 8–56% |
+
+  - au18 +16% and au20 +9% (inside the band over 100% and 92% of 1–6 kpc).
+  - Ω_b: N-body mean |bias| 2.3%, truth inside 11/12; Auriga 4.6%, inside 6/8. All 20: mean +0.4%, rms 4.2%.
+- The final-figures job at the end of the queue now makes both grid versions for all 25.
+- **Stopped** (user): the bar_frac scan batches and the real-vs-rigid run. The suite's queues were not touched.
+  - Saved: au17 (three arms), N-body t = 4 `observed` (χ² − min: 0.4 388.2, 0.6 205.2, 0.8 107.4, **1.0 0**,
+    1.25 10.4 — the unbiased snapshot comes out at the truth), and the t = 2 real-vs-rigid series
+    (`results/real_vs_rigid_bar_evolution_t2.csv`).
+  - In the real t = 2 simulation, σ_R² m = 2 at 3–6 kpc runs 1019, 525, 661, 592, 741, 462, 813, 584, 834 (km/s)² at
+    0.12-Gyr steps. The same stars in the rigid potential give 986, 741, 1006, 940, 904, 815, 854, 914, 860. Not
+    interpreted further (stopped).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -6981,6 +7010,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test1_nbody_density_stationarity.png` | density change of the libraries; counts statistic retracted (needs the selection function) |
 | `corner_plots_by_grid/test2_<t\|auN>_sf_12p5pct_g16_axifix/{01_current_default_0.3kpc_rings_3_layers,07_geometric_20_rings_one_layer_z2}.png` | G < 16 re-run (2026-11-26/27): full 4-parameter corner plots at T1, one per grid, on the run's own prior box; truth in orange. `scripts/plot_corner_by_grid.py` |
 | `test2_<t\|auN>_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png` | G < 16 re-run: Ω_b posteriors at T1, default and geo20, with the truth. `scripts/compare_grid_strategies.py` |
+| `key_results_12p5pct/test2_g16_rerun_{pattern_speed_recovered_vs_true_nbody_and_auriga,bar_strength_profile_A2_over_A0_truth_vs_recovered}[_geometric20_grid].png` | G < 16 re-run, the user's figures (2026-11-30): pattern speed recovered vs true (N-body blue circles, Auriga orange diamonds) and A2/A0(R) truth vs 300 T1-posterior draws; `_geometric20_grid` = geo20 posterior (the one to use), plain = default grid. `scripts/plot_test2_g16_recovery_figures.py` |
 | `key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png` | G < 16 re-run, suite summary (2026-11-30): Ω_b recovered − truth per galaxy, default and geo20 at T1, old defective-family runs at √(2N). `scripts/summarise_test2_g16_rerun.py` |
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 
