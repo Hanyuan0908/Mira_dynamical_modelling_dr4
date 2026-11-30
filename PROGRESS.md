@@ -6953,6 +6953,39 @@ bar-strength scans and leave the computing power to the softening tests, but do 
     0.12-Gyr steps. The same stars in the rigid potential give 986, 741, 1006, 940, 904, 815, 854, 914, 860. Not
     interpreted further (stopped).
 
+## 2026-11-30 — Softening test 1: with Arepo's softening, au17's trial potential matches Arepo's at all radii
+
+**User:** this is probably the main reason. Stop the other scans and run the two softening tests.
+
+**Built:** `python build_softened_auriga_family.py --halo 17` (118 min) → `mock/au17_potential_softened_test/`; the run's
+own family is untouched.
+- Every star (2,127,531) and gas cell (420,515) inside the CylSpline grid is replaced by 8 copies drawn from the
+  cubic-spline kernel of radius 2.8ε. ε = 0.369 kpc, the Auriga level-4 Plummer-equivalent softening (Grand et al.
+  2017).
+- stars.ini and gas.ini were rebuilt from these with the same grid, dm.ini and bh.ini copied, and the family files made
+  by `potential_family.build_files`. check_family 1.55e-16.
+
+**Check:** `python check_auriga_bar_potential_vs_arepo.py --halos 17 --pot-suffix _softened_test` →
+`results/auriga_bar_potential_vs_arepo_softened_test.csv`,
+`figures/bar_strength_bias/auriga_bar_potential_and_density_vs_arepo_softened_test.png`.
+
+| R [kpc] | 0.5–1 | 1–1.5 | 1.5–2 | 2–2.5 | 2.5–6 |
+|---|---|---|---|---|---|
+| Arepo/model bar potential, run's family (unsoftened) | 0.68 | 0.79 | 0.91 | 1.00 | 1.03–1.09 |
+| Arepo/model bar potential, softened family | **1.08** | **1.07** | **1.08** | **1.09** | **1.09–1.11** |
+
+- The correlation is 1.00 in every ring.
+- The ring-mean Φ relative to 3 kpc now has an Arepo/model ratio of 0.977–0.999 (unsoftened: 0.897 at 0.5–1 kpc).
+- So the softening accounts for the whole inner mismatch.
+- What remains is a uniform ~9% excess of Arepo's bar potential at all radii. Hypothesis, untested: the real halo's
+  m = 2, which the spherical model halo leaves out.
+- The softened model's total midplane A2/A0 peak is 0.732 at 1.7 kpc (unsoftened 0.863 at 1.1 kpc). Its thin-slab
+  baryon A2/A0 peak is 0.951, against 1.044 for the particles, since softening also smooths the density the
+  potential corresponds to.
+
+**Test 2, running:** the bar_frac scan of au17 in the softened family, `perfect` and `observed` arms
+(`bar_strength_bias_experiments.py --galaxy au17 --arms <arm> --pot-suffix _softened_test`).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
