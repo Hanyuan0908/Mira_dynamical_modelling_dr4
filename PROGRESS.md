@@ -6986,6 +6986,45 @@ own family is untouched.
 **Test 2, running:** the bar_frac scan of au17 in the softened family, `perfect` and `observed` arms
 (`bar_strength_bias_experiments.py --galaxy au17 --arms <arm> --pot-suffix _softened_test`).
 
+## 2026-11-30 — The softened A2/A0 truth against the recovery: the mean offset disappears (−19% → +1%), the per-galaxy scatter stays
+
+**User:** plot the softened (smoothed) A2/A0 profile of the model and compare it with the recovery.
+
+**Method:** `python plot_softened_truth_vs_recovered_A2.py`, 30 s →
+`figures/bar_strength_bias/auriga_A2_softened_truth_vs_recovered.png`, `results/softened_truth_A2_profiles.csv`.
+- Arepo's softened potential is the potential of the kernel-smoothed mass. So the softened truth is the midplane
+  A2/A0 of the star + gas mass, binned at 0.05 kpc for |z| < 1.2 kpc and convolved by FFT with the spline kernel
+  (h = 1.03 kpc). The model's spherical halo and black hole are added, as in the A2/A0 figure's truth.
+- Check against the fully rebuilt softened au17 family: peak 0.722 vs 0.732, both at 1.7 kpc; max |difference|
+  0.034 over 0.3–8 kpc.
+- Recovered: the geo20 T1 bands of `plot_test2_g16_recovery_figures.py`, i.e. the unsoftened family at 300
+  posterior draws.
+
+| galaxy | truth peak unsoftened → softened | recovered peak | error vs unsoftened → vs softened | truth inside the band, 1–6 kpc |
+|---|---|---|---|---|
+| au5 | 0.638 (1.5) → 0.487 (1.7) | 0.419 (1.7) | −34% → −14% | 44% → 92% |
+| au9 | 0.960 (2.5) → 0.814 (2.3) | 0.603 (1.9) | −37% → −26% | 8% → 20% |
+| au10 | 1.095 (2.5) → 0.941 (2.5) | 0.813 (4.1) | −26% → −14% | 24% → 20% |
+| au12 | 0.741 (1.5) → 0.557 (1.5) | 0.497 (1.7) | −33% → −11% | 56% → 80% |
+| au14 | 0.829 (1.1) → 0.574 (1.5) | 0.634 (1.3) | −24% → +11% | 32% → 100% |
+| au17 | 0.861 (1.1) → 0.722 (1.7) | 0.637 (4.9) | −26% → −12% | 36% → 52% |
+| au18 | 0.530 (1.1) → 0.465 (1.5) | 0.618 (1.5) | +16% → +33% | 100% → 68% |
+| au20 | 0.930 (1.3) → 0.713 (1.5) | 1.010 (1.5) | +9% → +42% | 92% → 100% |
+| **mean** | | | **−19.3% → +1.1%** | **49% → 66%** |
+
+(Peak positions in kpc in brackets.)
+- **Softening lowers the true peak by 12–31%.** The softened peaks are 0.47–0.94, so the bars are still strong but
+  no longer ≈ 1.1.
+- **The systematic offset goes away:** mean peak error −19% → +1%. The scatter does not: rms 27% → 23%.
+  - Four of the six biased galaxies come within ±14% (au5, au10, au12, au17), and au14 goes to +11%.
+  - au9 stays 26% low.
+  - au18 and au20, which matched the unsoftened truth, now sit above the softened one at the peak (+33%, +42%).
+    Their bands still contain it over 68% and 100% of 1–6 kpc.
+- **Hypothesis, untested:** the remaining galaxy-to-galaxy differences come partly from the family. It is the
+  unsoftened bar rescaled by bar_frac and stretched by S, so it cannot take the softened shape (centre smoothed,
+  outside unchanged); a posterior can only compromise between the two.
+  - The clean test is to fit with softened families. au17's scan is running (test 2).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
