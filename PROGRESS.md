@@ -6674,6 +6674,61 @@ re-run once all 25 are done):
 - `figures/mock_validation/test2_<g>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png`: each G < 16 mock
   against the DR3 G < 16 Miras.
 
+## 2026-11-30 — Were the Auriga re-runs done in the rebuilt families? Yes (orbit replay). The low bar_frac was there before, hidden by the defect; controlled experiments started
+
+**User:** check that the Auriga runs really were changed correctly. The bar strength of most Auriga galaxies is
+underestimated and the posteriors look abnormal, which the previous runs did not show. If the code is right, find
+out with controlled-variable experiments why the kinematics favour the low bar strength. Also: the libraries must be
+saved.
+
+**The libraries are saved.**
+- The 24 runs that have finished searching each hold 257 `traj_NNN.npy` and 257 `fourier_NNN.npz` in
+  `<drive>/runs/test2_<g>_sf_12p5pct_g16_axifix/`, 4.8–5.3 GB per run. The trajectories cover 36k stars × 21
+  snapshots (0–1 Gyr, 50 Myr), float32.
+- au27 is searching (228 so far), and au28 is next. The drive has 306 GB free.
+- **WITHDRAWN (said in chat only):** "the new runs saved no trajectories". That came from a listing truncated to
+  10 lines.
+
+**1. The runs used the rebuilt families: orbit replay** (`check_g16_rerun_used_fixed_families.py` →
+`results/g16_rerun_family_replay.csv`).
+- Method: 400 saved orbits per design point, restarted from t = 0 and integrated 4 saved steps (200 Myr) through
+  `ssl.bar_aligned_potential`. Each orbit was run in the rebuilt family (`mock/<g>_potential`) and in the defective
+  one kept beside it (`mock/<g>_potential_defective_2026-11`).
+
+| galaxy | design points | rebuilt: median offset at 50 / 200 Myr | defective: at 50 / 200 Myr |
+|---|---|---|---|
+| au17 | bar_frac 2.00 (S 0.88), 1.97 (S 1.24) | 1.4e-6 / 9.5e-4; 9.9e-7 / 6.9e-4 kpc | 0.75 / 2.0; 1.5 / 3.2 kpc |
+| au9 | same | ≤ 7.2e-7 / ≤ 4.5e-4 kpc | 0.60 / 1.6; 1.1 / 3.0 kpc |
+| au10 | same | ≤ 1.0e-6 / ≤ 6.9e-4 kpc | 0.78 / 1.9; 1.7 / 3.7 kpc |
+| N-body t = 4 | same | ≤ 3.0e-6 / ≤ 6.6e-4 kpc | 0.52 / 1.5; 0.90 / 2.9 kpc |
+| control, all four | bar_frac 1, S 1 (both families the same potential) | identical in both | identical in both |
+
+- The family files themselves (`results/trial_family_check_after_axi_rebuild.csv`, all 13 Auriga): the bar force
+  at R = 4 kpc relative to bar_frac = 1 is 1.0e-4, 0.500, 1.500, 2.000 at bar_frac 0, 0.5, 1.5, 2. The bar turns by
+  ≤ 1.5e-5°.
+
+**2. The old runs ALSO put Auriga's bar_frac below 1.** Entry 2026-11-05, √(2N), defective family:
+- Au17 0.59, Au9 0.73, Au10 0.78, Au24 0.72, Au26 0.75, Au27 0.79, Au18 0.94.
+- New run, at T1: Au17 0.60, Au9 0.58, Au10 0.58, Au18 1.04.
+- What changed is what bar_frac means. In the defective family, bar_frac 0.5 kept 0.89 of the true bar force and
+  turned the bar by 13.5° (entry 2026-11-26). So the old low bar_frac hardly weakened the bar, and the old A2/A0
+  recovery looked right.
+- In the rebuilt family, bar_frac scales the bar force exactly, so the same preference now shows as a bar that is
+  20–36% too weak in A2/A0.
+- So the preference for a weak bar is not new; the defect hid it.
+
+**3. Controlled-variable experiments** (`bar_strength_bias_experiments.py`, running; results in
+`results/bar_strength_bias/`).
+- Each experiment is a scan in bar_frac (0.4, 0.6, 0.8, 1, 1.25) at fixed truth Ω_b, φ_b = 27°, S = 1, scored
+  exactly as the pipeline does. It records where χ² has its minimum and which moments pull it there.
+- Arms, each changing one thing:
+  - `observed`: the run's data.
+  - `noerror`: the same stars at true positions.
+  - `perfect`: no error, no selection, 36k uniform stars.
+  - `steady`: the perfect stars mixed 2 Gyr in the true potential, a steady state by construction.
+- Galaxies: au17 and au9 (biased), au18 (unbiased Auriga), N-body t = 4 (control).
+- Estimated time: ~1 h per galaxy, longer while the suite's queues share the machine.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
