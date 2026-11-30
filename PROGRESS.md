@@ -6808,6 +6808,49 @@ A2 profile plot, for the galaxies that have finished.
 - The steady-state arm decides between a method bias at strong bars and real kinematics that are not a steady state
   of the rigidly rotating potential.
 
+## 2026-11-30 — A2/A0 underestimate: the pipeline is unbiased on a steady state; the real strong-bar kinematics are not one (au17), and the potential's bar force is right (N-body)
+
+**1. au17, bar_frac scan at the truth** (Ω_b 50.95, φ_b 27°, S 1; `bar_strength_bias_experiments.py --galaxy au17`;
+`results/bar_strength_bias/au17_{observed,perfect,steady}.csv`). χ² minus the arm's minimum:
+
+| arm | stars | 0.4 | 0.6 | 0.8 | 1.0 | 1.25 | minimum |
+|---|---|---|---|---|---|---|---|
+| observed (G < 16, 12.5%, selection) | 36,012 | 434.3 | 104.9 | **0** | 115.1 | 359.3 | 0.8 |
+| perfect (no error, no selection) | 36,000 | 814.8 | 33.1 | **0** | 164.2 | 1158.7 | 0.8 |
+| steady (perfect stars mixed 2 Gyr in the true potential) | 34,303 | 734.0 | 353.0 | 42.4 | **0** | 363.5 | 1.0 |
+
+- **The distance errors and the selection are not the cause:** perfect data prefer 0.8 as well.
+- **The method recovers the truth when the data are a steady state of the trial potential.**
+- So au17's real stars are not a steady state of their own potential rotating rigidly. They look like the steady
+  state of a weaker bar.
+
+**2. The N-body potential's bar force matches the simulation's own forces** (inline check; per 0.5-kpc ring,
+0.5–6 kpc, star particles with |z| < 0.5; the simulation's softened `acc_sim` against the trial potential at
+bar_frac = S = 1, spherical halo):
+
+| snapshot | A2 error | actual / model torque F_φ | actual / model non-axisymmetric F_R |
+|---|---|---|---|
+| t = 2 | −33% | 1.04–1.09 | 0.99–1.04 |
+| t = 2.375 | −45% | 0.99–1.06 | 0.93–1.06 |
+| t = 3 | −21% | 1.02–1.06 | 0.99–1.04 |
+| t = 4 | +5% | 1.01–1.04 | 0.99–1.05 |
+| t = 7 | 0% | 1.00–1.05 | 0.98–1.06 |
+
+- Correlations between actual and model torque are 0.97–0.99 inside 4 kpc.
+- The stars feel the bar the model has at bar_frac = 1; if anything the actual torque is 0–9% stronger.
+
+**3. The real halo's m = 2 is small and along the bar** (inline check; N-body `dm.ini` against the baryons, F_R m = 2
+at R = 1–5 kpc):
+- The halo is 2–7% of the baryons' (13–23% only at R = 2, where the bar's own m = 2 F_R passes through a node).
+- Projected onto the bar it is +0.02 to +0.07 at R = 3–5 kpc.
+- Omitting it would make the model need bar_frac > 1, not < 1.
+
+**4. The real system fluctuates fast.** In the simulation's own snapshots, t = 2.000 → 2.125 (0.12 Gyr):
+- σ_R² m = 2 at 3–6 kpc 1019 → 525 (km/s)²;
+- σ_φ² m = 2 866 → 584;
+- A2_max 0.472 → 0.430.
+- The full comparison of real and rigid evolution is running (`real_vs_rigid_bar_evolution.py --times 2 7`).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
