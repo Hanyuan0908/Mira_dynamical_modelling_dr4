@@ -6759,6 +6759,55 @@ A2 profile plot, for the galaxies that have finished.
   - t2 −33% and t2.375 −45% are low too, but inside wide bands (coverage 88% and 92%).
   - The rest lie between −21% and +15%, with coverage 88–100%.
 
+## 2026-11-30 — Why is A2/A0 underestimated? First findings: it tracks the true bar strength (N-body too), and the dispersion quadrupoles pull it
+
+**User:** many galaxies have the A2 profile underestimated; find out why, and what causes it.
+
+**1. It is the strongest bars, not Auriga as such.** Peak error against the true peak A2/A0
+(`results/test2_g16_axifix_bar_strength_peaks.csv`; inline analysis, numbers below):
+- True peak ≤ 0.65 (au18, au5 and 11 N-body): −21% to +15%, except au5 at −37%.
+- True peak ≥ 0.69: all seven are low by 29–45%.
+  - Auriga: au12 (0.74) −29%, au14 (0.83) −28%, au17 (0.86) −30%, au9 (0.96) −36%, au10 (1.09) −33%.
+  - N-body: t2.375 (0.69) −45%, t2 (0.89) −33%.
+- Rank correlation over all 19: −0.63 (p = 0.004). Within each suite: N-body −0.38 (p = 0.23), Auriga −0.39
+  (p = 0.38).
+
+**2. At the truth, au17's own data prefer bar_frac ≈ 0.8** (`bar_strength_bias_experiments.py`, `observed` arm, at
+Ω_b 50.95, φ_b 27°, S 1).
+
+| bar_frac | 0.4 | 0.6 | 0.8 | 1.0 |
+|---|---|---|---|---|
+| χ² (N = 697) | 1544.7 | 1215.3 | **1110.4** | 1225.5 |
+
+- Δχ² = 115 between 0.8 and 1, i.e. 5.6 T1 (T1 20.7).
+- The χ² change from bar_frac 1 to 0.8, per moment (field blocks, so an approximation; sum −92 vs joint −115):
+
+  | moment | R < 3 kpc | 3–6 kpc |
+  |---|---|---|
+  | σ_R² m2,4 | −13.5 | −27.7 |
+  | σ_φ² m2,4 | −7.4 | −26.2 |
+  | ⟨v_R⟩ m2,4 | −15.4 | +0.4 |
+  | ⟨v_φ⟩ m0,2,4 | −3.3 | +1.6 |
+
+- So mostly the m = 2,4 structure of the velocity DISPERSIONS at 3–6 kpc, and the inner ⟨v_R⟩: the f = 1 model
+  makes more of it than the data have.
+
+**3. Candidates checked without integration:**
+- **Young stars (Auriga forms stars, the N-body does not).** Not supported. The mass fraction younger than 2 Gyr
+  (R < 8, |z| < 3) is au17 7.6%, au9 3.4%, au10 18.8%, and au18 (unbiased) 5.7%. The au17 G < 16 mock has 8.3%.
+- **An evolving bar (N-body).** Not supported by the bar table (`mock/Nbody/bar_strength_and_pattern_speed.csv`).
+  The rank correlation of the A2 error with the change in bar strength over the previous 0.5 or 1 Gyr, the next
+  0.5 Gyr, or with dΩ/dt is +0.19, +0.15, −0.06 and +0.20 (all p > 0.5). The table's global bar strength is
+  0.41–0.48 at all twelve snapshots.
+- **Halo shape.** Not testable here: the model's Auriga halo is spherical by design (`build_auriga_potential.py`),
+  the real one is not, and the DM particles are not on the drive.
+
+**Running:**
+- Steady-state and perfect-data arms for au17, then t = 4, au9 and au18.
+- N-body t = 2 (strong bar, −33%), starting when the suite's search queue ends.
+- The steady-state arm decides between a method bias at strong bars and real kinematics that are not a steady state
+  of the rigidly rotating potential.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
