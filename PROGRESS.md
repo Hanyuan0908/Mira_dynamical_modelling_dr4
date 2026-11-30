@@ -6851,6 +6851,55 @@ at R = 1–5 kpc):
 - A2_max 0.472 → 0.430.
 - The full comparison of real and rigid evolution is running (`real_vs_rigid_bar_evolution.py --times 2 7`).
 
+## 2026-11-30 — Auriga potentials against the Arepo snapshots: the density (and its A2/A0 ≈ 1) is right; the bar POTENTIAL inside 1.5 kpc is 15–40% stronger than the one Arepo's stars felt
+
+**User:** check whether the Auriga galaxies whose bar strength is underestimated have their bar potential computed
+correctly; A2/A0_max ≈ 1 looks implausibly strong. The z = 0 snapshots are on `/run/media/hanzhang/Extreme SSD/
+Auriga_simulation/halo_<N>/snapdir_127`; they store every particle's Arepo `Potential`, but no acceleration or run
+parameters.
+
+**Check:** `check_auriga_bar_potential_vs_arepo.py --halos 5 9 10 12 14 17 18 20 22 24 26 27 28`, ~15 s per halo →
+`results/auriga_bar_potential_vs_arepo.csv`, `figures/bar_strength_bias/auriga_bar_potential_and_density_vs_arepo.png`.
+Everything is in the MW-like frame of each stars file.
+- **Potential.** At the star particles (no wind) with |z| < 0.5 kpc, per 0.5-kpc ring, compare
+  Φ_Arepo − Φ_model,axi (minus its ring mean) with Φ_model − Φ_model,axi. The least-squares slope is the
+  Arepo-to-model ratio of the bar potential. The model is the trial family at bar_frac = S = 1.
+- **Density.** A2/A0 of the star + gas particles in the slab |z| < 0.25 kpc, against the model's baryon density in
+  the same slab.
+
+| galaxy | re-run A2 peak error | Arepo/model bar potential, 0.5–1 / 1–1.5 / 1.5–2 kpc | 3–6 kpc | slab A2/A0 peak, particles vs model |
+|---|---|---|---|---|
+| au5 | −37% | 0.63 / 0.76 / 0.87 | 1.01–1.19 | 0.765 vs 0.764 |
+| au9 | −36% | 0.71 / 0.78 / 0.90 | 0.98–1.09 | 1.185 vs 1.174 |
+| au10 | −33% | 0.62 / 0.75 / 0.88 | 0.95–1.14 | 1.248 vs 1.232 |
+| au12 | −29% | 0.61 / 0.76 / 0.89 | 1.07–1.29 | 0.839 vs 0.834 |
+| au14 | −28% | 0.61 / 0.76 / 0.91 | 1.02–1.04 | 0.865 vs 0.874 |
+| au17 | −30% | 0.68 / 0.79 / 0.91 | 1.03–1.09 | 1.044 vs 1.002 |
+| **au18** | **0%** | **0.84 / 0.90 / 1.01** | 1.07–1.13 | 0.680 vs 0.689 |
+| au20 | (pending) | 0.76 / 0.84 / 1.01 | 1.29–1.65 | 1.099 vs 1.077 |
+| au22 | | 0.79 / 0.83 / 0.89 | 1.00–1.15 | 0.866 vs 0.873 |
+| au24 | | 0.69 / 0.68 / 0.81 | 0.94–0.96 | 1.389 vs 1.394 |
+| au26 | | 0.64 / 0.78 / 0.90 | 0.98–1.10 | 0.885 vs 0.892 |
+| au27 | | 0.58 / 0.77 / 0.88 | 0.98–1.05 | 0.952 vs 0.953 |
+| au28 | | 0.67 / 0.82 / 0.91 | 0.96–1.02 | 1.113 vs 1.114 |
+
+- **The density is computed correctly.** The model's slab A2/A0 matches the particles' to ≤ 0.04 at the same
+  radius. So A2/A0 ≈ 1 (up to 1.39 for au24) is real: the thin baryonic midplane of these bars. The A2/A0 profile
+  figure divides by the total midplane density, spherical halo included, which gives 0.52–1.24.
+- **The bar potential is not the one the stars moved in.** Inside 1.5 kpc, Arepo's non-axisymmetric potential is
+  0.58–0.84 (0.5–1 kpc) and 0.68–0.90 (1–1.5 kpc) of the model's, in all 13 galaxies.
+  - The central well is shallower as well: the ring-mean Φ relative to 3 kpc has an Arepo/model ratio of
+    0.87–0.92 at 0.5–1 kpc.
+  - Outside 2 kpc they agree to within ~10% (au12 and au20 have Arepo stronger at large R).
+- **The unbiased au18 has the smallest inner mismatch** (0.84 / 0.90). The six biased galaxies have 0.61–0.71 /
+  0.75–0.79.
+- **Hypothesis, being tested:** Arepo's gravitational softening. At level 4 it is ε = 369 pc (Plummer-equivalent;
+  spline kernel radius 1.03 kpc). The model's CylSpline is the unsoftened potential of the particles.
+  - The test: a softened family for au17 (`build_softened_auriga_family.py`, particles smeared over the spline
+    kernel, in `mock/au17_potential_softened_test`). First check it against Arepo, then rerun the bar_frac scan in it.
+- **N-body contrast:** the N-body family matched the simulation's own (softened) forces to 1.00–1.09 in every ring
+  down to 0.5 kpc. Its bars also peak further out (2.5–3.5 kpc).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

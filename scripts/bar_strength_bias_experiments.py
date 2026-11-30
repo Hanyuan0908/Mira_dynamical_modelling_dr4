@@ -23,6 +23,7 @@ Per point: chi2 and N_data (scheme B, joint covariance), and chi2 per moment (<v
 sigma_phi^2 m2,4; each with its own covariance block, an apportioning approximation) for R < 3 and 3-6 kpc.
 
 Usage: python bar_strength_bias_experiments.py --galaxy au17 --arms observed perfect steady [--fracs 0.4 0.6 0.8 1 1.25]
+       [--pot-suffix _softened_test]   (another trial family: mock/<galaxy>_potential<suffix>)
 Output: results/bar_strength_bias/<galaxy>_<arm>.npz (libraries, data, covariance) and
         results/bar_strength_bias/<galaxy>_<arm>.csv (chi2 per bar_frac, total and per moment)
 """
@@ -76,7 +77,7 @@ def per_field(cd, cl, cov, valid):
     return out
 
 
-def data_for_arm(g, arm, mix_gyr, om_true):
+def data_for_arm(g, arm, mix_gyr, om_true, tag=""):
     """Phase space of the data stars in the MW frame (bar at 27 deg), and the (l, b, d, R) table for sfratio."""
     if arm in ("observed", "noerror"):
         mock = MOCK_DIR / f"{g}_mock_selection_g16_sigmaDM0.271_N36k.hdf5"
@@ -93,7 +94,7 @@ def data_for_arm(g, arm, mix_gyr, om_true):
         idx = np.sort(np.random.default_rng(2033).choice(inside, N_PERFECT, replace=False))
         w = np.column_stack([f[k][:][idx].astype(np.float64) for k in ("x", "y", "z", "vx", "vy", "vz")])
     if arm == "steady":
-        cache = OUT / f"{g}_steady_data_mix{mix_gyr:g}Gyr.npy"
+        cache = OUT / f"{g}_steady_data_mix{mix_gyr:g}Gyr{tag}.npy"
         if cache.exists():
             w = np.load(cache)
         else:
@@ -117,22 +118,30 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["observed", "perfect", "steady", "noerror"])
     ap.add_argument("--fracs", type=float, nargs="+", default=[0.4, 0.6, 0.8, 1.0, 1.25])
     ap.add_argument("--mix-gyr", type=float, default=2.0)
+    ap.add_argument("--pot-suffix", default="", help="use mock/<galaxy>_potential<suffix> as the trial family "
+                    "(e.g. _softened_test); outputs get the suffix too")
     args = ap.parse_args()
     agama.setUnits(mass=1, length=1, velocity=1)
     OUT.mkdir(exist_ok=True)
     ssl.ACCURACY = old.ACCURACY
     g, om = args.galaxy, truth_omega(args.galaxy)
+    tag = args.pot_suffix
+    if tag:
+        galaxies.galaxy(g)
+        galaxies.GALAXIES[g]["pot_dir"] = MOCK_DIR / f"{galaxies.GALAXIES[g]['pot_dir'].name}{tag}"
+        ssl._CACHE.pop(g, None)
+        print(f"trial family from {galaxies.GALAXIES[g]['pot_dir']}", flush=True)
     print(f"{g}: truth |Omega_b| {om:.2f}, phi_b {BAR_ANGLE_DEG}, S 1; bar_frac {args.fracs}", flush=True)
     for arm in args.arms:
-        csv = OUT / f"{g}_{arm}.csv"
+        csv = OUT / f"{g}_{arm}{tag}.csv"
         done = pd.read_csv(csv) if csv.exists() else pd.DataFrame()
-        w, dat, sig = data_for_arm(g, arm, args.mix_gyr, om)
+        w, dat, sig = data_for_arm(g, arm, args.mix_gyr, om, tag)
         boot = np.random.default_rng(fs.SEED).multinomial(len(w), np.full(len(w), 1 / len(w)),
                                                           size=fs.N_BOOT).astype(float)
         cd, cov, _, ok = fs.data_fit(w, BAR_ANGLE_DEG, boot)
         ic = ssl.rotate_z(w, np.radians(BAR_ANGLE_DEG))
         rows, libs = list(done.to_dict("records")), {}
-        npz = OUT / f"{g}_{arm}.npz"
+        npz = OUT / f"{g}_{arm}{tag}.npz"
         if npz.exists():
             z = np.load(npz)
             libs = {float(k): v for k, v in zip(z["fracs"], z["coef_lib"])}
