@@ -7025,6 +7025,38 @@ own family is untouched.
   outside unchanged); a posterior can only compromise between the two.
   - The clean test is to fit with softened families. au17's scan is running (test 2).
 
+## 2026-11-30 — Softening test 2: in the softened family au17's kinematics prefer bar_frac ≈ 1. CAUSE of the Auriga A2/A0 underestimate: the trial potentials ignore Arepo's softening
+
+**Run:** `bar_strength_bias_experiments.py --galaxy au17 --arms perfect|observed --pot-suffix _softened_test`, in
+parallel, 60–106 s per point → `results/bar_strength_bias/au17_{perfect,observed}_softened_test.csv`. Fixed at the
+truth: Ω_b 50.95, φ_b 27°, S 1. χ² minus the arm's minimum:
+
+| family | arm | 0.4 | 0.6 | 0.8 | 1.0 | 1.25 | parabola minimum | χ² at the best point |
+|---|---|---|---|---|---|---|---|---|
+| unsoftened (the run's) | perfect | 814.8 | 33.1 | 0 | 164.2 | 1158.7 | 0.73 | 1144.3 |
+| **softened** | perfect | 1508.5 | 585.1 | 116.0 | **0** | 239.2 | **0.98** | **994.5** |
+| unsoftened (the run's) | observed | 434.3 | 104.9 | 0 | 115.1 | 359.3 | 0.80 | 1110.4 |
+| **softened** | observed | 691.5 | 326.1 | 131.4 | **0** | 22.7 | **1.10** | **1041.5** |
+
+(The parabola is through the three lowest points.)
+- **In the softened family the data prefer the true bar strength:** 0.98 on perfect data, 1.10 on the run's mock.
+  - 1.10 matches the uniform ~9% by which Arepo's bar potential exceeds the softened model's (test 1).
+- **The softened family also fits the same stars better:** Δχ² = 150 (perfect) and 69 (observed) at the best
+  point.
+- **Conclusion (au17, with tests 1 and 2):** the Auriga trial potentials are unsoftened expansions, while Arepo moved
+  the stars with ε = 369 pc softening. Inside ~1.5 kpc the stars felt a bar 15–40% weaker than the model's, and the
+  fit lowered bar_frac to match.
+  - The Auriga A2/A0 underestimate in the G < 16 re-run, and the low Auriga bar_frac of the old runs (hidden there by
+    the defect), come from this.
+  - All 13 Auriga galaxies have the same inner mismatch (0.58–0.84 at 0.5–1 kpc). au18, the unbiased one, has the
+    mildest.
+- **Not explained by this:** the N-body t = 2 and t = 2.375 underestimates. There the family matched the
+  simulation's own (softened) forces to 1.00–1.09.
+- **Consequence for the Auriga results of the re-run:**
+  - Ω_b, φ_b, S and bar_frac all come from libraries integrated in the unsoftened families.
+  - Ω_b correlates with bar_frac (+0.34 to +0.70 in the Auriga T1 posteriors), so the Auriga Ω_b may shift too.
+  - To be redone with softened families: proposal to the user, not started.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
