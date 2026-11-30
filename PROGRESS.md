@@ -6729,6 +6729,36 @@ saved.
 - Galaxies: au17 and au9 (biased), au18 (unbiased Auriga), N-body t = 4 (control).
 - Estimated time: ~1 h per galaxy, longer while the suite's queues share the machine.
 
+## 2026-11-30 — Pattern-speed recovery and A2/A0 profiles of the 19 finished galaxies (user's figures)
+
+**User:** a new pattern-speed comparison (white background; N-body and Auriga in two colours and markers) and the bar
+A2 profile plot, for the galaxies that have finished.
+- Script: `python plot_test2_g16_recovery_figures.py --n-draw 300 --workers 8`, taking 8.5 min. The profiles rebuild
+  the trial potential at 300 T1-posterior draws per galaxy (default grid).
+- Figures:
+  - `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga.png`;
+  - `figures/key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered.png`.
+- Tables: `results/test2_g16_axifix_bar_strength_peaks.csv`; curves in `results/test2_g16_axifix_bar_strength_profiles.npz`.
+
+**Pattern speed:**
+- N-body (12): mean |bias| 2.3%, truth inside 16–84% in 12/12.
+- Auriga (7): mean |bias| 4.1%, truth inside in 6/7.
+- All 19: mean bias +0.6%, rms 3.7%.
+
+**A2/A0 peak** (peak of the median curve vs the true peak):
+
+| set | mean error | mean \|error\| | truth inside the 16–84% band, share of 1–6 kpc | mean band width |
+|---|---|---|---|---|
+| N-body (12) | −9.1% | 13.6% | 94% | 0.32 |
+| Auriga (7) | **−27.5%** | 27.5% | **59%** | 0.25 |
+
+- Auriga, per galaxy:
+  - au5 −37%, au9 −36%, au10 −33%, au12 −29%, au14 −28%, au17 −30%, au18 −0%.
+  - Coverage over 1–6 kpc: au9 16%, au10 44%, au14 48%, au17 48%.
+- N-body:
+  - t2 −33% and t2.375 −45% are low too, but inside wide bands (coverage 88% and 92%).
+  - The rest lie between −21% and +15%, with coverage 88–100%.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
