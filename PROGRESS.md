@@ -7057,6 +7057,78 @@ truth: Ω_b 50.95, φ_b 27°, S 1. χ² minus the arm's minimum:
   - Ω_b correlates with bar_frac (+0.34 to +0.70 in the Auriga T1 posteriors), so the Auriga Ω_b may shift too.
   - To be redone with softened families: proposal to the user, not started.
 
+## 2026-11-30 (22:15) — G < 16 re-run COMPLETE, 25 of 25. Final numbers; the Auriga ones carry the softening problem
+
+**Status:**
+- Searches ended at 15:06 (au28), post-processing at 22:08. Once the searches were over, post-processing took about
+  1.5 h per galaxy instead of 3.5–4.6 h.
+- No galaxy was skipped.
+- The final-figures job ran at 22:10–22:15: the T1 corner plots of au20–au28, `summarise_test2_g16_rerun.py`, and
+  `plot_test2_g16_recovery_figures.py` on both grids.
+- Libraries on the drive: 25 × 257 `traj_NNN.npy` + `fourier_NNN.npz` in `runs/test2_<g>_sf_12p5pct_g16_axifix/`.
+
+**Pattern speed at T1** (`results/test2_g16_axifix_summary.csv`):
+
+| set | grid | mean bias | rms bias | median width | Ω_b inside 16–84% (φ_b, S, bar_frac) |
+|---|---|---|---|---|---|
+| N-body (12) | default | +1.4% | 3.0% | 15.8% | 12 (12, 12, 12) |
+| Auriga (13) | default | −2.3% | 4.8% | 14.9% | 10 (9, 9, 6) |
+| all 25 | default | −0.5% | 4.1% | 15.6% | 22 (21, 21, 18) |
+| N-body (12) | **geo20** | +1.1% | 3.0% | 10.9% | 11 (9, 11, 12) |
+| Auriga (13) | **geo20** | −2.2% | 5.4% | 11.7% | 9 (5, 5, 2) |
+| all 25 | **geo20** | −0.6% | 4.4% | 11.4% | 20 (14, 16, 14) |
+
+- **Against the old runs, same temperature √(2N), default grid, all 25:** rms bias 3.85% now vs 3.78% before; median
+  width 16.0% vs 12.0% (ratio 1.35).
+- **Auriga Ω_b outside 16–84% on geo20** (all four also have bar_frac 0.50–0.60):
+
+  | galaxy | Ω_b, geo20 | truth | bias | bar_frac |
+  |---|---|---|---|---|
+  | au10 | 53.11 | 56.65 | −6.2% | 0.54 |
+  | au17 | 46.60 | 50.95 | −8.5% | 0.60 |
+  | au22 | 45.29 | 49.00 | −7.6% | 0.54 |
+  | au26 | 60.35 | 65.14 | −7.4% | 0.50 |
+
+- **Across the 13 Auriga the Ω_b bias tracks the bar_frac median:** Spearman +0.63 (p = 0.021) on geo20, +0.54
+  (p = 0.055) on the default grid. On geo20 the 10 galaxies with bar_frac < 0.7 average −2.9%, the 3 above +0.3%.
+  - **Hypothesis, untested:** the softening problem also pulls the Auriga Ω_b low, through the Ω_b–bar_frac
+    correlation. The softened re-run would test it.
+
+**A2/A0 peak** (`results/test2_g16_axifix_bar_strength_peaks[_geometric20_grid].csv`):
+
+| set | grid | mean error | truth inside the band, share of 1–6 kpc |
+|---|---|---|---|
+| N-body | geo20 | −10.6% | 87% |
+| Auriga | geo20 | −21.4% | 46% |
+| N-body | default | −9.1% | 94% |
+| Auriga | default | −23.6% | 65% |
+
+**Softened truth, all 13 Auriga** (`plot_softened_truth_vs_recovered_A2.py`, geo20 bands;
+`figures/bar_strength_bias/auriga_A2_softened_truth_vs_recovered.png`):
+- Mean peak error −21.4% → **−1.9%**; truth inside the band 46% → 64%.
+- The last five galaxies, error vs unsoftened → vs softened:
+
+  | galaxy | error | truth inside the band |
+  |---|---|---|
+  | au22 | −42% → −32% | 40% → 48% |
+  | au24 | +8% → +37% | 56% → 60% |
+  | au26 | −35% → −15% | 0% → 0% |
+  | au27 | −31% → −11% | 68% → 88% |
+  | au28 | −23% → −13% | 48% → 100% |
+
+**Figures:**
+- `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovered_vs_true_nbody_and_auriga[_geometric20_grid].png`
+- `figures/key_results_12p5pct/test2_g16_rerun_bar_strength_profile_A2_over_A0_truth_vs_recovered[_geometric20_grid].png`
+- `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png`
+- `figures/corner_plots_by_grid/test2_<g>_sf_12p5pct_g16_axifix/` (all 25)
+- `figures/bar_strength_bias/auriga_A2_softened_truth_vs_recovered.png`
+
+**Standing:**
+- The 12 N-body results stand.
+- The 13 Auriga results (bar_frac, S, A2/A0, and possibly Ω_b) were obtained in unsoftened trial potentials, which
+  do not describe the forces Arepo's stars felt (entries above).
+- Redoing them with softened families is proposed, not started.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7224,9 +7296,9 @@ entries).
 0. **RUNNING ON THE LINUX WORKSTATION instead (user, 2026-11-26), with G < 16 mocks (36k):** entry
    "2026-11-26 (Linux workstation) — Test 2 suite re-run locally". Driver `scripts/run_test2_g16_local.sh`, runs
    `test2_<t|auN>_sf_12p5pct_g16_axifix`, outputs on the drive. Families rebuilt and verified there (step 2 done).
-   Status 2026-11-30 09:54: 19 of 25 done (entry 2026-11-30), au20-au28 in the queues; end expected 2026-12-01
-   morning. Then: re-run `summarise_test2_g16_rerun.py`, draw the corner plots of the runs the old driver finished,
-   and write the 25-galaxy conclusion. Auriga star files arrived 2026-11-27; the intermediates' cluster components
+   DONE 2026-11-30 22:15: all 25 (entry "G < 16 re-run COMPLETE"). Corner plots, summary and both recovery figures made.
+   OPEN: the Auriga trial potentials lack Arepo's softening (entries 2026-11-30); re-running the 13 Auriga with
+   softened families is proposed (~2.5 days), awaiting the user. Auriga star files arrived 2026-11-27; the intermediates' cluster components
    were not copied (laptop-built ones used, verified). Note: step 4's `--cadence-step 2` is wrong for runs
    saved at 50 Myr (it gives 100 Myr). The text below is the original cluster plan, kept for reference.
    **CLUSTER TASK — RE-RUN THE 25-GALAXY TEST 2 SUITE AT 12.5% WITH CORRECT TRIAL FAMILIES** (decision (user)
