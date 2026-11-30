@@ -6583,6 +6583,90 @@ On the default grid T1 is 1.5 × √(2N); for t = 7 it was 0.93 × (34.0 vs 36.4
   - fully done: t7, t2;
   - t3 at the last T1 integration, expected done ~11:00.
 
+## 2026-11-30 — G < 16 re-run, 19 of 25 done: Ω_b truth inside 16–84% in 18/19 on the default grid (T1), rms bias 3.7%; Auriga bar_frac below 1
+
+**Status at 09:54 on 11-30**
+- Searched: 22 of 25. au27 is searching; au28 is next.
+- Fully done: 19:
+  - all 12 N-body snapshots;
+  - au5, au9, au10, au12, au14, au17, au18.
+- au20 is in post-processing (T1).
+- The Auriga star files arrived on 11-27, and the driver built each Auriga G < 16 mock in its turn. Each mock has
+  35,686–36,260 stars, sky correlation 0.995–0.996, and median d / R / |b| within 0.05 kpc / 0.04 kpc / 0.04° of the
+  DR3 G < 16 Miras (`queue_search.log`).
+- The cluster components of the 7 intermediate snapshots were not copied. Those runs used the laptop-built
+  components on the drive, whose families pass check_family (entry 2026-11-26, Linux workstation).
+- Expected end: around the morning of 2026-12-01. Auriga post-processing takes 3.5–4.2 h per galaxy.
+
+**Ω_b posteriors at T1** (truth: finite-difference Ω_b for N-body, `omega_truth` for Auriga). Old =
+`test2_<g>_sf_12p5pct` (50k mock, defective family) at √(2N), the only temperature it has.
+
+| galaxy | truth | default grid at T1 | width | bias | geo20 at T1 | bias | old (√(2N)) bias, width |
+|---|---|---|---|---|---|---|---|
+| t7 | 25.20 | 24.95 (23.86–26.16) | 9.2% | −1.0% | 24.97 (24.16–25.86) | −0.9% | −1.5%, 6.9% |
+| t2 | 43.90 | 42.89 (39.42–46.55) | 16.6% | −2.3% | 42.00 (39.80–44.58) | −4.3% | −4.1%, 10.5% |
+| t3 | 38.67 | 39.15 (36.84–41.72) | 12.5% | +1.3% | 38.58 (37.19–40.20) | −0.2% | +1.1%, 11.0% |
+| t4 | 33.28 | 34.58 (31.35–37.39) | 17.5% | +3.9% | 34.42 (32.79–36.09) | +3.4% | +5.7%, 13.9% |
+| t5.5 | 28.21 | 27.63 (25.42–30.81) | 19.5% | −2.0% | 28.71 (25.99–31.55) | +1.8% | −5.1%, 8.5% |
+| t2.375 | 40.87 | 41.28 (38.16–44.60) | 15.6% | +1.0% | 41.17 (38.82–43.98) | +0.7% | +2.0%, 11.8% |
+| t2.625 | 40.21 | 40.58 (37.56–43.89) | 15.6% | +0.9% | 39.79 (37.62–42.30) | −1.1% | +0.3%, 11.3% |
+| t3.375 | 36.83 | 37.88 (35.48–40.93) | 14.4% | +2.9% | 37.66 (36.18–39.34) | +2.3% | +2.6%, 10.3% |
+| t3.625 | 34.79 | 37.63 (34.64–40.65) | 16.0% | +8.2% | 37.28 (35.86–38.93) | +7.2% (outside) | +3.4%, 12.0% |
+| t4.5 | 32.07 | 32.76 (30.25–35.03) | 14.6% | +2.1% | 33.23 (31.49–34.94) | +3.6% | +2.8%, 13.5% |
+| t5 | 30.60 | 30.66 (27.87–33.15) | 17.2% | +0.2% | 30.32 (27.62–32.61) | −0.9% | −4.5%, 14.0% |
+| t6.25 | 26.58 | 26.98 (24.89–29.68) | 17.7% | +1.5% | 27.04 (25.06–29.56) | +1.7% | −0.9%, 9.8% |
+| au5 | 45.11 | 45.84 (41.45–50.57) | 19.9% | +1.6% | 45.14 (41.74–48.84) | +0.1% | +3.5%, 20.8% |
+| au9 | 36.77 | 35.66 (33.89–37.81) | 11.0% | −3.0% | 35.36 (33.90–36.98) | −3.8% | −1.3%, 12.5% |
+| au10 | 56.65 | 53.62 (50.68–56.78) | 11.4% | −5.3% | 53.11 (50.90–55.47) | −6.2% (outside) | +0.4%, 8.0% |
+| au12 | 40.06 | 40.85 (36.44–45.27) | 21.6% | +2.0% | 40.67 (37.21–44.20) | +1.5% | +7.2%, 17.0% |
+| au14 | 51.89 | 54.09 (50.10–57.94) | 14.5% | +4.3% | 54.83 (51.76–57.72) | +5.7% | +7.0%, 14.8% |
+| au17 | 50.95 | 46.46 (43.79–48.91) | 11.0% | **−8.8% (outside)** | 46.60 (44.62–48.35) | −8.5% (outside) | −3.7%, 9.0% |
+| au18 | 36.27 | 37.58 (33.33–40.53) | 19.1% | +3.6% | 39.25 (34.89–41.12) | +8.2% | +0.6%, 14.6% |
+
+**Summary of the 19** (`python summarise_test2_g16_rerun.py`, also writing `results/test2_g16_axifix_summary.csv`;
+re-run once all 25 are done):
+
+| set | grid | mean bias | rms bias | median width | truth inside 16–84% | median T1 / √(2N) |
+|---|---|---|---|---|---|---|
+| N-body (12) | default, T1 | +1.4% | 3.0% | 15.8% | 12/12 | 1.15 |
+| Auriga (7) | default, T1 | −0.8% | 4.7% | 14.5% | 6/7 | 0.55 |
+| all 19 | default, T1 | +0.6% | 3.7% | 15.6% | **18/19** | 1.00 |
+| all 19 | geo20, T1 | +0.5% | 4.2% | 10.9% | 16/19 | 0.57 |
+| all 19, new | default, √(2N) | | 3.5% | 15.9% | | |
+| all 19, old (50k, defective) | default, √(2N) | +0.8% | 3.7% | 11.8% | | |
+
+**Findings:**
+- **Accuracy unchanged, precision lower.** At the same temperature (√(2N)), the rms bias is 3.5% (new) vs 3.7%
+  (old), but the median width is 15.9% vs 11.8%: a median ratio of 1.35.
+  - **Hypothesis, untested:** sample size alone predicts √(50k / 36k) ≈ 1.18. The rest may be the defective family's
+    spurious φ_b–bar_frac constraint going away. A test would be one galaxy with a 50k G < 16-shaped mock and the
+    fixed family.
+- **Coverage at T1, default grid: 18/19.** For calibrated 68% intervals one expects about 13, and P(≥ 18 | 19, 0.68)
+  ≈ 0.007 if the runs were independent (they share the design). So on this suite the T1 intervals look
+  conservative. This is not used to change T: CLAUDE.md, T is not calibrated on the mock suite.
+- **The bar-angle problem stays gone.** The median |corr(φ_b, bar_frac)| at T1 is 0.05 (default) and 0.08 (geo20);
+  the old t = 7 run had +0.70.
+- **The worst case is au17, at −8.8%:** 46.46 (43.79–48.91) against 50.95, outside on both grids. The old run had
+  −3.7%. au10 also moved, from +0.4% (old) to −5.3% (new).
+- **Auriga bar_frac sits below 1.** The default-grid median is 0.58–0.71 for au5, au9, au10, au12, au14 and au17
+  (au18: 1.04). Truth 1 lies outside 16–84% for au9, au10, au14 and au17. N-body runs all contain it: medians
+  0.76–1.25.
+  - Coverage, default grid: Ω_b 18/19, φ_b 17/19, S 17/19, bar_frac 15/19.
+  - geo20: 16 / 11 / 13 / 13.
+  - Cause not established. Hypothesis, untested: the Auriga trial potential's bar (the expansion of the particle
+    bar) is stronger than what sets the stars' kinematics, so the stars prefer a weaker bar. A test: fit the
+    Auriga potential's bar amplitude directly against the particles' density, m = 2 by radius.
+
+**Figures:**
+- `figures/key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png`: Ω_b − truth (% of truth),
+  median and 16–84%, per galaxy. It shows the default grid at T1, geo20 at T1, and the old run at √(2N).
+- `figures/corner_plots_by_grid/test2_<g>_sf_12p5pct_g16_axifix/{01_current_default_0.3kpc_rings_3_layers,07_geometric_20_rings_one_layer_z2}.png`:
+  full corner plots at T1, truth in orange. All 19 finished runs. For t3 onward they were drawn by hand on 11-30,
+  since the running driver predates the corner step.
+- `figures/test2_<g>_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png`: Ω_b posteriors at T1, per galaxy.
+- `figures/mock_validation/test2_<g>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png`: each G < 16 mock
+  against the DR3 G < 16 Miras.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -6664,6 +6748,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test1_nbody_density_stationarity.png` | density change of the libraries; counts statistic retracted (needs the selection function) |
 | `corner_plots_by_grid/test2_<t\|auN>_sf_12p5pct_g16_axifix/{01_current_default_0.3kpc_rings_3_layers,07_geometric_20_rings_one_layer_z2}.png` | G < 16 re-run (2026-11-26/27): full 4-parameter corner plots at T1, one per grid, on the run's own prior box; truth in orange. `scripts/plot_corner_by_grid.py` |
 | `test2_<t\|auN>_sf_12p5pct_g16_axifix_pattern_speed_posterior_by_grid.png` | G < 16 re-run: Ω_b posteriors at T1, default and geo20, with the truth. `scripts/compare_grid_strategies.py` |
+| `key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png` | G < 16 re-run, suite summary (2026-11-30): Ω_b recovered − truth per galaxy, default and geo20 at T1, old defective-family runs at √(2N). `scripts/summarise_test2_g16_rerun.py` |
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 
 ## Next steps
@@ -6748,8 +6833,10 @@ entries).
 0. **RUNNING ON THE LINUX WORKSTATION instead (user, 2026-11-26), with G < 16 mocks (36k):** entry
    "2026-11-26 (Linux workstation) — Test 2 suite re-run locally". Driver `scripts/run_test2_g16_local.sh`, runs
    `test2_<t|auN>_sf_12p5pct_g16_axifix`, outputs on the drive. Families rebuilt and verified there (step 2 done).
-   Waiting on the user: the 13 Auriga star files (`mock/au<N>_stars_mwframe.hdf5`) on the drive; optionally the
-   cluster component files of the 7 intermediate snapshots. Note: step 4's `--cadence-step 2` is wrong for runs
+   Status 2026-11-30 09:54: 19 of 25 done (entry 2026-11-30), au20-au28 in the queues; end expected 2026-12-01
+   morning. Then: re-run `summarise_test2_g16_rerun.py`, draw the corner plots of the runs the old driver finished,
+   and write the 25-galaxy conclusion. Auriga star files arrived 2026-11-27; the intermediates' cluster components
+   were not copied (laptop-built ones used, verified). Note: step 4's `--cadence-step 2` is wrong for runs
    saved at 50 Myr (it gives 100 Myr). The text below is the original cluster plan, kept for reference.
    **CLUSTER TASK — RE-RUN THE 25-GALAXY TEST 2 SUITE AT 12.5% WITH CORRECT TRIAL FAMILIES** (decision (user)
    2026-11-26: only this suite; all 25 galaxies). Why, and which old runs: entry "Every test affected by the defective
