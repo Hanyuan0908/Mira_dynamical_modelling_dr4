@@ -7175,6 +7175,70 @@ geometric 20 rings with 2 layers) to find the best strategy.
   34.0.
 - So for the N-body snapshots `_r0.3_z2` reproduces the default exactly; for Auriga it differs by those few blocks.
 
+
+## 2026-12-01 (laptop) — Independent audit of the 25-galaxy G < 16 re-run: done correctly; 22/25 contain the truth at T1
+
+**User:** get the full 25-galaxy results from GitHub and check the run was done correctly.
+- **Pulled** to 62ae973: all 25 `results/test2_<g>_sf_12p5pct_g16_axifix/` folders (re-run complete in 6405a2c).
+- **Audit:** `audit_test2_g16_rerun.py` → `results/audit_test2_g16_rerun.csv`.
+  - Written on the laptop from the files in git only (the libraries and mocks are on the drive, not mounted).
+  - It does not reuse the workstation's summary script.
+
+**Checks: all 25 runs pass.**
+- **Driver** (`run_test2_g16_local.sh`). Its commands match the pipeline:
+  - search with `--cadence-step 2`;
+  - re-score `--estimator ratio --n-draw 10` on the default grid and `--ring-scheme geo20 --z-max 2 --layer-width 2`;
+  - emulator; `chi2_jitter_per_grid.py --n 40`; `compare_grid_strategies.py` at T1;
+  - `check_family` before each search, and no component rebuild.
+- **Configuration** (`run_meta.json`): every run has
+  - mock `<g>_mock_selection_g16_sigmaDM0.271_N36k.hdf5`, σ_DM 0.271;
+  - the focused 257-point design, cadence step 2 (50 Myr);
+  - Ω scale = omega_truth / 26.02.
+- **Design evaluated** (`evals.csv`): 257 rows, idx 0–256 (idx 0 = the truth point, 256 Sobol points, as in the old
+  runs and the design file). Parameters are identical to the scaled design (max deviation < 1e-6). The χ² of both
+  grids is finite at all 257 points, with constant N_data (default 697 for au17, geo20 340).
+- **Truths.**
+  - Independent: N-body from the finite-difference values of the 25-galaxy table; Auriga from
+    `results/au<N>_ground_truth.json`.
+  - Each truth sits at 0.36–0.41 of the Ω box. The best evaluated points are at 0.22–0.67, and the 16th / 84th
+    percentiles are ≥ 0.21 of the box from its edges, so no posterior is cut by the Ω box.
+  - For 7 N-body snapshots the box was centred on the ground-truth-file Ω (e.g. t = 7: 26.02 vs the
+    finite-difference 25.20). This is the documented convention (box from `truth_omega`, bias against the
+    finite-difference value) and is harmless here.
+- **T1:** recomputed from `results/chi2_jitter_per_grid_<g>_g16_axifix.csv` (41 runs per grid). It equals the T1 the
+  posterior used, on both grids, with the same N_data. Default 18.1–54.8; geo20 8.7–44.1.
+- **Bias and coverage,** recomputed against the independent truths: they agree with the reported values to < 0.05%.
+- **Potential sets.**
+  - `check_family` gives 1.3–1.8e-16 for all 25 (`results/trial_family_check_after_axi_rebuild.csv`), with the bar
+    force exactly ×0.5 / ×1.5 and no turn.
+  - Orbit replay (`results/g16_rerun_family_replay.csv`) for au9, au10, au17 and t = 4: the rebuilt family reproduces
+    the saved orbits to ≤ 1e-3 kpc; the defective one misses by 1.5–3.7 kpc.
+  - The other 21 rest on the `check_family` gate at search time.
+- **Not checkable from the laptop:** the mocks' star counts (35,686–36,260 per the workstation log) and the libraries
+  themselves (on the drive).
+- **Two mistakes in my first audit version, fixed before these results.** It required 257 'qmc' rows (there are 256
+  plus the truth row). It selected the geo20 jitter rows by grid geometry, which matched 4 grids (164 rows) instead of
+  the `_geo20_z2_dz2` tag.
+
+**Results** (Ω_b at T1; same numbers as the workstation's summary):
+
+| set | grid | mean bias | rms bias | median width | truth inside 16–84% |
+|---|---|---|---|---|---|
+| N-body (12) | default | +1.4% | 3.0% | 15.8% | 12/12 |
+| Auriga (13) | default | −2.3% | 4.8% | 14.9% | 10/13 |
+| all 25 | default | −0.5% | 4.1% | 15.6% | 22/25 |
+| N-body (12) | geo20 | +1.1% | 3.0% | 10.9% | 11/12 |
+| Auriga (13) | geo20 | −2.2% | 5.4% | 11.7% | 9/13 |
+| all 25 | geo20 | −0.6% | 4.4% | 11.4% | 20/25 |
+
+- **Outside on the default grid:** au17 (−8.8%), au22 (−7.3%) and au26 (−7.6%), all three also on geo20. Outside
+  on geo20 only: au10 (−6.2%) and t = 3.625 (+7.1%).
+- **The Auriga misses are all low and come with a low bar_frac.** The default-grid median bar_frac is 0.52–0.79 in
+  11 of 13 (au18 1.04, au20 1.18). This is consistent with the softening diagnosis of 2026-11-30 (au17); not yet
+  tested for the others.
+- **Emulator leave-one-out rms** (tempered): 0.30–1.21 on the default grid. The largest is au10 (1.21), which is
+  also the geo20 miss.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
