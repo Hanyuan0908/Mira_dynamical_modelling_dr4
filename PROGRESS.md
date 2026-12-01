@@ -7146,7 +7146,15 @@ geometric 20 rings with 2 layers) to find the best strategy.
   the saved jitter trajectories (`chi2_jitter_per_grid.py --only-tags _r0.3_z2`).
 - Code: `_r0.3_z2` added to the grid lists of `chi2_jitter_per_grid.py`, `compare_grid_strategies.py`,
   `plot_posteriors_by_grid.py` and `plot_corner_by_grid.py` (`11_0.3kpc_rings_two_layers_z0to1_z1to2`).
-- Estimated time ~5–6 h.
+- Estimated time ~5–6 h. **Corrected the same day:** ~15 h, to about 2026-12-02 02:00–03:00. A grid takes 6–8 min per
+  galaxy, and there are ~120 grid × galaxy rescores.
+- **Memory, 10:44:**
+  - 18 workers at 1.3–1.7 GB each left 4 GB of 30 GB free, and Claude Code killed two idle watcher shells for lack of
+    memory. The run itself was intact: T1 of `_r0.3_z2` was done for all 25, and t = 7 had 2 of its 5 grids.
+  - To avoid an out-of-memory kill during an `evals.csv` merge, the driver was stopped (losing < 1 min) and relaunched
+    with `WORKERS=12`: ~15 GB used, 13–15 GB free.
+  - The 18 stale `sfratio_r0.3_z2_dz2_NNN.lock` files of the points in progress were removed. The 24 points of that
+    variant already saved were kept and reused, and finished grids are skipped.
 
 **Finding on the way: the "3-layer" default grid is in practice 0.3 kpc rings with 2 layers.**
 - A block needs ≥ 50 stars (`fs.N_MIN_BLOCK`). In the |z| 2–3 kpc layer, R < 6 kpc, the mocks have 199–431
