@@ -9,11 +9,12 @@
 # (already done in the re-run: default = 0.3 kpc rings, 3 layers |z| < 3; _geo20_z2_dz2 = geometric, one layer |z| < 2).
 # T1 of the first four and of _geo20_z2 is already in results/chi2_jitter_per_grid_<case>.csv (the re-run's T1 step
 # scored ten grids); _r0.3_z2 is new and is scored here from the saved jitter trajectories (runs/jitter_traj_<case>).
-# Usage: MIRA_DR4_RUNS=<drive>/runs bash run_test2_g16_grid_strategies.sh [galaxy ...]
+# Order: grid by grid (each grid's suite result as soon as it is done; markers grid<tag>.done in the log folder).
+# Usage: MIRA_DR4_RUNS=<drive>/runs [WORKERS=12] bash run_test2_g16_grid_strategies.sh [galaxy ...]
 set -u
 cd "$(dirname "$0")"
 PY=${PY:-$HOME/miniforge3/envs/astro312/bin/python}
-W=${WORKERS:-18}
+W=${WORKERS:-12}         # 18 left only 4 GB of 30 GB free (2026-12-01)
 : "${MIRA_DR4_RUNS:?set MIRA_DR4_RUNS to the runs folder on the drive}"
 LOG=$MIRA_DR4_RUNS/logs_test2_g16_grids
 mkdir -p "$LOG"
@@ -57,13 +58,17 @@ wait
 echo "T1 of _r0.3_z2 done $(date '+%F %T')" | tee -a "$LOG/queue.log"
 for g in $GALS; do grep "grid _r0.3_z2" "$LOG/${g}_T1_r0.3_z2.log" 2>/dev/null | sed "s/^/    $g /"; done | tee -a "$LOG/queue.log"
 
-# B. per galaxy: the five rescores, then (in the background, while the next galaxy rescores) posteriors and corners
-for g in $GALS; do
-  RUN=test2_$(short "$g")_sf_12p5pct_g16_axifix
-  echo "########## $RUN  $(date '+%F %T')" | tee -a "$LOG/queue.log"
-  for tag in $GRIDS; do
+# B. grid by grid (user, 2026-12-01: each grid's suite result as soon as it is done): every galaxy is re-scored on
+# the grid; then, in the background while the next grid re-scores, the posteriors of all galaxies on every grid scored
+# so far (compare_grid_strategies.py, 5 at a time) and the suite summary (summarise_grid_strategies_suite.py).
+# compare reads evals.csv only at its start, galaxies in the same order as the next grid's merges, which come
+# ~7 min apart, so they do not collide.
+for tag in $GRIDS; do
+  echo "########## grid $tag  $(date '+%F %T')" | tee -a "$LOG/queue.log"
+  for g in $GALS; do
+    RUN=test2_$(short "$g")_sf_12p5pct_g16_axifix
     if head -1 "../results/$RUN/evals.csv" | grep -q "chi2_${B}_sfratio${tag},\|chi2_${B}_sfratio${tag}\$"; then
-      echo "    $tag already scored" | tee -a "$LOG/queue.log"; continue
+      echo "    $g already scored" | tee -a "$LOG/queue.log"; continue
     fi
     pids=""
     for w in $(seq 0 $(( W - 1 ))); do
@@ -74,15 +79,32 @@ for g in $GALS; do
     for p in $pids; do wait "$p"; done
     OMP_NUM_THREADS=1 $PY -W ignore rescore_empirical_selection.py --run "$RUN" --estimator ratio --n-draw 10 \
       $(gargs "$tag") --merge > "$LOG/${RUN}${tag}_merge.log" 2>&1
-    echo "    $tag: $(/usr/bin/tail -n 1 "$LOG/${RUN}${tag}_merge.log")  $(date '+%T')" | tee -a "$LOG/queue.log"
+    echo "    $g: $(/usr/bin/tail -n 1 "$LOG/${RUN}${tag}_merge.log")  $(date '+%T')" | tee -a "$LOG/queue.log"
   done
+  ( n=0
+    for g in $GALS; do
+      RUN=test2_$(short "$g")_sf_12p5pct_g16_axifix
+      OM=$(truth "$g" "$RUN")
+      OMP_NUM_THREADS=2 $PY -W ignore compare_grid_strategies.py --run "$RUN" --case "${g}_g16_axifix" --truth "$OM" 27 1 1 \
+        > "$LOG/${RUN}_posteriors_all_grids.log" 2>&1 &
+      n=$(( n + 1 )); if [ $(( n % 5 )) -eq 0 ]; then wait; fi
+    done
+    wait
+    OMP_NUM_THREADS=2 $PY -W ignore summarise_grid_strategies_suite.py > "$LOG/suite_summary_after${tag}.log" 2>&1
+    echo "    grid $tag: posteriors of all galaxies and the suite summary done $(date '+%F %T')" >> "$LOG/queue.log"
+    touch "$LOG/grid${tag}.done" ) &
+done
+wait
+
+# C. full corner plots of every grid, four galaxies at a time
+n=0
+for g in $GALS; do
+  RUN=test2_$(short "$g")_sf_12p5pct_g16_axifix
   OM=$(truth "$g" "$RUN")
-  ( OMP_NUM_THREADS=2 $PY -W ignore compare_grid_strategies.py --run "$RUN" --case "${g}_g16_axifix" --truth "$OM" 27 1 1 \
-      > "$LOG/${RUN}_posteriors_all_grids.log" 2>&1 &&
-    OMP_NUM_THREADS=2 $PY -W ignore plot_corner_by_grid.py --run "$RUN" --truth "$OM" 27 1 1 \
-      --label "$(short "$g") G < 16 mock (36k), 12.5% distance error, own family (axi fixed)" \
-      > "$LOG/${RUN}_corners_all_grids.log" 2>&1 &&
-    echo "    $RUN posteriors + corners done $(date '+%T')" >> "$LOG/queue.log" ) &
+  OMP_NUM_THREADS=2 $PY -W ignore plot_corner_by_grid.py --run "$RUN" --truth "$OM" 27 1 1 \
+    --label "$(short "$g") G < 16 mock (36k), 12.5% distance error, own family (axi fixed)" \
+    > "$LOG/${RUN}_corners_all_grids.log" 2>&1 &
+  n=$(( n + 1 )); if [ $(( n % 4 )) -eq 0 ]; then wait; fi
 done
 wait
 echo "=== all done $(date '+%F %T') ===" | tee -a "$LOG/queue.log"

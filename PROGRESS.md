@@ -7156,6 +7156,16 @@ geometric 20 rings with 2 layers) to find the best strategy.
   - The 18 stale `sfratio_r0.3_z2_dz2_NNN.lock` files of the points in progress were removed. The 24 points of that
     variant already saved were kept and reused, and finished grids are skipped.
 
+- **Reordered grid by grid** (user, 11:00), so that each grid's suite result arrives as soon as it is done.
+  - Order: `_r0.5_z2_dz2`, `_r0.5_z2`, `_r0.3_z2_dz2`, `_r0.3_z2`, `_geo20_z2`; t = 7 already had the first four.
+  - After each grid, the posteriors of all galaxies on every grid scored so far run in the background, then
+    `summarise_grid_strategies_suite.py` (per grid, N-body and Auriga separately: Ω_b mean / rms bias, median width,
+    truth inside 16–84% for all four parameters).
+  - Outputs: `results/test2_g16_grid_strategies_{suite,summary}.csv`,
+    `figures/key_results_12p5pct/test2_g16_grid_strategies_bias_vs_width_nbody_and_auriga.png`; marker
+    `grid<tag>.done`. Corner plots at the end.
+  - Expected: grid 1 ~13:40, then one every ~2.7 h, the last ~01:00 on 12-02.
+
 **Finding on the way: the "3-layer" default grid is in practice 0.3 kpc rings with 2 layers.**
 - A block needs ≥ 50 stars (`fs.N_MIN_BLOCK`). In the |z| 2–3 kpc layer, R < 6 kpc, the mocks have 199–431
   (N-body) and 521–695 (Auriga) stars in all.
