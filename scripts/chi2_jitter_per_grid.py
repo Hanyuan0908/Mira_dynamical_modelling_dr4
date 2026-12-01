@@ -12,7 +12,7 @@ fitted at 27 deg on that grid, the library (sfratio, K = 10) rotated to 27 deg, 
 inside 6 kpc, the run's data covariance).
   sigma_1  std of chi2 - chi2(the point itself);   sigma_2  std of the chi2 difference between two perturbed runs.
 
-Usage: python chi2_jitter_per_grid.py --case osarg_s22 [--n 40]
+Usage: python chi2_jitter_per_grid.py --case osarg_s22 [--n 40] [--only-tags _r0.3_z2]
 Output: results/chi2_jitter_per_grid_<case>.csv (one row per run and grid) and a printed summary
 """
 import argparse
@@ -37,7 +37,7 @@ from chi2_jitter_small_perturbations import RANDOM_WIDTH
 B = "fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024"
 GRIDS = [(0.3, 3.0, 1.0, None), (0.5, 2.0, 1.0, None), (0.5, 2.0, 2.0, None), (1.0, 2.0, 2.0, None), (0.5, 3.0, 3.0, None),
          (0.3, 2.0, 2.0, None), (0.3, 2.0, 2.0, "geo20"), (0.3, 2.0, 2.0, "geo32"), (0.3, 2.0, 2.0, "ilr01"),
-         (0.3, 2.0, 1.0, "geo20")]
+         (0.3, 2.0, 1.0, "geo20"), (0.3, 2.0, 1.0, None)]       # last: 0.3 kpc, 2 layers |z| < 2 (user, 2026-12-01)
 
 
 def main():
@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--n", type=int, default=40)
     ap.add_argument("--only-schemes", action="store_true", help="score only the named radial schemes (the others are "
                     "already in the csv); rows are appended")
+    ap.add_argument("--only-tags", nargs="+", default=None, metavar="TAG",
+                    help="score only these grids (e.g. _r0.3_z2); rows are appended to the existing csv")
     args = ap.parse_args()
     c = CASES[args.case]
     meta = json.load(open(RESULTS_DIR / c["run"] / "run_meta.json"))
@@ -77,9 +79,12 @@ def main():
         runs.append((r, float(q.phi_b_deg), path))
     boot = np.random.default_rng(fs.SEED).multinomial(len(w), np.full(len(w), 1 / len(w)), size=fs.N_BOOT).astype(float)
     out = RESULTS_DIR / f"chi2_jitter_per_grid_{args.case}.csv"
-    rows = pd.read_csv(out).to_dict("records") if (args.only_schemes and out.exists()) else []
+    append = (args.only_schemes or args.only_tags) and out.exists()
+    rows = pd.read_csv(out).to_dict("records") if append else []
     for g in (x for x in GRIDS if (x[3] is not None or not args.only_schemes)):
         tag = fs.set_grid(*g) or "default"
+        if args.only_tags and tag not in args.only_tags:
+            continue
         cd0, cov0, _, ok = fs.data_fit(w, BAR_ANGLE_DEG, boot)
         cd0 = cd0.reshape(fs.NB, 6, fs.NK)
         t0 = time.time()

@@ -50,6 +50,8 @@ GRIDS = [
     ("_geo20_z2", (0.3, 2.0, 1.0, "geo20"), "10. Geometric, 20 rings, 2 layers |z| 0-1, 1-2",
      "ring 0-0.2 kpc, then 19 rings to 6 kpc,\neach 1.196x wider than the one inside.\n"
      "Width 0.05 kpc at R 0.25, 0.28 at 1.6,\n0.58 at 3, 0.82 at 5 (last: 5.02-6.0)\n2 |z| layers: 0-1, 1-2 kpc"),
+    ("_r0.3_z2", (0.3, 2.0, 1.0, None), "11. 0.3 kpc rings, 2 layers |z| 0-1, 1-2",
+     "20 rings, each 0.3 kpc wide (R 0-6 kpc)\n2 |z| layers: 0-1, 1-2 kpc"),
 ]
 PARAMS = [(r"$|\Omega_b|$ [km s$^{-1}$ kpc$^{-1}$]", (15, 45), 1.0, "{:.1f}"),
           (r"$\phi_b$ [deg]", (20, 30), 0.4, "{:.1f}"),

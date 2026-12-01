@@ -7129,6 +7129,34 @@ truth: Ω_b 50.95, φ_b 27°, S 1. χ² minus the arm's minimum:
   do not describe the forces Arepo's stars felt (entries above).
 - Redoing them with softened families is proposed, not started.
 
+## 2026-12-01 — Grid strategies on the 25 G < 16 libraries: five more grids (RUNNING); the default grid is already 0.3 kpc × 2 layers
+
+**User:** try more grids on the 25 galaxies (linear 0.5 and 0.3 kpc rings with 1 or 2 |z| layers inside |z| < 2;
+geometric 20 rings with 2 layers) to find the best strategy.
+
+**Run:** `MIRA_DR4_RUNS=<drive>/runs bash run_test2_g16_grid_strategies.sh`, started 10:06; logs in
+`runs/logs_test2_g16_grids/`.
+- New grids: `_r0.5_z2_dz2`, `_r0.5_z2`, `_r0.3_z2_dz2`, `_r0.3_z2` and `_geo20_z2`, alongside the re-run's
+  `default` and `_geo20_z2_dz2`.
+- No new orbits. Each grid re-scores the saved 257-point libraries exactly as the pipeline does
+  (`rescore_empirical_selection.py`: sfratio, K = 10, scheme B), with 18 workers.
+- Then each grid's posterior is taken at its own T1 (`compare_grid_strategies.py`, all grids), and full corner plots
+  are drawn (`figures/corner_plots_by_grid/<run>/`).
+- T1: four of the grids were already in `results/chi2_jitter_per_grid_<case>.csv`. `_r0.3_z2` is new, scored from
+  the saved jitter trajectories (`chi2_jitter_per_grid.py --only-tags _r0.3_z2`).
+- Code: `_r0.3_z2` added to the grid lists of `chi2_jitter_per_grid.py`, `compare_grid_strategies.py`,
+  `plot_posteriors_by_grid.py` and `plot_corner_by_grid.py` (`11_0.3kpc_rings_two_layers_z0to1_z1to2`).
+- Estimated time ~5–6 h.
+
+**Finding on the way: the "3-layer" default grid is in practice 0.3 kpc rings with 2 layers.**
+- A block needs ≥ 50 stars (`fs.N_MIN_BLOCK`). In the |z| 2–3 kpc layer, R < 6 kpc, the mocks have 199–431
+  (N-body) and 521–695 (Auriga) stars in all.
+  - The fullest 0.3-kpc ring holds 15–43 (N-body) and 47–61 (Auriga).
+  - So no layer-3 block is usable in any N-body mock, and 0–4 of 20 are in each Auriga mock.
+- t = 7, `_r0.3_z2` against the default: N_data 663 and 663, χ² of the best point 1406.1 and 1406.1, T1 34.0 and
+  34.0.
+- So for the N-body snapshots `_r0.3_z2` reproduces the default exactly; for Auriga it differs by those few blocks.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
