@@ -7264,6 +7264,11 @@ to show only grids complete for the whole suite, with names in a legend.
 - **N-body so far:** the two one-layer grids (0.5 kpc and geometric) give the same rms bias as the default, 2.9–3.0%,
   at two-thirds of the width (10.7–10.8% vs 15.8%). The price is coverage of φ_b and S: 9–11 of 12 against 12.
   - 0.5 kpc × 2 layers is in between in width (14.0%) and has the largest rms (3.44%).
+- **Corner plots of the finished grids drawn early** (user, ~17:00), in 1.5 min:
+  - `figures/corner_plots_by_grid/test2_<g>_sf_12p5pct_g16_axifix/02_0.5kpc_rings_2_layers.png` and
+    `03_0.5kpc_rings_one_layer_z2.png` for all 25, next to `01_current_default…` and `07_geometric_20…`.
+  - t = 7 also has `06_0.3kpc_rings_one_layer_z2.png` and `11_0.3kpc_rings_two_layers_z0to1_z1to2.png`.
+  - The remaining grids are drawn as they finish, and all again at the end of the run.
 - **Noise floor of these comparisons, measured:** for t = 7 the 0.3 kpc × 2-layer grid has χ² identical to the
   default at all 256 scored points and the same T1 (34.033).
   - Its posterior still differs: 24.875 (23.848–26.125) vs 24.954 (23.865–26.158), width 9.15% vs 9.19%.
