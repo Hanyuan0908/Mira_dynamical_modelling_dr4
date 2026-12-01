@@ -7175,6 +7175,39 @@ geometric 20 rings with 2 layers) to find the best strategy.
   34.0.
 - So for the N-body snapshots `_r0.3_z2` reproduces the default exactly; for Auriga it differs by those few blocks.
 
+## 2026-12-01 (16:45) — Grid strategies: two of five new grids done for all 25
+
+**Progress:**
+- `_r0.5_z2_dz2` done 13:36, `_r0.5_z2` done 16:05 (posteriors of all 25 and the suite summary each time).
+- `_r0.3_z2_dz2` is running (through t = 4.5 at 16:38, ~6 min per galaxy). `_r0.3_z2` and `_geo20_z2` follow;
+  expected ~18:35, ~21:00, ~23:40, then the corner plots.
+
+**Suite at T1, the grids complete for all 25** (`summarise_grid_strategies_suite.py` →
+`results/test2_g16_grid_strategies_summary.csv`,
+`figures/key_results_12p5pct/test2_g16_grid_strategies_bias_vs_width_nbody_and_auriga.png`). The figure was redrawn
+to show only grids complete for the whole suite, with names in a legend.
+
+| grid | suite | mean bias | rms bias | median width | inside: Ω_b / φ_b / S / bar_frac | median T1 | N_data |
+|---|---|---|---|---|---|---|---|
+| default (0.3 kpc × 3 → 2 layers) | N-body | +1.38% | 3.04% | 15.8% | 12 / 12 / 12 / 12 | 41.8 | 663 |
+| 0.5 kpc × 2 layers | N-body | +1.49% | 3.44% | 14.0% | 11 / 11 / 11 / 12 | 34.5 | 408 |
+| 0.5 kpc × 1 layer | N-body | +1.36% | 3.01% | 10.7% | 11 / 9 / 10 / 12 | 19.9 | 204 |
+| geometric 20 × 1 layer | N-body | +1.14% | 2.94% | 10.8% | 11 / 9 / 11 / 12 | 20.6 | 340 |
+| default | Auriga | −2.27% | 4.82% | 14.9% | 10 / 9 / 9 / 6 | 21.6 | 697 |
+| 0.5 kpc × 2 layers | Auriga | −2.86% | 5.15% | 13.4% | 9 / 8 / 8 / 3 | 15.3 | 408 |
+| 0.5 kpc × 1 layer | Auriga | −2.21% | 4.93% | 13.1% | 9 / 7 / 7 / 2 | 12.1 | 204 |
+| geometric 20 × 1 layer | Auriga | −2.21% | 5.40% | 11.7% | 9 / 5 / 5 / 2 | 11.2 | 340 |
+
+- **N-body so far:** the two one-layer grids (0.5 kpc and geometric) give the same rms bias as the default, 2.9–3.0%,
+  at two-thirds of the width (10.7–10.8% vs 15.8%). The price is coverage of φ_b and S: 9–11 of 12 against 12.
+  - 0.5 kpc × 2 layers is in between in width (14.0%) and has the largest rms (3.44%).
+- **Noise floor of these comparisons, measured:** for t = 7 the 0.3 kpc × 2-layer grid has χ² identical to the
+  default at all 256 scored points and the same T1 (34.033).
+  - Its posterior still differs: 24.875 (23.848–26.125) vs 24.954 (23.865–26.158), width 9.15% vs 9.19%.
+  - So per galaxy, differences below ~0.3% in median and ~0.1% in width are sampler noise.
+  - Hypothesis, untested: multi-threaded arithmetic in the emulator fit (OMP 2) is not bit-reproducible, and the MCMC
+    amplifies it. The emulator seed is fixed (random_state 0).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
