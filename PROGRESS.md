@@ -8008,7 +8008,7 @@ and derive x, y, z, R, φ, v_x, v_y, v_z, v_R, v_φ.
 - **Not done:** removing the catastrophic RVs (e.g. a G_RVS < 11 cut, or mira_lc's own epoch-spectrum RVs); any bar
   analysis of the v_R and v_φ maps.
 
-## 2026-12-02 — Is the DR4 Mira v_R fake? No butterfly by eye, but a quadrupole is there; its orientation follows the distance scale and the long-period Miras, not the RVs
+## 2026-12-02 — Is the DR4 Mira v_R fake? No butterfly by eye, but a quadrupole is there; its orientation follows the distance scale and the long-period Miras ~~, not the RVs~~ (RV part WITHDRAWN, see the next entry)
 
 **User:** the bar shows no butterfly pattern in v_R, which probably means these v_R are fake.
 
@@ -8071,8 +8071,8 @@ The difference is not due to the footprint.
   12.5–13 and 13–14, against OSARG 99.7 in the same region. It is flat.
 - σ(v·l) rises from 97 to 129 km/s, as expected from distance errors that grow with distance.
 - Only G_RVS ≥ 14 explodes: σ(v·n) 432 km/s, with 47% beyond 300 km/s.
-- So below G_RVS 14 the RVs are not dominated by large errors at the population level. The maser test's ~60% failure
-  at G_RVS 11–12 does not carry over to the field Miras; its masers are long-period and dusty.
+- ~~So below G_RVS 14 the RVs are not dominated by large errors at the population level. The maser test's ~60% failure
+  at G_RVS 11–12 does not carry over to the field Miras; its masers are long-period and dusty.~~ **WITHDRAWN (2026-12-02, next entry: the dispersion test is blind to random-replacement RV failures; RV-based bulge rotation is 0.74 of the proper-motion-based one).**
 
 **Ingredient swap** (2,291 stars in both the DR3 Mira catalogue with a DR3 RV and the DR4 6D table).
 - Only 3,284 of the 55,074 DR3 Miras have a DR3 RV.
@@ -8083,7 +8083,7 @@ The difference is not due to the footprint.
   to separate the variants, but nothing changes between releases.
 
 **Conclusions.**
-- The v_R are not fake: the RVs pass the dispersion test and agree with DR3. A 7σ quadrupole is present (11.3 ± 1.5 km/s);
+- ~~The v_R are not fake: the RVs pass the dispersion test and agree with DR3.~~ **WITHDRAWN (2026-12-02, next entry: the dispersion test is blind to random-replacement RV failures; RV-based bulge rotation is 0.74 of the proper-motion-based one).** A 7σ quadrupole is present (11.3 ± 1.5 km/s);
   the 0.5 kpc median maps are too noisy to show it by eye.
 - Its node is −23° to −28° for log P < 2.45, which matches the bar.
 - The long-period Miras and the distance scale rotate it. Distances × 0.90 give −25°.
@@ -8093,6 +8093,77 @@ The difference is not due to the footprint.
 - **Test proposed:** DR4 parallaxes of nearby O-rich Miras against their PL distances, by period.
 - **Also:** the Mira quadrupole amplitude (12–14 km/s for log P < 2.45) is lower than the OSARGs' 20 km/s; not explained.
 - **Remove** the G_RVS ≥ 14 RVs.
+
+## 2026-12-02 — Gaia DR4's published Mira RVs on the mira_lc maser benchmark, and a coherent-signal test in the field: about a quarter of the field Mira RVs behave as random values (the earlier "RVs not fake" is WITHDRAWN)
+
+**User:** there are masers in mira_lc; check against that benchmark.
+
+**Inputs.**
+- **Script:** `scripts/benchmark_dr4_published_rv_on_mira_lc_masers.py`.
+- **Benchmark:** mira_lc `data/dr4_rv/benchmark/stars.csv`: 337 maser Miras with DR4 epoch RVS (calib 157, hold-out 145,
+  unsplit 35); truth is the maser systemic velocity (`progress_RVS.md` Sect. 12d).
+- **Protocol (12d):** dev (calib + unsplit) and hold-out reported separately; zero point = median(V − maser) on calib
+  stars with G_RVS < 12; failure = no velocity or |V − maser − ZP| > 20 km/s.
+  - Gaia values are published numbers, so nothing is tuned on the hold-out.
+- **Outputs:** `data/dr4_published_rv_mira_lc_maser_benchmark_summary.csv`; figure
+  `figures/gaia_dr4_lpv/dr4_published_rv_vs_mira_lc_maser_benchmark_by_grvs.png`.
+
+**Benchmark results.**
+- 194 of the 337 benchmark stars are in our field O-rich candidates. Benchmark period median 439 d; field O-rich 292 d.
+- Valid flag per bin: < 11: 50/98; 11–12: 36/59; 12–13: 15/78; 13–14: 3/59; ≥ 14: 7/43.
+- Zero points: valid +9.66, any flag +7.58, `rv_median_robust` +8.43 km/s.
+- **Failure %, dev | hold-out:**
+
+| G_RVS | Gaia valid | Gaia any flag | `rv_median_robust` | LPV RV model | mira_lc stack | mira_lc default |
+|---|---|---|---|---|---|---|
+| < 11 | 61 \| 61 | 46 \| 55 | 44 \| 55 | 98 \| 100 | 0 \| 2 | 4 \| 7 |
+| 11–12 | 75 \| 67 | 72 \| 67 | 88 \| 74 | 100 | 0 \| 0 | 0 \| 4 |
+| 12–13 | 92 \| 85 | 92 \| 85 | 92 \| 90 | 100 | 8 \| 5 | 8 \| 8 |
+| 13–14 | 100 \| 96 | 100 \| 96 | 97 \| 92 | 100 | 30 \| 12 | 30 \| 15 |
+| ≥ 14 | 97 \| 100 | 97 \| 100 | 100 | 100 | 91 \| 62 | 89 \| 62 |
+
+  - mira_lc stack robust sd: 1.8–3.6 km/s at G_RVS < 13. Gaia's robust sd is > 50 km/s wherever ≥ 50% fail; Gaia any
+    flag dev < 11: 24.9; `rv_median_robust` dev < 11: 16.9.
+- **Among stars WITH a valid Gaia RV,** failure dev | hold-out: < 11 22% (N 27) | 26% (23); 11–12 60% (20) | 44% (16);
+  12–13 50% (6) | 33% (9).
+  - By period (pooled): < 350 d 29% (14); 350–450 d 44% (62); > 450 d 40% (35).
+  - Benchmark stars in our O-rich sample: 43% (67).
+- **The failures are random values, not noisy or shrunk ones** (45 of 111 valid fail):
+  - |error| percentiles 16/50/84: 61 / 109 / 225 km/s;
+  - Gaia (minus ZP) against maser: slope −0.18, correlation −0.05;
+  - robust sd of the failed Gaia values 88.9 km/s, against 58.2 for their maser values;
+  - good valid RVs: slope 0.97, correlation 0.99.
+
+**Consequence for the earlier test.** Replacing a velocity by an uncorrelated one with a spread like the intrinsic
+dispersion barely changes a dispersion. So the bulge σ(v·n) test (previous entry, Test 2) could not see these failures.
+Its conclusion is WITHDRAWN.
+
+**Coherent-signal test** (`scripts/test_dr4_mira_vR_quadrupole_vs_osarg.py`, Tests 2b and 2c). Random failures dilute
+coherent signals by (1 − f).
+- **Bulge line-of-sight rotation:** slope of the median v·n per 2° in l, |l| < 10°, R < 3 kpc, |z| < 1.5 kpc.
+
+| sample | N | slope (km/s per deg) | ratio to OSARG |
+|---|---|---|---|
+| OSARG | 7,663 | 9.45 ± 0.31 | — |
+| DR4 Miras, G_RVS < 14 | 8,421 | 7.02 ± 0.24 | **0.74 ± 0.03** |
+| G_RVS < 11 | — | — | 0.77 ± 0.06 |
+| G_RVS 11–12 | — | — | 0.76 ± 0.04 |
+| G_RVS 12–14 | — | — | 0.70 ± 0.06 |
+| G_RVS ≥ 14 | — | — | 0.27 ± 0.82 |
+
+- **Rotation from proper motions only** (no RV): far − near side median v·l, |l| < 5°.
+  - OSARG −141.7 ± 5.3 km/s; DR4 Miras (G_RVS < 14) −143.6 ± 4.3, ratio **1.01 ± 0.05**.
+  - Per G_RVS bin: 0.94 ± 0.13 / 0.98 ± 0.05 / 0.96 ± 0.07.
+- **Result:** Miras and OSARGs rotate the same in proper motion, so neither the population nor the distances explain the
+  RV-based shortfall.
+  - About a quarter (1 − 0.74) of the field DR4 Mira RVs behave as random values. That matches the benchmark's 22–26%
+    among valid RVs at G_RVS < 11.
+  - The rate is flat across G_RVS 9–14 in the field, unlike the benchmark's higher 11–12 rate (N 16–20, maser stars).
+  - Caveat: the OSARGs' own DR3 RVs are the reference; any OSARG failures would make the Mira fraction larger.
+- **Effect on the quadrupole:** the RV dilution (0.74) explains part of the Mira/OSARG quadrupole ratio
+  (11.3 / 20.1 = 0.56). *Hypothesis:* the rest, and the node rotation, come from long-period distances (previous entry).
+- **Recommendation (not done):** replace Gaia's published RVs for the field Miras with mira_lc's stack RVs (0–8% failure,
+  2–4 km/s at G_RVS < 13) once mira_lc runs on the field sample. Otherwise model a ~25% random-RV contamination.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -8190,6 +8261,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/galactic_field_orich_mira_dr4_rv_sample_spatial_distribution_and_velocity_maps.png` | The 30,093 field O-rich candidates with a valid DR4 combined RV: sky, face-on, edge-on density; median v_R and v_φ maps (\|z\| < 1 kpc, 0.5 kpc pixels); median v_φ, v_R, v_z vs R. `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` (2026-12-02) |
 | `gaia_dr4_lpv/dr4_mira_vR_quadrupole_test_vs_osarg_and_rv_error_by_grvs.png` | ⟨v_R⟩ maps (OSARG; DR4 Miras G_RVS < 11 and 11–12), m = 2 amplitude and node per ring for OSARG and DR4 subsets, bulge σ(v·n) and σ(v·l) against G_RVS. `scripts/test_dr4_mira_vR_quadrupole_vs_osarg.py` (2026-12-02) |
 | `gaia_dr4_lpv/dr3_vs_dr4_mira_vR_quadrupole_ingredient_swap.png` | 2,291 stars with DR3 and DR4 RVs: ⟨v_R⟩ maps and m = 2 amplitude and node for all 8 DR3/DR4 combinations of RV, proper motion and distance. `scripts/test_dr4_mira_vR_quadrupole_ingredient_swap.py` (2026-12-02) |
+| `gaia_dr4_lpv/dr4_published_rv_vs_mira_lc_maser_benchmark_by_grvs.png` | Gaia DR4 published RVs (valid, any flag, rv_median_robust) on the mira_lc maser benchmark (337 maser Miras): failure % per G_RVS bin for dev and hold-out, next to mira_lc's stack and default; residuals of the valid Gaia RVs vs G_RVS. `scripts/benchmark_dr4_published_rv_on_mira_lc_masers.py` (2026-12-02) |
 
 ## Next steps
 
@@ -8214,8 +8286,11 @@ the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applie
 LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star). DR4 RVs of the 69,080: valid combined
 RV 30,093 (43.6%; 17,916 at R < 5 kpc), LPV RV Fourier model 3,590 (5.2%), epoch RVs published for 99.9%. Maser test (hold-out excluded): valid combined RVs are either systemic + 7.7 km/s
 (scatter 3–5 km/s) or catastrophically wrong (24% at G_RVS < 11, ~60% fainter); 6D table built for all 30,093. v_R quadrupole: 11.3 ± 1.5 km/s at −43° (OSARG 20.1 at −11°);
-node −23° to −28° (bar-like) for log P < 2.45, rotated by long periods and by the distance scale (×0.9 → −25°); RVs pass
-a dispersion test below G_RVS 14 and agree with DR3 (sd 2.8 km/s). Next: DR4 parallax vs PL distance by period.
+node −23° to −28° (bar-like) for log P < 2.45, rotated by long periods and by the distance scale (×0.9 → −25°).
+~~RVs pass a dispersion test below G_RVS 14~~ (WITHDRAWN): about 25% of the DR4 Mira RVs behave as random values (bulge
+line-of-sight rotation 0.74 ± 0.03 of OSARG, while proper-motion rotation is 1.01 ± 0.05); on the mira_lc maser
+benchmark, Gaia's published RVs fail for 61–100% of stars (22–60% of the valid ones); mira_lc's own stack RVs fail for
+0–8% at G_RVS < 13. Next: DR4 parallax vs PL distance by period; mira_lc RVs for the field sample.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 

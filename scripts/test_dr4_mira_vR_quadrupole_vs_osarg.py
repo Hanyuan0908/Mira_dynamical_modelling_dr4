@@ -14,6 +14,9 @@ Tests:
   1b. The same on matched footprints (DR4 Miras with G_RVS < 14): |b| >= 3 deg, |b| < 3 deg, near (x < 0) and far (x > 0)
      sides.
   1c. DR4 Miras (G_RVS < 14) by period (age proxy) and with every distance rescaled by 0.90-1.10 (PL zero point).
+  2b. Coherent signal: bulge line-of-sight rotation slope (median v.n per 2-deg l bin, |l| < 10) per G_RVS bin vs OSARG.
+     Random-replacement failures dilute it by (1 - failure fraction).
+  2c. Rotation from proper motions only: far-minus-near-side median v.l in the bulge, DR4 Miras vs OSARG.
   2. Do the RVs carry large errors? In the bulge (R < 3 kpc, |z| < 1.5 kpc) the Galactocentric line-of-sight velocity
      v.n and the longitude velocity v.l (proper motion x distance) are compared per G_RVS bin, after subtracting the
      pooled median in 1-deg l bins (rotation). Proper motions do not depend on the RV: if the RVs of fainter stars are
@@ -148,6 +151,55 @@ def main():
     for c in ["v_n", "v_l"]:
         ob[f"{c}_res"] = ob[c] - ob.groupby(lbo)[c].transform("median")
     print(f"  OSARG same region: N {len(ob):,}; sd(v.n) {robust_sd(ob['v_n_res']):.1f}, sd(v.l) {robust_sd(ob['v_l_res']):.1f} km/s")
+
+    # Test 2b: coherent signal. Random-replacement RV failures (benchmark: failed valid RVs uncorrelated with the maser,
+    # spread ~90 km/s) leave the dispersion unchanged but dilute coherent signals by (1 - f). Bulge line-of-sight rotation:
+    # slope of the median v.n per 2-deg l bin, |l| < 10 deg, R < 3 kpc, |z| < 1.5 kpc, 200 bootstraps.
+    def los_slope(df, nboot=200):
+        d = df[(np.hypot(df["x"], df["y"]) < 3) & (df["z"].abs() < 1.5)].copy()
+        d["v_n"], _ = los_and_l_velocity(d)
+        ll = np.where(d["l"] > 180, d["l"] - 360, d["l"])
+        d = d[np.abs(ll) < 10]
+        ll = ll[np.abs(ll) < 10]
+        edges = np.arange(-10, 10.01, 2.0)
+
+        def sl(idx):
+            lv, vv = ll[idx], d["v_n"].to_numpy()[idx]
+            k = np.digitize(lv, edges) - 1
+            mids, meds = [], []
+            for j in range(len(edges) - 1):
+                if np.sum(k == j) >= 15:
+                    mids.append(0.5 * (edges[j] + edges[j + 1])); meds.append(np.median(vv[k == j]))
+            return np.polyfit(mids, meds, 1)[0] if len(mids) >= 4 else np.nan
+
+        n = len(d)
+        s0 = sl(np.arange(n))
+        bs = [sl(RNG.integers(0, n, n)) for _ in range(nboot)]
+        return n, s0, np.nanstd(bs)
+    print("\nTest 2b: bulge line-of-sight rotation, slope of median v.n vs l (km/s per deg), |l| < 10, R < 3, |z| < 1.5")
+    n0, s_o, e_o = los_slope(o)
+    print(f"  OSARG: N {n0:,}; slope {s_o:.2f} +- {e_o:.2f}")
+    for lab, msk in [("all < 14", g < 14), ("< 11", g < 11), ("11-12", (g >= 11) & (g < 12)), ("12-14", (g >= 12) & (g < 14)), (">= 14", g >= 14)]:
+        n1, s1, e1 = los_slope(m[msk])
+        print(f"  DR4 Miras G_RVS {lab}: N {n1:,}; slope {s1:.2f} +- {e1:.2f}; ratio to OSARG {s1 / s_o:.2f} +- {np.hypot(e1 / s_o, s1 * e_o / s_o ** 2):.2f}")
+
+    # Test 2c: rotation from proper motions only (no RV): far minus near side median v.l, |l| < 5, R < 3, |z| < 1.5
+    def pm_rotation(df, nboot=200):
+        d = df[(np.hypot(df["x"], df["y"]) < 3) & (df["z"].abs() < 1.5)].copy()
+        _, d["v_l"] = los_and_l_velocity(d)
+        ll = np.where(d["l"] > 180, d["l"] - 360, d["l"])
+        d = d[np.abs(ll) < 5]
+        far, near = d.loc[d["x"] > 0.5, "v_l"].to_numpy(), d.loc[d["x"] < -0.5, "v_l"].to_numpy()
+        s0 = np.median(far) - np.median(near)
+        bs = [np.median(far[RNG.integers(0, len(far), len(far))]) - np.median(near[RNG.integers(0, len(near), len(near))]) for _ in range(nboot)]
+        return len(far), len(near), s0, np.std(bs)
+    print("\nTest 2c: rotation from proper motions only: median v.l (far side x > 0.5) - (near side x < -0.5), |l| < 5, R < 3, |z| < 1.5")
+    nf, nn, r_o, e_o2 = pm_rotation(o)
+    print(f"  OSARG: far {nf:,} / near {nn:,}; difference {r_o:.1f} +- {e_o2:.1f} km/s")
+    for lab, msk in [("all < 14", g < 14), ("< 11", g < 11), ("11-12", (g >= 11) & (g < 12)), ("12-14", (g >= 12) & (g < 14))]:
+        nf, nn, r1, e1 = pm_rotation(m[msk])
+        print(f"  DR4 Miras G_RVS {lab}: far {nf:,} / near {nn:,}; difference {r1:.1f} +- {e1:.1f} km/s; ratio to OSARG {r1 / r_o:.2f} +- "
+              f"{np.hypot(e1 / r_o, r1 * e_o2 / r_o ** 2):.2f}")
 
     # ---------------- figure ----------------
     set_style()
