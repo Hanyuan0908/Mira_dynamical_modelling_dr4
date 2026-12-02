@@ -34,6 +34,7 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
 | `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` | `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` | 30,093 field O-rich candidates with a valid DR4 RV: astrometry, RV (raw and maser-offset-corrected), external_apparent_grvs, ZS23 distance, x y z R φ, v_x v_y v_z v_R v_φ (2026-12-02) |
 | `data/gaia_dr4_lalpv_zhang2024_selection.csv` | `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` | 602,174 DR4 LPVs passing the Zhang+24 LA-LPV cuts (no YSO / gal_contam cut): dominant period, σ_logP, G semi-amplitude, score_lpv, chemical_type, 2MASS, W_JKs, M, σ_M, DM, d_PL (2026-12-02) |
+| `data/gaia_dr4_lalpv_improved_selection_zhang24_relation.csv` | `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` | 257,593 field DR4 LA-LPVs: tier (1 OSARG, 2 LSP), Zhang+24 distances, DR4 astrometry, valid-RV flag (2026-12-02) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
@@ -8427,6 +8428,113 @@ v_R m = 2 at R 1–4 kpc, |z| < 1 kpc):
     distribution. Test proposed (not run): re-run the OSARG mock with the measured mixture error.
 - **DR4 recipe stars:** errors 2–3× the paper's (68% half-width 24–29%). Amplitude < 0.02 is unusable for kinematics.
 
+## 2026-12-02 — DR4 LA-LPV distances brought back to DR3 quality: Tier 1 = Zhang+24 recipe + 5–95% G range ≥ 0.15 mag (92k stars with a valid RV, 2.7× DR3)
+
+**User:** make the DR4 LA-LPV distance errors better; it was possible in DR3, so it should be possible in DR4.
+
+**Scripts.**
+- `scripts/dr4_lalpv_feature_scan_for_distance_quality.py`: builds `data/gaia_dr4_lalpv_features_for_distance_quality.parquet`
+  (1,141,323 DR4 LPVs with a G model and 2MASS AAA), then scans features.
+- `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py`: stages `steps`, `variants`, `final --relation
+  zhang24|dr4recal`, `slopecheck`.
+
+**Protocol.**
+- **MW metric:** δ = ln(d_PL ϖ), with ϖ = DR4 parallax − `tentative_parallax_bias`, clipped at 1e-3 so negative parallaxes
+  count as bad. Stars outside the MCs, RUWE < 1.4, predicted ϖ/σ > 10. f20 = |δ| > ln 1.2, f50 = |δ| > ln 1.5.
+- **LMC metric:** residual about the relation + 18.48.
+- **Tuning and held-out halves:** cuts are chosen on the tuning half (source_id // 7 even); all final numbers are on the
+  held-out half.
+- **No colour cuts** (J−Ks, ΔW): they help slightly, but J−Ks is reddened in the plane, which would make the selection
+  depend on position.
+
+**What separates good from bad distances** (tuning half; reference: the paper's stars with DR3 distances, f20 0.290,
+f50 0.073).
+- **OSARG window, G semi-amplitude:**
+
+| G semi-amplitude | f20 | median δ |
+|---|---|---|
+| < 0.01 | 0.83 | +0.40 |
+| 0.01–0.02 | 0.69 | +0.27 |
+| 0.02–0.03 | 0.52 | |
+| 0.03–0.05 | 0.38 | |
+| 0.05–0.07 | 0.28 | |
+| 0.07–0.10 | 0.27 | |
+| 0.10–0.15 | 0.34 | |
+
+- **5–95% G range (`trimmed_range_mag_g_fov`):** f20 0.83 below 0.05 mag, 0.42 at 0.10–0.15, 0.26–0.31 at 0.15–0.5.
+- **DR3 classifier score > 0.8:** f20 0.316, f50 0.074, essentially the DR3 quality. Stars with no DR3 LPV entry:
+  f20 0.671.
+- **LSP window:** worse everywhere (f20 ≥ 0.41). `phot_variable_best_class` is LPV for 601,891 of 602,174 candidates, so
+  it is no YSO filter.
+
+**Variants** (tuning half, OSARG window, f20 / f50, field stars):
+- 5–95% range ≥ 0.15: **0.287 / 0.076, 124,595**;
+- amplitude ≥ 0.05: 0.281 / 0.076, 99,079;
+- amplitude ≥ 0.04 and range ≥ 0.15: 0.283 / 0.074, 115,205.
+- LSP, log P ≥ 2.5, not C, range 0.1–0.3: 0.371 / 0.079, 132,998.
+
+**Adopted.**
+- **Tier 1 (OSARG):** recipe plus 5–95% G range ≥ 0.15 mag. This is DR3's own catalogue condition (> 0.1), tightened.
+- **Tier 2 (LSP):** log P ≥ 2.5, chemical_type not C, range 0.1–0.3 mag.
+
+**Held-out half, with the Zhang+24 relation.**
+- **Quick metric:**
+
+| sample | N | rsd | f20 | f50 |
+|---|---|---|---|---|
+| paper's stars, DR3 PL | 8,048 | 0.155 | 0.295 | 0.071 |
+| Tier 1 | 16,107 | 0.152 | **0.292** | 0.078 |
+| Tier 2 | 18,275 | 0.204 | 0.373 | 0.077 |
+| DR4 recipe | 85,932 | 0.261 | 0.491 | 0.192 |
+
+- **Mixture fit by PL distance** (68% half-width; fraction > 20% off; fraction > 50% off):
+
+| d_PL | paper's stars (DR3) | Tier 1 | Tier 2 |
+|---|---|---|---|
+| 2–3.5 kpc | 19.7%; 34%; 15% | 17.1%; 31%; 11% | 22.6%; 47%; 12% |
+| 3.5–6 kpc | 14.6%; 26%; 8% | 14.1%; 25%; 9% | 20.0%; 38%; 8% |
+| 6–10 kpc | 14.9%; 26%; 4% | 15.6%; 27%; 3% | 16.9%; 32%; 4% |
+
+  - 0–2 kpc: Tier 1 25.7% / 46% / 26%; too few paper stars to compare (185).
+- **Tier 1 equals DR3 at 3.5–10 kpc and is better at 2–3.5 kpc.**
+- **Counts (field):** Tier 1 124,595, with a valid DR4 RV 92,068 (DR3 paper 6D: 33,606); R < 5 kpc with RV 49,467 (DR3:
+  16,735). Tier 2: 132,998 / 104,046. 20,500 of Tier 1 are in the paper's final sample.
+- **v_R m = 2 at R 1–4 kpc:**
+
+| sample | all | near side | far side |
+|---|---|---|---|
+| Tier 1 | **25.2 ± 1.0 at −12.1 ± 1.0°** | 24.9 at −14° | 24.7 at −10° |
+| Tier 2 | 23.6 at −8.9° | 19.9 | 30.2 (far excess) |
+| Tier 1 + 2 | 24.3 ± 0.6 at −10.5° | | |
+| DR3 | 20.1 at −11° | | |
+
+  - Tier 1's near and far sides agree: the far-side artefact is gone.
+
+**PL recalibration with DR4 parallaxes: NOT adopted.**
+- **The fit:** slopes OSARG −2.08 and LSP −2.12 (paper −3.96 / −4.40). Zero points at the pivot: −7.162 (vs −7.252) and
+  −7.151 (vs −7.251).
+- **Robust in the MW:** the slope is −1.6 to −2.5 for predicted poe > 5 / 10 / 20 and for d_PL 2–4 and 4–8 kpc. With the
+  paper relation, the held-out median δ rises with log P: Tier 1 −0.13 → +0.09 (1.60 → 1.85); Tier 2 −0.17 → +0.18
+  (2.50 → 2.85). The median d_PL is about 5 kpc in every bin.
+- **Contradicted by the LMC:** Tier 2 has clipped sd 0.25 mag and slope **−3.97 ± 0.03**, with M(log P 2.7) = −7.258
+  against the paper's −7.251. Tier 1 in the LMC is mixed (slope −0.07, sd 0.72), so it cannot test the OSARG slope.
+- **Cause unresolved.** *Hypotheses, untested:* (i) period-dependent contamination by other sequences in the MW sample;
+  (ii) a colour-dependent residual parallax zero point for these very red stars. Test: δ against BP−RP / nu_eff at fixed
+  period.
+- **Recalibrated version, for the record** (`--relation dr4recal`):
+  - held-out Tier 1 f20 0.287, f50 0.067; Tier 2 0.323, 0.054;
+  - 6–10 kpc: Tier 1 14.2% / 22% / 2%;
+  - v_R: Tier 1 near 29.3 at −10°, far 18.0 at −14° (unbalanced); Tier 2 near 23.2, far 25.3.
+
+**Outputs.**
+- `data/gaia_dr4_lalpv_improved_selection_zhang24_relation.csv` (257,593 field stars, tier, distances, RV-valid flag).
+- `figures/gaia_dr4_lpv/lalpv_dr4_improved_selection_distance_error_vs_dr3_and_vR_map_zhang24_relation.png` and
+  `..._dr4recal_relation.png`.
+
+**Still open.**
+- Tier 1's v_R amplitude (25.2) is above DR3's (20.1). The same is true of every DR4 subset; unexplained.
+- The OSARG-window LMC still mixes sequences, so the OSARG relation is validated only by parallaxes.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8529,6 +8637,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lalpv_dr4_vs_dr3_sky_face_on_density_and_mean_vR_vphi_maps.png` | LA-LPVs, DR3 (Zhang+24 final) vs DR4 (same recipe, valid DR4 RV) vs DR4 new only: sky, face-on density, mean v_R and v_φ maps. `scripts/dr4_lalpv_new_stars_and_maps_vs_dr3.py` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_dr4_mean_vR_maps_by_g_amplitude.png` | DR4 LA-LPV mean v_R maps by G semi-amplitude (in the Zhang+24 file, ≥ 0.05, 0.02–0.05, < 0.02): the low-amplitude far-side artefact. Same script (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_distance_error_from_dr4_parallaxes_and_nbody_vR_artefact_test.png` | LA-LPV distance errors from DR4 parallaxes (two-Gaussian mixture in ln(d_PL/d_true)) per sample, and the barred N-body's v_R quadrupole (near/far, node) and maps with each error model. `scripts/measure_lalpv_distance_error_vs_dr4_parallax.py` (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_dr4_improved_selection_distance_error_vs_dr3_and_vR_map_zhang24_relation.png` (and `_dr4recal_relation`) | Improved DR4 LA-LPV selection (Tier 1 OSARG with 5–95% G range ≥ 0.15; Tier 2 LSP): held-out PL vs DR4 parallax distances against the paper's DR3 stars, error vs PL distance, LMC P–W, mean v_R map and face-on density. `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` (2026-12-02) |
 
 ## Next steps
 
@@ -8566,7 +8675,10 @@ paper's file. DR4 LA-LPV RVs agree with DR3 to 0.97 km/s. Bar v_R quadrupole: DR
 (171,625 stars) 25.2 ± 0.7 at −10°, near and far sides consistent; amplitude < 0.02 gives a far-side distance artefact. Distance errors vs DR4 parallaxes: the paper's stars have a core of 8–10% but a 68% half-width of 14–16%,
 with 26–29% more than 20% off. DR4 amplitude ≥ 0.05: 24% half-width; < 0.02: +34% bias. In the N-body, 10% Gaussian
 errors already rotate the node −26° → −13°, and the paper's measured error gives −8°; the far-side excess needs the
-biased (< 0.02) errors. Proposed: re-run the OSARG mock with the measured mixture error (pipeline uses Gaussian 9.6%).
+biased (< 0.02) errors. Proposed: re-run the OSARG mock with the measured mixture error (pipeline uses Gaussian 9.6%). DR4 LA-LPVs at DR3 quality: Tier 1 = recipe + 5–95% G range
+≥ 0.15 mag; held-out f20 0.292 vs DR3's 0.295; 68% half-width 14–16% at 3.5–10 kpc, as DR3. 92,068 with a valid RV
+(2.7× DR3). v_R m = 2: 25.2 ± 1.0 km/s at −12°, near = far. DR4-parallax PL recalibration (slope −2.1) is not adopted:
+the LMC LSP slope is −3.97.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
