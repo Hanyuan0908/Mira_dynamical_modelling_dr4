@@ -30,6 +30,7 @@ figures, and the key numbers.
 | `mock/nbody_mock_perfect_R8_N50k.hdf5` | `scripts/make_mock_perfect.py --galaxy nbody` | N-body Test 1 mock: 50k stars (40,023 disc, 9,977 bulge), R < 8 kpc |
 | `mock/au18_potential/Au18_{full,axi,baryon_full,baryon_axi}.ini` | `scripts/potential_family.py` | ground truth, axisymmetric part, full and axisymmetrised baryons, for the trial-potential family |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
+| `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
 `results/au18_potential_checks.json` (potential benchmarks).
@@ -7330,6 +7331,64 @@ to show only grids complete for the whole suite, with names in a legend.
   - *Hypothesis, untested:* dust-obscured, large-amplitude AGB stars (Miras), faint in G because of circumstellar
     extinction. Test: their position in a near-infrared (2MASS/VISTA K_s) P–L diagram.
 
+## 2026-12-02 — Gaia DR4 LPVs × 2MASS (J, H, Ks): cross-match through Gaia DR3; LMC complete, whole sky RUNNING
+
+**User:** is 2MASS photometry available for the DR4 LPVs? If not, cross-match to get J, H, Ks.
+
+**Answer: not available.**
+- The DR4 LPV table has no 2MASS columns.
+- DR4 publishes no external cross-match. The archive's `tap_schema` lists 123 `gaiadr4` tables and none of them is a
+  2MASS match; it does include `gaiadr4.lmc_smc_members`, not yet used.
+- No local copy existed. The `mira_lc` downloads running today, 10–13 (astrometry, photometry flags, RVs,
+  vari_summary), carry no 2MASS.
+
+**Method.** `scripts/fetch_dr4_lpv_2mass.py`, the chain from `mira_lc/scripts/dr4_adql/02_tmass.adql` without its
+amplitude pre-filter:
+1. `gaiadr4.vari_long_period_variable` → `gaiadr4.dr3_neighbourhood` (< 200 mas);
+2. → `gaiadr3.tmass_psc_xsc_best_neighbour` → `gaiadr3.tmass_psc_xsc_join`;
+3. → `gaiadr1.tmass_original_valid` (left join), for `j_m, h_m, ks_m`, `*_msigcom`, `ph_qual`, `j_date`, 2MASS ra/dec.
+
+Details:
+- Run as the logged-in user (`~/.gaia_credentials`). The anonymous queue was full: HTTP 429, "maximum number of jobs
+  allowed per user in the queue (50)".
+- 23 async jobs over source_id ranges of 192,932–192,933 LPVs each, LMC chunks first (15, 16, 17), then three at a
+  time (`--workers 3`). Each chunk takes 565–768 s.
+- Chunks are written to `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/2mass_crossmatch_chunks/`.
+- `merge` keeps the nearest DR3 neighbour per DR4 source and writes `…/GaiaDR4/gaiadr4_lpv_2mass_psc.fits`.
+
+**LMC check** (r < 8° as in the previous entry): `scripts/check_dr4_lpv_2mass_crossmatch_lmc.py` →
+`figures/gaia_dr4_lpv/lmc_lpv_period_vs_2mass_J_H_Ks.png`.
+
+| | LPVs | with a 2MASS best neighbour |
+|---|---|---|
+| all | 148,083 | 146,181 (98.7%) |
+| with a period | 38,285 | 38,094 (99.5%) |
+| without a period | 109,798 | 108,087 (98.4%) |
+
+- **Separations.**
+  - DR4→DR3, percentiles 50/90/99: 0.0 / 0.3 / 1.9 mas (max 194.4).
+  - `probable_match` is true for 145,658 of 146,181.
+  - Gaia→2MASS, percentiles 50/90/99: 0.086 / 0.18 / 0.308″ (max 1.717″).
+- **PSC photometry and duplicates.**
+  - PSC photometry for 146,176; the other 5 are XSC-only matches.
+  - 34 LPVs share a 2MASS source with another LPV.
+  - 1 LPV has more than one DR3 neighbour with a 2MASS match.
+- **ph_qual:**
+
+  | band | A | B | C | D | E | U |
+  |---|---|---|---|---|---|---|
+  | J | 144,104 | 197 | 32 | 27 | 1,062 | 754 |
+  | H | 143,595 | 308 | 82 | 32 | 934 | 1,224 |
+  | Ks | 142,588 | 921 | 182 | 67 | 394 | 2,024 |
+
+- **Figure.** Dominant period against J, H, Ks (quality A–C in that band; 37,643 / 37,591 / 37,618 stars):
+  - Several parallel P–L sequences appear in Ks, and less sharply in H and J. They were not resolved in apparent G.
+  - The 47 / 63 / 96 d period stripes of the previous entry are still there, as vertical lines across Ks ≈ 12–14.
+- 2MASS is single-epoch: the LPV amplitude adds scatter, and `j_date` is kept for a phase correction.
+
+**Whole sky:** RUNNING (13:45: 4 of 23 chunks done; about 1 h to go at three chunks at a time). Numbers to be added when
+merged.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7415,6 +7474,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png` | G < 16 re-run, suite summary (2026-11-30): Ω_b recovered − truth per galaxy, default and geo20 at T1, old defective-family runs at √(2N). `scripts/summarise_test2_g16_rerun.py` |
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 | `gaia_dr4_lpv/lmc_lpv_period_vs_apparent_G_magnitude.png` | Gaia DR4 LPVs in the LMC (r < 8° of 80.89, −69.76; positions from the source_id HEALPix): (a) sky selection, (b) dominant period (largest G amplitude) vs `model_g_mean_mag` for the 38,285 modelled stars, (c) every fundamental period (58,897). `scripts/plot_dr4_lpv_lmc_period_magnitude.py` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_lpv_period_vs_2mass_J_H_Ks.png` | Gaia DR4 LPVs in the LMC (r < 8°) with 2MASS (via the DR3 best neighbour): dominant period vs single-epoch J, H, Ks, quality A–C in each band (37,643 / 37,591 / 37,618 stars). `scripts/check_dr4_lpv_2mass_crossmatch_lmc.py` (2026-12-02) |
 
 ## Next steps
 
@@ -7431,7 +7491,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 **Gaia DR4 (released 2026-12-02).** The LPV catalogue is on the laptop (Data products). First look: the LMC P–G
 plane (2026-12-02 entry): 38,285 of 148,083 LPVs within 8° have a period. Astrometry, photometry and RVs for the LPVs
-are still to be fetched.
+are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 done for the LMC (98.7% matched), whole sky running.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
