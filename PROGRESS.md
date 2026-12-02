@@ -33,6 +33,7 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
 | `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` | `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` | 30,093 field O-rich candidates with a valid DR4 RV: astrometry, RV (raw and maser-offset-corrected), external_apparent_grvs, ZS23 distance, x y z R φ, v_x v_y v_z v_R v_φ (2026-12-02) |
+| `data/gaia_dr4_lalpv_zhang2024_selection.csv` | `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` | 602,174 DR4 LPVs passing the Zhang+24 LA-LPV cuts (no YSO / gal_contam cut): dominant period, σ_logP, G semi-amplitude, score_lpv, chemical_type, 2MASS, W_JKs, M, σ_M, DM, d_PL (2026-12-02) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
@@ -8165,6 +8166,118 @@ coherent signals by (1 − f).
 - **Recommendation (not done):** replace Gaia's published RVs for the field Miras with mira_lc's stack RVs (0–8% failure,
   2–4 km/s at G_RVS < 13) once mira_lc runs on the field sample. Otherwise model a ~25% random-RV contamination.
 
+## 2026-12-02 — The Zhang et al. (2024) LA-LPV (OSARG + LSP) selection redone on Gaia DR4: periods 37× sharper, but per-star distances no better; the recipe's extra DR4 stars are contaminated
+
+**User:** repeat the Zhang et al. 2024 steps to select OSARGs (and SRVs) and verify their distances as we did for the
+Miras; is there an improvement since DR3?
+- The paper selects OSARGs (sequence B, 1.6 < log P < 1.9) and LSPs (sequence D, 2.4 < log P < 2.9). SRVs are what its
+  G amplitude < 0.15 cut removes, so I followed the paper.
+
+**Inputs.**
+- **Script:** `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py`, with the DR4 dominant period by default; `--period first`
+  as a sensitivity run.
+- **Paper:** MNRAS 533, 3395, Sect. 2.
+- **Figures:**
+  - `figures/gaia_dr4_lpv/lalpv_zhang2024_selection_dr3_vs_dr4_distances_lmc_and_parallax_validation.png` (and
+    `..._first_period.png`): σ_M distributions, DR3 vs DR4 periods, LMC W_JKs–log P, LMC scatter at fixed period, PL vs
+    parallax distance per distance bin, DR4 parallax M_JKs–log P;
+  - `figures/gaia_dr4_lpv/lalpv_zhang2024_dr4_pl_minus_parallax_distance_modulus_and_lmc_residual_by_amplitude.png`.
+- **Table:** `data/gaia_dr4_lalpv_zhang2024_selection.csv` (602,174 DR4 candidates).
+
+**Paper's recipe, checked on its own file** (`data/osarg_zhang2024/gaia_dr3_lpv_withdist.fits`, 107,845 rows).
+- **Cuts:** AAA, gal_contam 0, best_class_score > 0.8, amplitude < 0.15, the two log P windows.
+- **Relation actually used:** M_JKs = −3.96 log P − 0.322 (OSARG) and −4.40 log P + 4.629 (LSP), reproduced to 5e-5 mag.
+  The printed β (−17.95 / −23.41) are apparent LMC values before the ~0.2 mag Gaia offset the paper describes.
+- **Error:** σ_M = √((α σ_logP)² + (σ_α log P)² + σ_β²), with (σ_α, σ_β) = (0.04, 0.13) and (0.11, 0.23); matches the file.
+- **Sample:** σ_M < 0.4 gives 45,819 (OSARG 45,504, LSP 315), of which 33,704 have a DR3 RV. Both reproduced.
+
+**DR4, the same steps.**
+- **Inputs:** the dominant period and its G semi-amplitude; 2MASS from our DR3-neighbour cross-match.
+- **Not available:** gal_contam and best_class_score. No DR4 classifier table is downloaded; mira_lc has
+  `scripts/dr4_adql/04_classifier.adql` but did not run it for all LPVs.
+  - Measured on DR3 with our 2MASS: the YSO cut removes 22.3% (121,752 → 94,610).
+- **Cut flow:**
+  - 1,208,338 LPVs with a photometric model;
+  - AAA 1,141,323; amplitude < 0.15: 965,088;
+  - windows **602,174** (OSARG 307,684, LSP 294,490);
+  - σ_M < 0.4: **601,045**, against the paper's 45,819.
+- **First period instead:** 607,444 / 606,252. It equals the dominant one for 92%, and every conclusion below is the same.
+
+**1. Period precision.** For the 76,630 stars in both catalogues:
+- median σ_logP is 0.1347 in DR3 and **0.0036** in DR4;
+- median σ_M is 0.695 in DR3 and 0.361 in DR4.
+- By sequence:
+  - OSARG σ_M median 0.206 (DR3) and 0.147 (DR4), against a floor of 0.148 set by the PL parameters;
+  - LSP 1.191 (DR3, 0.5% pass) and 0.372 (DR4, 99.6% pass).
+- So σ_M < 0.4 no longer selects anything, and the LSP sequence passes it.
+
+**2. Per-star distance accuracy for the paper's stars: no improvement.**
+- **Method:** DR4 parallaxes corrected by `tentative_parallax_bias` (median −0.052 mas, subtracted as the DR4 data model
+  says); OSARG window, outside the MCs.
+
+| DR4 parallax_over_error | N | DR3 periods: median d_PL/d_plx, robust sd ln | DR4 periods: same |
+|---|---|---|---|
+| > 10 | 12,166 | 1.006, 0.150 | 1.008, 0.147 |
+| > 20 | 5,268 | 0.977, 0.115 | 0.979, 0.113 |
+| > 50 | 264 | 0.971, 0.083 | 0.966, 0.085 |
+
+- **Distance moduli** (poe > 20): μ_PL − μ_plx median −0.049 (DR3 periods) and −0.046 (DR4 periods); robust σ 0.250 and
+  0.244 mag; 10.6% beyond 0.6 mag in both.
+- **PL part** after removing the median parallax error in quadrature: 0.30 / 0.24 / 0.18 mag for poe > 10 / 20 / 50, the
+  same for both. *Hypothesis, untested:* the trend with poe means the quadrature subtraction underestimates the parallax
+  term, so the PL width is ≲ 0.18–0.24 mag (8–11% in distance).
+- **Periods:** 73.5% of the paper's OSARGs keep their period within 0.02 dex in DR4. The width comes from the relation,
+  not from period errors.
+
+**3. Distance scale.**
+- DR4 parallaxes confirm the paper's scale to 0–3%: ratio 1.006 / 0.977 / 0.971.
+- Without `tentative_parallax_bias` the ratio is 0.747 (poe > 10). The correction matters.
+- DR4 parallaxes validate **12,166** of the paper's σ_M < 0.4 OSARGs at poe > 10; DR3 parallaxes validated 1,985 (6×).
+
+**4. The extra DR4 stars do not follow the relation.**
+- **All DR4 OSARG candidates** (poe > 10): median ratio 1.205, sd 0.336 (N 126,946).
+  - In the paper's file: 1.010, 0.151 (N 15,715).
+  - Not in it: 1.256, 0.355 (N 111,231).
+- **Stars not in the paper's file, poe > 20,** μ_PL − μ_plx by G semi-amplitude:
+
+| G semi-amplitude | N | median | robust σ | beyond 0.6 mag |
+|---|---|---|---|---|
+| < 0.02 | 25,494 | **+0.79** | 0.64 | 35% |
+| 0.02–0.05 | 20,503 | +0.15 | 0.60 | 31% |
+| 0.05–0.15 | 8,214 | +0.02 | 0.33 | 21% |
+
+- **score_lpv** does not clean them: median ratio 1.13–1.30 and sd 0.28–0.40 for every value.
+- **Why the extra stars:** DR3's SOS required QR5(G) > 0.1 mag; DR4 goes an order of magnitude lower (DR4 LPV paper,
+  App. C). The DR4-only stars are mostly very low amplitude, and the YSO cut is missing.
+  - *Hypotheses, untested:* spurious scan-law periods, or other sequences. Test: the DR4 classifier, and periods against
+    OGLE in the bulge.
+- **Paper's recalibration step redone with DR4 parallaxes** (poe > 20): OSARG offset +0.340 mag with robust sd 0.703;
+  LSP +0.129 with 0.526. That is contamination, not a usable recalibration.
+
+**5. LMC.**
+- **DR3:** the LMC test is impossible. 468 candidates within 8°, sitting −1.7 mag off the relation; they are not OSARGs
+  and LSPs.
+- **DR4:** 17,666 candidates, but the OSARG window mixes several sequences. Overall robust σ 0.75 mag, with peaks near
+  −1.1, −0.3, +0.3 and +0.8 mag.
+
+| G semi-amplitude | N | median | robust σ |
+|---|---|---|---|
+| < 0.02 | 1,726 | +0.57 | 0.61 |
+| 0.02–0.05 | 2,434 | −0.35 | 0.57 |
+| 0.05–0.1 | 1,250 | −0.06 | 0.53 |
+| 0.1–0.15 | 318 | +0.25 | 0.29 (narrow core) |
+
+  - There is a vertical stripe of spurious periods at log P ≈ 1.67.
+- **LSP window:** robust σ 0.33–0.42 mag at log P > 2.55, and 0.72–1.30 at 2.40–2.50.
+
+**Answer.**
+- **Improved:** period precision (37×); the σ_M cut now keeps LSPs; DR4 parallaxes give 6× more validation stars and
+  confirm the paper's distance scale to ≤ 3%.
+- **Not improved:** the per-star distance accuracy of the paper's sample (0.24–0.25 mag robust σ at poe > 20 with either
+  period), because it is set by the PL relation's width.
+- **The recipe applied naively to DR4** gives 13× more stars, most of them low-amplitude stars off the relation. A DR4
+  version needs extra cuts: the DR4 classifier (YSO), an amplitude floor, and removal of spurious periods. Not done.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8262,6 +8375,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_vR_quadrupole_test_vs_osarg_and_rv_error_by_grvs.png` | ⟨v_R⟩ maps (OSARG; DR4 Miras G_RVS < 11 and 11–12), m = 2 amplitude and node per ring for OSARG and DR4 subsets, bulge σ(v·n) and σ(v·l) against G_RVS. `scripts/test_dr4_mira_vR_quadrupole_vs_osarg.py` (2026-12-02) |
 | `gaia_dr4_lpv/dr3_vs_dr4_mira_vR_quadrupole_ingredient_swap.png` | 2,291 stars with DR3 and DR4 RVs: ⟨v_R⟩ maps and m = 2 amplitude and node for all 8 DR3/DR4 combinations of RV, proper motion and distance. `scripts/test_dr4_mira_vR_quadrupole_ingredient_swap.py` (2026-12-02) |
 | `gaia_dr4_lpv/dr4_published_rv_vs_mira_lc_maser_benchmark_by_grvs.png` | Gaia DR4 published RVs (valid, any flag, rv_median_robust) on the mira_lc maser benchmark (337 maser Miras): failure % per G_RVS bin for dev and hold-out, next to mira_lc's stack and default; residuals of the valid Gaia RVs vs G_RVS. `scripts/benchmark_dr4_published_rv_on_mira_lc_masers.py` (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_zhang2024_selection_dr3_vs_dr4_distances_lmc_and_parallax_validation.png` (and `_first_period`) | Zhang+24 LA-LPV selection, DR3 vs DR4: σ_M distributions, DR3 vs DR4 periods, LMC W_JKs–log P and scatter at fixed period, PL vs DR4 parallax distance per distance bin, DR4 parallax M_JKs–log P. `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_zhang2024_dr4_pl_minus_parallax_distance_modulus_and_lmc_residual_by_amplitude.png` | μ_PL − μ_parallax (DR4 poe > 20): paper's stars with DR3 vs DR4 periods, DR4-only stars by G semi-amplitude; LMC OSARG-window W_JKs residuals by amplitude. Same script (2026-12-02) |
 
 ## Next steps
 
@@ -8290,7 +8405,11 @@ node −23° to −28° (bar-like) for log P < 2.45, rotated by long periods and
 ~~RVs pass a dispersion test below G_RVS 14~~ (WITHDRAWN): about 25% of the DR4 Mira RVs behave as random values (bulge
 line-of-sight rotation 0.74 ± 0.03 of OSARG, while proper-motion rotation is 1.01 ± 0.05); on the mira_lc maser
 benchmark, Gaia's published RVs fail for 61–100% of stars (22–60% of the valid ones); mira_lc's own stack RVs fail for
-0–8% at G_RVS < 13. Next: DR4 parallax vs PL distance by period; mira_lc RVs for the field sample.
+0–8% at G_RVS < 13. Next: DR4 parallax vs PL distance by period; mira_lc RVs for the field sample. RVs handed to another agent (user).
+Zhang+24 LA-LPV selection on DR4: periods 37× sharper (σ_logP 0.0036), but per-star distances of the paper's stars
+unchanged (0.24 vs 0.25 mag robust σ against DR4 parallaxes); DR4 parallaxes confirm the paper's scale to ≤ 3%; the
+recipe gives 601k DR4 stars (paper 45.8k), mostly low-amplitude stars off the relation (amp < 0.02: +0.79 mag). A DR4
+version needs the classifier (YSO), an amplitude floor and spurious-period removal.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
