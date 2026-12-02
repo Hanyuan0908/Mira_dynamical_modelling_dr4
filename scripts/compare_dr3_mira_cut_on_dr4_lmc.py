@@ -30,18 +30,28 @@ from common import CMAP_SEQ, ACCENT, INK_2, INK_MUTED, BLUE_RAMP, DATA_DIR, set_
 from check_dr4_lpv_2mass_crossmatch_lmc import load_lmc_2mass
 
 MIRA_LC = Path.home() / "Dropbox/python_script/mira_lc/data"
-PHOT_DIR = MIRA_LC / "gaia_dr4/tables/11_lpv_photometry_flags"
+# DR4 all-source photometry of every LPV (mira_lc download; its CSV chunks were merged into this FITS on 2026-12-02 14:48)
+PHOT_FITS = Path.home() / "Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits"
 DR3_LPV = MIRA_LC / "mira_sel/vari_long_period_variable.parquet"
 DR3_CLS = MIRA_LC / "mira_sel/vari_classifier_result_lpv.parquet"
-LMC_16CHUNKS = [10, 11, 12]       # mira_lc's 16 HEALPix-12 chunks that contain the LMC
+
+
+def dr4_photometry(source_ids, columns=("phot_bp_mean_mag", "phot_rp_mean_mag")):
+    """DR4 all-source photometry columns for these LPV source_ids (DataFrame with source_id)."""
+    from astropy.io import fits
+    import numpy as np
+    with fits.open(PHOT_FITS, memmap=True) as h:
+        d = h[1].data
+        sid = np.asarray(d["source_id"]).astype(np.int64)
+        w = np.flatnonzero(np.isin(sid, np.fromiter(source_ids, dtype=np.int64)))
+        out = pd.DataFrame({"source_id": sid[w]})
+        for c in columns:
+            out[c] = np.asarray(d[c][w]).astype(np.float64)
+    return out
 
 
 def dr4_mean_bp_rp(source_ids):
-    files = [PHOT_DIR / f"chunk_{k:02d}.csv" for k in LMC_16CHUNKS]
-    done = [f for f in files if Path(f"{f}.done").exists()]
-    print(f"DR4 photometry chunks available for the LMC: {[f.name for f in done]} of {[f.name for f in files]}")
-    ph = pd.concat([pd.read_csv(f, usecols=["source_id", "bp_rp"]) for f in done], ignore_index=True)
-    return ph[ph["source_id"].isin(source_ids)].set_index("source_id")["bp_rp"]
+    return dr4_photometry(source_ids, ["bp_rp"]).set_index("source_id")["bp_rp"]
 
 
 def main():

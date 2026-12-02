@@ -31,6 +31,7 @@ figures, and the key numbers.
 | `mock/au18_potential/Au18_{full,axi,baryon_full,baryon_axi}.ini` | `scripts/potential_family.py` | ground truth, axisymmetric part, full and axisymmetrised baryons, for the trial-potential family |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
+| `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; partial until the 2MASS fetch completes (2026-12-02) |
 
@@ -7722,6 +7723,46 @@ O-rich ones: how many, and where are they?
 - 21,451 (95.7%) are in the DR4 ΔG ≥ 0.3 sample; 18,701 (83.4%) are in the DR4 O-rich selection.
 - 8,856 of the 27,557 DR4 O-rich are not in the DR3 catalogue.
 
+## 2026-12-02 — How many DR4 LPVs have ΔG > 0.3; and the LMC O-rich PLR with ΔG ≥ 0.2 instead of 0.3
+
+**User:** (1) how many LPVs have a G-band semi-amplitude > 0.3? (2) Try the LMC O/C classification with ΔG > 0.2.
+
+**(1) Count** (`scripts/select_galactic_field_orich_miras_gaia_2mass.py count`).
+- **Total:** of 4,437,454 DR4 LPVs, 1,208,338 have a G Fourier model.
+  - **112,625** have ΔG > 0.3, where ΔG is the dominant-fundamental semi-amplitude (none sits exactly at 0.3).
+  - Using the largest of all six components instead (`mira_lc`'s amp_g_max): 112,767.
+- **By region:** LMC r < 8°: 3,073; SMC r < 6°: 531; outside 12° of the LMC and 6° of the SMC: 108,944.
+- **chemical_type:** O 77,877, C 4,439, unclassified 30,309.
+- **Periods:** dominant log P percentiles 1/16/50/84/99 are 2.03 / 2.32 / 2.51 / 2.63 / 2.93; P < 100 d: 808;
+  P > 1000 d: 934.
+- **Amplitudes:** ΔG percentiles 16/50/84 are 0.51 / 0.95 / 1.20; > 0.5: 95,171; > 1.0: 49,797.
+
+**(2) LMC, ΔG ≥ 0.2** (`scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2`).
+- **Figure:** `figures/gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png`.
+- **The threshold is now an option** (default 0.3). The ΔG ≥ 0.3 run reproduces the earlier entry exactly (1,343 O-rich,
+  σ 0.212).
+- **Sample:** 4,824 stars (4,982 before the 2MASS / BP / RP requirement), against 2,966 at 0.3.
+  - 2,519 O-rich and 2,305 C-rich.
+  - Against OGLE-III (3,100 matched): Gaia–2MASS O are 1,623 OGLE O and 30 OGLE C. Purity is 98.2% and completeness
+    98.1%, so the C/O split works as well as at 0.3.
+- **The 1,176 O-rich added at ΔG 0.2–0.3 are not Miras:**
+  - OGLE types: SRV 429, OSARG 336, **Mira 5**; 406 lie outside OGLE-III;
+  - median log P 2.54;
+  - W_KJK residual about the ZS23 O-rich relation (all periods): 37.1% within ±0.75 mag (Mira sequence), **48.6% more
+    than 1.25 mag fainter** (the sequence-D / LSP position, a parallel sequence at log P 2.6–3.0 in the figure), and
+    13.9% more than 1 mag brighter (overtone sequences); robust sd 2.52.
+  - For comparison, ΔG ≥ 0.3: 93.0% / 2.4% / 3.2%, robust sd 0.235.
+- **Effect on the fit:** the single straight Ks line at log P 2.0–2.75 is pulled by sequence D (slope −1.21, σ 0.499).
+  That σ is not a PLR scatter.
+- **Result:** for one narrow Mira PLR, ΔG ≥ 0.3 is the better threshold. Going down to 0.2 needs a further cut that
+  removes sequence D and the overtone sequences, e.g. an LSP / period–amplitude criterion. Not tested.
+
+**Housekeeping.** At 14:48 the `mira_lc` session merged its DR4 photometry CSV chunks into
+`~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` (all 4,437,454 LPVs) and
+deleted the chunks.
+- New loader `dr4_photometry()` in `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` now feeds all readers.
+- The all-source BP/RP is therefore now available for the whole field.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7813,6 +7854,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png` | DR4 LMC LPVs with ΔG ≥ 0.3 (3,004) on the period–Ks plane with the Mira line ±3σ: coloured by ΔG, J − Ks, BP − RP; DR4 chemical_type; OGLE-III type + LSP flags; outliers whose other DR4 period lies on the line. `scripts/diagnose_lmc_large_amplitude_pl_outliers.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png` | LMC DR4 LPVs with ΔG ≥ 0.3: (a) Gaia–2MASS diagram (W_RP − W_K vs Ks) with the Lebzelter+2018 O/C boundary; (b) period–Ks of the 1,343 O-rich, fit σ 0.21 ± 3σ; (c) period–W_KJK with the ZS23 O-rich relation. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py` (2026-12-02) |
 | `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (PARTIAL, 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png` | As the ΔG ≥ 0.3 version but ΔG ≥ 0.2: 2,519 O-rich; the 0.2–0.3 slice adds sequence D (LSP) and overtone sequences, not Miras. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2` (2026-12-02) |
 
 ## Next steps
 

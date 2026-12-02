@@ -10,6 +10,8 @@ means are not yet downloaded for the whole sky, so the LPV table's own Fourier-m
 model_rp_mean_mag) are used (also tested in lmc-check).
 
 Steps:
+  count      How many DR4 LPVs have a G semi-amplitude > 0.3 (dominant fundamental; also the largest of all components),
+             by region, chemical_type, period and amplitude. No 2MASS needed.
   lmc-check  On the LMC (r < 8 deg) sample, classify with {all-source means, Fourier-model means} x {boundary at the
              observed Ks; boundary at the Ks predicted from the period by the LMC O-rich fit,
              Ks_pred = 11.084 - 3.859 (log P - 2.4); that boundary capped; constant Delta W thresholds}, and compare each
@@ -22,7 +24,8 @@ Steps:
 Positions are the HEALPix-12 pixel centres from source_id (about 0.9 arcmin), as the LPV table has no RA/Dec.
 
 Figure (field): figures/gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png
-Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py lmc-check
+Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py count
+     python scripts/select_galactic_field_orich_miras_gaia_2mass.py lmc-check
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py field
 """
 import argparse
@@ -113,13 +116,30 @@ def delta_w(df, bp, rp):
     return (rp - 1.3 * (bp - rp)) - (df["ks_m"] - 0.686 * (df["j_m"] - df["ks_m"]))
 
 
+def count(thr=0.3):
+    with fits.open(DR4_LPV_FILE, memmap=True) as h:
+        d = h[1].data
+        nf = np.asarray(d["model_phot_num_frequencies"])
+        amp = np.asarray(d["model_g_amplitude"]).astype(np.float64)
+    amax = np.max(np.where(np.isfinite(amp), amp, -np.inf), axis=1)
+    print(f"largest of all six G model components > {thr}: {np.sum((nf > 0) & (amax > thr)):,}")
+    df = load_large_amplitude(thr)   # dominant fundamental >= thr
+    print(f"dominant fundamental > {thr} (strict): {np.sum(df['amp_g_dom'] > thr):,}")
+    print(f"  LMC r < 8 deg {np.sum(df['sep_lmc'] < 8):,}; SMC r < 6 deg {np.sum(df['sep_smc'] < 6):,}; outside 12 deg of the LMC "
+          f"and 6 deg of the SMC {np.sum((df['sep_lmc'] >= 12) & (df['sep_smc'] >= 6)):,}")
+    print("  chemical_type:", dict(df["chemical_type"].replace("", "unclassified").value_counts()))
+    print(f"  dominant log P percentiles 1/16/50/84/99: {np.percentile(df['logp'], [1, 16, 50, 84, 99]).round(2)}; "
+          f"P < 100 d {np.sum(df['logp'] < 2):,}; P > 1000 d {np.sum(df['logp'] > 3):,}")
+    a = df["amp_g_dom"]
+    print(f"  Delta G percentiles 16/50/84: {np.percentile(a, [16, 50, 84]).round(2)}; > 0.5: {np.sum(a > 0.5):,}; > 1.0: {np.sum(a > 1.0):,}")
+
+
 def lmc_check():
-    from compare_dr3_mira_cut_on_dr4_lmc import PHOT_DIR, LMC_16CHUNKS
+    from compare_dr3_mira_cut_on_dr4_lmc import dr4_photometry
     from diagnose_lmc_large_amplitude_pl_outliers import load_ogle
     df, _, _ = attach_2mass(load_large_amplitude())
     s = df[(df["sep_lmc"] < 8.0)].copy()
-    ph = pd.concat([pd.read_csv(PHOT_DIR / f"chunk_{k:02d}.csv", usecols=["source_id", "phot_bp_mean_mag", "phot_rp_mean_mag"])
-                    for k in LMC_16CHUNKS], ignore_index=True)
+    ph = dr4_photometry(set(s["source_id"]))
     s = s.merge(ph, on="source_id", how="left")
     s = s[s["jk_ok"] & np.isfinite(s["phot_bp_mean_mag"]) & np.isfinite(s["phot_rp_mean_mag"])
           & np.isfinite(s["model_bp"]) & np.isfinite(s["model_rp"])].copy()
@@ -309,9 +329,9 @@ def field(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("step", choices=["lmc-check", "field"])
+    ap.add_argument("step", choices=["count", "lmc-check", "field"])
     a = ap.parse_args()
-    lmc_check() if a.step == "lmc-check" else field(a)
+    {"count": lambda: count(), "lmc-check": lmc_check, "field": lambda: field(a)}[a.step]()
 
 
 if __name__ == "__main__":
