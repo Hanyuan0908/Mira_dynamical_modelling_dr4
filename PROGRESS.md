@@ -35,6 +35,9 @@ figures, and the key numbers.
 | `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` | `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` | 30,093 field O-rich candidates with a valid DR4 RV: astrometry, RV (raw and maser-offset-corrected), external_apparent_grvs, ZS23 distance, x y z R φ, v_x v_y v_z v_R v_φ (2026-12-02) |
 | `data/gaia_dr4_lalpv_zhang2024_selection.csv` | `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` | 602,174 DR4 LPVs passing the Zhang+24 LA-LPV cuts (no YSO / gal_contam cut): dominant period, σ_logP, G semi-amplitude, score_lpv, chemical_type, 2MASS, W_JKs, M, σ_M, DM, d_PL (2026-12-02) |
 | `data/gaia_dr4_lalpv_improved_selection_zhang24_relation.csv` | `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` | 257,593 field DR4 LA-LPVs: tier (1 OSARG, 2 LSP), Zhang+24 distances, DR4 astrometry, valid-RV flag (2026-12-02) |
+| `data/gaia_dr4_lalpv_final_distances_and_6d.csv` | `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` | 257,593 field DR4 LA-LPVs: tier, d_final (adopted), d_zhang24, PMs, RV, has_6d (196,114), x..vz, R (2026-12-02) |
+| `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
+| `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
@@ -8510,7 +8513,7 @@ f50 0.073).
 
   - Tier 1's near and far sides agree: the far-side artefact is gone.
 
-**PL recalibration with DR4 parallaxes: NOT adopted.**
+**PL recalibration with DR4 parallaxes: NOT adopted.** *(REVISED later on 2026-12-02: the parallax-free bulge-width test shows the flat slope gives smaller errors in the MW sample; the adopted relation is now the DR4 slope with the LMC zero point. See "Best DR4 LA-LPV distances and a distance-error model for the pipeline".)*
 - **The fit:** slopes OSARG −2.08 and LSP −2.12 (paper −3.96 / −4.40). Zero points at the pivot: −7.162 (vs −7.252) and
   −7.151 (vs −7.251).
 - **Robust in the MW:** the slope is −1.6 to −2.5 for predicted poe > 5 / 10 / 20 and for d_PL 2–4 and 4–8 kpc. With the
@@ -8534,6 +8537,237 @@ f50 0.073).
 **Still open.**
 - Tier 1's v_R amplitude (25.2) is above DR3's (20.1). The same is true of every DR4 subset; unexplained.
 - The OSARG-window LMC still mixes sequences, so the OSARG relation is validated only by parallaxes.
+
+## 2026-12-02 — Best DR4 LA-LPV distances and a distance-error model for the pipeline: DR4 slope with the LMC zero point; core 13.6% (0.295 mag) plus 5–11% outliers; full 6D for 92,068 (Tier 1) and 196,114 (Tier 1 + 2) stars
+
+**User:** "If the job is to get the distance of the LALPV as good as possible and I need a robust distance uncertainty
+error for my dynamical modelling pipeline. Can you give me this, and how many stars will we have in the LALPV sample
+with full 6D phase space?"
+
+**Script:** `scripts/dr4_lalpv_distance_error_model_for_pipeline.py`. Stages:
+- `diagnose`;
+- `bulge --relation zhang24|dr4recal|plc|plc_dwl|plc2`;
+- `evaluate [--only-new]`;
+- `periods`;
+- `counts`;
+- `final`, which makes every adopted number below;
+- `syst`, written but not run.
+
+Samples: Tier 1 and Tier 2 of the previous entry, field stars only.
+
+**Figure:** `figures/gaia_dr4_lpv/lalpv_dr4_final_distances_error_model_for_pipeline_bulge_test_and_6d_sample.png`. Panels:
+- (a) bulge peak vs log P quartile, with the expectation for an unbiased scale;
+- (b) held-out parallax test, Zhang+24 vs final relation;
+- (c) measured error vs PL distance, with both models injected;
+- (d) the error models in distance modulus, against Gaussian σ_DM 0.208 and 0.271;
+- (e) Tier 1 mean v_R map with the final distances;
+- (f) R distribution of the 6D stars, DR3 vs DR4.
+
+**Outputs.**
+- `data/gaia_dr4_lalpv_final_distances_and_6d.csv`: 257,593 field stars. Columns: tier, d_final, d_zhang24, DR4 proper motions,
+  RV, valid-RV flag, has_6d (196,114), and x, y, z, vx, vy, vz, R for the 6D stars.
+- `data/dr4_lalpv_pipeline_distance_error_model.json`: relation and error models.
+- `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv`: every mixture fit, data and injections.
+
+### 1. Where the Zhang+24-relation distances disagree with DR4 parallaxes (`diagnose`)
+
+Tuning half, RUWE < 1.4, predicted poe > 5. Median δ = ln(d_PL ϖ) per bin.
+
+**Tier 1, d_PL 2–4 kpc** (N 7,722; median −0.087):
+
+| variable | trend in median δ |
+|---|---|
+| J−Ks | +0.006 at 1.1–1.2 → −0.290 at 2.2–4 |
+| \|b\| | −0.177 at 0–2° → −0.004 at > 20° |
+| G | +0.020 at 9–10 → −0.272 at 14–16 |
+| RUWE | none (−0.08 to −0.12) |
+| log P at fixed ν_eff, red half | −0.347 → −0.047 |
+| log P at fixed ν_eff, blue half | −0.112 → +0.021 |
+
+- **Tier 1, 4–8 kpc** (N 20,751): log P at fixed colour −0.212 → +0.023 (red half) and −0.073 → +0.095 (blue half).
+- **Tier 2, 2–4 kpc:** log P at fixed colour −0.429 → +0.001 (red half).
+- *Hypothesis, untested:* the J−Ks / |b| / G trends are largely produced by slicing in d_PL where the density changes
+  along the line of sight (see §6: the injection reproduces a d_PL-dependent bias of the right size). They are not
+  distance errors: in the bulge, the Zhang+24 distances show almost no J−Ks dependence (§2).
+
+### 2. Parallax-free test: the PL-distance peak toward the bulge (`bulge`, `final`)
+
+Peaks are KDE modes (bandwidth 0.35 kpc, 4–13 kpc), |l| < 4°. The "range" columns are max − min over |b| bins
+(1–2 / 2–3 / 3–4 / 4–6°) and over quartiles at 3° < |b| < 8°.
+
+| relation | tier | peak by log P quartile (kpc) | range: log P | range: J−Ks | range: \|b\| | mean peak \|b\| 1–6° |
+|---|---|---|---|---|---|---|
+| Zhang+24 | 1 | 6.66, 7.72, 7.94, 8.40 | 1.74 | 0.36 | 0.30 | 7.76 |
+| DR4 parallax slope and zero point | 1 | 7.06, 7.66, 7.48, 7.30 | 0.60 | 1.16 | 0.38 | 7.34 |
+| **final** (DR4 slope, LMC zero point) | 1 | 7.42, 8.02, 7.78, 7.54 | 0.60 | 1.30 | 0.42 | 7.64 |
+| Zhang+24 | 2 | 6.82, 7.82, 8.10, 9.26 | 2.44 | 0.26 | 0.38 | 7.84 |
+| DR4 parallax slope and zero point | 2 | 7.54, 7.96, 7.70, 7.76 | 0.42 | 1.36 | 0.64 | 7.46 |
+| **final** | 2 | 8.10, 8.40, 8.04, 7.92 | 0.48 | 1.56 | 0.84 | 7.82 |
+
+- **Expected peak for an unbiased scale.** N-body (`mock/nbody_stars_mwframe.hdf5`, bar 27°, R0 8.122):
+  - no error: 8.14 kpc;
+  - with the Tier 1 / Tier 2 corrected error models: 8.02 / 7.97 at |b| 1–6°, 8.00 / 7.94 at 3–8°.
+  - Read against this, the final relation is 4.7% (Tier 1) and 1.9% (Tier 2) short, Zhang+24 3.2% / 1.6% short, and the
+    parallax-only zero point 8.5% / 6.4% short.
+- **Neither slope removes every trend.** The flat slope removes the period trend and adds a J−Ks / ν_eff trend
+  (Tier 1 ν_eff range 1.68; Tier 2 2.32). OPEN: *hypothesis, untested:* a colour (temperature / metallicity) term in the
+  MW relation. The reddening-free attempts at one failed (§3).
+
+### 3. Variants tried and rejected
+
+| variant | held-out parallaxes (Tier 1; f20 / f50) | why rejected |
+|---|---|---|
+| PL + J−Ks colour + parallax offset (`plc`) | — | bulge peaks 10.64 → 7.04 kpc from \|b\| 1–2 to 8–12; reddening enters the colour term |
+| PL + RP-spectrum index `median_delta_wl_rp` (`plc_dwl`) | — | Tier 2 bulge peaks 8.4–9.6 kpc; ν_eff trend unchanged |
+| PL + index + J−Ks (`plc2`) | — | bulge peaks 10.60 → 6.86 with \|b\| |
+| PL + index, shared offset (`dwl_shared`) | 0.253 / 0.058, then 0.295 / 0.063 | depends on the random subset (slope −1.771 vs −1.506) |
+| PL + index + estimated reddening E(J−Ks) (`dwl_ered`) | **0.243 / 0.039** | best on parallaxes, but bulge peak 9.32 kpc, 10.40 → 8.44 with \|b\|: fits something in the parallax sample, not the distances |
+| secondary DR4 periods as mis-pick flags (`periods`) | — | no group stands out: median δ −0.05 to +0.15, f20 0.31–0.51, single-period stars −0.025 / 0.43 |
+| DR4 slope with free zero point and free offset (first `final` run) | 0.270 / 0.062 | Tier 1 not stable: subsets give M(1.75) −7.114 / −7.332, slope −1.750 / −2.060, offset −2.1 / +11.1 µas (zero point degenerate with the offset) |
+
+### 4. Adopted relation (`final`)
+
+- **Form:** zero points fixed at Zhang+24's LMC-calibrated values at the pivots. The LMC Tier 2 sequence itself gives
+  M(2.7) = −7.258 against −7.251. Slope and parallax offset are fitted to DR4 parallaxes on the tuning half, in two
+  disjoint 20k subsets.
+- **Tier 1:** M_WJKs = −7.252 − 1.920 (log P − 1.75); offset +6.7 µas.
+  - The subsets agree on the offset (7.4 / 5.9 µas) but not on the slope (−1.692 / −2.149).
+  - Effect on distances: ≤ 0.457 × 0.15 × 0.46 = 3.2% at the window edges, about 1.7% rms. This is negligible against a 14%
+    error.
+- **Tier 2:** M_WJKs = −7.251 − 1.762 (log P − 2.7); offset +23.9 µas (subsets −1.784 / −1.739, 23.1 / 24.6 µas).
+  - The mixture needs f = 0.6 here, so the Tier 2 parallaxes are not well described with the LMC zero point. The fits with
+    a shared or free offset give −2.09 to −2.12. Distance effect ≤ 3%.
+- **Held-out parallaxes** (the same 16,107 / 18,275 stars for every relation):
+
+| relation | Tier 1 rsd | Tier 1 f20 | Tier 1 f50 | Tier 2 rsd | Tier 2 f20 | Tier 2 f50 |
+|---|---|---|---|---|---|---|
+| Zhang+24 | 0.152 | 0.292 | 0.078 | 0.204 | 0.373 | 0.077 |
+| DR4 parallax slope and zero point | 0.147 | 0.288 | 0.067 | 0.184 | 0.323 | 0.054 |
+| **final** | 0.148 | **0.265** | **0.061** | 0.186 | 0.353 | 0.051 |
+
+### 5. The decisive parallax-free test: the width of the bulge (`final` → `bulge_widths`)
+
+Toward the bulge the true depth is the same whatever relation is used, so the relation with smaller errors gives a
+narrower PL-distance distribution. Half-width of the 16–84% range of ln d, 4–13 kpc, |l| < 4°, 200 bootstraps:
+
+| relation | Tier 1, \|b\| 1–3° | Tier 1, 3–6° | Tier 1, 1–6° | Tier 2, 1–3° | Tier 2, 3–6° | Tier 2, 1–6° |
+|---|---|---|---|---|---|---|
+| Zhang+24 (LMC slope) | 21.8% | 22.4% | 22.3% | 23.3% | 23.6% | 23.6% |
+| DR4 slope (any of the three zero points) | 19.3–19.4% | 20.6–20.7% | 20.1–20.2% | 20.8–20.9% | 21.8–21.9% | 21.4–21.5% |
+
+- Bootstrap errors are 0.1–0.3%.
+- **The DR4 slope narrows the bulge in every bin, at about 10σ.** This is equivalent to removing about 9–10% of error in
+  quadrature at bulge distances. It is the evidence for adopting the flat slope.
+
+### 6. Distance-error model for the pipeline
+
+- **Measured.** Mixture in δ = ln(d_PL/d_true); parallax errors × 1.1; held-out half; RUWE < 1.4; predicted poe > 5 from
+  the final distance. Format below: core bias, core, f (outlier mean, width), 68% half-width, > 20% off, > 50% off.
+
+| d_PL (kpc) | Tier 1 | Tier 2 |
+|---|---|---|
+| 1–2.5 | −6.8%, 8.1%, 0.41 (×0.73, 0.29); 20.2%; 36%; 16% | −7.3%, 17.8%, 0.18 (×0.50, 0.49); 24.3%; 46%; 16% |
+| 2.5–4 | −6.1%, 9.1%, 0.24 (×0.79, 0.33); 12.5%; 24%; 8% | −3.2%, 16.1%, 0.08 (×0.61, 0.35); 17.8%; 33%; 6% |
+| 4–6 | −3.1%, 11.4%, 0.13 (×0.81, 0.46); 13.1%; 21%; 5% | +2.5%, 14.2%, 0.15 (×0.79, 0.28); 16.5%; 29%; 5% |
+| 6–9 | +2.7%, 13.0%, 0.04 (×0.91, 0.62); 13.6%; 21%; 2% | +8.6%, 13.6%, 0.12 (×0.89, 0.27); 15.1%; 32%; 3% |
+| 9–14 | +11.0%, 16.5%, 0.04 (×2.84, 1.00); 17.1%; 41%; 6% | +16.3%, 14.3%, 0.03 (×0.95, 0.56); 14.6%; 48%; 5% |
+| **5–11 (model slice)** | **+2.2%, 13.4%, 0.056 (×0.94, 0.62); 14.2%; 23%; 3%** | **+8.8%, 14.5%, 0.120 (×0.90, 0.29); 15.9%; 34%; 3%** |
+
+- **Is the estimator right? Injection-recovery.**
+  - **Set-up.** Held-out stars keep their sky positions. True distances are drawn from the N-body density along each line
+    of sight (HEALPix nside 8). δ is drawn from a known model. σ_ϖ is scaled by d_true/d_PL, and ϖ = 1/d_true + N(0, 1.1σ).
+    Then the same selection and fits are applied.
+  - **The d_PL dependence is mostly the estimator.** A distance-independent error reproduces most of the bias trend:
+    injected −5% at 2 kpc to +7% at 10 kpc, measured −7% to +11%.
+  - **At 5–11 kpc the fit under-recovers the input.** Tier 1 input (as measured): core 13.4%, f 0.056, 68% half-width
+    14.2%, > 50% off 3.1%. Recovered: 13.2%, 0.033, 13.5% and 1.2%.
+  - **Correction, Tier 1** (iterated until recovered = data; it converges): core 13.6%, f 0.111 (×0.94, width 0.62). True
+    68% half-width 15.3%, > 20% off 26%, > 50% off 5.9%.
+  - **Correction, Tier 2:** does NOT converge, and it depends on the random subset.
+    - Run 1: f 0.12 → 0.31 → 0.14 → 0.07, ending at core 15.6%, f 0.070.
+    - Run 2: f 0.12 → 0.33 → 0.13 → 0.11, ending at core 15.1%, f 0.113 (×0.90, 0.29).
+    - Both runs: 68% half-width 16.2%, > 20% off 28%, > 50% off 2.1–2.7%.
+    - The injection never reproduces the data's 34% > 20% off: the data's core is offset by +8.8%, the injection's is not.
+  - **The corrected Tier 1 model over-predicts the near slices:** 68% half-width 36.1% / 24.2% at 1.9 / 3.3 kpc, against
+    20.2% / 12.5% measured. The as-measured model, injected, is closer there (17.0% / 16.7%).
+  - **Far slices:** at 6–9 kpc both models come back a little narrower than the data (12.8–13.2% against 13.6%). At
+    9–14 kpc both are much narrower (13.0–14.1% against 17.1%); *hypothesis, untested:* parallax systematics at large
+    distance.
+- **Adopted error model.**
+  - **Core: robust.** σ_δ = 0.134–0.136 (σ_DM 0.29–0.30 mag) for Tier 1; 0.145–0.156 (0.31–0.34 mag) for Tier 2.
+  - **68% half-width:** 14.2–15.3% for Tier 1; 15.7–16.2% for Tier 2.
+  - **Outlier fraction: bracketed.**
+    - Tier 1: f = 0.056–0.111 (×0.94, width 0.62 in ln d = 1.35 mag). The lower bracket is as measured; the upper is
+      injection-corrected.
+    - Tier 2: f = 0.07–0.12 (×0.90, width 0.29), poorly determined.
+    - The JSON holds `tierN_as_measured` (lower bracket) and `tierN` (corrected, upper; Tier 2 from run 2).
+  - **Single-Gaussian fallback** (matching the 68% half-width): σ_DM ≈ 0.31–0.33 mag for Tier 1 and 0.34–0.35 for Tier 2.
+  - **Against the pipeline as it stands.** It uses 0.208 mag (9.6%) for the DR3 OSARG runs and 0.271 (12.5%) in the mock
+    tests. The DR4 Tier 1 core alone (0.295 mag) is wider than both, and the outliers come on top.
+  - **Proposed, not run:** a mock re-score with the mixture at both brackets, to see whether the outlier fraction matters
+    for Ω_b.
+
+### 7. Full 6D (valid DR4 RV + DR4 proper motion + PL distance), final distances
+
+| sample | all | R < 8 | R < 6 | R < 6, \|z\| < 2 | R < 5 |
+|---|---|---|---|---|---|
+| DR3 paper sample (Zhang+24 final) | 33,704 | 26,630 | 20,161 | 19,365 | 16,735 |
+| DR4 Tier 1 (OSARG) | **92,068** | 76,500 | 59,620 | **58,159** | 49,725 |
+| DR4 Tier 2 (LSP) | 104,046 | 80,622 | 61,892 | 60,005 | 51,563 |
+| DR4 Tier 1 + 2 | **196,114** | 157,122 | 121,512 | **118,164** | 101,288 |
+
+- With the Zhang+24 relation instead: Tier 1 at R < 6, |z| < 2 is 57,894; Tier 1 + 2 is 119,029.
+- The RVs are the DR4 `radial_velocity_single` values with `radial_velocity_single_is_valid`. LA-LPV RVs agree with DR3 to
+  0.97 km/s (earlier entry). The Mira RV problem does not apply to them as far as tested.
+
+### 8. v_R m = 2 check (R 1–4 kpc, |z| < 1 kpc), final distances
+
+| sample | all | near side | far side |
+|---|---|---|---|
+| Tier 1 | 24.1 ± 0.9 at −13.3° | 24.7 at −15° | 22.0 at −12° |
+| Tier 2 | 23.0 at −12.9° | 18.2 | 30.5 (far excess remains) |
+| Tier 1 + 2 | 23.5 ± 0.6 at −13.1° | 21.4 | 26.8 |
+| Tier 1, Zhang+24 relation | | 24.9 | 24.7 |
+
+**Revision of the previous entry.**
+- The previous entry said "DR4-parallax PL recalibration … NOT adopted (contradicted by the LMC)". That decision is
+  **REVISED**: the bulge-width test (§5) shows, without parallaxes, that the flat slope gives smaller errors in the MW
+  sample.
+- The LMC fact stands: Tier 2 slope −3.97 there. *Hypothesis, untested:* the MW and LMC LA-LPV populations differ, through
+  metallicity or sequence mixing.
+- The zero point stays the LMC one.
+
+**Open.**
+- The cause of the MW/LMC slope difference.
+- The J−Ks / ν_eff trend of the bulge peak under the flat slope.
+- Tier 2's large parallax offset (+24 µas) and its non-converging correction.
+- The outlier fraction, which the mock re-score above would settle.
+
+## 2026-12-02 — Period – (J − Ks) diagram of the LMC Miras (DR4 + 2MASS)
+
+**User:** "can you draw me a period – J-Ks colour plot for Mira in LMC?"
+
+**Inputs.**
+- **Script:** `scripts/plot_lmc_mira_period_jks_colour.py`.
+- **Figure:** `figures/gaia_dr4_lpv/lmc_mira_period_jks_colour_orich_crich.png`:
+  - (a) O- and C-rich Miras on the density of all LMC LPVs with a period;
+  - (b) O-rich only, by OGLE-III type, with the running median and a fit.
+- **Sample:** the same as the O-rich PLR entry. LMC (r < 8°) DR4 LPVs with ΔG ≥ 0.3, 2MASS J, Ks quality A–C, G_BP, G_RP:
+  2,966. The Gaia–2MASS split (Lebzelter+2018) gives **O-rich 1,343, C-rich 1,623**.
+
+**Results.**
+- **O-rich: a tight period–colour sequence.**
+  - Clipped linear fit over 2.0 < log P < 2.6 (N 1,154, 1,123 kept): **J−Ks = 1.161 + 0.632 (log P − 2.3)**, robust
+    scatter **0.084 mag**.
+  - Running median per 0.05 dex: 1.017 at 2.025; 1.156 at 2.275; 1.247 at 2.425. It flattens to 1.26–1.36 at
+    log P 2.5–2.85.
+  - All O-rich: median J−Ks 1.157 (5–95%: 0.90–1.39).
+- **C-rich:** median J−Ks 2.225 (5–95%: 1.40–3.63). They fan up to J−Ks ≈ 3.6 at log P 2.5–2.7.
+- **OGLE-III check (1″ via 2MASS).**
+  - O-rich: 865 OGLE O, 18 C. Types: Mira 425, SRV 450, OSARG 8; not in OGLE-III 460.
+  - C-rich: 1,011 OGLE C, 23 O.
+- *Suggestion, untested:* the O-rich sequence could give E(J−Ks) for field O-rich Miras from their periods. The LMC is
+  metal-poor, so the calibration may not transfer to the bulge.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -8638,6 +8872,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lalpv_dr4_mean_vR_maps_by_g_amplitude.png` | DR4 LA-LPV mean v_R maps by G semi-amplitude (in the Zhang+24 file, ≥ 0.05, 0.02–0.05, < 0.02): the low-amplitude far-side artefact. Same script (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_distance_error_from_dr4_parallaxes_and_nbody_vR_artefact_test.png` | LA-LPV distance errors from DR4 parallaxes (two-Gaussian mixture in ln(d_PL/d_true)) per sample, and the barred N-body's v_R quadrupole (near/far, node) and maps with each error model. `scripts/measure_lalpv_distance_error_vs_dr4_parallax.py` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_dr4_improved_selection_distance_error_vs_dr3_and_vR_map_zhang24_relation.png` (and `_dr4recal_relation`) | Improved DR4 LA-LPV selection (Tier 1 OSARG with 5–95% G range ≥ 0.15; Tier 2 LSP): held-out PL vs DR4 parallax distances against the paper's DR3 stars, error vs PL distance, LMC P–W, mean v_R map and face-on density. `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_dr4_final_distances_error_model_for_pipeline_bulge_test_and_6d_sample.png` | Final DR4 LA-LPV distances (DR4 slope, LMC zero point): bulge-peak test vs log P, held-out parallaxes, error vs distance with injections, the pipeline error model in distance modulus, Tier 1 v_R map, R distribution of the 6D stars vs DR3. `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_mira_period_jks_colour_orich_crich.png` | LMC Miras (ΔG ≥ 0.3): log P vs J−Ks, O/C by Gaia–2MASS; O-rich by OGLE-III type with running median and the period–colour fit. `scripts/plot_lmc_mira_period_jks_colour.py` (2026-12-02) |
 
 ## Next steps
 
@@ -8677,8 +8913,18 @@ with 26–29% more than 20% off. DR4 amplitude ≥ 0.05: 24% half-width; < 0.02:
 errors already rotate the node −26° → −13°, and the paper's measured error gives −8°; the far-side excess needs the
 biased (< 0.02) errors. Proposed: re-run the OSARG mock with the measured mixture error (pipeline uses Gaussian 9.6%). DR4 LA-LPVs at DR3 quality: Tier 1 = recipe + 5–95% G range
 ≥ 0.15 mag; held-out f20 0.292 vs DR3's 0.295; 68% half-width 14–16% at 3.5–10 kpc, as DR3. 92,068 with a valid RV
-(2.7× DR3). v_R m = 2: 25.2 ± 1.0 km/s at −12°, near = far. DR4-parallax PL recalibration (slope −2.1) is not adopted:
-the LMC LSP slope is −3.97.
+(2.7× DR3). v_R m = 2: 25.2 ± 1.0 km/s at −12°, near = far. ~~DR4-parallax PL recalibration (slope −2.1) is not adopted~~
+(REVISED). **Adopted DR4 LA-LPV distances:** DR4 slope with the LMC zero point.
+- Tier 1: M = −7.252 − 1.92 (log P − 1.75). Tier 2: M = −7.251 − 1.76 (log P − 2.7).
+- Parallax-free evidence: the bulge distance distribution narrows from 22.3% to 20.1% (Tier 1) and from 23.6% to 21.4%
+  (Tier 2). Held-out Tier 1 f20 0.265 (Zhang+24 relation: 0.292).
+- **Pipeline error model** (5–11 kpc, injection-checked): Tier 1 core 13.6% (σ_DM 0.295 mag) plus outlier fraction
+  0.056–0.111 (×0.94, width 1.34 mag); 68% half-width 14.2–15.3%. Tier 2 core 14.5–15.6%, 68% half-width 15.7–16.2%.
+  Single-Gaussian fallback σ_DM 0.33 / 0.35 mag. The pipeline now uses 0.208 / 0.271 mag.
+- **Full 6D:** Tier 1 92,068 (R < 6, |z| < 2: 58,159); Tier 1 + 2 196,114 (118,164); DR3 33,704 (19,365).
+- **Next (proposed, not run):** a mock re-score with the mixture at both brackets; and a colour term for the J−Ks / ν_eff
+  bulge trend.
+LMC Miras: O-rich period–colour J−Ks = 1.161 + 0.632 (log P − 2.3), scatter 0.084 mag.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
