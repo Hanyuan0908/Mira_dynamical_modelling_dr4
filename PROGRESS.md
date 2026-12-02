@@ -7571,6 +7571,76 @@ definition, so not like for like.
 - In the LMC they remove 92–100% of the ΔG ≥ 0.3 stars at log P > 2.3. That includes O-rich Miras, which are bluer in
   this metal-poor galaxy (previous entry).
 
+## 2026-12-02 — O-rich Miras only, by the Gaia–2MASS diagram (Lebzelter et al. 2018): the LMC period – Ks / W_KJK relation, no ZS23 cut
+
+**User:** to calibrate a narrow PLR in the LMC for the MW Miras, apply the W_JKs / W_BPRP C/O classification of
+the Gaia DR3/DR4 LPV papers, keep only the O-rich Miras, and show the PLR. Do NOT apply the ZS23
+period–amplitude / period–colour cuts yet ("too strict").
+
+**Boundary, read from the source.**
+- The DR4 LPV paper (`~/Desktop/PhD_projects/paper_gaia_dr4/DR4-DPACP-254-Long_Period_Variables.pdf`, Sect. 4.3 and
+  Fig. 17) draws the "boundary between C-rich and O-rich stars defined in Lebzelter et al. (2018) for the LMC".
+- Lebzelter et al. 2018 (A&A 616, L13; arXiv:1808.03659), Table A.1, LMC, apparent Ks:
+  - O-rich if ΔW = W_RP,BP−RP − W_Ks,J−Ks < 0.7 + 0.15 (Ks − 10.8)²;
+  - C-rich otherwise, and extreme C-rich if ΔW > 1.7;
+  - with W_RP = G_RP − 1.3 (G_BP − G_RP) and W_Ks = Ks − 0.686 (J − Ks).
+
+**Sample and inputs.**
+- **Sample:** LMC r < 8°, ΔG ≥ 0.3, 2MASS J and Ks quality A–C, DR4 mean G_BP and G_RP from the `mira_lc` DR4
+  photometry download: 2,966 of 3,073.
+- **Script:** `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py`.
+- **Figure:** `figures/gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png`
+  - (a) Gaia–2MASS diagram with the boundary;
+  - (b) period–Ks of the O-rich, with the fit and ±3σ;
+  - (c) period–W_KJK with the ZS23 O-rich relation + 18.477.
+
+**Classification.**
+- **Counts:** 1,343 O-rich and 1,623 C-rich (958 of them extreme C).
+- **Against OGLE-III O/C** (1,917 matched within 1″):
+
+  | | OGLE O | OGLE C |
+  |---|---|---|
+  | Gaia–2MASS O | 865 | 18 |
+  | Gaia–2MASS C | 23 | 1,011 |
+
+  So O-rich purity is 98.0% and completeness 97.4%.
+- **Against DR4 chemical_type:** the Gaia–2MASS O-rich are O 765, C 27, unclassified 551. The C-rich are C 1,120,
+  O 5, unclassified 498.
+- **OGLE types of the 1,343 O-rich:** SRV 450, Mira 425, OSARG 8; 460 lie outside OGLE-III.
+  - So at ΔG ≥ 0.3 about half of the OGLE-matched O-rich are OGLE *SRVs*. OGLE's Mira class uses an I-band amplitude
+    > 0.8 mag.
+
+**PLR of the 1,343 O-rich.**
+- **Periods:** log P percentiles 1/16/50/84/99 are 1.95 / 2.12 / 2.27 / 2.51 / 2.97.
+- **Ks line,** log P 2.0–2.75, 3σ-clipped: Ks = 11.084 − 3.859 (log P − 2.4), **σ 0.212** (kept 1,147 of 1,225).
+  - The same fit to all ΔG ≥ 0.3 stars without the C/O split gave σ 0.270 (previous entry).
+- **Outliers:** 141 (10.5%) lie outside ±3σ (46 faint, 95 bright), against 18.5% before the split.
+  - For comparison, 516 of the 1,623 C-rich lie outside ±3σ of this O-rich line.
+- **W_KJK** = Ks − 0.473 (J − Ks) about the ZS23 O-rich relation at DM 18.477:
+
+  | log P | median | robust sd | N |
+  |---|---|---|---|
+  | 1.9–2.2 | −0.026 | 0.210 | 441 |
+  | 2.2–2.4 | −0.034 | 0.211 | 597 |
+  | 2.4–2.6 | −0.108 | 0.287 | 142 |
+  | 2.6–2.8 | −0.171 | 0.588 | 99 |
+  | 2.8–3.4 | +0.686 | 1.237 | 56 |
+  | all, 1.9–3.0 | −0.032 | 0.235 | 1,324 |
+
+  65 stars have |residual| > 1 mag.
+- **By OGLE type,** at log P < 2.6, W_KJK residual median / robust sd:
+  - OGLE Miras (N 370): −0.025 / 0.271;
+  - OGLE SRVs (N 429): −0.045 / 0.179.
+  - *Hypothesis, untested:* the Miras scatter more because the single-epoch 2MASS Ks samples a larger Ks amplitude.
+
+**Reading.**
+- The Gaia–2MASS split alone cuts the Ks scatter from 0.270 to 0.212 and the outlier fraction from 18.5% to 10.5%.
+- Below log P 2.4 the O-rich stars sit on the ZS23 W_KJK relation to within 0.03 mag.
+- What still widens the relation:
+  - (i) log P > 2.6, where the scatter grows to 0.59 and then 1.24 mag. Both the bright long-period O-rich group and
+    faint stars at log P 2.8–3.2 are there (figure, panel b).
+  - (ii) The single-epoch 2MASS.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7660,6 +7730,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_lpv_period_luminosity_Ks_G_semi_amplitude_below_and_above_0.3.png` | Gaia DR4 LMC LPVs (r < 8°): dominant period vs single-epoch 2MASS Ks (A–C), split by ΔG = dominant G semi-amplitude < 0.3 (34,614) and ≥ 0.3 (3,004). `scripts/plot_dr4_lpv_lmc_period_ks_by_g_amplitude.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png` | DR4 LMC LPVs: (a) ΔG vs log P with ΔG = 0.3 and the DR3 catalogue's amplitude floor max(0.35, 1.2 log P − 2.22); (b) BP − RP vs log P with the DR3 colour cut; (c) period – Ks of ΔG ≥ 0.3 (grey) and the 245 passing all DR3-catalogue cuts (blue, rms 0.23 mag). `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png` | DR4 LMC LPVs with ΔG ≥ 0.3 (3,004) on the period–Ks plane with the Mira line ±3σ: coloured by ΔG, J − Ks, BP − RP; DR4 chemical_type; OGLE-III type + LSP flags; outliers whose other DR4 period lies on the line. `scripts/diagnose_lmc_large_amplitude_pl_outliers.py` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png` | LMC DR4 LPVs with ΔG ≥ 0.3: (a) Gaia–2MASS diagram (W_RP − W_K vs Ks) with the Lebzelter+2018 O/C boundary; (b) period–Ks of the 1,343 O-rich, fit σ 0.21 ± 3σ; (c) period–W_KJK with the ZS23 O-rich relation. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py` (2026-12-02) |
 
 ## Next steps
 
@@ -7676,7 +7747,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 **Gaia DR4 (released 2026-12-02).** The LPV catalogue is on the laptop (Data products). First look: the LMC P–G
 plane (2026-12-02 entry): 38,285 of 148,083 LPVs within 8° have a period. Astrometry, photometry and RVs for the LPVs
-are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 done for the LMC (98.7% matched), whole sky running.
+are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 done for the LMC (98.7% matched), whole sky running. LMC O-rich Miras: the Gaia–2MASS
+(Lebzelter+2018) split keeps 1,343 of 2,966 ΔG ≥ 0.3 stars (98.0% OGLE-O pure); Ks PLR σ 0.212 (all: 0.270); on
+the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user).
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
