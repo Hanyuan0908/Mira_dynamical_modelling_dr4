@@ -33,7 +33,7 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
-| `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; partial until the 2MASS fetch completes (2026-12-02) |
+| `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
 `results/au18_potential_checks.json` (potential benchmarks).
@@ -7334,7 +7334,7 @@ to show only grids complete for the whole suite, with names in a legend.
   - *Hypothesis, untested:* dust-obscured, large-amplitude AGB stars (Miras), faint in G because of circumstellar
     extinction. Test: their position in a near-infrared (2MASS/VISTA K_s) P–L diagram.
 
-## 2026-12-02 — Gaia DR4 LPVs × 2MASS (J, H, Ks): cross-match through Gaia DR3; LMC complete, whole sky RUNNING
+## 2026-12-02 — Gaia DR4 LPVs × 2MASS (J, H, Ks): cross-match through Gaia DR3; whole sky COMPLETE (18:54): 4,321,737 of 4,437,454 matched (97.4%)
 
 **User:** is 2MASS photometry available for the DR4 LPVs? If not, cross-match to get J, H, Ks.
 
@@ -7389,8 +7389,25 @@ Details:
   - The 47 / 63 / 96 d period stripes of the previous entry are still there, as vertical lines across Ks ≈ 12–14.
 - 2MASS is single-epoch: the LPV amplitude adds scatter, and `j_date` is kept for a phase correction.
 
-**Whole sky:** RUNNING (13:45: 4 of 23 chunks done; about 1 h to go at three chunks at a time). Numbers to be added when
-merged.
+**Whole sky:** ~~RUNNING~~ COMPLETE, merged at 18:54. `python scripts/fetch_dr4_lpv_2mass.py merge` gives
+`~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (752 MB; peak memory 5.5 GB).
+- **Matches:** 4,321,952 DR4 × DR3 pairs, so 4,321,737 of 4,437,454 DR4 LPVs (97.4%) have a 2MASS best neighbour.
+  - J finite for 4,321,718; H 4,321,666; Ks 4,321,472.
+  - 215 have more than one DR3 neighbour with a 2MASS match; 1,708 share a 2MASS source with another DR4 LPV.
+- **Speed:** chunk times rose from 565–883 s before 14:05 to 1,461–2,069 s in the afternoon (the archive was crowded on
+  release day), then fell back to 633–861 s after 15:50.
+- **Chunk 10** (bulge, l ≈ −3° to 22°) went wrong three times:
+  - its first job sat QUEUED from 14:36 to 16:36 without starting (abort returned HTTP 500). I stopped the fetch, deleted
+    that job and relaunched with `--workers 1`;
+  - the second job (392bb7d1) completed at 16:53, but the laptop's network dropped (about 17:00–18:50), so the script
+    never saw it;
+  - after reconnecting, the script submitted a third job. I downloaded the completed result of 392bb7d1 by hand
+    instead: 189,162 rows, 189,153 distinct LPVs of the chunk's 192,933, all source_ids inside the chunk's range, same
+    header as the other chunks.
+  - I installed it as `chunk_10.csv` with its `.done`, stopped the fetch, and deleted both leftover jobs.
+- **Script weakness (not fixed):** in `run_chunk`, a connection error while polling resubmits the chunk without
+  aborting the job it was waiting on.
+- **Check:** the merged file reproduces the LMC O-rich numbers exactly (2,966 / 1,343 / σ 0.212).
 
 ## 2026-12-02 — LMC period – Ks plane of the DR4 LPVs, split at ΔG = 0.3 mag
 
@@ -7833,6 +7850,53 @@ the distance uncertainty from this PLR. Also: why is there a hole in the l–b m
 
   (5–95% ranges.) The hole closes when the fetch completes.
 
+## 2026-12-02 (18:55) — Galactic field O-rich selection on the FULL sky: 69,080 candidates
+
+**Run:** `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` on the merged 2MASS file. Same method as the
+partial run: ΔG ≥ 0.3, J and Ks A–C, Fourier-model BP and RP, ΔW < 0.8.
+
+**Figure:** `figures/gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png`
+(overwritten; the hole is gone).
+
+**Table:** `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` (69,080 rows).
+
+**Counts.**
+- **Field sample:** 108,944 ΔG ≥ 0.3 LPVs outside the MCs.
+  - 108,241 have a 2MASS counterpart (99.4%); 101,294 have J and Ks A–C.
+  - The 6,947 that fail have median Ks 6.61: bright or saturated (EAA 1,202, AAE 703, DDD 556).
+- **Split:** **69,080 O-rich** and 32,214 C-rich (24,731 with ΔW > 1.7).
+- **Against DR4 chemical_type:**
+  - the O-rich include 52 DR4 C, 58,989 DR4 O and 10,039 unclassified;
+  - the C-rich include 2,574 DR4 C, **13,248 DR4 O** and 16,392 unclassified.
+
+| \|b\| | N | Gaia–2MASS C-rich | DR4 C | DR4 C called C | DR4 O called O |
+|---|---|---|---|---|---|
+| 0–3° | 57,219 | **48.9%** | 2.0% | 99.5% | **66.7%** |
+| 3–10° | 37,472 | 10.1% | 2.9% | 97.6% | 95.6% |
+| > 10° | 6,603 | 7.4% | 5.8% | 94.8% | 99.5% |
+
+- **DR4-O stars at log P 2.3–2.5 (28,877).**
+  - ΔW median by |b|: −0.88 (> 10°), −0.89 (5–10°), −0.83 (3–5°), −0.70 (2–3°), −0.11 (1–2°), +1.65 (0–1°).
+  - Failing ΔW < 0.8 by |b|: 0.1% (> 10°), 0.4% (5–10°), 2.2% (3–5°), 8.1% (2–3°), 29.8% (1–2°), 57.1% (0–1°).
+  - By J − Ks: flat at −0.80 to −0.89 up to 2.2, then +0.11 (2.2–2.6), +2.61 (2.6–3.0), +5.43 (> 3.0).
+  - Spearman(J − Ks, ΔW) = +0.45.
+  - The plane failure of the partial run holds on the full sky, and it is stronger: the added inner-Galaxy chunks are the
+    most reddened.
+
+**Where they are** (ZS23 W_KJK distances).
+- **Periods:** log P percentiles 1/16/50/84/99 are 2.01 / 2.29 / 2.47 / 2.59 / 2.74; 9,391 lie above log P 2.6.
+- **Heliocentric distance:** percentiles 2.53 / 5.24 / 8.32 / 12.16 / 25.69 kpc; 488 lie beyond 30 kpc.
+- **Galactocentric R:** < 5 kpc: 40,923; 5–10 kpc: 21,724; ≥ 10 kpc: 6,433.
+- **Sgr dSph:** 163 lie within 10° of its core at 20–35 kpc (not removed).
+- **Face-on:** a concentration on the Galactic centre and a disc out to R ≈ 15 kpc.
+- **Edge-on:** a thin gap at z ≈ 0 beyond the Galactic centre (x > 3 kpc).
+  - *Hypothesis, untested:* that is the plane misclassification (reddened stars labelled C) plus extinction; same test as
+    before.
+
+**DR3 Mira catalogue.**
+- 53,235 of its 55,074 stars (96.7%) are in the DR4 ΔG ≥ 0.3 sample; 46,769 (84.9%) are in the DR4 O-rich selection.
+- 22,311 of the 69,080 DR4 O-rich are not in the DR3 catalogue.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7923,7 +7987,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png` | DR4 LMC LPVs: (a) ΔG vs log P with ΔG = 0.3 and the DR3 catalogue's amplitude floor max(0.35, 1.2 log P − 2.22); (b) BP − RP vs log P with the DR3 colour cut; (c) period – Ks of ΔG ≥ 0.3 (grey) and the 245 passing all DR3-catalogue cuts (blue, rms 0.23 mag). `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png` | DR4 LMC LPVs with ΔG ≥ 0.3 (3,004) on the period–Ks plane with the Mira line ±3σ: coloured by ΔG, J − Ks, BP − RP; DR4 chemical_type; OGLE-III type + LSP flags; outliers whose other DR4 period lies on the line. `scripts/diagnose_lmc_large_amplitude_pl_outliers.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png` | LMC DR4 LPVs with ΔG ≥ 0.3: (a) Gaia–2MASS diagram (W_RP − W_K vs Ks) with the Lebzelter+2018 O/C boundary; (b) period–Ks of the 1,343 O-rich, fit σ 0.21 ± 3σ; (c) period–W_KJK with the ZS23 O-rich relation. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py` (2026-12-02) |
-| `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (PARTIAL, 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
+| `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (full sky since 18:55; first made with 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png` | As the ΔG ≥ 0.3 version but ΔG ≥ 0.2: 2,519 O-rich; the 0.2–0.3 slice adds sequence D (LSP) and overtone sequences, not Miras. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_wesenheit_jks_scatter_at_fixed_period_delta_g_0.3.png` | LMC O-rich Miras (ΔG ≥ 0.3): W_JKs and W_KJK vs log P with broken-line fits, residuals with per-bin robust σ (0.20–0.22 at log P 2.0–2.4, rising to 0.5–0.9 above 2.6). `scripts/lmc_orich_mira_wesenheit_scatter_at_fixed_period.py` (2026-12-02) |
 
@@ -7942,11 +8006,12 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 **Gaia DR4 (released 2026-12-02).** The LPV catalogue is on the laptop (Data products). First look: the LMC P–G
 plane (2026-12-02 entry): 38,285 of 148,083 LPVs within 8° have a period. Astrometry, photometry and RVs for the LPVs
-are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 done for the LMC (98.7% matched), whole sky running. LMC O-rich Miras: the Gaia–2MASS
+are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 COMPLETE for the whole sky (97.4% matched; `gaiadr4_lpv_2mass_psc.fits`). LMC O-rich Miras: the Gaia–2MASS
 (Lebzelter+2018) split keeps 1,343 of 2,966 ΔG ≥ 0.3 stars (98.0% OGLE-O pure); Ks PLR σ 0.212 (all: 0.270); on
-the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user). Galactic field, same selection (distance-free ΔW < 0.8, LMC-tested 97.3% pure):
-27,557 O-rich in 11 of 23 2MASS chunks (inner Galaxy mostly not fetched yet), but in the plane (|b| < 3°) the split
-labels 26.6% of DR4-O stars C (extinction/BP hypothesis, untested). Rerun the `field` step when the fetch completes.
+the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user). Galactic field, same selection (distance-free ΔW < 0.8, LMC-tested 97.3% pure), FULL SKY:
+69,080 O-rich candidates (46,769 of the 55,074 DR3 Miras among them), but in the plane (|b| < 3°) the split labels
+33.3% of DR4-O stars C (extinction / BP hypothesis, untested); how to classify in the plane is a user decision.
+LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star).
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
