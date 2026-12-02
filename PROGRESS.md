@@ -7389,6 +7389,41 @@ Details:
 **Whole sky:** RUNNING (13:45: 4 of 23 chunks done; about 1 h to go at three chunks at a time). Numbers to be added when
 merged.
 
+## 2026-12-02 — LMC period – Ks plane of the DR4 LPVs, split at ΔG = 0.3 mag
+
+**User:** plot the period–luminosity plane split into ΔG < 0.3 and > 0.3.
+- **Decision (user):** ΔG is the **semi-amplitude of the dominant G fundamental**: `model_g_amplitude` at the
+  fundamental (index 0, 2 or 4) with the largest G amplitude, i.e. half the peak-to-peak of that component. The
+  alternatives offered were QR5(G) (`trimmed_range_mag_g_fov`) and the Fourier peak-to-peak.
+- **Inputs.**
+  - Luminosity: single-epoch 2MASS Ks, quality A–C (previous entry). Period: the dominant fundamental's.
+  - LMC: r < 8°, all three LMC chunks of the 2MASS fetch done.
+- **Script:** `scripts/plot_dr4_lpv_lmc_period_ks_by_g_amplitude.py` (`--threshold 0.3`). The LMC + 2MASS loader is now
+  `load_lmc_2mass()` in `check_dr4_lpv_2mass_crossmatch_lmc.py`.
+- **Figure:** `figures/gaia_dr4_lpv/lmc_lpv_period_luminosity_Ks_G_semi_amplitude_below_and_above_0.3.png`, each panel on
+  its own colour scale.
+
+**Numbers.**
+- ΔG of the 38,285 LMC LPVs with a period, percentiles 1/16/50/84/99: 0.006 / 0.019 / 0.063 / 0.174 / 0.945 mag.
+- 37,618 of them have Ks quality A–C (38,094 matched).
+
+| | stars | dominant P median | Ks median | log P < 2.0 | 2.0–2.75 | ≥ 2.75 |
+|---|---|---|---|---|---|---|
+| ΔG < 0.3 | 34,614 (92.0%) | 303 d | 11.66 | 9,871 | 16,311 | 8,432 |
+| ΔG ≥ 0.3 | 3,004 (8.0%) | 293 d | 11.12 | 42 | 2,616 | 346 |
+
+- **The ΔG ≥ 0.3 stars form one narrow sequence.** At 2.0 ≤ log P < 2.75, a 3σ-clipped line gives
+  Ks = 11.154 − 3.421 (log P − 2.4), rms 0.270 mag (2,377 of 2,616 kept).
+  - The 346 at log P ≥ 2.75 lie a median 1.69 mag fainter than the extrapolated line.
+  - The 47 / 63 / 96 d stripes are absent from this panel. The stripe stars have small amplitudes (medians 0.016–0.039).
+- **ΔG < 0.3** holds all the other sequences. 4,715 of its stars lie within 3σ of the large-amplitude line at
+  2.0 ≤ log P < 2.75, so that sequence also extends to small amplitudes.
+- *Interpretation, untested:*
+  - the large-amplitude sequence is the fundamental-mode (Mira) sequence, "C" in Wood et al. 1999;
+  - the populous long-period sequence at fainter Ks in panel (a) is the long-secondary-period sequence "D";
+  - the 346 long-period, Ks-faint large-amplitude stars are dust-obscured AGB stars.
+  - Test: cross-match OGLE-III LMC LPV classifications (Soszyński et al. 2009), and their chemical types and colours.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7475,6 +7510,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
 | `gaia_dr4_lpv/lmc_lpv_period_vs_apparent_G_magnitude.png` | Gaia DR4 LPVs in the LMC (r < 8° of 80.89, −69.76; positions from the source_id HEALPix): (a) sky selection, (b) dominant period (largest G amplitude) vs `model_g_mean_mag` for the 38,285 modelled stars, (c) every fundamental period (58,897). `scripts/plot_dr4_lpv_lmc_period_magnitude.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_period_vs_2mass_J_H_Ks.png` | Gaia DR4 LPVs in the LMC (r < 8°) with 2MASS (via the DR3 best neighbour): dominant period vs single-epoch J, H, Ks, quality A–C in each band (37,643 / 37,591 / 37,618 stars). `scripts/check_dr4_lpv_2mass_crossmatch_lmc.py` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_lpv_period_luminosity_Ks_G_semi_amplitude_below_and_above_0.3.png` | Gaia DR4 LMC LPVs (r < 8°): dominant period vs single-epoch 2MASS Ks (A–C), split by ΔG = dominant G semi-amplitude < 0.3 (34,614) and ≥ 0.3 (3,004). `scripts/plot_dr4_lpv_lmc_period_ks_by_g_amplitude.py` (2026-12-02) |
 
 ## Next steps
 

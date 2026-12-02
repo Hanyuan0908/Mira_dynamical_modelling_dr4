@@ -40,7 +40,10 @@ def load_xmatch():
     return df, False
 
 
-def main():
+def load_lmc_2mass(radius=8.0):
+    """LMC LPVs (r < radius deg) joined to the 2MASS cross-match: one row per LPV, with has_model, model G, the dominant
+    period and its G semi-amplitude amp_g_dom (largest model_g_amplitude among the fundamentals), and the 2MASS columns
+    (NaN where unmatched). Returns (DataFrame, LMC-complete flag)."""
     xm, complete = load_xmatch()
     if not complete:   # the LMC is complete once every chunk holding an LMC LPV is done
         _, _, _, n_lmc = chunk_edges()
@@ -56,7 +59,7 @@ def main():
         sid = np.asarray(d["source_id"])
         ra, dec = healpix12_position(sid)
         _, _, sep = gnomonic(ra, dec, 80.89, -69.76)
-        sel = np.flatnonzero(sep < 8.0)
+        sel = np.flatnonzero(sep < radius)
         nf = np.asarray(d["model_phot_num_frequencies"][sel])
         fr = np.asarray(d["model_phot_frequency"][sel])[:, 0::2]
         amp = np.asarray(d["model_g_amplitude"][sel])[:, 0::2]
@@ -65,7 +68,12 @@ def main():
     am = np.where(np.isfinite(fr) & np.isfinite(amp), amp, -np.inf)
     idom = np.argmax(am, axis=1)
     lmc["period"] = (1.0 / fr[np.arange(len(fr)), idom]).astype(np.float64)
-    m = lmc.merge(xm, on="source_id", how="left")
+    lmc["amp_g_dom"] = amp[np.arange(len(fr)), idom].astype(np.float64)
+    return lmc.merge(xm, on="source_id", how="left"), complete
+
+
+def main():
+    m, complete = load_lmc_2mass()
     has = m["tmass_designation"].notna()
     print(f"LMC r < 8 deg: {len(m):,} LPVs; with a 2MASS best neighbour {has.sum():,} ({100 * has.mean():.1f}%)"
           f"{'' if complete else '  [LMC chunks not all fetched yet]'}")
