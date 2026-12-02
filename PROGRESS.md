@@ -32,6 +32,7 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
+| `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` | `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` | 30,093 field O-rich candidates with a valid DR4 RV: astrometry, RV (raw and maser-offset-corrected), external_apparent_grvs, ZS23 distance, x y z R φ, v_x v_y v_z v_R v_φ (2026-12-02) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
@@ -7937,6 +7938,76 @@ partial run: ΔG ≥ 0.3, J and Ks A–C, Fourier-model BP and RP, ΔW < 0.8.
 | R 5–10 kpc | 21,724 | 9,257 (42.6%) | 1,471 (6.8%) |
 | R ≥ 10 kpc | 6,433 | 2,920 (45.4%) | 584 (9.1%) |
 
+## 2026-12-02 — Are the DR4 RVs of the O-rich candidates systemic velocities? (Maser test.) And the 6D phase space of the 30,093 with a valid RV
+
+**User:** do these 30k RVs represent the stars' intrinsic line-of-sight velocity? If so, show their spatial distribution
+and derive x, y, z, R, φ, v_x, v_y, v_z, v_R, v_φ.
+
+**Inputs.**
+- **Script:** `scripts/dr4_orich_mira_rv_6d_phase_space.py` (`maser-check`, then `6d`).
+- **Figure:** `figures/gaia_dr4_lpv/galactic_field_orich_mira_dr4_rv_sample_spatial_distribution_and_velocity_maps.png`
+  - (a) sky; (b) face-on; (c) edge-on;
+  - (d) median v_R map; (e) median v_φ map; (f) v_φ, v_R, v_z against R.
+- **Table:** `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` (30,093 rows).
+- **Offset:** `results/dr4_mira_rv_minus_maser_offset.json`.
+
+**Maser test (`maser-check`).**
+- **Reference velocities:** mira_lc's circumstellar maser velocities (OH 1612 double-peak centre or SiO), which stand in
+  for the systemic velocity: `mira_lc/data/masers/maser_gaia_dr3_all.csv`, joined to the O-rich candidates by DR3 id.
+- **Hold-out excluded:** mira_lc's maser hold-out half (`dr4_prep/maser_split.csv`, 322 stars) is EXCLUDED, following
+  mira_lc `progress_RVS.md` l. 807: "Use 'holdout' only for the final accuracy comparison".
+  - 392 candidates have a maser velocity; 169 are hold-out; **223 used** (OH 82; 180 with separation < 1″).
+
+| DR4 RV product | N | Gaia − maser, median | robust sd | within 20 km/s |
+|---|---|---|---|---|
+| `radial_velocity_single`, valid | 74 | **+6.99** | 15.82 | 53% |
+| `radial_velocity_single`, invalid | 129 | −695.8 | 173.8 | 3% |
+| `rv_median_robust` (epoch RVs) | 175 | −16.7 | 144.9 | 6% |
+| `rv_mean_robust` (epoch RVs) | 189 | −57.9 | 242.1 | 7% |
+| `model_rv_mean` (LPV RV model) | 4 | +34.0 | 37.2 | 2 of 4 |
+
+- **Valid combined RV by G_RVS:** "good" means within 20 km/s of the G_RVS < 11 offset of +7.7 km/s.
+
+| G_RVS | N | good | robust sd of the good |
+|---|---|---|---|
+| < 11 | 34 | 26 (76%) | 3.64 |
+| 11–12 | 30 | 10 (33%) | 2.41 |
+| 12–13 | 7 | 3 (43%) | 5.33 |
+| ≥ 13 | 3 | 1 | — |
+
+  The maser stars have median periods of 400–440 d.
+- **The 30,093 valid RVs by G_RVS:** 8,884 at < 11, 12,630 at 11–12, 5,022 at 12–13, 2,242 at 13–14, 1,315 at ≥ 14.
+  - At G_RVS ≥ 14, 38% have |RV| > 400 km/s; at G_RVS < 14 that is under 1%.
+  - Error median 32.9 km/s at G_RVS < 11 and 0.9 km/s at 11–12. The two regimes report their errors differently; not
+    investigated.
+- **Answer.** Not as published.
+  - A valid DR4 combined RV of a Mira is either close to systemic after a constant offset (+7.7 km/s, scatter about
+    3–5 km/s), or catastrophically wrong.
+  - The wrong fraction in the maser test is 24% at G_RVS < 11 and about 60–67% fainter, with small N.
+  - *Hypothesis, untested:* the maser stars (long-period, dusty) are harder than the typical field Mira (median
+    P ≈ 295 d), so the field failure rate may be lower.
+  - The offset agrees with mira_lc's DR3 calibration (+7.1 km/s) and its earlier DR4 number (+9.9 km/s, N 62, including
+    hold-out).
+  - Epoch means and medians are not usable.
+
+**6D (`6d`), all 30,093 valid-RV stars.**
+- **Inputs:**
+  - all have a DR4 proper motion; 123 are flagged `unreliable_astrometry`; 4,929 have RUWE > 1.4;
+  - positions from DR4 ra/dec;
+  - ZS23 W_KJK distances;
+  - v_los = RV − 6.99 km/s (the raw value is kept);
+  - `observe.to_galactocentric` (AGAMA, project frame); φ = arctan2(y, x); v_φ positive along rotation.
+- **Spatial spread** (d < 30 kpc: 29,822):
+  - d percentiles 1/16/50/84/99: 2.4 / 4.8 / 7.7 / 10.9 / 22.6 kpc;
+  - R percentiles: 0.3 / 1.3 / 4.0 / 8.1 / 17.6 kpc;
+  - R < 5 kpc: 17,915; 5–10 kpc: 9,256; ≥ 10 kpc: 2,651.
+- **Sanity check** (|z| < 1 kpc): median v_φ rises 34 → 74 → 128 → 162 → 186 km/s over R 0–5 kpc, then 202–225 km/s from
+  5 to 15 kpc (flat). Median v_R stays within ±7 km/s and v_z within ±5 km/s.
+  - Robust σ_φ falls from 110 (R < 1) to 33 km/s (R 10–15).
+  - The RV offset moves the median v_φ and v_R by ≤ 3 km/s.
+- **Not done:** removing the catastrophic RVs (e.g. a G_RVS < 11 cut, or mira_lc's own epoch-spectrum RVs); any bar
+  analysis of the v_R and v_φ maps.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8030,6 +8101,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (full sky since 18:55; first made with 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png` | As the ΔG ≥ 0.3 version but ΔG ≥ 0.2: 2,519 O-rich; the 0.2–0.3 slice adds sequence D (LSP) and overtone sequences, not Miras. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_wesenheit_jks_scatter_at_fixed_period_delta_g_0.3.png` | LMC O-rich Miras (ΔG ≥ 0.3): W_JKs and W_KJK vs log P with broken-line fits, residuals with per-bin robust σ (0.20–0.22 at log P 2.0–2.4, rising to 0.5–0.9 above 2.6). `scripts/lmc_orich_mira_wesenheit_scatter_at_fixed_period.py` (2026-12-02) |
+| `gaia_dr4_lpv/galactic_field_orich_mira_dr4_rv_sample_spatial_distribution_and_velocity_maps.png` | The 30,093 field O-rich candidates with a valid DR4 combined RV: sky, face-on, edge-on density; median v_R and v_φ maps (\|z\| < 1 kpc, 0.5 kpc pixels); median v_φ, v_R, v_z vs R. `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` (2026-12-02) |
 
 ## Next steps
 
@@ -8052,7 +8124,8 @@ the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applie
 69,080 O-rich candidates (46,769 of the 55,074 DR3 Miras among them), but in the plane (|b| < 3°) the split labels
 33.3% of DR4-O stars C (extinction / BP hypothesis, untested); how to classify in the plane is a user decision.
 LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star). DR4 RVs of the 69,080: valid combined
-RV 30,093 (43.6%; 17,916 at R < 5 kpc), LPV RV Fourier model 3,590 (5.2%), epoch RVs published for 99.9%.
+RV 30,093 (43.6%; 17,916 at R < 5 kpc), LPV RV Fourier model 3,590 (5.2%), epoch RVs published for 99.9%. Maser test (hold-out excluded): valid combined RVs are either systemic + 7.7 km/s
+(scatter 3–5 km/s) or catastrophically wrong (24% at G_RVS < 11, ~60% fainter); 6D table built for all 30,093.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 

@@ -124,22 +124,24 @@ def delta_w(df, bp, rp):
     return (rp - 1.3 * (bp - rp)) - (df["ks_m"] - 0.686 * (df["j_m"] - df["ks_m"]))
 
 
+def read_dr4_columns(fn, ids, cols):
+    """Rows of these LPV source_ids from a DR4 FITS in the catalogue folder (gaiadr4_*.fits), native byte order."""
+    with fits.open(DR4_LPV_FILE.parent / fn, memmap=True) as h:
+        d = h[1].data
+        sid = np.asarray(d["source_id"]).astype(np.int64)
+        w = np.flatnonzero(np.isin(sid, np.asarray(ids, dtype=np.int64)))
+        out = pd.DataFrame({"source_id": sid[w]})
+        for c in cols:
+            a = np.asarray(d[c][w])
+            out[c] = (a.astype(np.float64) if a.dtype.kind == "f" else a.astype(str) if a.dtype.kind in "SU"
+                      else a.astype(a.dtype.newbyteorder("=")))   # FITS is big-endian
+    return out
+
+
 def rv_counts():
-    G = DR4_LPV_FILE.parent
     r = pd.read_csv(DATA_DIR / "gaia_dr4_galactic_field_orich_mira_candidates.csv")
     ids = r["source_id"].to_numpy(np.int64)
-
-    def take(fn, cols):
-        with fits.open(G / fn, memmap=True) as h:
-            d = h[1].data
-            sid = np.asarray(d["source_id"]).astype(np.int64)
-            w = np.flatnonzero(np.isin(sid, ids))
-            out = pd.DataFrame({"source_id": sid[w]})
-            for c in cols:
-                a = np.asarray(d[c][w])
-                out[c] = (a.astype(np.float64) if a.dtype.kind == "f" else a.astype(str) if a.dtype.kind in "SU"
-                          else a.astype(a.dtype.newbyteorder("=")))   # FITS is big-endian
-        return out
+    take = lambda fn, cols: read_dr4_columns(fn, ids, cols)
 
     rv = take("gaiadr4_lpv_rvs.fits", ["radial_velocity_single", "radial_velocity_single_error", "radial_velocity_single_is_valid",
                                        "rv_invalid_reason", "rv_nb_transits", "rv_nb_stat_transits_robust", "rv_mean_robust",

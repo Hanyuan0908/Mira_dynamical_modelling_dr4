@@ -1,0 +1,38 @@
+{
+ "note": "median and robust sd of (Gaia DR4 radial_velocity_single, valid) - maser systemic velocity, field O-rich Mira candidates, mira_lc maser hold-out excluded; made by scripts/dr4_orich_mira_rv_6d_phase_space.py maser-check",
+ "offset_kms": 6.992396656671147,
+ "robust_sd_kms": 15.818038379617036,
+ "N": 74,
+ "all_products": {
+  "radial_velocity_single, valid": {
+   "N": 74,
+   "median": 6.992396656671147,
+   "robust_sd": 15.818038379617036,
+   "frac_within_20": 0.527027027027027
+  },
+  "radial_velocity_single, invalid": {
+   "N": 129,
+   "median": -695.8373121641469,
+   "robust_sd": 173.8054293751441,
+   "frac_within_20": 0.031007751937984496
+  },
+  "rv_median_robust (epoch RVs)": {
+   "N": 175,
+   "median": -16.67204427679258,
+   "robust_sd": 144.9316792184943,
+   "frac_within_20": 0.06285714285714286
+  },
+  "rv_mean_robust (epoch RVs)": {
+   "N": 189,
+   "median": -57.90167658650683,
+   "robust_sd": 242.14233602098585,
+   "frac_within_20": 0.07407407407407407
+  },
+  "model_rv_mean (LPV RV Fourier model)": {
+   "N": 4,
+   "median": 33.96330015028455,
+   "robust_sd": 37.14586484386221,
+   "frac_within_20": 0.5
+  }
+ }
+}
