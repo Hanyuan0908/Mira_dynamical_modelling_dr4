@@ -7897,6 +7897,46 @@ partial run: ΔG ≥ 0.3, J and Ks A–C, Fourier-model BP and RP, ΔW < 0.8.
 - 53,235 of its 55,074 stars (96.7%) are in the DR4 ΔG ≥ 0.3 sample; 46,769 (84.9%) are in the DR4 O-rich selection.
 - 22,311 of the 69,080 DR4 O-rich are not in the DR3 catalogue.
 
+## 2026-12-02 — How many of the 69,080 field O-rich candidates have DR4 radial velocities
+
+**User:** how many of these O-rich Miras have an RV derived in Gaia DR4?
+
+**Inputs.**
+- **Script:** `scripts/select_galactic_field_orich_miras_gaia_2mass.py rv`.
+- **Catalogue files:** `gaiadr4_lpv_rvs.fits` (all_source_rvs for the LPVs), the LPV table's RV Fourier model, and
+  `has_epoch_rv` from `gaiadr4_lpv_photometry_flags.fits`.
+
+| RV product | N of 69,080 | % |
+|---|---|---|
+| combined RV `radial_velocity_single`, any value | 66,313 | 96.0% |
+| **combined RV flagged valid** (`radial_velocity_single_is_valid`) | **30,093** | **43.6%** |
+| robust mean of the epoch RVs (`rv_mean_robust`) | 56,959 | 82.5% |
+| epoch RV time series published (`has_epoch_rv`) | 69,024 | 99.9% |
+| **LPV RV Fourier model** (`model_rv_num_frequencies` > 0, systemic `model_rv_mean`) | **3,590** | **5.2%** |
+| `has_systemic_rv` (binary-orbit systemic velocity; not relevant to LPVs) | 0 | 0% |
+
+- **Valid combined RV:** error median 1.62 km/s, 16–84% 0.72–29.33 km/s; median 22 transits.
+- **RV Fourier model:** `model_rv_mean` error median 0.49 km/s; 3,297 of the 3,590 also have a valid combined RV.
+- **Why the rest are invalid** (`rv_invalid_reason`, from the DR4 draft data model,
+  `mira_lc/data/gaia_dr4/draft_datamodel/datamodel.txt`):
+  - bit 23, high outlier probability: 20,737;
+  - bit 20, template mismatch: 12,180;
+  - bit 24, no pipeline RV: ~2,046;
+  - bit 26, faint star outside the 3700–6500 K template range of the outlier test: 1,391;
+  - bit 9, spurious cross-correlation peak: 1,060;
+  - bits 24 + 23: 316.
+  - The column is stored as float in our FITS, so the lowest bits are not reliable.
+- **By region** (valid combined RV / RV model):
+
+| region | N | valid combined RV | RV model |
+|---|---|---|---|
+| \|b\| < 3° | 29,262 | 8,305 (28.4%) | 369 (1.3%) |
+| \|b\| 3–10° | 33,701 | 17,616 (52.3%) | 1,699 (5.0%) |
+| \|b\| ≥ 10° | 6,117 | 4,172 (68.2%) | 1,522 (24.9%) |
+| R < 5 kpc | 40,923 | 17,916 (43.8%) | 1,535 (3.8%) |
+| R 5–10 kpc | 21,724 | 9,257 (42.6%) | 1,471 (6.8%) |
+| R ≥ 10 kpc | 6,433 | 2,920 (45.4%) | 584 (9.1%) |
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8011,7 +8051,8 @@ are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 COMPLETE for the whol
 the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user). Galactic field, same selection (distance-free ΔW < 0.8, LMC-tested 97.3% pure), FULL SKY:
 69,080 O-rich candidates (46,769 of the 55,074 DR3 Miras among them), but in the plane (|b| < 3°) the split labels
 33.3% of DR4-O stars C (extinction / BP hypothesis, untested); how to classify in the plane is a user decision.
-LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star).
+LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star). DR4 RVs of the 69,080: valid combined
+RV 30,093 (43.6%; 17,916 at R < 5 kpc), LPV RV Fourier model 3,590 (5.2%), epoch RVs published for 99.9%.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 

@@ -12,6 +12,10 @@ model_rp_mean_mag) are used (also tested in lmc-check).
 Steps:
   coverage   Which sky region each 2MASS fetch chunk (equal LPV counts, contiguous source_id = HEALPix ranges) covers,
              and whether it is fetched yet.
+  rv         How many of the field O-rich candidates (data/gaia_dr4_galactic_field_orich_mira_candidates.csv, from the
+             field step) have DR4 radial velocities: combined RV (gaiadr4_lpv_rvs.fits: radial_velocity_single and its
+             is_valid flag, has_systemic_rv, the robust epoch statistics), the LPV table's RV Fourier model
+             (model_rv_num_frequencies > 0, model_rv_mean), and has_epoch_rv; by |b| and Galactocentric R.
   count      How many DR4 LPVs have a G semi-amplitude > 0.3 (dominant fundamental; also the largest of all components),
              by region, chemical_type, period and amplitude. No 2MASS needed.
   lmc-check  On the LMC (r < 8 deg) sample, classify with {all-source means, Fourier-model means} x {boundary at the
@@ -26,7 +30,8 @@ Steps:
 Positions are the HEALPix-12 pixel centres from source_id (about 0.9 arcmin), as the LPV table has no RA/Dec.
 
 Figure (field): figures/gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png
-Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py coverage
+Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py rv
+     python scripts/select_galactic_field_orich_miras_gaia_2mass.py coverage
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py count
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py lmc-check
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py field
@@ -117,6 +122,60 @@ def attach_2mass(df):
 
 def delta_w(df, bp, rp):
     return (rp - 1.3 * (bp - rp)) - (df["ks_m"] - 0.686 * (df["j_m"] - df["ks_m"]))
+
+
+def rv_counts():
+    G = DR4_LPV_FILE.parent
+    r = pd.read_csv(DATA_DIR / "gaia_dr4_galactic_field_orich_mira_candidates.csv")
+    ids = r["source_id"].to_numpy(np.int64)
+
+    def take(fn, cols):
+        with fits.open(G / fn, memmap=True) as h:
+            d = h[1].data
+            sid = np.asarray(d["source_id"]).astype(np.int64)
+            w = np.flatnonzero(np.isin(sid, ids))
+            out = pd.DataFrame({"source_id": sid[w]})
+            for c in cols:
+                a = np.asarray(d[c][w])
+                out[c] = (a.astype(np.float64) if a.dtype.kind == "f" else a.astype(str) if a.dtype.kind in "SU"
+                          else a.astype(a.dtype.newbyteorder("=")))   # FITS is big-endian
+        return out
+
+    rv = take("gaiadr4_lpv_rvs.fits", ["radial_velocity_single", "radial_velocity_single_error", "radial_velocity_single_is_valid",
+                                       "rv_invalid_reason", "rv_nb_transits", "rv_nb_stat_transits_robust", "rv_mean_robust",
+                                       "rv_amplitude_robust", "has_systemic_rv"])
+    lp = take("gaiadr4_vari_long_period_variable.fits", ["model_rv_num_frequencies", "model_rv_mean", "model_rv_mean_error"])
+    fl = take("gaiadr4_lpv_photometry_flags.fits", ["has_rvs", "has_epoch_rv"])
+    r = r.merge(rv, on="source_id", how="left").merge(lp, on="source_id", how="left").merge(fl, on="source_id", how="left")
+    n = len(r)
+    tf = lambda c: r[c].astype(str).str.strip().str.lower().isin(["true", "1", "t"])
+    crit = {
+        "row in gaiadr4_lpv_rvs": r["rv_nb_transits"].notna() | r["radial_velocity_single"].notna(),
+        "radial_velocity_single finite": np.isfinite(r["radial_velocity_single"]),
+        "radial_velocity_single_is_valid": tf("radial_velocity_single_is_valid"),
+        "has_systemic_rv": tf("has_systemic_rv"),
+        "rv_mean_robust finite (epoch RVs)": np.isfinite(r["rv_mean_robust"]),
+        "LPV RV Fourier model (model_rv_num_frequencies > 0)": r["model_rv_num_frequencies"].fillna(0) > 0,
+        "has_epoch_rv": tf("has_epoch_rv"),
+    }
+    print(f"field O-rich candidates: {n:,}")
+    for k, v in crit.items():
+        print(f"  {k}: {v.sum():,} ({100 * v.mean():.1f}%)")
+    v = crit["radial_velocity_single_is_valid"]
+    print(f"  valid combined RV: error median {r.loc[v, 'radial_velocity_single_error'].median():.2f} km/s "
+          f"(16-84: {r.loc[v, 'radial_velocity_single_error'].quantile(.16):.2f}-{r.loc[v, 'radial_velocity_single_error'].quantile(.84):.2f}); "
+          f"rv_nb_transits median {r.loc[v, 'rv_nb_transits'].median():.0f}")
+    m = crit["LPV RV Fourier model (model_rv_num_frequencies > 0)"]
+    print(f"  RV-model mean error median {r.loc[m, 'model_rv_mean_error'].median():.2f} km/s; of the RV-model stars, valid combined RV too: "
+          f"{(m & v).sum():,}")
+    inv = r.loc[crit["row in gaiadr4_lpv_rvs"] & ~v, "rv_invalid_reason"].astype(str).str.strip()
+    print("  rv_invalid_reason among the not-valid:", dict(inv.value_counts().head(6)))
+    ab = r["b"].abs()
+    print("  by |b| and R (valid combined RV / RV model / has_epoch_rv):")
+    for lab, msk in [("|b| < 3", ab < 3), ("|b| 3-10", (ab >= 3) & (ab < 10)), ("|b| >= 10", ab >= 10),
+                     ("R < 5 kpc", r["R"] < 5), ("R 5-10", (r["R"] >= 5) & (r["R"] < 10)), ("R >= 10", r["R"] >= 10)]:
+        print(f"    {lab}: N {msk.sum():,}; {(v & msk).sum():,} ({100 * (v & msk).sum() / msk.sum():.1f}%) / "
+              f"{(m & msk).sum():,} ({100 * (m & msk).sum() / msk.sum():.1f}%) / {(crit['has_epoch_rv'] & msk).sum():,}")
 
 
 def coverage(n_sample=400_000, seed=1):
@@ -350,9 +409,9 @@ def field(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("step", choices=["coverage", "count", "lmc-check", "field"])
+    ap.add_argument("step", choices=["rv", "coverage", "count", "lmc-check", "field"])
     a = ap.parse_args()
-    {"coverage": lambda: coverage(), "count": lambda: count(), "lmc-check": lmc_check, "field": lambda: field(a)}[a.step]()
+    {"rv": lambda: rv_counts(), "coverage": lambda: coverage(), "count": lambda: count(), "lmc-check": lmc_check, "field": lambda: field(a)}[a.step]()
 
 
 if __name__ == "__main__":
