@@ -29,6 +29,7 @@ figures, and the key numbers.
 | `mock/nbody_potential/{dm,dm_spherical,bulge,disc}.ini` | `scripts/build_nbody_potential.py` | N-body ground-truth potential |
 | `mock/nbody_mock_perfect_R8_N50k.hdf5` | `scripts/make_mock_perfect.py --galaxy nbody` | N-body Test 1 mock: 50k stars (40,023 disc, 9,977 bulge), R < 8 kpc |
 | `mock/au18_potential/Au18_{full,axi,baryon_full,baryon_axi}.ini` | `scripts/potential_family.py` | ground truth, axisymmetric part, full and axisymmetrised baryons, for the trial-potential family |
+| `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
 `results/au18_potential_checks.json` (potential benchmarks).
@@ -7276,6 +7277,59 @@ to show only grids complete for the whole suite, with names in a legend.
   - Hypothesis, untested: multi-threaded arithmetic in the emulator fit (OMP 2) is not bit-reproducible, and the MCMC
     amplifies it. The emulator seed is fixed (random_state 0).
 
+## 2026-12-02 — Gaia DR4 LPV catalogue, first look: the period – apparent G magnitude plane of the LMC LPVs
+
+**User:** the DR4 LPV catalogue is down (`~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits`,
+4,437,454 rows, 46 columns; see the README there); show the period – apparent magnitude plane of the LPVs in the LMC region.
+- **Script:** `scripts/plot_dr4_lpv_lmc_period_magnitude.py` (default `--radius 8 --centre 80.89 -69.76`; about 5 s).
+- **Figure:** `figures/gaia_dr4_lpv/lmc_lpv_period_vs_apparent_G_magnitude.png`
+  - (a) the sky selection;
+  - (b) the dominant period vs G;
+  - (c) every fundamental period vs G.
+
+**Choices.**
+- **Positions.** The table has no RA/Dec yet. The position used is the centre of the HEALPix level-12 nested pixel
+  `source_id // 2**35` (~0.86′).
+- **Region.** A circle of 8° radius about (80.89°, −69.76°). LPV counts inside r: 2° 70,971; 4° 116,531; 6° 139,965;
+  8° 148,083; 10° 150,157; 12° 150,976; 15° 152,020.
+- **Foreground.** Estimated from the 12–15° annulus:
+  - all LPVs: 1,044, i.e. 4.14 /deg², or ~831 expected in the 201 deg² circle (0.6%);
+  - LPVs with a model: 333, i.e. 1.32 /deg², or ~265 expected (0.7% of the plotted stars).
+  - No parallax or proper-motion cut is possible until the astrometry is fetched.
+- **Period.** `model_phot_frequency` holds (f, 2f) pairs; the harmonic/fundamental ratio is exactly 2.000000 for every
+  pair. The "dominant" period is the fundamental (index 0, 2 or 4) with the largest `model_g_amplitude`. It is not
+  index 0 for 2,035 of 38,285 stars (5.3%).
+- **Magnitude.** G is `model_g_mean_mag`, the constant term of the G Fourier model.
+
+**Numbers (r < 8°).**
+- **Coverage.** 148,083 LPVs, but only 38,285 have a photometric model, hence a period and a model G. The other
+  109,798 have neither in this table.
+  - Fundamentals per modelled star: 1: 22,806; 2: 10,346; 3: 5,133.
+  - score_lpv 1/2/3/4: 115,203 / 9,840 / 22,805 / 235. The modelled stars number 5,405 / 9,840 / 22,805 / 235, so every
+    score ≥ 2 star is modelled.
+  - chemical_type of the modelled stars: O 15,140; C 7,260; unclassified 15,885.
+- **Ranges.**
+  - Dominant P percentiles 0/1/50/99/100: 33.2 / 35.6 / 301.9 / 1644.6 / 5118 d.
+  - G percentiles: 6.83 / 12.45 / 15.72 / 17.66 / 20.47.
+  - 137 stars (panel b) and 575 periods (panel c) fall outside the plotted range: log P 1.5–3.36, G 9–20.
+- **What the plane shows.** A nearly flat band at G ≈ 15–16.5 over the whole period range. Discrete P–L sequences are
+  not resolved in apparent G.
+- **Narrow period stripes.** These are 0.005-dex bins holding more than 1.8× the running median of the counts:
+  - in the LMC, at P = 46.2–47.3, 62.4–63.1 and 94.4–96.6 d, 2.6–4.4× the local level, for the dominant and for the
+    index-0 period alike; a weaker one at 35.1–35.5 d (1.8–1.9×) is where the shortest periods pile up (min 33.2 d);
+  - in the whole sky (index-0 period), none.
+  - Their median G amplitude is low: 45–48 d 0.016 mag (N 972), 62–64 d 0.039 (465), 93–99 d 0.018 (1,136), against
+    0.063 for all modelled LMC stars.
+  - *Hypothesis, untested:* these are spurious periods tied to Gaia's sampling of the LMC field, which lies near the
+    south ecliptic pole. 63 d is Gaia's spin-axis precession period. Test: compare the time sampling and
+    the light curves of the stripe stars once the epoch photometry is available.
+- **Faint long-period plume** (log P 2.5–2.8, G > 17.5): 305 stars.
+  - Median BP−RP 3.39 and median G amplitude 0.83 mag, against 2.20 and 0.06 for the 10,442 stars at the same
+    periods with G < 17.
+  - chemical_type: 268 unclassified, 36 C, 1 O.
+  - *Hypothesis, untested:* dust-obscured, large-amplitude AGB stars (Miras), faint in G because of circumstellar
+    extinction. Test: their position in a near-infrared (2MASS/VISTA K_s) P–L diagram.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7360,6 +7414,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `key_results_12p5pct/test2_g16_rerun_{pattern_speed_recovered_vs_true_nbody_and_auriga,bar_strength_profile_A2_over_A0_truth_vs_recovered}[_geometric20_grid].png` | G < 16 re-run, the user's figures (2026-11-30): pattern speed recovered vs true (N-body blue circles, Auriga orange diamonds) and A2/A0(R) truth vs 300 T1-posterior draws; `_geometric20_grid` = geo20 posterior (the one to use), plain = default grid. `scripts/plot_test2_g16_recovery_figures.py` |
 | `key_results_12p5pct/test2_g16_rerun_pattern_speed_recovery_by_galaxy.png` | G < 16 re-run, suite summary (2026-11-30): Ω_b recovered − truth per galaxy, default and geo20 at T1, old defective-family runs at √(2N). `scripts/summarise_test2_g16_rerun.py` |
 | `mock_validation/test2_<galaxy>_mock_selection_vs_dr3_miras_G_below_16_sigmaDM0.271.png` | G < 16 mocks (36k expected; 12 N-body so far), one per galaxy: l–b maps, distance and R histograms, face-on maps of mock vs the 35,824 DR3 Miras with G < 16, DM_err < 0.4, R < 8 kpc. `scripts/make_mock_selection.py --g-max 16 --n 36000` (2026-11-26) |
+| `gaia_dr4_lpv/lmc_lpv_period_vs_apparent_G_magnitude.png` | Gaia DR4 LPVs in the LMC (r < 8° of 80.89, −69.76; positions from the source_id HEALPix): (a) sky selection, (b) dominant period (largest G amplitude) vs `model_g_mean_mag` for the 38,285 modelled stars, (c) every fundamental period (58,897). `scripts/plot_dr4_lpv_lmc_period_magnitude.py` (2026-12-02) |
 
 ## Next steps
 
@@ -7373,6 +7428,10 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 - **Likelihood:** scheme B, rings < 6 kpc, sfratio selection, K = 10 distance draws.
 - **Grid:** recommended geo20 with ONE |z| < 2 layer (narrowest that keeps the fit: OSARG 26%, mock 22% at T1); two 1 kpc
   layers are worse (32%). Not yet adopted (user).
+
+**Gaia DR4 (released 2026-12-02).** The LPV catalogue is on the laptop (Data products). First look: the LMC P–G
+plane (2026-12-02 entry): 38,285 of 148,083 LPVs within 8° have a period. Astrometry, photometry and RVs for the LPVs
+are still to be fetched.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 

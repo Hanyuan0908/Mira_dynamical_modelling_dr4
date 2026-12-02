@@ -31,6 +31,7 @@ running the organiser; it is idempotent, and `--undo` flattens everything back.
 |---|---|
 | `mock_validation/` | every mock against the DR3 Miras: `make_mock_selection.py`, `plot_mock_vs_dr3_mira_spatial.py`, `plot_mock_overview.py`. One figure per galaxy per error level, so this grows with every new snapshot - which is why it has its own folder. |
 | `setup_checks/` | per-galaxy potential, density, rotation-curve, force and bar-Fourier checks: `prepare_*_mwframe.py`, `check_au18_potential.py`, `test_potential_family.py` |
+| `gaia_dr4_lpv/` | first looks at the Gaia DR4 LPV catalogue: `plot_dr4_lpv_lmc_period_magnitude.py` |
 
 ## Animations
 
