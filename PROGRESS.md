@@ -32,6 +32,7 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
+| `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; partial until the 2MASS fetch completes (2026-12-02) |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
 `results/au18_potential_checks.json` (potential benchmarks).
@@ -7641,6 +7642,86 @@ period–amplitude / period–colour cuts yet ("too strict").
     faint stars at log P 2.8–3.2 are there (figure, panel b).
   - (ii) The single-epoch 2MASS.
 
+## 2026-12-02 — The same O-rich selection on the Galactic field (PARTIAL: 2MASS fetched for 11 of 23 chunks): 27,557 O-rich candidates, but the Gaia–2MASS split fails in the plane
+
+**User:** the O/C split cleaned the LMC sequence. Apply the same selection to the Galactic field Miras to keep the
+O-rich ones: how many, and where are they?
+
+**Script:** `scripts/select_galactic_field_orich_miras_gaia_2mass.py` (`lmc-check`, then `field`).
+
+**Figure:** `figures/gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png`
+- (a, b) ΔW against log P at |b| ≥ 3° and at |b| < 3°;
+- (c) ΔW against J − Ks for the DR4 chemical_type O stars;
+- (d) sky, with the grey footprint of every ΔG ≥ 0.3 LPV;
+- (e) face-on and (f) edge-on, with ZS23 W_KJK distances.
+
+**Table:** `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` (partial footprint).
+
+**Making it distance-free, tested on the LMC first (`lmc-check`).**
+- The Lebzelter+2018 boundary needs Ks as a luminosity, which field stars do not have yet.
+- The DR4 all-source BP/RP of the field are not all downloaded, so I used the LPV table's Fourier-model BP and RP.
+- Scored against OGLE-III O/C on the LMC sample (2,966 stars, 1,917 OGLE-matched):
+
+| variant | O-rich | OGLE O / C among them | purity | completeness |
+|---|---|---|---|---|
+| all-source BP/RP, boundary at observed Ks (reference) | 1,343 | 865 / 18 | 98.0% | 97.4% |
+| Fourier-model BP/RP, observed Ks | 1,354 | 871 / 21 | 97.6% | 98.1% |
+| Fourier-model BP/RP, Ks predicted from the period (LMC O-rich fit) | 1,447 | 871 / 82 | 91.4% | 98.1% |
+| same, boundary capped at 0.8 | 1,340 | 863 / 20 | 97.7% | 97.2% |
+| Fourier-model BP/RP, constant ΔW < 0.7 | 1,328 | 858 / 19 | 97.8% | 96.6% |
+| **Fourier-model BP/RP, constant ΔW < 0.8 (adopted for the field)** | 1,348 | 866 / 24 | **97.3%** | **97.5%** |
+| Fourier-model BP/RP, constant ΔW < 1.0 (the ZS23 threshold) | 1,432 | 876 / 62 | 93.4% | 98.6% |
+
+- Model minus all-source mean: BP −0.015 mag, RP −0.042 mag (medians).
+- The period-predicted Ks lets in C-rich stars. The 82 OGLE C have median log P 3.09 and ΔW 1.14: their Ks is not
+  that of an O-rich star of the same period.
+
+**Field counts** (11 of 23 2MASS chunks, minus 12° around the LMC and 6° around the SMC).
+- **Footprint:** 42,827 of the 108,944 field ΔG ≥ 0.3 LPVs (39.3%).
+  - It misses most of the inner Galaxy: l ≈ +50° to −60°, apart from a bulge patch near (0°, −5°) (panel d).
+- **2MASS:** 42,457 have a counterpart (99.1%); 38,881 have J and Ks quality A–C.
+  - The 3,576 that fail have median Ks 4.50 (bright or saturated; EAA 512, DDD 360, AAE 298).
+- **ΔW < 0.8:** 27,557 O-rich and 11,324 C-rich (8,341 with ΔW > 1.7).
+
+**Check against DR4 chemical_type** (from RP spectra, independent of 2MASS).
+- The O-rich include 38 DR4 C, 22,489 DR4 O and 5,030 unclassified.
+- The C-rich include 1,800 DR4 C, **3,896 DR4 O** and 5,628 unclassified.
+
+| \|b\| | N | Gaia–2MASS C-rich | DR4 C | DR4 C called C | DR4 O called O |
+|---|---|---|---|---|---|
+| 0–3° | 20,805 | **42.7%** | 3.7% | 99.5% | **73.4%** |
+| 3–10° | 15,245 | 13.8% | 5.3% | 97.8% | 95.2% |
+| > 10° | 2,831 | 11.8% | 9.7% | 94.2% | 99.5% |
+
+- **DR4 chemical_type O at log P 2.3–2.5 (10,832):**
+  - by |b|: ΔW median −0.88 (> 10°), −0.87 (5–10°), −0.80 (3–5°), −0.69 (2–3°), −0.27 (1–2°), +0.38 (0–1°);
+  - over the same bins, J − Ks runs from 1.32 to 2.47, and the share failing ΔW < 0.8 rises from 0.1% to 45.5%;
+  - by J − Ks: ΔW is flat (−0.81, −0.88, −0.74) up to J − Ks 2.2, then +0.04 (2.2–2.6), +2.37 (2.6–3.0) and
+    +5.48 (> 3.0);
+  - Spearman(J − Ks, ΔW) = +0.44.
+- **Result:** the Gaia–2MASS split works off the plane. At |b| ≥ 3° it agrees with DR4 chemical_type (95–99.5% of
+  DR4 O called O). In the plane, red O-rich stars are pushed to the C side. *Hypotheses, untested:*
+  - (i) the Wesenheit coefficients do not cancel heavy extinction for these SEDs. This is the DR4 LPV paper's own
+    suggestion for its 3% of O-rich at |b| ≤ 3° within 3 kpc (Sect. 4.3).
+  - (ii) BP is biased in faint, crowded, reddened fields.
+  - The steep, non-linear rise above J − Ks 2.2 is not what a linear coefficient error alone would give.
+  - Test: ΔW against an independent extinction map (none downloaded; the `dustmaps` folder is empty) and against
+    G_BP magnitude and BP blending at fixed J − Ks.
+
+**Where the 27,557 O-rich are** (ZS23 W_KJK distances, single-epoch 2MASS).
+- **Periods:** log P percentiles 1/16/50/84/99 are 2.01 / 2.28 / 2.46 / 2.59 / 2.76; 3,586 lie above log P 2.6.
+- **Heliocentric distance:** percentiles 1/16/50/84/99 are 2.43 / 5.27 / 8.29 / 11.28 / 29.14 kpc; 264 lie beyond
+  30 kpc.
+- **Galactocentric R:** < 5 kpc: 14,905; 5–10 kpc: 8,502; ≥ 10 kpc: 4,150.
+- **Sgr dSph:** 41 lie within 10° of its core at 20–35 kpc (not removed).
+- **Panel e:** the disc wedges at l ≈ 50–120° and −30 to −120°, and a finger through the bulge patch, elongated
+  along the line of sight.
+
+**DR3 Mira catalogue in the same footprint.**
+- 22,410 of its 55,074 stars fall in the footprint.
+- 21,451 (95.7%) are in the DR4 ΔG ≥ 0.3 sample; 18,701 (83.4%) are in the DR4 O-rich selection.
+- 8,856 of the 27,557 DR4 O-rich are not in the DR3 catalogue.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7731,6 +7812,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png` | DR4 LMC LPVs: (a) ΔG vs log P with ΔG = 0.3 and the DR3 catalogue's amplitude floor max(0.35, 1.2 log P − 2.22); (b) BP − RP vs log P with the DR3 colour cut; (c) period – Ks of ΔG ≥ 0.3 (grey) and the 245 passing all DR3-catalogue cuts (blue, rms 0.23 mag). `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png` | DR4 LMC LPVs with ΔG ≥ 0.3 (3,004) on the period–Ks plane with the Mira line ±3σ: coloured by ΔG, J − Ks, BP − RP; DR4 chemical_type; OGLE-III type + LSP flags; outliers whose other DR4 period lies on the line. `scripts/diagnose_lmc_large_amplitude_pl_outliers.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png` | LMC DR4 LPVs with ΔG ≥ 0.3: (a) Gaia–2MASS diagram (W_RP − W_K vs Ks) with the Lebzelter+2018 O/C boundary; (b) period–Ks of the 1,343 O-rich, fit σ 0.21 ± 3σ; (c) period–W_KJK with the ZS23 O-rich relation. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py` (2026-12-02) |
+| `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (PARTIAL, 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
 
 ## Next steps
 
@@ -7749,7 +7831,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 plane (2026-12-02 entry): 38,285 of 148,083 LPVs within 8° have a period. Astrometry, photometry and RVs for the LPVs
 are still to be fetched. 2MASS J/H/Ks: cross-match via DR3 done for the LMC (98.7% matched), whole sky running. LMC O-rich Miras: the Gaia–2MASS
 (Lebzelter+2018) split keeps 1,343 of 2,966 ΔG ≥ 0.3 stars (98.0% OGLE-O pure); Ks PLR σ 0.212 (all: 0.270); on
-the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user).
+the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applied (user). Galactic field, same selection (distance-free ΔW < 0.8, LMC-tested 97.3% pure):
+27,557 O-rich in 11 of 23 2MASS chunks (inner Galaxy mostly not fetched yet), but in the plane (|b| < 3°) the split
+labels 26.6% of DR4-O stars C (extinction/BP hypothesis, untested). Rerun the `field` step when the fetch completes.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
