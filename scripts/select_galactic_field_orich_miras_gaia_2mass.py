@@ -10,6 +10,8 @@ means are not yet downloaded for the whole sky, so the LPV table's own Fourier-m
 model_rp_mean_mag) are used (also tested in lmc-check).
 
 Steps:
+  coverage   Which sky region each 2MASS fetch chunk (equal LPV counts, contiguous source_id = HEALPix ranges) covers,
+             and whether it is fetched yet.
   count      How many DR4 LPVs have a G semi-amplitude > 0.3 (dominant fundamental; also the largest of all components),
              by region, chemical_type, period and amplitude. No 2MASS needed.
   lmc-check  On the LMC (r < 8 deg) sample, classify with {all-source means, Fourier-model means} x {boundary at the
@@ -24,7 +26,8 @@ Steps:
 Positions are the HEALPix-12 pixel centres from source_id (about 0.9 arcmin), as the LPV table has no RA/Dec.
 
 Figure (field): figures/gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png
-Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py count
+Run: python scripts/select_galactic_field_orich_miras_gaia_2mass.py coverage
+     python scripts/select_galactic_field_orich_miras_gaia_2mass.py count
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py lmc-check
      python scripts/select_galactic_field_orich_miras_gaia_2mass.py field
 """
@@ -114,6 +117,24 @@ def attach_2mass(df):
 
 def delta_w(df, bp, rp):
     return (rp - 1.3 * (bp - rp)) - (df["ks_m"] - 0.686 * (df["j_m"] - df["ks_m"]))
+
+
+def coverage(n_sample=400_000, seed=1):
+    edges, _, n_all, _ = chunk_edges()
+    with fits.open(DR4_LPV_FILE, memmap=True) as h:
+        sid = np.asarray(h[1].data["source_id"]).astype(np.int64)
+    w = np.random.default_rng(seed).choice(sid.size, n_sample, replace=False)
+    k = np.searchsorted(edges, sid[w], side="right") - 1
+    ra, dec = healpix12_position(sid[w])
+    g = SkyCoord(ra * u.deg, dec * u.deg).galactic
+    l, b = np.where(g.l.deg > 180, g.l.deg - 360, g.l.deg), g.b.deg
+    done = {i for i in range(len(n_all)) if (OUT_DIR / f"chunk_{i:02d}.csv.done").exists()}
+    print(f"2MASS chunks done: {len(done)} of {len(n_all)}; pending: {sorted(set(range(len(n_all))) - done)}")
+    for i in range(len(n_all)):
+        m = k == i
+        print(f"  chunk {i:2d} {'done   ' if i in done else 'PENDING'} {n_all[i]:,} LPVs; l 5-95% {np.percentile(l[m], [5, 95]).round(0)}, "
+              f"b 5-95% {np.percentile(b[m], [5, 95]).round(0)}; fraction at |l| < 60, |b| < 20: "
+              f"{np.mean((np.abs(l[m]) < 60) & (np.abs(b[m]) < 20)):.2f}")
 
 
 def count(thr=0.3):
@@ -329,9 +350,9 @@ def field(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("step", choices=["count", "lmc-check", "field"])
+    ap.add_argument("step", choices=["coverage", "count", "lmc-check", "field"])
     a = ap.parse_args()
-    {"count": lambda: count(), "lmc-check": lmc_check, "field": lambda: field(a)}[a.step]()
+    {"coverage": lambda: coverage(), "count": lambda: count(), "lmc-check": lmc_check, "field": lambda: field(a)}[a.step]()
 
 
 if __name__ == "__main__":

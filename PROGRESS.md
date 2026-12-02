@@ -7763,6 +7763,76 @@ deleted the chunks.
 - New loader `dr4_photometry()` in `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` now feeds all readers.
 - The all-source BP/RP is therefore now available for the whole field.
 
+## 2026-12-02 — Scatter of the 2MASS Wesenheit at fixed period for the LMC O-rich Miras (ΔG ≥ 0.3): the per-star distance error; and why the field sky map has a hole
+
+**User:** ΔG > 0.2 mixes several PL sequences. Give σ(W_JKs) at fixed period with the ΔG > 0.3 cut, to get a sense of
+the distance uncertainty from this PLR. Also: why is there a hole in the l–b map?
+
+**Inputs.**
+- **Script:** `scripts/lmc_orich_mira_wesenheit_scatter_at_fixed_period.py`.
+- **Sample:** the 1,343 LMC O-rich, ΔG ≥ 0.3, of the earlier entry.
+- **Relation:** a continuous broken line in log P (break at 2.6, as in ZS23), fitted over 1.9–2.8 with 3σ clipping.
+  Residuals are then measured per 0.1-dex bin.
+- **Distance error per star:** σ_d/d = 0.4605 σ.
+- **Figure:** `figures/gaia_dr4_lpv/lmc_orich_mira_wesenheit_jks_scatter_at_fixed_period_delta_g_0.3.png`.
+
+**Fits.**
+- W_JKs = Ks − 0.686 (J − Ks) = 9.429 − 4.169 min(log P − 2.6, 0) − 7.918 max(log P − 2.6, 0).
+  - Clipped σ 0.220 (kept 1,215 of 1,279); M = −9.048 at log P 2.6.
+- W_KJK = Ks − 0.473 (J − Ks) = 9.720 − 4.027 min(·) − 7.973 max(·).
+  - Clipped σ 0.217; M = −8.757 at log P 2.6. ZS23: M_KJK = −8.75, slope −4.05.
+
+**Scatter per bin** (robust σ; distance error per star in brackets; N; fraction beyond 3 robust σ):
+
+| log P | W_JKs | W_KJK | N | beyond 3σ |
+|---|---|---|---|---|
+| 1.9–2.0 | 0.155 (7.1%) | 0.134 (6.2%) | 26 | 4–8% |
+| 2.0–2.1 | 0.224 (10.3%) | 0.207 (9.5%) | 130 | 1.5% |
+| 2.1–2.2 | 0.212 (9.8%) | 0.211 (9.7%) | 285 | 3.5% |
+| 2.2–2.3 | 0.205 (9.4%) | 0.216 (9.9%) | 330 | 1.5–1.8% |
+| 2.3–2.4 | 0.202 (9.3%) | 0.206 (9.5%) | 267 | 3.0% |
+| 2.4–2.5 | 0.264 (12.2%) | 0.264 (12.1%) | 82 | 6.1% |
+| 2.5–2.6 | 0.343 (15.8%) | 0.357 (16.5%) | 60 | 8.3% |
+| 2.6–2.7 | 0.582 (26.8%) | 0.620 (28.5%) | 53 | 7.5% |
+| 2.7–2.8 | 0.519 (23.9%) | 0.491 (22.6%) | 46 | 11% |
+| 2.8–3.0 | 0.829 (38.2%) | 0.949 (43.7%) | 45 | 2–11% |
+
+- **Over log P 2.0–2.6** (N 1,154): robust σ 0.221 (W_JKs) and 0.220 (W_KJK); clipped σ 0.209 for both.
+- **The two indices perform the same** in the low-extinction LMC.
+- **LMC geometry is a small term.**
+  - r < 3°: W_JKs 0.218 / W_KJK 0.214;
+  - r 3–8°: 0.239 / 0.231.
+- **By OGLE type** (log P 2.0–2.6):
+  - OGLE Miras: 0.269 / 0.278 (N 370);
+  - OGLE SRVs: 0.178 / 0.177 (N 406);
+  - not in OGLE-III: 0.233 / 0.226.
+  - *Hypothesis, untested:* the single-epoch 2MASS phase dominates the Miras' scatter. Test: phase/amplitude-correct the
+    2MASS epoch with the Gaia light curve, or use mean NIR magnitudes.
+- **Reading:**
+  - per-star distance error ≈ 9–10% at log P 2.0–2.4, 12–16% at 2.4–2.6, and 23–44% above 2.6;
+  - the Galactic field O-rich have median log P 2.46 (16–84%: 2.28–2.59), and 13% lie above 2.6;
+  - systematics not included: the LMC distance (18.477 ± 0.026, about 1.2%), extinction-law residuals in the MW, and
+    metallicity (DR4 LPV paper: Galactic and LMC O-rich Miras agree within 0.1 mag in W_JKs).
+
+**The hole in the l–b map** (`scripts/select_galactic_field_orich_miras_gaia_2mass.py coverage`).
+- The 2MASS fetch is split into 23 chunks of about 193k LPVs each. Each chunk is a contiguous source_id range, i.e. a
+  contiguous HEALPix sky patch. The LPVs are concentrated in the bulge and inner disc, so 17 chunks lie mostly within
+  |l| < 60°, |b| < 20°, while chunks 0, 1 and 16 each cover a large part of the outer sky.
+- When the figure was made, 11 chunks were done: 0–7, 15, 16, 17. The blue island at the Galactic centre is chunks 3–7
+  (l −6 to +6°, b −9 to +4°). The grey ring around it is the chunks still pending then: 8–14 and 18–22.
+- Now 17 of 23 are done. Still pending:
+
+  | chunk | l (°) | b (°) |
+  |---|---|---|
+  | 10 | −3 to 22 | −6 to 7 |
+  | 18 | −55 to −33 | −3 to 4 |
+  | 19 | −44 to −20 | −8 to 7 |
+  | 20 | −19 to −8 | −7 to 4 |
+  | 21 | −30 to −5 | −2 to 6 |
+  | 22 | −62 to 7 | −24 to 18 |
+
+  (5–95% ranges.) The hole closes when the fetch completes.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7855,6 +7925,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification.png` | LMC DR4 LPVs with ΔG ≥ 0.3: (a) Gaia–2MASS diagram (W_RP − W_K vs Ks) with the Lebzelter+2018 O/C boundary; (b) period–Ks of the 1,343 O-rich, fit σ 0.21 ± 3σ; (c) period–W_KJK with the ZS23 O-rich relation. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py` (2026-12-02) |
 | `gaia_dr4_lpv/galactic_field_orich_mira_candidates_gaia_2mass_classification_sky_and_face_on.png` | Galactic field DR4 LPVs, ΔG ≥ 0.3 (PARTIAL, 11 of 23 2MASS chunks): ΔW vs log P at \|b\| ≥ 3° and < 3° with the cut ΔW < 0.8; ΔW vs J − Ks of DR4-O stars; O-rich on the sky with the fetched footprint; face-on and edge-on with ZS23 W_KJK distances. `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png` | As the ΔG ≥ 0.3 version but ΔG ≥ 0.2: 2,519 O-rich; the 0.2–0.3 slice adds sequence D (LSP) and overtone sequences, not Miras. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_orich_mira_wesenheit_jks_scatter_at_fixed_period_delta_g_0.3.png` | LMC O-rich Miras (ΔG ≥ 0.3): W_JKs and W_KJK vs log P with broken-line fits, residuals with per-bin robust σ (0.20–0.22 at log P 2.0–2.4, rising to 0.5–0.9 above 2.6). `scripts/lmc_orich_mira_wesenheit_scatter_at_fixed_period.py` (2026-12-02) |
 
 ## Next steps
 
