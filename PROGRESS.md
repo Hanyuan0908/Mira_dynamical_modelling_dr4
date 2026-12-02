@@ -8008,6 +8008,92 @@ and derive x, y, z, R, φ, v_x, v_y, v_z, v_R, v_φ.
 - **Not done:** removing the catastrophic RVs (e.g. a G_RVS < 11 cut, or mira_lc's own epoch-spectrum RVs); any bar
   analysis of the v_R and v_φ maps.
 
+## 2026-12-02 — Is the DR4 Mira v_R fake? No butterfly by eye, but a quadrupole is there; its orientation follows the distance scale and the long-period Miras, not the RVs
+
+**User:** the bar shows no butterfly pattern in v_R, which probably means these v_R are fake.
+
+**Scripts.**
+- `scripts/test_dr4_mira_vR_quadrupole_vs_osarg.py`:
+  - Test 1: m = 2 of ⟨v_R⟩, least squares with m = 0, 2, 4, |z| < 1 kpc, 200 bootstraps; node 45° behind the maximum, which
+    is −26° for a MW-like bar in this frame;
+  - 1b: matched footprints; 1c: period split and distance rescaling;
+  - Test 2: RV-error test.
+- `scripts/test_dr4_mira_vR_quadrupole_ingredient_swap.py`: DR3 against DR4 for the same stars.
+
+**Figures.**
+- `figures/gaia_dr4_lpv/dr4_mira_vR_quadrupole_test_vs_osarg_and_rv_error_by_grvs.png`: OSARG and DR4 Mira ⟨v_R⟩ maps,
+  amplitude and node per ring, dispersion against G_RVS.
+- `figures/gaia_dr4_lpv/dr3_vs_dr4_mira_vR_quadrupole_ingredient_swap.png`.
+
+**Test 1, quadrupole at R 1–4 kpc.**
+
+| sample | N | amplitude | node |
+|---|---|---|---|
+| OSARG (Zhang+24, DR3 RVs) | 7,924 | 20.1 ± 1.5 km/s | −11 ± 2° |
+| DR4 Miras, all valid RVs | 8,612 | 10.6 ± 1.9 km/s | −44 ± 4° |
+| DR4 Miras, G_RVS < 14 | 8,210 | 11.3 ± 1.5 km/s | −43 ± 4° |
+| DR4 Miras, G_RVS < 11 | 1,652 | 2.5 ± 3.0 km/s | undefined |
+| DR4 Miras, G_RVS 11–12 | 4,055 | 12.4 ± 2.3 km/s | −41 ± 5° |
+| DR4 Miras, G_RVS ≥ 12 | 2,905 | 10.5 ± 3.6 km/s | −43 ± 12° |
+
+- **Per ring:** OSARG 19–24 km/s at −5° to −13°; DR4 Miras (all) 10–11 km/s at −37° to −52°.
+
+**Test 1b, matched footprints** (OSARG | DR4 Miras with G_RVS < 14):
+
+| footprint | OSARG | DR4 Miras |
+|---|---|---|
+| \|b\| ≥ 3° | 20.8 ± 1.7 at −12° | 10.1 ± 1.8 at −42° |
+| \|b\| < 3° | 16.3 ± 4.2 at −9° | 14.6 ± 3.4 at −45° |
+| near side, x < 0 | 19.8 ± 2.2 at −13° | 13.0 ± 2.0 at −51° |
+| far side, x > 0 | 21.4 ± 2.8 at −7° | 12.6 ± 2.7 at −20° |
+
+The difference is not due to the footprint.
+
+**Test 1c, DR4 Miras with G_RVS < 14.**
+
+| log P | N | amplitude | node |
+|---|---|---|---|
+| 1.9–2.3 | 2,336 | 14.1 ± 3.0 | **−28 ± 6°** |
+| 2.3–2.45 | 2,771 | 11.9 ± 2.4 | **−23 ± 7°** |
+| 2.45–2.6 | 2,445 | 14.5 ± 2.8 | −59 ± 5° |
+| 2.6–3.0 | 621 | 31.8 ± 6.0 | −73 ± 4° |
+
+| all distances × | amplitude | node |
+|---|---|---|
+| 0.90 | 14.2 ± 1.6 | −25 ± 3° |
+| 0.95 | 12.9 ± 1.5 | −33 ± 3° |
+| 1.00 | 11.3 ± 1.5 | −43 ± 4° |
+| 1.05 | 9.7 ± 1.7 | −52 ± 4° |
+| 1.10 | 8.0 ± 1.7 | −54 ± 6° |
+
+**Test 2, bulge** (R < 3, \|z\| < 1.5 kpc), robust σ after the median per 1° l bin:
+- σ(v·n, line of sight) is 90 / 92 / 86 / 83 / 98 / 100 / 92 km/s for G_RVS 9–10, 10–11, 11–11.5, 11.5–12, 12–12.5,
+  12.5–13 and 13–14, against OSARG 99.7 in the same region. It is flat.
+- σ(v·l) rises from 97 to 129 km/s, as expected from distance errors that grow with distance.
+- Only G_RVS ≥ 14 explodes: σ(v·n) 432 km/s, with 47% beyond 300 km/s.
+- So below G_RVS 14 the RVs are not dominated by large errors at the population level. The maser test's ~60% failure
+  at G_RVS 11–12 does not carry over to the field Miras; its masers are long-period and dusty.
+
+**Ingredient swap** (2,291 stars in both the DR3 Mira catalogue with a DR3 RV and the DR4 6D table).
+- Only 3,284 of the 55,074 DR3 Miras have a DR3 RV.
+- DR4 − DR3 RV: median −0.28 km/s, robust sd 2.79; 1.2% differ by > 20 km/s. By G_RVS (< 11, 11–12, ≥ 12): sd 2.3 /
+  3.2 / 4.2.
+- Proper motions agree to 0.09–0.10 mas/yr; distances to a ratio of 1.002 ± 0.012; periods agree.
+- The quadrupole of the about 555 stars in the region is 7–11 ± 5–6 km/s in all 8 DR3/DR4 combinations. That is too few
+  to separate the variants, but nothing changes between releases.
+
+**Conclusions.**
+- The v_R are not fake: the RVs pass the dispersion test and agree with DR3. A 7σ quadrupole is present (11.3 ± 1.5 km/s);
+  the 0.5 kpc median maps are too noisy to show it by eye.
+- Its node is −23° to −28° for log P < 2.45, which matches the bar.
+- The long-period Miras and the distance scale rotate it. Distances × 0.90 give −25°.
+- *Hypothesis, untested:* the PL distances of long-period Miras are biased (the LMC PL scatter is 0.26–0.6 mag above
+  log P 2.4, there is LSP-like period confusion, and ZS23 is steep above 2.6), and/or the overall MW zero point is off by
+  about 5–10%.
+- **Test proposed:** DR4 parallaxes of nearby O-rich Miras against their PL distances, by period.
+- **Also:** the Mira quadrupole amplitude (12–14 km/s for log P < 2.45) is lower than the OSARGs' 20 km/s; not explained.
+- **Remove** the G_RVS ≥ 14 RVs.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8102,6 +8188,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_orich_mira_period_luminosity_gaia_2mass_diagram_classification_delta_g_0.2.png` | As the ΔG ≥ 0.3 version but ΔG ≥ 0.2: 2,519 O-rich; the 0.2–0.3 slice adds sequence D (LSP) and overtone sequences, not Miras. `scripts/plot_lmc_orich_mira_plr_gaia_2mass_classification.py --min-amp 0.2` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_orich_mira_wesenheit_jks_scatter_at_fixed_period_delta_g_0.3.png` | LMC O-rich Miras (ΔG ≥ 0.3): W_JKs and W_KJK vs log P with broken-line fits, residuals with per-bin robust σ (0.20–0.22 at log P 2.0–2.4, rising to 0.5–0.9 above 2.6). `scripts/lmc_orich_mira_wesenheit_scatter_at_fixed_period.py` (2026-12-02) |
 | `gaia_dr4_lpv/galactic_field_orich_mira_dr4_rv_sample_spatial_distribution_and_velocity_maps.png` | The 30,093 field O-rich candidates with a valid DR4 combined RV: sky, face-on, edge-on density; median v_R and v_φ maps (\|z\| < 1 kpc, 0.5 kpc pixels); median v_φ, v_R, v_z vs R. `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` (2026-12-02) |
+| `gaia_dr4_lpv/dr4_mira_vR_quadrupole_test_vs_osarg_and_rv_error_by_grvs.png` | ⟨v_R⟩ maps (OSARG; DR4 Miras G_RVS < 11 and 11–12), m = 2 amplitude and node per ring for OSARG and DR4 subsets, bulge σ(v·n) and σ(v·l) against G_RVS. `scripts/test_dr4_mira_vR_quadrupole_vs_osarg.py` (2026-12-02) |
+| `gaia_dr4_lpv/dr3_vs_dr4_mira_vR_quadrupole_ingredient_swap.png` | 2,291 stars with DR3 and DR4 RVs: ⟨v_R⟩ maps and m = 2 amplitude and node for all 8 DR3/DR4 combinations of RV, proper motion and distance. `scripts/test_dr4_mira_vR_quadrupole_ingredient_swap.py` (2026-12-02) |
 
 ## Next steps
 
@@ -8125,7 +8213,9 @@ the ZS23 W_KJK relation within 0.03 mag at log P < 2.4. ZS23 cuts not yet applie
 33.3% of DR4-O stars C (extinction / BP hypothesis, untested); how to classify in the plane is a user decision.
 LMC O-rich W_JKs / W_KJK scatter at fixed period: 0.20–0.22 mag at log P 2.0–2.4 (9–10% per star). DR4 RVs of the 69,080: valid combined
 RV 30,093 (43.6%; 17,916 at R < 5 kpc), LPV RV Fourier model 3,590 (5.2%), epoch RVs published for 99.9%. Maser test (hold-out excluded): valid combined RVs are either systemic + 7.7 km/s
-(scatter 3–5 km/s) or catastrophically wrong (24% at G_RVS < 11, ~60% fainter); 6D table built for all 30,093.
+(scatter 3–5 km/s) or catastrophically wrong (24% at G_RVS < 11, ~60% fainter); 6D table built for all 30,093. v_R quadrupole: 11.3 ± 1.5 km/s at −43° (OSARG 20.1 at −11°);
+node −23° to −28° (bar-like) for log P < 2.45, rotated by long periods and by the distance scale (×0.9 → −25°); RVs pass
+a dispersion test below G_RVS 14 and agree with DR3 (sd 2.8 km/s). Next: DR4 parallax vs PL distance by period.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
