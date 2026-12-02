@@ -42,9 +42,12 @@ def load_xmatch():
 
 def load_lmc_2mass(radius=8.0):
     """LMC LPVs (r < radius deg) joined to the 2MASS cross-match: one row per LPV, with has_model, model G, the dominant
-    period and its G semi-amplitude amp_g_dom (largest model_g_amplitude among the fundamentals), and the 2MASS columns
+    period and its G semi-amplitude amp_g_dom (largest model_g_amplitude among the fundamentals), model BP-RP,
+    chemical_type ('' = unclassified), and the 2MASS columns
     (NaN where unmatched). Returns (DataFrame, LMC-complete flag)."""
     xm, complete = load_xmatch()
+    # 19-digit ids: keep them integer (nullable) so the left join below cannot turn them into lossy float64
+    xm["dr3_source_id"] = xm["dr3_source_id"].astype("Int64")
     if not complete:   # the LMC is complete once every chunk holding an LMC LPV is done
         _, _, _, n_lmc = chunk_edges()
         lmc_chunks = [k for k in range(len(n_lmc)) if n_lmc[k] > 0]
@@ -64,11 +67,16 @@ def load_lmc_2mass(radius=8.0):
         fr = np.asarray(d["model_phot_frequency"][sel])[:, 0::2]
         amp = np.asarray(d["model_g_amplitude"][sel])[:, 0::2]
         g = np.asarray(d["model_g_mean_mag"][sel]).astype(float)
+        bp = np.asarray(d["model_bp_mean_mag"][sel]).astype(np.float64)
+        rp = np.asarray(d["model_rp_mean_mag"][sel]).astype(np.float64)
+        chem = np.asarray(d["chemical_type"][sel]).astype(str)
     lmc = pd.DataFrame({"source_id": sid[sel].astype(np.int64), "has_model": nf > 0, "g": g.astype(np.float64)})
     am = np.where(np.isfinite(fr) & np.isfinite(amp), amp, -np.inf)
     idom = np.argmax(am, axis=1)
     lmc["period"] = (1.0 / fr[np.arange(len(fr)), idom]).astype(np.float64)
     lmc["amp_g_dom"] = amp[np.arange(len(fr)), idom].astype(np.float64)
+    lmc["model_bp_rp"] = bp - rp
+    lmc["chemical_type"] = chem
     return lmc.merge(xm, on="source_id", how="left"), complete
 
 

@@ -7424,6 +7424,79 @@ merged.
   - the 346 long-period, Ks-faint large-amplitude stars are dust-obscured AGB stars.
   - Test: cross-match OGLE-III LMC LPV classifications (Soszyński et al. 2009), and their chemical types and colours.
 
+## 2026-12-02 — The DR3 Mira catalogue's cut vs ΔG ≥ 0.3, applied to the DR4 LMC LPVs, and its period – Ks relation
+
+**User:** what cut defined the DR3 Mira catalogue? Is it looser or stricter than ΔG ≥ 0.3? What does the PLR look like
+with it?
+
+**The DR3 cut.** `data/gaia_dr3_lpv_mira.csv` (55,074 O-rich Miras) was built with the cuts documented in
+`mira_lc/README.md`. Verified on the file today: none of its stars fails any of them.
+1. 80 ≤ P ≤ 1000 d (file: 80.0–813.3 d).
+2. DR3 `amplitude` (G semi-amplitude) ≥ 0.35 (min 0.3501; median 1.077).
+3. amplitude > 1.2 log P − 2.22. The floor is 0.35 up to 139 d, then 0.54 at 200 d, 0.75 at 300 d, 0.90 at 400 d,
+   1.11 at 600 d.
+4. BP − RP > 7 log P − 13.20: 0.80 at 100 d, 2.91 at 200 d, 4.14 at 300 d, 5.01 at 400 d.
+5. XP class not C (`C_or_O` = O for all).
+6. 2MASS J and Ks.
+7. `best_class_score` > 0.8 (min 0.800005).
+- 234 of the file's stars are within 8° of the LMC.
+
+**Script:** `scripts/compare_dr3_mira_cut_on_dr4_lmc.py`. It uses DR4 equivalents (dominant period, ΔG, DR4 mean-flux BP − RP
+from `mira_lc`'s `11_lpv_photometry_flags`, DR4 `chemical_type` ≠ C, 2MASS J & Ks) plus the DR3 classifier score of the DR3
+counterpart.
+**Figure:** `figures/gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png`
+- (a) ΔG vs log P with both amplitude cuts;
+- (b) BP − RP vs log P with the colour cut;
+- (c) period – Ks of the ΔG ≥ 0.3 stars, the DR3-cut subset in blue.
+
+**Numbers (LMC r < 8°, 38,285 LPVs with a period).**
+- **Same amplitude scale.** On 15,109 stars with both, the DR4 ΔG / DR3 amplitude ratio has median:
+
+  | DR3 amplitude (mag) | 0.2–0.3 | 0.3–0.4 | 0.4–0.6 | 0.6–1.0 | > 1.0 |
+  |---|---|---|---|---|---|
+  | median ratio | 0.910 | 0.959 | 0.991 | 0.994 | 0.992 |
+
+  At 0.35 in both: 2,118 pass both, 148 only DR3, 124 only DR4. So 0.35 means about the same in the two releases,
+  and the difference between the cuts comes from the other criteria.
+- **Cut flow:**
+
+  | cut | stars left |
+  |---|---|
+  | 80–1000 d | 27,587 |
+  | ΔG ≥ 0.35 | 2,542 |
+  | ΔG > 1.2 log P − 2.22 | 1,184 |
+  | BP − RP cut | 620 |
+  | not C | 607 |
+  | J & Ks | 605 |
+  | DR3 best_class_score > 0.8 | 252 |
+
+- **The DR3 cut is much stricter.** It is a strict subset of ΔG ≥ 0.3: it keeps 252 of the 3,073 ΔG ≥ 0.3 stars, and
+  none with ΔG < 0.3.
+  - First cut failed by the ΔG ≥ 0.3 stars it removes: P window 213, ΔG ≥ 0.35 318, period–amplitude 1,358, colour 564,
+    C 13, J & Ks 2, classifier 353.
+- **By period** (ΔG ≥ 0.3, 80–1000 d; failing the period–amplitude cut / the colour cut / either):
+
+  | log P | stars | period–amplitude | colour | either |
+  |---|---|---|---|---|
+  | 2.0–2.3 | 829 | 25% | 19% | 33% |
+  | 2.3–2.5 | 825 | 60% | 88% | 92% |
+  | 2.5–2.6 | 524 | 75% | 98% | 98% |
+  | 2.6–2.75 | 499 | 87% | 99% | 99% |
+  | > 2.75 | 156 | 74% | 100% | 100% |
+
+  The colour cut is the one that empties the long-period end. This matches the earlier `mira_lc` finding: LMC O-rich
+  Miras are bluer than the MW-calibrated colour cut.
+- **PLR with the DR3 cut.** 245 stars with Ks A–C, log P 2.07–2.63 (one above 2.6, none above 2.75).
+  - Fit: Ks = 11.130 − 3.610 (log P − 2.4), rms 0.228 mag (236 of 245 kept).
+  - With ΔG ≥ 0.3 alone: 11.154 − 3.421 (log P − 2.4), rms 0.270 over 2.0–2.75.
+- **The DR3 catalogue's own LMC-region Miras:** 232 of the 234 are DR4 LPVs with a period; 214 pass the DR4-equivalent cut.
+- **Bug caught before reporting.** The left join turned the 19-digit `dr3_source_id` into float64. That float64 is
+  lossy: 4657715305614862208 → 4657715305614862336. Only 1,855 DR3 counterparts were found instead of 15,109. Fixed in
+  `load_lmc_2mass()`, which now keeps the column as nullable Int64; nothing wrong was reported.
+- **Side numbers.**
+  - DR4 dominant period and DR3 period agree within 0.02 dex for 54.3% of the 15,109.
+  - DR4 model BP − RP minus mean-flux BP − RP: median −0.001 (16–84%: −0.013 / +0.011); +0.022 for ΔG ≥ 0.3.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7511,6 +7584,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_lpv_period_vs_apparent_G_magnitude.png` | Gaia DR4 LPVs in the LMC (r < 8° of 80.89, −69.76; positions from the source_id HEALPix): (a) sky selection, (b) dominant period (largest G amplitude) vs `model_g_mean_mag` for the 38,285 modelled stars, (c) every fundamental period (58,897). `scripts/plot_dr4_lpv_lmc_period_magnitude.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_period_vs_2mass_J_H_Ks.png` | Gaia DR4 LPVs in the LMC (r < 8°) with 2MASS (via the DR3 best neighbour): dominant period vs single-epoch J, H, Ks, quality A–C in each band (37,643 / 37,591 / 37,618 stars). `scripts/check_dr4_lpv_2mass_crossmatch_lmc.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_period_luminosity_Ks_G_semi_amplitude_below_and_above_0.3.png` | Gaia DR4 LMC LPVs (r < 8°): dominant period vs single-epoch 2MASS Ks (A–C), split by ΔG = dominant G semi-amplitude < 0.3 (34,614) and ≥ 0.3 (3,004). `scripts/plot_dr4_lpv_lmc_period_ks_by_g_amplitude.py` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png` | DR4 LMC LPVs: (a) ΔG vs log P with ΔG = 0.3 and the DR3 catalogue's amplitude floor max(0.35, 1.2 log P − 2.22); (b) BP − RP vs log P with the DR3 colour cut; (c) period – Ks of ΔG ≥ 0.3 (grey) and the 245 passing all DR3-catalogue cuts (blue, rms 0.23 mag). `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` (2026-12-02) |
 
 ## Next steps
 
