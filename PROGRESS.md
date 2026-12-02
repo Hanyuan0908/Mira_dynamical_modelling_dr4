@@ -8278,6 +8278,80 @@ Miras; is there an improvement since DR3?
 - **The recipe applied naively to DR4** gives 13× more stars, most of them low-amplitude stars off the relation. A DR4
   version needs extra cuts: the DR4 classifier (YSO), an amplitude floor, and removal of spurious periods. Not done.
 
+## 2026-12-02 — DR4 LA-LPVs: how many are new since DR3, and their spatial and kinematic maps against DR3
+
+**User:** how many of the DR4 LA-LPV candidates are not in DR3; spatial and kinematic maps of DR4 against DR3.
+
+**Inputs.**
+- **Script:** `scripts/dr4_lalpv_new_stars_and_maps_vs_dr3.py`.
+- **DR3:** the paper's final 6D sample from `make_osarg_data.final_sample`.
+- **DR4:** the recipe sample of the previous entry (σ_M < 0.4, dominant period, no YSO / gal_contam cut), with DR4
+  astrometry and DR4 `radial_velocity_single` where it is flagged valid.
+- MCs removed (12° around the LMC, 6° around the SMC).
+
+**Figures.**
+- `figures/gaia_dr4_lpv/lalpv_dr4_vs_dr3_sky_face_on_density_and_mean_vR_vphi_maps.png`: rows DR3 / DR4 all / DR4 new
+  only; columns sky, face-on density, mean v_R, mean v_φ (|z| < 1 kpc, 0.5 kpc pixels with ≥ 15 stars).
+- `figures/gaia_dr4_lpv/lalpv_dr4_mean_vR_maps_by_g_amplitude.png`.
+
+**1. How many are new.** The 601,045 DR4 candidates (all have a DR3 counterpart through our 2MASS route):
+
+| status in DR3 | N | % |
+|---|---|---|
+| in the paper's final sample | 32,129 | 5.3% |
+| in the paper's file, σ_M ≥ 0.4 in DR3 | 44,444 | 7.4% |
+| in the DR3 LPV catalogue, not in the paper's file | 303,916 | 50.6% |
+| not in the DR3 LPV catalogue | 220,556 | 36.7% |
+
+- **New** (not in the paper's file): **524,472 (87.3%)**; 503,787 outside the MCs.
+- **Why the DR3-catalogued ones were not in the paper** (first DR3 cut they fail): no DR3 period 248,923; DR3 period
+  outside the windows 19,948; DR3 amplitude ≥ 0.15: 13,213; best_class_score ≤ 0.8: 21,797; other 35.
+- **New stars by G semi-amplitude:** < 0.02: 140,845 (100% new); 0.02–0.05: 187,694 (90%); 0.05–0.1: 146,690 (77%);
+  0.1–0.15: 49,243 (78%).
+- **New stars by sequence:** OSARG 276,534; LSP 247,938.
+- **Lost by DR4:** 13,690 of the paper's 45,819 final stars.
+  - DR4 period outside the windows 6,813; DR4 LPV without a published period 6,248; DR4 amplitude ≥ 0.15: 542;
+    no DR4 LPV with 2MASS 63; σ_M ≥ 0.4: 24.
+
+**2. RVs.** 478,146 of the 580,045 field candidates (82.4%) have a valid DR4 RV; 419,649 of them had no DR3 RV.
+- **DR4 − DR3 RV** for 58,497 stars with both: median −0.04 km/s, robust sd 0.97; 0.06% differ by > 20 km/s.
+  - By G_RVS (< 11, 11–12, 12–13, ≥ 13): sd 0.69 / 0.99 / 1.54 / 3.08.
+- The LA-LPV RVs do not have the Mira problem.
+
+**3. Maps and numbers** (outside the MCs).
+
+| sample | N | R < 5 kpc | v_R m = 2 at R 1–4 kpc | bulge l.o.s. slope (km/s/deg) | median v_φ, R 4–6 |
+|---|---|---|---|---|---|
+| DR3, Zhang+24 final | 33,606 | 16,735 | 20.1 ± 1.5 at −11.3 ± 2.2° | 9.45 ± 0.29 | 200.8 |
+| DR4, all | 478,146 | 215,745 | 22.3 ± 0.4 at −8.5 ± 0.5° | 9.57 ± 0.09 | 200.4 |
+| DR4, new only | 408,035 | 180,504 | 22.3 ± 0.5 at −8.3 ± 0.6° | 9.56 ± 0.09 | 200.7 |
+| DR4, in the paper's file | 70,111 | 35,241 | 22.9 ± 1.1 at −9.2 ± 1.2° | 9.69 ± 0.22 | 198.6 |
+| DR4, amplitude ≥ 0.05 (provisional) | 171,625 | 95,935 | 25.2 ± 0.7 at −10.3 ± 0.7° | 9.69 ± 0.13 | 197.7 |
+
+- **Distances:** d percentiles 16/50/84 are 4.13 / 7.13 / 10.52 kpc for DR3 and 4.18 / 7.77 / 12.99 for DR4 all.
+- **Face-on density (DR4):** fills the far side out to R ≈ 15–20 kpc, with line-of-sight streaks. A streak at
+  y ≈ 2.5 kpc, x > 5 kpc sits where the Sgr dSph projects (l 5.6°, b −14°, d ≈ 26.5 kpc → x ≈ 17.5, y ≈ 2.5).
+
+**4. The far-side v_R pattern in the DR4-all map is a distance artefact of the low-amplitude stars.**
+- **R 1–4 kpc, near side (x < 0) vs far side (x > 0):**
+
+| sample | near side | far side |
+|---|---|---|
+| DR3 | 19.8 ± 2.1 at −13° | 21.4 ± 2.8 at −7° |
+| DR4, amplitude ≥ 0.05 | 25.4 ± 0.7 at −11° | 23.9 ± 1.3 at −11° |
+| DR4, 0.02–0.05 | 14.0 ± 0.8 at −16° | 38.6 ± 1.2 at −3° |
+| DR4, < 0.02 | 28.5 ± 1.4 at −85° | 68.0 ± 1.5 at −1° |
+
+- **Per ring for amplitude ≥ 0.05**, R 1–2 … 7–8: 25.6, 26.2, 23.8, 14.6, 7.6, 4.6, 2.4 km/s, all at −6° to −12°.
+  DR3: 18.9, 19.6, 23.9, 15.7, 6.9, 3.6, 5.2.
+- **Why an artefact:** the < 0.02 stars have PL distances +0.79 mag too far (previous entry). Their v_R map is a
+  far-side pattern aligned with the Sun–GC line. That is the signature found in the 2026-10 mock test (distance errors
+  rotate rotation into v_R; fake quadrupole along the Sun–GC line, same signs as the bar).
+- **The amplitude ≥ 0.05 subset:**
+  - near and far sides agree, and its node matches DR3's (−10° to −11°);
+  - its amplitude is 25.2 ± 0.7 against DR3's 20.1 ± 1.5, a 3σ difference that is not explained.
+  - The 0.05 floor is my provisional choice, not a decision.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8377,6 +8451,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_published_rv_vs_mira_lc_maser_benchmark_by_grvs.png` | Gaia DR4 published RVs (valid, any flag, rv_median_robust) on the mira_lc maser benchmark (337 maser Miras): failure % per G_RVS bin for dev and hold-out, next to mira_lc's stack and default; residuals of the valid Gaia RVs vs G_RVS. `scripts/benchmark_dr4_published_rv_on_mira_lc_masers.py` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_zhang2024_selection_dr3_vs_dr4_distances_lmc_and_parallax_validation.png` (and `_first_period`) | Zhang+24 LA-LPV selection, DR3 vs DR4: σ_M distributions, DR3 vs DR4 periods, LMC W_JKs–log P and scatter at fixed period, PL vs DR4 parallax distance per distance bin, DR4 parallax M_JKs–log P. `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_zhang2024_dr4_pl_minus_parallax_distance_modulus_and_lmc_residual_by_amplitude.png` | μ_PL − μ_parallax (DR4 poe > 20): paper's stars with DR3 vs DR4 periods, DR4-only stars by G semi-amplitude; LMC OSARG-window W_JKs residuals by amplitude. Same script (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_dr4_vs_dr3_sky_face_on_density_and_mean_vR_vphi_maps.png` | LA-LPVs, DR3 (Zhang+24 final) vs DR4 (same recipe, valid DR4 RV) vs DR4 new only: sky, face-on density, mean v_R and v_φ maps. `scripts/dr4_lalpv_new_stars_and_maps_vs_dr3.py` (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_dr4_mean_vR_maps_by_g_amplitude.png` | DR4 LA-LPV mean v_R maps by G semi-amplitude (in the Zhang+24 file, ≥ 0.05, 0.02–0.05, < 0.02): the low-amplitude far-side artefact. Same script (2026-12-02) |
 
 ## Next steps
 
@@ -8409,7 +8485,9 @@ benchmark, Gaia's published RVs fail for 61–100% of stars (22–60% of the val
 Zhang+24 LA-LPV selection on DR4: periods 37× sharper (σ_logP 0.0036), but per-star distances of the paper's stars
 unchanged (0.24 vs 0.25 mag robust σ against DR4 parallaxes); DR4 parallaxes confirm the paper's scale to ≤ 3%; the
 recipe gives 601k DR4 stars (paper 45.8k), mostly low-amplitude stars off the relation (amp < 0.02: +0.79 mag). A DR4
-version needs the classifier (YSO), an amplitude floor and spurious-period removal.
+version needs the classifier (YSO), an amplitude floor and spurious-period removal. Of the 601k, 524,472 (87%) are not in the
+paper's file. DR4 LA-LPV RVs agree with DR3 to 0.97 km/s. Bar v_R quadrupole: DR3 20.1 ± 1.5 at −11°; DR4 amplitude ≥ 0.05
+(171,625 stars) 25.2 ± 0.7 at −10°, near and far sides consistent; amplitude < 0.02 gives a far-side distance artefact.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
