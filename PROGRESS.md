@@ -8352,6 +8352,81 @@ Miras; is there an improvement since DR3?
   - its amplitude is 25.2 ± 0.7 against DR3's 20.1 ± 1.5, a 3σ difference that is not explained.
   - The 0.05 floor is my provisional choice, not a decision.
 
+## 2026-12-02 — The LA-LPV distance errors measured against DR4 parallaxes, and whether they make the Sun–GC-aligned v_R pattern
+
+**User:** verify the distance error of the LA-LPV sample. A 10% error should not give a v_R pattern aligned with the
+x-axis; that pattern signals a very large distance error.
+
+**Inputs.**
+- **Script:** `scripts/measure_lalpv_distance_error_vs_dr4_parallax.py`.
+- **Figure:** `figures/gaia_dr4_lpv/lalpv_distance_error_from_dr4_parallaxes_and_nbody_vR_artefact_test.png`:
+  - (a) ln(d_PL ϖ) histograms with the fitted distributions;
+  - (b) core error and fraction > 20% off per sample;
+  - (c), (d) N-body near/far quadrupole amplitude and node per error model;
+  - bottom row: N-body v_R maps with no error, Gaussian 10%, the fitted amplitude ≥ 0.05 model and the fitted
+    amplitude < 0.02 model.
+
+**Method.**
+- **Error model:** δ = ln(d_PL/d_true) ~ (1 − f) N(μ1, s1) + f N(μ2, s2), with s2 > s1. The observed DR4 parallax
+  (minus `tentative_parallax_bias`) ~ N(e^δ/d_PL, 1.1 σ_ϖ). δ is marginalised on a grid; maximum likelihood.
+- **Stars:** outside the MCs, RUWE < 1.4, predicted parallax/error (1/d_PL)/σ_ϖ > 5. The cut is never on the observed
+  parallax. At most 30,000 per sample.
+- **Synthetic recovery:** a true core of 0.12 is recovered as 0.118 with k fixed at its true value. With k free the fit is
+  degenerate (core 0.103, k running to 2), hence k is fixed at 1.1 (DR4 classical-pulsator paper).
+  - k = 1.0 / 1.3 moves the core by +0.7 / −1.1 points (paper's stars) and the fraction > 20% off by ≤ 0.03.
+- **Stability:** the two random halves agree to within 2 points in the core and 0.09 in f.
+- **Distances probed:** d_PL median 5.5–8.3 kpc depending on the sample, so these are bulge-distance stars.
+- **Caveat:** a residual parallax zero point of 0.01 mas shifts the bias by about 7% at 7 kpc.
+
+**Results** (core = the narrow component; mixture statistics are model-independent summaries):
+
+| sample | N | core bias | core error | f (outlier mean, width) | 68% half-width | > 20% off | > 50% off |
+|---|---|---|---|---|---|---|---|
+| paper's stars, DR3 PL | 26,528 | −1.9% | 8.1% | 0.45 (×0.98, 0.27) | 14.0% | 26% | 6% |
+| paper's stars, DR4 PL | 26,592 | −0.8% | 10.0% | 0.41 (×0.92, 0.30) | 16.1% | 29% | 8% |
+| DR4 amplitude ≥ 0.05 | 30,000 / 135,120 | −3.8% | 17.3% | 0.22 (×0.61, 0.65) | 24.0% | 44% | 16% |
+| DR4 0.02–0.05 | 30,000 / 129,128 | +2.4% | 22.9% | 0.08 (×1.12, 0.80) | 24.6% | 48% | 12% |
+| DR4 < 0.02 | 30,000 / 90,214 | **+33.9%** | 27.1% | 0.12 (×1.52, 0.60) | 29.3% | **72%** | **37%** |
+
+- **Per sequence, amplitude ≥ 0.05:** OSARG core 14.4%, > 20% off 30%; LSP core 19.8%, 51% (22% of them with d_PL ×0.47).
+- **Amplitude < 0.02:** OSARG +40.7% bias, 78% > 20% off; LSP +18.3%, 63%.
+- **Dependence on d_PL:**
+  - amplitude ≥ 0.05: bias −21% / −11% / −5.5% at d_PL < 2 / 2–3.5 / 3.5–6 kpc;
+  - amplitude < 0.02: −3% / +10% / +21%.
+  - The error depends on d_PL, so these are P(δ | d_PL), not one number.
+
+**N-body test** (`mock/nbody_stars_mwframe.hdf5`, bar at 27°, 600,000 particles drawn by mass; distances × e^δ;
+v_R m = 2 at R 1–4 kpc, |z| < 1 kpc):
+
+| error model | all | near (x < 0) | far (x > 0) | far/near |
+|---|---|---|---|---|
+| none | 17.2 at −26° | 15.8 at −28° | 18.6 at −24° | 1.18 |
+| Gaussian 10% | 21.1 at −13° | 20.1 at −14° | 22.1 at −12° | 1.10 |
+| Gaussian 20% | 25.9 at −8° | 24.9 at −8° | 26.7 at −8° | 1.07 |
+| Gaussian 40% | 26.6 at −4° | 25.3 at −5° | 27.7 at −4° | 1.10 |
+| fitted, paper's stars (DR4 PL) | 22.9 at −8° | 24.0 at −8° | 21.6 at −10° | 0.90 |
+| fitted, DR4 amplitude ≥ 0.05 | 23.5 at −8° | 23.4 at −7° | 23.5 at −9° | 1.00 |
+| fitted, DR4 0.02–0.05 | 24.5 at −6° | 22.5 at −6° | 26.3 at −6° | 1.17 |
+| fitted, DR4 < 0.02 | 27.1 at −4° | 9.6 at −17° | 38.0 at −3° | **3.95** |
+
+- **Data** (maps entry): DR3 near 19.8 at −13°, far 21.4 at −7° (1.08); DR4 amplitude ≥ 0.05: 25.4 at −11°, 23.9 at −11°
+  (0.94); 0.02–0.05: 14.0 at −16°, 38.6 at −3° (2.76); < 0.02: 28.5 at −85°, 68.0 at −1° (2.39).
+
+**Conclusions.**
+- **The user's premise holds only in part.** A symmetric 10% error already rotates the N-body node from −26° to −13° and
+  raises the amplitude by 23%. The Sun–GC alignment itself does not need large errors. The strong far-side excess
+  (far/near ≫ 1) does: it needs a systematic over-estimate. The fitted amplitude < 0.02 model (+34% bias) gives
+  far/near 3.95 and a far-side node of −3°, the pattern in the data.
+- **Not reproduced:** the 0.02–0.05 data show far/near 2.76, but the fitted model gives 1.17. *Hypothesis, untested:* the
+  error grows with d_PL (as for amplitude < 0.02) and the parallax-informative stars under-represent the far side; the
+  N-body's spatial distribution also differs from the data.
+- **The paper's own stars are not "10%":** the core is 8–10%, but 68% half-width 14–16%, 26–29% of stars > 20% off,
+  6–8% > 50% off. Their measured error turns the N-body node from −26° to −8°.
+  - *Hypothesis, untested:* the DR3 OSARG node (−11°) is mostly this artefact.
+  - The dynamical pipeline forward-models a single Gaussian σ_DM = 0.208 mag (9.6%), narrower than the measured
+    distribution. Test proposed (not run): re-run the OSARG mock with the measured mixture error.
+- **DR4 recipe stars:** errors 2–3× the paper's (68% half-width 24–29%). Amplitude < 0.02 is unusable for kinematics.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8453,6 +8528,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lalpv_zhang2024_dr4_pl_minus_parallax_distance_modulus_and_lmc_residual_by_amplitude.png` | μ_PL − μ_parallax (DR4 poe > 20): paper's stars with DR3 vs DR4 periods, DR4-only stars by G semi-amplitude; LMC OSARG-window W_JKs residuals by amplitude. Same script (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_dr4_vs_dr3_sky_face_on_density_and_mean_vR_vphi_maps.png` | LA-LPVs, DR3 (Zhang+24 final) vs DR4 (same recipe, valid DR4 RV) vs DR4 new only: sky, face-on density, mean v_R and v_φ maps. `scripts/dr4_lalpv_new_stars_and_maps_vs_dr3.py` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_dr4_mean_vR_maps_by_g_amplitude.png` | DR4 LA-LPV mean v_R maps by G semi-amplitude (in the Zhang+24 file, ≥ 0.05, 0.02–0.05, < 0.02): the low-amplitude far-side artefact. Same script (2026-12-02) |
+| `gaia_dr4_lpv/lalpv_distance_error_from_dr4_parallaxes_and_nbody_vR_artefact_test.png` | LA-LPV distance errors from DR4 parallaxes (two-Gaussian mixture in ln(d_PL/d_true)) per sample, and the barred N-body's v_R quadrupole (near/far, node) and maps with each error model. `scripts/measure_lalpv_distance_error_vs_dr4_parallax.py` (2026-12-02) |
 
 ## Next steps
 
@@ -8487,7 +8563,10 @@ unchanged (0.24 vs 0.25 mag robust σ against DR4 parallaxes); DR4 parallaxes co
 recipe gives 601k DR4 stars (paper 45.8k), mostly low-amplitude stars off the relation (amp < 0.02: +0.79 mag). A DR4
 version needs the classifier (YSO), an amplitude floor and spurious-period removal. Of the 601k, 524,472 (87%) are not in the
 paper's file. DR4 LA-LPV RVs agree with DR3 to 0.97 km/s. Bar v_R quadrupole: DR3 20.1 ± 1.5 at −11°; DR4 amplitude ≥ 0.05
-(171,625 stars) 25.2 ± 0.7 at −10°, near and far sides consistent; amplitude < 0.02 gives a far-side distance artefact.
+(171,625 stars) 25.2 ± 0.7 at −10°, near and far sides consistent; amplitude < 0.02 gives a far-side distance artefact. Distance errors vs DR4 parallaxes: the paper's stars have a core of 8–10% but a 68% half-width of 14–16%,
+with 26–29% more than 20% off. DR4 amplitude ≥ 0.05: 24% half-width; < 0.02: +34% bias. In the N-body, 10% Gaussian
+errors already rotate the node −26° → −13°, and the paper's measured error gives −8°; the far-side excess needs the
+biased (< 0.02) errors. Proposed: re-run the OSARG mock with the measured mixture error (pipeline uses Gaussian 9.6%).
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
