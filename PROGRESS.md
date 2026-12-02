@@ -31,6 +31,7 @@ figures, and the key numbers.
 | `mock/au18_potential/Au18_{full,axi,baryon_full,baryon_axi}.ini` | `scripts/potential_family.py` | ground truth, axisymmetric part, full and axisymmetrised baryons, for the trial-potential family |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
+| `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
 `results/au18_potential_checks.json` (potential benchmarks).
@@ -7497,6 +7498,79 @@ counterpart.
   - DR4 dominant period and DR3 period agree within 0.02 dex for 54.3% of the 15,109.
   - DR4 model BP − RP minus mean-flux BP − RP: median −0.001 (16–84%: −0.013 / +0.011); +0.022 for ΔG ≥ 0.3.
 
+## 2026-12-02 — What are the outliers from the Mira PLR among the large-amplitude LMC LPVs? And why ZS23's period–amplitude / period–colour cuts
+
+**User:** find out what the outliers off the Mira PLR at large amplitude are. Colour the ΔG > 0.3 stars by G
+semi-amplitude and by colour. Are they C-rich, or LSP contamination? (User's expectation: not C-rich, because C-rich
+Miras should be brighter.) And what was the motivation for the period–amplitude cut: was it to clean C/O-rich Miras (ZS23)?
+
+**Inputs.**
+- **Script:** `scripts/diagnose_lmc_large_amplitude_pl_outliers.py`.
+- **Sample:** LMC r < 8°, ΔG ≥ 0.3, Ks quality A–C: 3,004 stars.
+- **Mira line:** fitted at log P 2.0–2.75, Ks = 11.154 − 3.421 (log P − 2.4), σ 0.270. Outliers are |dKs| ≥ 3σ = 0.81 mag.
+- **OGLE-III LMC LPV catalogue** (Soszyński et al. 2009):
+  - `mira_lc/data/ogle/ogle3_lmc/ident.dat` gives the type and O/C for 91,995 LPVs;
+  - `remarks.txt`, downloaded today to `data/ogle3_lmc_lpv_remarks/`, gives 6,951 LSP flags;
+  - matched within 1″ via the 2MASS positions: 1,948 of 3,004 matched, median separation 0.06″. OGLE-III covers only
+    the central ~40 deg².
+- **Figure:** `figures/gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png`
+  - (a) coloured by ΔG; (b) by J − Ks; (c) by BP − RP;
+  - (d) DR4 chemical_type; (e) OGLE type with the LSP flags;
+  - (f) outliers with another DR4 period on the Mira line.
+
+**Groups.**
+
+| group | N | log P median | ΔG median | J − Ks median | DR4 chemistry | OGLE (matched) | LSP-flagged | another DR4 period on the line |
+|---|---|---|---|---|---|---|---|---|
+| on the line | 2,447 | 2.40 | 0.58 | 1.36 | C 930, O 667, uncl. 850 | 1,620 matched: Mira C 594, Mira O 410, SRV C 187, SRV O 429 | 0 | 32% of multi-period stars |
+| faint, log P < 2.75 | 172 | 2.63 | 0.81 | 3.50 (93% > 2.0) | uncl. 123, C 40, O 9 | 103 matched: Mira C 96 | 3 (3%) | 10% |
+| faint, log P ≥ 2.75 | 264 | 3.12 | 0.57 | 2.20 | C 169, uncl. 76, O 19 | 163 matched: Mira C 75, SRV C 64, SRV O 10, OSARG 14 | 35 (21%) | 65%, P_dom / P_other median 4.50 |
+| bright | 121 | 2.65 | 0.50 | 1.32 | O 79, uncl. 25, C 17 | 62 matched: Mira O 24, SRV O 17, Mira C 11, SRV C 8 | 0 | 54%, P_dom / P_other median 0.49 |
+
+- **On the line (2,447):** for 961 of the 1,004 OGLE Miras, the DR4 dominant period is within 0.02 dex of OGLE's.
+- **Faint, log P < 2.75 (172):** the DR4 period agrees with OGLE's for 81 of 96 OGLE Miras. These are **dust-obscured
+  C-rich Miras**, with the right period, not LSPs.
+- **Faint, log P ≥ 2.75 (264):**
+  - for 69 of the 75 OGLE Miras, the DR4 dominant period is > 0.2 dex *longer* than OGLE's pulsation period;
+  - so these are mostly **C-rich Miras and SRVs whose DR4 "dominant" (largest G amplitude) period is not the pulsation
+    period** but a ~4.5× longer one: an LSP or a long-term trend.
+- **Bright (121):** about half have the DR4 period at about half the true one.
+  - *Hypothesis, untested:* the remaining long-period bright O-rich stars are the ones that ZS23's steeper
+    relation above log P 2.6 describes (O-rich offset in the next table: −0.63 in DR4, −0.84 in OGLE, above log P 2.75).
+- **Dust signature:** Spearman(J − Ks, dKs) = +0.34 for all, +0.47 at log P ≥ 2.5.
+
+**C-rich vs O-rich offsets (median dKs, OGLE Miras):**
+
+| log P | Ks: O | Ks: C | W_KJK about ZS23's O-rich relation, DM 18.477: O | W_KJK: C |
+|---|---|---|---|---|
+| 2.0–2.3 | +0.05 (N 170) | −0.20 (N 17) | +0.01 (N 169) | −0.38 (N 16) |
+| 2.3–2.5 | −0.05 (168) | −0.04 (221) | −0.03 (161) | −0.32 (218) |
+| 2.5–2.75 | −0.19 (63) | +0.20 (450) | −0.03 (61) | −0.24 (442) |
+| > 2.75 | −0.84 (33) | +1.81 (72) | +0.21 (31) | +0.48 (14) |
+
+- So "C-rich Miras are brighter" holds in W_KJK (0.24–0.38 mag at log P < 2.75), not in Ks. In Ks, C-rich Miras are
+  equal or fainter, and much fainter at long periods.
+- The O-rich OGLE Miras sit on ZS23's W_KJK relation (+0.01 / −0.03 / −0.03): this checks both the cross-match and
+  the relation.
+
+**Outlier fraction:** ΔG ≥ 0.3: 18.5% (557 of 3,004); ≥ 0.4: 17.6% (420 of 2,384); ≥ 0.5: 19.5% (368 of 1,892).
+Zhang et al. 2024 quote ~5% outside the Mira sequence at DR3 amplitude > 0.4. That uses a different period, band and
+definition, so not like for like.
+
+**Motivation of the cuts (from the papers, read today).**
+- **Zhang & Sanders 2023** (MNRAS 521, 1462, Sect. 2.1; `~/Desktop/PhD_projects/paper_mine/Mira_period_age_relation.pdf`):
+  - C-rich stars are removed with the Sanders & Matsunaga XP classification where available, and with
+    W_BPRP − W_JKs < 1 (Lebzelter et al. 2018);
+  - "Aided by the XP spectrum classifications, we have found that O-rich and C-rich sources are separated in the
+    period-amplitude plane and period-colour plane (Fig. 3). Hence, we make a further two cuts to remove those C-rich
+    Mira variables when an XP classification is not available: amplitude > 1.2 log10(P) − 2.22; GBP − GRP >
+    7 log10(P) − 13.20", which gave 46,107 stars.
+- **Zhang et al. 2024** (MNRAS 535, 2873; `paper_mine/Bar_chrono_kinematics.pdf`) adopts the same cuts "to clean the
+  C-rich Mira contamination".
+- So yes: both cuts were designed against C-rich contamination.
+- In the LMC they remove 92–100% of the ΔG ≥ 0.3 stars at log P > 2.3. That includes O-rich Miras, which are bluer in
+  this metal-poor galaxy (previous entry).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -7585,6 +7659,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_lpv_period_vs_2mass_J_H_Ks.png` | Gaia DR4 LPVs in the LMC (r < 8°) with 2MASS (via the DR3 best neighbour): dominant period vs single-epoch J, H, Ks, quality A–C in each band (37,643 / 37,591 / 37,618 stars). `scripts/check_dr4_lpv_2mass_crossmatch_lmc.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_period_luminosity_Ks_G_semi_amplitude_below_and_above_0.3.png` | Gaia DR4 LMC LPVs (r < 8°): dominant period vs single-epoch 2MASS Ks (A–C), split by ΔG = dominant G semi-amplitude < 0.3 (34,614) and ≥ 0.3 (3,004). `scripts/plot_dr4_lpv_lmc_period_ks_by_g_amplitude.py` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_lpv_dr3_mira_catalogue_cut_vs_G_semi_amplitude_0.3_period_luminosity.png` | DR4 LMC LPVs: (a) ΔG vs log P with ΔG = 0.3 and the DR3 catalogue's amplitude floor max(0.35, 1.2 log P − 2.22); (b) BP − RP vs log P with the DR3 colour cut; (c) period – Ks of ΔG ≥ 0.3 (grey) and the 245 passing all DR3-catalogue cuts (blue, rms 0.23 mag). `scripts/compare_dr3_mira_cut_on_dr4_lmc.py` (2026-12-02) |
+| `gaia_dr4_lpv/lmc_large_amplitude_lpv_period_Ks_outliers_by_amplitude_colour_chemistry_ogle.png` | DR4 LMC LPVs with ΔG ≥ 0.3 (3,004) on the period–Ks plane with the Mira line ±3σ: coloured by ΔG, J − Ks, BP − RP; DR4 chemical_type; OGLE-III type + LSP flags; outliers whose other DR4 period lies on the line. `scripts/diagnose_lmc_large_amplitude_pl_outliers.py` (2026-12-02) |
 
 ## Next steps
 

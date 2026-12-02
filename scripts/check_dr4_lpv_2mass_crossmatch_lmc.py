@@ -76,6 +76,9 @@ def load_lmc_2mass(radius=8.0):
     lmc["period"] = (1.0 / fr[np.arange(len(fr)), idom]).astype(np.float64)
     lmc["amp_g_dom"] = amp[np.arange(len(fr)), idom].astype(np.float64)
     lmc["model_bp_rp"] = bp - rp
+    for j in range(3):   # every fundamental (indices 0, 2, 4 of the model arrays), in catalogue order
+        lmc[f"p_fund{j}"] = (1.0 / fr[:, j]).astype(np.float64)
+        lmc[f"amp_fund{j}"] = amp[:, j].astype(np.float64)
     lmc["chemical_type"] = chem
     return lmc.merge(xm, on="source_id", how="left"), complete
 
