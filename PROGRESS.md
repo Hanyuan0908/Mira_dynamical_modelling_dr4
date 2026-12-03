@@ -9709,6 +9709,81 @@ v☉,y scaled with R0; near/far (ratio):
 - **Caution:** using near/far symmetry to set the distance scale assumes a bisymmetric bar, which the dynamical model also
   assumes. It cannot then serve as an independent test of that model.
 
+## 2026-12-03 — Test 1: the Wesenheit is not extinction free for the long-period Miras. Their circumstellar excess biases them far and explains part of the near/far asymmetry
+
+**User:** "Yes, do test 1. The extinction correction could potentially be a problem. We just being neglecting by quoting
+Wesenheit index as extinction free, but essentially, they are not, right?"
+
+**Answer to the question: right.**
+- W_KJK = Ks − 0.473 (J − Ks) cancels extinction only if A_Ks/E(J−Ks) = 0.473 for all the dust toward and around each star.
+  With a true ratio r, a residual (r − 0.473) E(J−Ks) remains.
+- Bulge values in the literature run from about 0.43 (Alonso-García+2017) to 0.53 (Nishiyama+2009). Circumstellar dust and very
+  red SEDs need not follow any interstellar value.
+
+**Inputs.**
+- **Script:** `scripts/test_mira_extinction_residual_wesenheit.py`, final catalogue, Galactic 6D sample, MW relation.
+- **Figure:** `figures/gaia_dr4_lpv/mira_wesenheit_extinction_residual_colour_excess_bulge_peak_and_near_far.png`.
+- **Colour excess:** E = (J−Ks) − (J−Ks)₀(P), with (J−Ks)₀ the LMC O-rich running median: 1.02 at log P 2.03, 1.16 at 2.28,
+  1.25 at 2.43, 1.27 at 2.48–2.58, 1.30–1.36 at 2.63–2.83.
+- **E by latitude** (median): 0.97 at |b| 0–2°, 0.66 at 2–4°, 0.44 at 4–6°, 0.29 at 6–10°, 0.14 above 10°.
+
+**1. Extra excess for long periods at fixed sky position** (median E, |l| < 10°):
+
+| log P | 2.05 | 2.25 | 2.35 | 2.43 | 2.48 | 2.53 | 2.58 | 2.65 | 2.9 |
+|---|---|---|---|---|---|---|---|---|---|
+| 3° < \|b\| < 6° | 0.45 | 0.45 | 0.41 | 0.44 | 0.50 | 0.58 | 0.70 | 0.86 | 1.00 |
+| 6° < \|b\| < 10° | 0.27 | 0.24 | 0.20 | 0.25 | 0.30 | 0.43 | 0.53 | 0.70 | 0.89 |
+
+- E is flat below log P 2.45 and climbs above it, exactly where the near/far asymmetry starts.
+- It is circumstellar reddening, or MW long-period Miras intrinsically redder than the LMC's (not separable here).
+
+**2. A single interstellar coefficient for all of E** (scan r = 0.37 … 0.77; far/near short / long):
+
+| r | short | long | bulge-peak slope with E: short / long |
+|---|---|---|---|
+| 0.423 | 1.24 | 2.83 | |
+| **0.473** | **0.98** | 2.40 | −0.03 / +0.08 per mag |
+| 0.523 | 0.87 | 2.04 | |
+| 0.673 | 0.56 | 1.22 | |
+
+- The short periods are symmetric only at 0.473, and their bulge peak does not drift with E. **The interstellar correction is
+  right.**
+- No single r fixes both period groups.
+
+**3. A separate coefficient for the circumstellar part.**
+- **Split:** E_IS = the median E of log P < 2.4 Miras in the same HEALPix nside-16 cell (nside 8 for sparse cells; defined for
+  46,669 stars); E_cs = E − E_IS.
+- **Median E_cs by log P:** +0.03 / +0.01 / −0.01 / +0.01 below 2.45; then +0.05 (2.45–2.5), +0.13 (2.5–2.55), +0.23 (2.55–2.6),
+  **+0.39 (2.6–2.7), +0.61 (> 2.7)**.
+- **Parallax-free evidence:** the long-period bulge peak rises with E_cs, **8.02 → 8.08 → 8.68 → 8.88 kpc** at E_cs −0.04 / 0.13 /
+  0.29 / 0.59 (slope +0.18 per mag). The Wesenheit under-corrects the circumstellar excess, and those stars are placed too far.
+- **Scan of A_K/E for E_cs** (far/near long / all; long-period bulge-peak slope with E_cs):
+
+| A_K/E_cs | long | all | slope |
+|---|---|---|---|
+| 0.47 | 2.40 | 1.80 | +0.18 |
+| 0.67 | 2.03 | 1.61 | +0.06 |
+| 0.87 | 1.59 | 1.28 | −0.03 |
+| 1.07 | 1.26 | 1.03 | −0.16 |
+| 1.27 | 1.00 | 0.86 | −0.27 |
+
+- **The bulge-peak trend with E_cs flattens at A_K/E_cs ≈ 0.8.** At that value the long-period far/near falls from 2.40 to
+  about 1.7, and the all-period one from 1.80 to about 1.35.
+- **Full symmetry of the long periods** needs about 1.27, which over-corrects the bulge trend (−0.27). So the circumstellar
+  excess explains roughly half of the long-period asymmetry. The rest is not correlated with E_cs.
+- **Note on the short-period curve in panel (e):** its E_cs is noise (about ± 0.15). Applying the coefficient to it only scatters
+  distances, which is why its ratio moves; the correction is physically meaningful only for the long periods.
+
+**Why the published PL relations miss it** (*hypotheses, untested*).
+- LMC Miras are metal-poor and less dusty at a given period, and the LMC long-period branch is weakly constrained (144 stars).
+- Sanders' MW calibration excludes the bulge and the plane and has few log P > 2.6 stars. Neither captures dusty bulge
+  long-period Miras.
+
+**Next, proposed.**
+- WISE mid-IR colours (W1 − W2, W2 − W3, via `gaiadr3.allwise_best_neighbour`) as an independent circumstellar-dust measure: do
+  they track E_cs and the bias?
+- The single-epoch 2MASS phase (test 2) for the remaining part.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9828,6 +9903,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_vR_vphi_near_far_asymmetry_vs_solar_radius_R0.png` | Mira v_R m = 2 near/far against the R0 used in the transformation (v☉ fixed, or scaled with R0), by period. `scripts/test_mira_near_far_vs_R0.py` (2026-12-03) |
 | `gaia_dr4_lpv/nbody_vR_near_far_asymmetry_from_mira_distance_errors.png` | N-body truth smeared with the Mira distance errors (unbiased, and + 3 / 5 / 8% bias), with plane masks: v_R m = 2 near/far. `scripts/test_nbody_near_far_from_mira_distance_errors.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_distance_vs_bailer_jones_edr3_by_period.png` | Mira PL distances (MW and LMC relations) / Bailer-Jones (2021) EDR3 geometric and photogeometric distances by period: predicted-poe > 5 and > 10 selections, and the biased observed-poe selection. `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py compare` (2026-12-03) |
+| `gaia_dr4_lpv/mira_wesenheit_extinction_residual_colour_excess_bulge_peak_and_near_far.png` | Mira Wesenheit extinction residual: J−Ks excess against period at fixed sky position, bulge peak against excess, scans of the interstellar ratio and of a separate circumstellar coefficient against near/far symmetry. `scripts/test_mira_extinction_residual_wesenheit.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9915,6 +9991,9 @@ Bailer-Jones EDR3 geometric distances (predicted-poe selection): the LMC relatio
 +0.09 ± 0.03 trend at 2.5–4 kpc. The MW relation is 7–17% too close at short periods. log P > 2.6 cannot be tested (13 stars).
 Near/far symmetry needs LMC-relation distances × 0.95–0.96 (log P < 2.45) and × 0.90–0.91 (≥ 2.45) at R0 8.122. At short periods
 that is in about 8% tension with Bailer-Jones and the bulge peak; at long periods all agree.
+Test 1 (extinction): the interstellar ratio 0.473 is right (short periods symmetric). Long-period Miras carry a circumstellar
+J−Ks excess (0.39 mag at log P 2.6–2.7, 0.61 above), and their bulge peak rises with it (8.02 → 8.88 kpc). A separate A_K/E ≈ 0.8 for
+that excess flattens the trend and cuts long-period far/near from 2.40 to about 1.7.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
