@@ -9454,6 +9454,66 @@ absorbed Ks-band amplitude scattering into the parallax error. So use the scatte
 - **For the pipeline:** the current single Gaussian σ_DM of 0.208 / 0.271 mag compares with a median of 0.268 mag here, which
   rises with period.
 
+
+## 2026-12-03 (evening) — Gaia DR4 Mira orbit libraries: input file, rotation-direction check, full run launched (RUNNING)
+
+**User:** build orbit libraries for `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` with the same
+pipeline and Sobol grid, save them locally, estimate the storage. "Be careful not to confuse the Galactic and bar
+rotation direction; check before the full run."
+
+**Input file** (`make_dr4_mira_data.py`, mirroring `make_osarg_data.py`) → `mock/gaia_dr4_mira_observed_R8.hdf5`.
+- **Cuts:** `in_galactic_6d_sample` (49,371) → dm_err < 0.4 and finite dm, v0 (48,574) → observed R < 8 kpc:
+  **40,620 stars** (R < 6: 33,353).
+- **σ_DM:** the median dm_err = 0.2675 mag (12.3% in distance; 16–84% 0.237–0.291), the single library-smearing value,
+  as for OSARG. Per-star DM_err, vlos_err and period are stored too.
+- **Catalogue version:** md5 d94d09a5…, modified 2026-12-03 21:02:32 (both in the file's attributes). It was rewritten
+  during this work by the other session (commit dca5266: errors from the Sanders (2023) LMC PL scatter; "distances and
+  6D unchanged"). A first look at the earlier version gave a median dm_err of 0.155. The orbits use only the 6D, so
+  only σ_DM, i.e. the re-scoring, depends on this.
+- **Frame:**
+  - distances from dm match d_kpc to 2e-15;
+  - pm_l*, pm_b match astropy to 4e-15 mas/yr;
+  - x..vz recomputed with `observe.to_galactocentric` match the catalogue's to 1e-12 km/s, and astropy's Galactocentric
+    to 6e-4 km/s;
+  - R0 8.122, z☉ 20.8 pc, v☉ (12.9, 245.6, 7.78): the frame of every mock.
+
+**Rotation directions** (`check_dr4_mira_rotation_directions.py` → `results/dr4_mira_rotation_direction_check.csv`).
+- **Data:**
+  - the disc at 4 < R < 8, |z| < 1 has L_z < 0 for 99.7% (clockwise, the pipeline's sense); median v_φ 162 / 204 /
+    218 km/s at 2–4 / 4–6 / 6–8 kpc;
+  - inner-Galaxy Miras (R < 3, 4 < |l| < 10, 2 < |b| < 6) have median distance 7.80 kpc at l > 0 against 8.55 kpc at
+    l < 0, so the bar's near end is at l > 0, as the pipeline assumes;
+  - the data's ⟨v_R⟩ m = 2 at 1–4 kpc is 23.5 km/s at +52.7°.
+- **Pilot integration** of all 40,620 stars in Sormani+22 at |Ω_b| 35, φ_b 27°, S 1, bar_frac 1, scored as the pipeline
+  (sfratio, K = 10, scheme B, default grid):
+
+| configuration | χ² (N 663) | Δχ² vs A | library ⟨v_R⟩ m = 2 |
+|---|---|---|---|
+| A: pipeline (stars turned +27°, frame rotating clockwise, Ω = −35) | 1177 (χ²/N 1.78) | 0 | 18.2 km/s at +58.3° |
+| B: bar rotating the wrong way (Ω = +35) | 5840 | +4663 | 5.7 at +89.5° |
+| C: bar at the mirrored angle (−27°) | 3226 | +2049 | 14.0 at +83.1° |
+| D: no bar (bar_frac 1e-4) | 2181 | +1004 | 9.9 at +70.9° |
+
+- **The pipeline's conventions are right:** the wrong bar rotation or angle fits worse than no bar, and the
+  library's quadrupole lies within 6° of the data's.
+- Cost: 13 s of integration (8 threads) and 3 s of scoring per point.
+
+**Full run** (`run_dr4_mira_sormani22_widebar.sh`; `run_osarg_sormani22_local.sh` now takes MOCK from the environment,
+default unchanged).
+- **Run** `gaia_dr4_mira_sormani22_widebar`: Sormani+22 family, the wide-box design of the OSARG run (1,374 points,
+  `results/osarg_zhang2024_sormani22_widebar/design.csv`).
+- **Steps:** search at 50 Myr → sfratio re-score K = 10 (default grid) → emulator → geo20 |z| < 2 re-score → emulator.
+- **Setup:** 2 workers × 5 threads, caffeinated. The laptop is shared with the Gaia DR4 extraction jobs.
+- **Outputs:** `~/mira_dr4_runs/gaia_dr4_mira_sormani22_widebar/` (laptop disk, not Dropbox).
+- **Storage estimate:**
+  - `traj_NNN.npy` = 40,620 stars × 21 snapshots × 6 × 4 bytes = 20.5 MB per point;
+  - `fourier_NNN.npz` ≈ 0.9 MB, scaled from OSARG's 0.58 MB at 26,630 stars;
+  - sfratio files ≈ 0.13 MB per grid.
+  - Total ≈ 21.6 MB per point × 1,374 ≈ **30 GB**, plus ≈ 0.9 GB for a later T1 jitter set (41 runs). The laptop has
+    405 GB free.
+- **Time estimate:** ≈ 4–5 h search, < 1 h re-scores and emulators.
+- **Not yet done:** T1 per grid and the posteriors at T1, after the libraries.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
