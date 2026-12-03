@@ -9307,6 +9307,40 @@ particular?"
 - **Test proposed:** the N-body with a period-dependent bias put only on the long-period stars, and the bias that makes the
   far side match the near side.
 
+## 2026-12-03 — Miras with log P ≤ 2.6 only: counts and kinematic maps
+
+**User:** "If we discard logP > 2.6, how many star will be left (at all |z|, or |z| < 3) and how its kinematics maps looks like?"
+
+**Run.**
+- `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --logp-max 2.6 [--zmax 3]`, with two new options:
+  - `--logp-max`: keep log P ≤ X;
+  - `--zmax`: the maps' |z| cut. The m = 2 fits stay at |z| < 1.
+- Adopted Sanders (2023) MW relation, mira_lc release v1.
+- **Figures:**
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation_logp_le_2.6.png` (|z| < 1)
+    and `..._logp_le_2.6_zmax3.png` (|z| < 3);
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation_logp_le_2.6.png`
+    and `..._zmax3.png`.
+
+**Counts** (6D, d < 30 kpc):
+
+| sample | all \|z\| | \|z\| < 3 | \|z\| < 2 | \|z\| < 1 | R < 6, \|z\| < 3 | R < 6, \|z\| < 1 | R 1–4, \|z\| < 1 |
+|---|---|---|---|---|---|---|---|
+| all periods | 48,704 | 48,245 | 47,139 | 39,631 | 33,492 | 28,280 | 15,408 |
+| **log P ≤ 2.6** | **40,948** | **40,515** | 39,480 | 32,667 | 28,499 | 23,712 | 13,114 |
+
+- The cut keeps 84% of the stars, and 85% at R < 6, |z| < 3.
+
+**Kinematics, log P ≤ 2.6.**
+- **v_R m = 2 at R 1–4, |z| < 1:** 22.6 ± 1.2 km/s at −18°. Near 18.5 at −24°, far 29.7 at −13°: **far/near 1.61**
+  (all periods: 1.78).
+  - log P < 2.45: 19.9 / 19.3 (0.97).
+  - **2.45 ≤ log P ≤ 2.6: 17.2 / 39.2 (2.28).** The asymmetry left is in this bin (cf. the period-bin entry: 2.5–2.6 gives 2.43).
+- **Rings** 0–1 … 5–6 kpc: 16.9, 25.5, 23.0, 18.0, 11.7, 6.9 km/s; nodes −4, −14, −19, −27, −10, −7°.
+- **Gaia's own RVs for the same stars:** 12.7 ± 2.0 at −35°.
+- **Maps:** the butterfly, the v_φ m > 0 pattern and the high σ_R / σ_φ along the bar are all as in the full sample.
+  The |z| < 3 maps show the same patterns, slightly diluted.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9420,6 +9454,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_pl_relation_lmc_calibration_dr4_vs_sanders2023.png` | Our O-rich Mira W_KJK relation calibrated in the LMC (DR4 periods, no parallaxes) against Sanders (2023) LMC: data and fits, differences per variant, Milky Way near/far v_R test. `scripts/calibrate_mira_pl_relation_lmc_dr4.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_quadrupole_near_far_asymmetry_vs_height_sanders2023_mw_relation.png` | Mira v_R butterfly near vs far side against height: \|z\| distributions, m = 2 amplitude per \|z\| bin and side, \|z\|-matched comparisons (MW relation). `scripts/test_mira_near_far_asymmetry_vs_height.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png` | Mira mean v_R maps in five log P bins and the near/far m = 2 amplitudes per bin (MW relation). `scripts/plot_mira_vR_butterfly_by_period_bin.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation_logp_le_2.6.png` (and `_zmax3`; butterfly versions likewise) | Mira kinematic maps with log P ≤ 2.6 only (MW relation), \|z\| < 1 and < 3. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --logp-max 2.6 [--zmax 3]` (2026-12-03) |
 
 ## Next steps
 
@@ -9493,6 +9528,7 @@ adopted table `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv
 not a height effect: the far side is 1.7–2.4× the near side in every |z| bin, and |z|-matching gives 1.72–1.83.
 By period: near/far is symmetric below log P 2.4 (0.72 ± 0.37, 0.92 ± 0.32) and asymmetric above (1.61, 2.43, 2.35). Only the far side
 grows with period (15 → 50 km/s); the near side stays at 16–21 km/s.
+Without log P > 2.6: 40,948 Miras with 6D (|z| < 3: 40,515; R < 6 & |z| < 3: 28,499). far/near is 1.61; 2.45–2.6 is still 2.28.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 

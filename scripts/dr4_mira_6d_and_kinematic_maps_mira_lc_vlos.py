@@ -24,7 +24,8 @@ Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
 --relation mw (DEFAULT since 2026-12-03, Decision (user): Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation)
 | lmc (Sanders 2023 LMC = ZS23; outputs without suffix).
-Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
+--logp-max X keeps log P <= X (suffix _logp_le_X); --zmax Z sets the maps' |z| cut (suffix _zmaxZ; the m = 2 fits stay at |z| < 1).
+Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--logp-max 2.6] [--zmax 3] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
 """
 import argparse
 from pathlib import Path
@@ -241,6 +242,8 @@ def main():
     ap.add_argument("--relation", choices=list(RELATIONS), default="mw",
                     help="PL relation for the distances: mw (Sanders 2023 Milky Way; default since the user's decision of 2026-12-03) "
                          "or lmc (Sanders 2023 LMC = ZS23, used until then)")
+    ap.add_argument("--logp-max", type=float, default=None, help="keep only Miras with log P <= this (e.g. 2.6); outputs get _logp_le_<x>")
+    ap.add_argument("--zmax", type=float, default=1.0, help="|z| cut (kpc) of the maps (the m = 2 fits stay at |z| < 1); outputs get _zmax<x> if not 1")
     a = ap.parse_args()
     stamp = a.vlos.stem.replace("dr4_mira_vlos_", "")
     rel = RELATIONS[a.relation]
@@ -248,16 +251,26 @@ def main():
     out = DATA_DIR / f"gaia_dr4_mira_6d_mira_lc_vlos_{stamp}{rel['suffix']}.csv"
     s.to_csv(out, index=False)
     print(f"wrote {out}")
+    zmax = a.zmax
+    suffix = rel["suffix"] + (f"_logp_le_{a.logp_max:g}" if a.logp_max is not None else "") + (f"_zmax{zmax:g}" if zmax != 1.0 else "")
+    d30 = s["d_kpc"] < 30
+    keep = np.ones(len(s), bool) if a.logp_max is None else (s["logp"] <= a.logp_max).to_numpy()
+    for lab, m_ in [("all periods", np.ones(len(s), bool)), (f"log P <= {a.logp_max}", keep)] if a.logp_max is not None else [("all periods", keep)]:
+        q = s[m_ & d30]
+        print(f"  counts, {lab} (d < 30 kpc): all |z| {len(q):,}; |z| < 3 {int((q['z'].abs() < 3).sum()):,}; |z| < 2 {int((q['z'].abs() < 2).sum()):,}; "
+              f"|z| < 1 {int((q['z'].abs() < 1).sum()):,}; R < 6 & |z| < 3 {int(((q['R'] < 6) & (q['z'].abs() < 3)).sum()):,}; "
+              f"R < 6 & |z| < 1 {int(((q['R'] < 6) & (q['z'].abs() < 1)).sum()):,}; R 1-4 & |z| < 1 {int(((q['R'] > 1) & (q['R'] < 4) & (q['z'].abs() < 1)).sum()):,}")
+    s = s[keep]
     near = s[s["d_kpc"] < 30]
     for q in ["d_kpc", "R", "z", "vR", "vphi", "vz"]:
         print(f"  {q}: percentiles 1/16/50/84/99 {np.percentile(near[q], [1, 16, 50, 84, 99]).round(2)}")
-    sz = near[near["z"].abs() < 1].copy()
+    sz = near[near["z"].abs() < zmax].copy()
     a0, m0rows = vphi_m0(sz)
     sz["dvphi"] = sz["vphi"] - a0
-    print("  <v_phi>_{m=0}(R) per 0.5 kpc ring, |z| < 1 (m = 0, 2, 4 fit): " +
+    print(f"  <v_phi>_{{m=0}}(R) per 0.5 kpc ring, |z| < {zmax:g} (m = 0, 2, 4 fit): " +
           "; ".join(f"R {r:.2f}: {c:.1f} (|m=2| {m2a:.1f}, N {n})" for r, c, m2a, n in m0rows[::2]))
-    print(f"  |z| < 1 kpc: {len(sz):,}; R < 5: {int((sz['R'] < 5).sum()):,}; R < 6: {int((sz['R'] < 6).sum()):,}")
-    print("  per R bin, |z| < 1 kpc: median v_phi (robust sd), median v_R (robust sd), median v_z (robust sd)")
+    print(f"  |z| < {zmax:g} kpc: {len(sz):,}; R < 5: {int((sz['R'] < 5).sum()):,}; R < 6: {int((sz['R'] < 6).sum()):,}")
+    print(f"  per R bin, |z| < {zmax:g} kpc: median v_phi (robust sd), median v_R (robust sd), median v_z (robust sd)")
     for lo, hi in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 12), (12, 15)]:
         b = sz[(sz["R"] >= lo) & (sz["R"] < hi)]
         if len(b) >= 20:
@@ -298,7 +311,8 @@ def main():
     cx = 0.5 * (e[1:] + e[:-1])
     ax.contour(cx, cx, (h.T >= nmin).astype(float), levels=[0.5], colors=INK_2, linewidths=1.0, linestyles=":")
     decorate(ax, 12)
-    ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D, |z| < 1 kpc: {len(sz):,}\n"
+    ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D{', log P ≤ ' + format(a.logp_max, 'g') if a.logp_max is not None else ''}, "
+                 f"|z| < {zmax:g} kpc: {len(sz):,}\n"
                  f"dotted outline: pixels with ≥ {nmin} stars, used in (b)–(f) ({int(np.sum(h >= nmin))} pixels, "
                  f"{100 * h[h >= nmin].sum() / h.sum():.1f}% of the stars)", loc="left")
     panels = [(axs[0, 1], "vR", "median", CMAP_DIV, (-60, 60), r"median $v_R$ (km/s)", "(b) median $v_R$"),
@@ -317,10 +331,10 @@ def main():
     fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: {rel['label']} "
              "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
              f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.\n"
-             "(c): per star, v_phi minus the m = 0 term of an m = 0, 2, 4 Fourier fit to v_phi(phi) in its 0.5 kpc ring (|z| < 1 kpc); positive v_phi = with rotation.",
+             f"(c): per star, v_phi minus the m = 0 term of an m = 0, 2, 4 Fourier fit to v_phi(phi) in its 0.5 kpc ring (|z| < {zmax:g} kpc); positive v_phi = with rotation.",
              fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.025, 1, 1))
-    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps{rel['suffix']}")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps{suffix}")
 
     # ---------------- figure 2: the v_R butterfly ----------------
     fig, axs = plt.subplots(2, 2, figsize=(15.5, 14.0))
@@ -328,10 +342,10 @@ def main():
     k2 = int(np.ceil(8 / pixb))
     e2 = (np.arange(-k2, k2 + 2) - 0.5) * pixb     # symmetric, centre pixel on the Galactic centre
     for ax, (lab, df, title) in zip([axs[0, 0], axs[0, 1], axs[1, 0]],
-                                    [("Miras, mira_lc V0 (all)", near[near["z"].abs() < 1], "(a) Miras, mira_lc V0"),
-                                     ("same stars, Gaia DR4 RV", cg[cg["z"].abs() < 1].assign(vR=cg["vR_gaia"]),
+                                    [("Miras, mira_lc V0 (all)", near[near["z"].abs() < zmax], "(a) Miras, mira_lc V0"),
+                                     ("same stars, Gaia DR4 RV", cg[cg["z"].abs() < zmax].assign(vR=cg["vR_gaia"]),
                                       "(b) Miras with a valid Gaia DR4 RV, Gaia's RV (same distances)"),
-                                     ("LA-LPV Tier 1 (DR4, final distances)", t1[t1["z"].abs() < 1].assign(
+                                     ("LA-LPV Tier 1 (DR4, final distances)", t1[t1["z"].abs() < zmax].assign(
                                          vR=(t1["x"] * t1["vx"] + t1["y"] * t1["vy"]) / np.hypot(t1["x"], t1["y"])),
                                       "(c) DR4 LA-LPV Tier 1 (OSARG), for reference")]):
         mp = face_map(df, "vR", e2, "mean", nmin=nmin)
@@ -359,7 +373,7 @@ def main():
     fig.text(0.01, 0.003, f"Mean v_R in {pixb:g} kpc pixels with ≥ {nmin} stars (grey: fewer). Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
              f"Dashed: bar major axis at {BAR_DEG:g}° (5 kpc either side of the centre).", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
-    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv{rel['suffix']}")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv{suffix}")
 
 
 if __name__ == "__main__":
