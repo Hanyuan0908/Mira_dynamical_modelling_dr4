@@ -9831,6 +9831,60 @@ ln(d/r_BJ) at log P 2.05 → 2.525):
   e = 0.74 variant over-corrects the short periods (0.57) because the MW zero point is already fainter there.
 - **Decision for the user:** adopt the LMC e = 0.686 relation as the Mira distance model (catalogue and maps to be rebuilt)?
 
+## 2026-12-03 — The LMC PL relation in W(0.686) vs W(0.473), its scatter by period, and the kinematic maps with the 0.686 relation
+
+**User:** "Can you show me the period-luminosity relation in LMC with 0.686? What's the scattering as a function of period? Is it
+similar to the previous 0.47 relation? And finally show me the derived kinematic maps to show me whether you removed the
+kinematic bias."
+
+**1. LMC relation and scatter.**
+- **Script:** `scripts/plot_lmc_mira_pl_relation_w0686_vs_w0473.py`.
+- **Figure:** `figures/gaia_dr4_lpv/lmc_mira_period_luminosity_relation_wesenheit_0686_vs_0473_and_scatter_by_period.png`.
+- **Sample:** 902 LMC O-rich Miras with ΔG ≥ 0.43; Sanders' model.
+- **Fits:**
+  - e = 0.686: −7.783 − 4.126 (log P − 2.3), slope −6.874 above 2.6; σ(P) = 0.229 + 0.194 (log P − 2.3), +0.877 per dex above.
+  - e = 0.473: −7.535 − 3.986, slope −6.859; σ(P) = 0.229 + 0.210, +0.913.
+- **Measured scatter per 0.1 dex**, robust sd (0.686 / 0.473):
+
+| log P | 2.05 | 2.15 | 2.25 | 2.35 | 2.45 | 2.55 | 2.65 | 2.75 | 2.85 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.686 | 0.237 | 0.225 | 0.218 | 0.230 | 0.296 | 0.300 | 0.418 | 0.311 | 0.315 |
+| 0.473 | 0.235 | 0.220 | 0.229 | 0.226 | 0.319 | 0.315 | 0.421 | 0.317 | 0.336 |
+
+- **Over log P 2.0–2.6:** 0.244 / 0.240 mag robust (11.2% / 11.1% in distance); clipped 0.222 / 0.219.
+- **The two indices give the same scatter in the LMC.** Per-star residuals correlate at 0.999 and differ by 0.019 mag rms. LMC
+  reddening is small, so the coefficient only matters where E(J−Ks) is large (the MW).
+
+**2. Kinematic maps with the 0.686 relation.**
+- **Run:** map script with the new option `--relation lmc686`, release v2.
+- **Table:** `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_lmc_wesenheit0686_relation.csv` (Galactic 6D 49,373; |z| < 1 40,075).
+- **Figures:** `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_lmc_wesenheit0686_relation.png` and
+  `..._vR_butterfly_vs_gaia_rv_and_lalpv_lmc_wesenheit0686_relation.png`.
+- **v_R m = 2 at R 1–4 kpc:** 26.2 ± 1.1 at −18°. **Near 24.7 at −18°, far 28.8 at −19°: far/near 1.16**, with matching nodes. The
+  MW relation gave 17.9 at −27° / 32.1 at −12° (1.80).
+- **Rings** 0–1 … 5–6 kpc: 19.9, 29.2, 26.9, 21.0, 13.6, 7.3 km/s. LA-LPV Tier 1: 18.9, 24.5, 25.9, 21.5, 13.0, 6.8.
+- **v_φ m = 2:** 17.1 / 21.6 / 17.3 km/s at R 1.25 / 2.25 / 3.25.
+
+**3. Period bins** (`scripts/plot_mira_vR_butterfly_by_period_bin.py`, which now takes `--table` / `--label` / `--suffix`;
+`figures/gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_lmc_wesenheit0686_relation.png`). Near / far (km/s at node):
+
+| log P | near | far | far/near | MW relation |
+|---|---|---|---|---|
+| < 2.3 | 21.0 at −23° | 23.9 at −23° | 1.14 ± 0.40 | 0.72 |
+| 2.3–2.4 | 19.2 at −22° | 17.1 at −23° | 0.89 ± 0.29 | 0.92 |
+| 2.4–2.5 | 25.1 at −15° | 30.1 at −16° | 1.20 ± 0.19 | 1.61 |
+| 2.5–2.6 | 26.9 at −15° | 29.6 at −20° | 1.10 ± 0.16 | 2.43 |
+| ≥ 2.6 | 30.4 at −21° | 50.8 at −16° | **1.67 ± 0.26** | 2.35 |
+
+- **Leave one bin out:** far/near 1.11–1.22.
+
+**Conclusions.**
+- **With the LMC 0.686 relation the kinematic bias is removed for log P < 2.6.** Every bin is near/far symmetric within errors
+  (0.89–1.20, against 1.05–1.18 from unbiased smearing in the N-body), and the near and far nodes agree within 0–5°.
+- **log P ≥ 2.6 keeps a residual asymmetry**, 1.67 ± 0.26 (from 2.35). Dropping those stars from the modelling (acceptable to the
+  user) leaves a symmetric sample.
+- The face-on maps look like the earlier ones, with a stronger near-side butterfly.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9952,6 +10006,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_pl_distance_vs_bailer_jones_edr3_by_period.png` | Mira PL distances (MW and LMC relations) / Bailer-Jones (2021) EDR3 geometric and photogeometric distances by period: predicted-poe > 5 and > 10 selections, and the biased observed-poe selection. `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py compare` (2026-12-03) |
 | `gaia_dr4_lpv/mira_wesenheit_extinction_residual_colour_excess_bulge_peak_and_near_far.png` | Mira Wesenheit extinction residual: J−Ks excess against period at fixed sky position, bulge peak against excess, scans of the interstellar ratio and of a separate circumstellar coefficient against near/far symmetry. `scripts/test_mira_extinction_residual_wesenheit.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_relation_wesenheit_0686_vs_0473_near_far_bulge_bailer_jones.png` | Mira PL relations with Wesenheit coefficient 0.473 vs 0.686 (our LMC DR4 fit) vs 0.74 (Sanders MW, Yuan): near/far, bulge peak by period, bulge-peak trend with colour excess, Bailer-Jones by period. `scripts/test_mira_pl_relation_wesenheit_0686.py` (2026-12-03) |
+| `gaia_dr4_lpv/lmc_mira_period_luminosity_relation_wesenheit_0686_vs_0473_and_scatter_by_period.png` | LMC O-rich Mira PL relation in W(0.686) and W(0.473): fits, residuals, scatter per 0.1 dex vs fitted σ(P). `scripts/plot_lmc_mira_pl_relation_w0686_vs_w0473.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_lmc_wesenheit0686_relation.png` (and the butterfly / period-bin versions with the same suffix) | Mira kinematic maps with the LMC W(0.686) relation, release v2. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation lmc686`; `scripts/plot_mira_vR_butterfly_by_period_bin.py --table ... --suffix lmc_wesenheit0686_relation` (2026-12-03) |
 
 ## Next steps
 
@@ -10045,6 +10101,8 @@ that excess flattens the trend and cuts long-period far/near from 2.40 to about 
 **PL relation in W = Ks − 0.686 (J − Ks), calibrated in the LMC** (a −7.783, b −4.126, c −6.874): it removes the long-period bias.
 far/near 1.16 (short 0.99, long 1.29), no colour-excess trend, flat against Bailer-Jones; a global scale about 3–4% short remains.
 Adoption pending (user).
+LMC scatter is the same for 0.686 and 0.473 (0.22–0.24 mag at log P 2.0–2.4). Maps with 0.686: near 24.7 at −18° / far 28.8 at −19°;
+every period bin below log P 2.6 is symmetric (0.89–1.20); ≥ 2.6 is still 1.67 ± 0.26.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 

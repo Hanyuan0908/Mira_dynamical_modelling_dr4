@@ -7,7 +7,7 @@ Per bin: face-on mean v_R map (0.5 kpc square pixels with >= 5 stars, bar axis d
 (test_dr4_mira_vR_quadrupole_vs_osarg.m2) on the near (x < 0) and far (x > 0) sides, with the far/near ratio and its
 bootstrap error; median heliocentric distance and |z| per side. Leave-one-bin-out: the all-period far/near ratio without each bin.
 Figure: figures/gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png
-Run: python scripts/plot_mira_vR_butterfly_by_period_bin.py
+Run: python scripts/plot_mira_vR_butterfly_by_period_bin.py [--table <6D table in data/> --label <text> --suffix <figure suffix>]
 """
 import numpy as np
 import pandas as pd
@@ -33,14 +33,20 @@ def ratio_err(df, nboot=200):
 
 
 def main():
-    s = pd.read_csv(DATA_DIR / "gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--table", default="gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv", help="6D table in data/")
+    ap.add_argument("--label", default="Sanders (2023) Milky Way PL distances")
+    ap.add_argument("--suffix", default="sanders2023_mw_relation")
+    a = ap.parse_args()
+    s = pd.read_csv(DATA_DIR / a.table)
     s = s[np.isfinite(s["d_kpc"]) & (s["d_kpc"] < 30)].copy()
     sz = s[s["z"].abs() < 1].copy()
     sz["vR"] = (sz["x"] * sz["vx"] + sz["y"] * sz["vy"]) / np.hypot(sz["x"], sz["y"])
     R = np.hypot(sz["x"], sz["y"])
     inner = (R > 1) & (R < 4)
     rows = []
-    print("v_R m = 2 at R 1-4 kpc, |z| < 1 kpc, by period bin (MW relation distances):")
+    print(f"v_R m = 2 at R 1-4 kpc, |z| < 1 kpc, by period bin ({a.label}):")
     for lo, hi in BINS + [(1.9, 3.1)]:
         g = sz[(sz["logp"] >= lo) & (sz["logp"] < hi)]
         qa, qn, qf = m2(g, 1, 4), m2(g[g["x"] < 0], 1, 4), m2(g[g["x"] > 0], 1, 4)
@@ -94,10 +100,10 @@ def main():
     ax.set_ylabel(r"$\langle v_R\rangle$ m = 2 amplitude, R 1–4 kpc, |z| < 1 kpc (km/s)")
     ax.set_title("(f) near vs far per period bin (numbers: far/near);\nbands: all periods", loc="left")
     ax.legend(fontsize=8, loc="upper left")
-    fig.text(0.01, 0.003, "Mira v_R with mira_lc release v1 velocities and Sanders (2023) Milky Way PL distances; mean v_R in 0.5 kpc pixels with ≥ 5 stars "
+    fig.text(0.01, 0.003, f"Mira v_R from {a.table} ({a.label}); mean v_R in 0.5 kpc pixels with ≥ 5 stars "
              "(grey: fewer). Dashed: bar major axis at 27°.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
-    savefig(fig, "gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation")
+    savefig(fig, f"gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_{a.suffix}")
 
 
 if __name__ == "__main__":

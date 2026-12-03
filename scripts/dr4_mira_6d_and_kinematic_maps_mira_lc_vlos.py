@@ -23,7 +23,8 @@ Every map: the bar's major axis at 27 deg (near end at y > 0) as a bold dashed l
 Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for the face-on maps and --pix-butterfly
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
 --relation mw (DEFAULT since 2026-12-03, Decision (user): Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation)
-| lmc (Sanders 2023 LMC = ZS23; outputs without suffix).
+| lmc (Sanders 2023 LMC = ZS23; outputs without suffix) | lmc686 (our LMC calibration in W = Ks - 0.686 (J - Ks); suffix
+_lmc_wesenheit0686_relation).
 --logp-max X keeps log P <= X (suffix _logp_le_X); --zmax Z sets the maps' |z| cut (suffix _zmaxZ; the m = 2 fits stay at |z| < 1).
 Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--logp-max 2.6] [--zmax 3] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
 """
@@ -81,8 +82,11 @@ def dr4_dominant_period(ids):
 
 
 # O-rich Mira W_{Ks,J-Ks} relations of Sanders (2023, MNRAS 523, 2369): a + b (log P - 2.3) below log P 2.6, a + 0.3 b + c (log P - 2.6) above
-RELATIONS = {"lmc": dict(a=-7.53, b=-4.05, c=-6.99, label="Sanders (2023) LMC = ZS23 O-rich W_KJK", suffix=""),
-             "mw": dict(a=-7.40, b=-4.52, c=-7.06, label="Sanders (2023) Milky Way O-rich W_KJK", suffix="_sanders2023_mw_relation")}
+RELATIONS = {"lmc": dict(a=-7.53, b=-4.05, c=-6.99, e=0.473, label="Sanders (2023) LMC = ZS23 O-rich W_KJK", suffix=""),
+             "mw": dict(a=-7.40, b=-4.52, c=-7.06, e=0.473, label="Sanders (2023) Milky Way O-rich W_KJK", suffix="_sanders2023_mw_relation"),
+             # our LMC calibration in W = Ks - 0.686 (J - Ks) (DR4 periods, Delta G >= 0.43; test_mira_pl_relation_wesenheit_0686.py, 2026-12-03)
+             "lmc686": dict(a=-7.783, b=-4.126, c=-6.874, e=0.686, label="LMC O-rich, W = Ks - 0.686 (J - Ks) (our DR4 calibration)",
+                            suffix="_lmc_wesenheit0686_relation")}
 
 
 def m_kjk(logp, relation="lmc"):
@@ -130,7 +134,8 @@ def build(vlos_file, relation="lmc"):
     s["logp"] = np.log10(s["period"])
     q = s["ph_qual"].fillna("XXX").astype(str)
     s["jk_ok"] = q.str[0].isin(list("ABC")) & q.str[2].isin(list("ABC")) & np.isfinite(s["j_m"]) & np.isfinite(s["ks_m"])
-    s["dm"] = np.where(s["jk_ok"], s["ks_m"] - 0.473 * (s["j_m"] - s["ks_m"]) - m_kjk(s["logp"], relation), np.nan)
+    e_w = RELATIONS[relation]["e"]
+    s["dm"] = np.where(s["jk_ok"], s["ks_m"] - e_w * (s["j_m"] - s["ks_m"]) - m_kjk(s["logp"], relation), np.nan)
     print(f"  distance relation: {RELATIONS[relation]['label']}")
     s["d_kpc"] = 10 ** (s["dm"] / 5 - 2)
     print(f"  period from DR4 dominant: {(s['period_used_src'] == 'dr4_dominant').sum():,}; from the snapshot: "
