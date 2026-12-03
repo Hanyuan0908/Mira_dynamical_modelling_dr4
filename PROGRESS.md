@@ -9514,6 +9514,31 @@ default unchanged).
 - **Time estimate:** ≈ 4–5 h search, < 1 h re-scores and emulators.
 - **Not yet done:** T1 per grid and the posteriors at T1, after the libraries.
 
+
+## 2026-12-03 (night) — Decision (user): DR4 Miras on the OSARG 384-point grid first; the wide-box run stopped
+
+**User:** run a smaller grid first for a preliminary result, then decide whether the grid needs changing; which grid
+did the simulation tests use?
+- **The simulation tests used the focused 257-point design** (`results/test1_nbody_qmc_focused/design.csv`): Ω 18.2–37.7
+  rescaled per galaxy by Ω_true/26.02, φ_b 14.2–43.8°, S 0.60–1.64, bar_frac 0.45–2.0. Its Ω axis needs a known truth,
+  so for the Milky Way it would need a chosen centre (at 35: 24.4–50.7) and new integrations.
+- **The wide-box design's idx 0–383 are exactly the OSARG 384-point design** (`results/osarg_zhang2024_mw_hunter24/design.csv`;
+  checked identical): Ω 15–45, φ_b 20–30°, S 0.5–1.5, bar_frac 0.5–1.5.
+- **Decision (user, 2026-12-03):** stick to this 384-point grid for a preliminary result, then decide on the grid.
+
+**Done:**
+- The wide-box job was stopped after 20 + 2 points.
+- The 20 completed points (orbits and Fourier files, idx < 384) were moved to the new run; the 2 unfinished locks were
+  removed. No partial orbit files existed.
+- The moved files were checked: all orbit arrays are (40,620, 21, 6) and finite.
+- **New run** `gaia_dr4_mira_sormani22` (`run_dr4_mira_sormani22.sh`; case `dr4_mira_s22` in `scan_omega_at_fixed_bar.py`):
+  - the OSARG chain (search 2 × 5 threads, default-grid sfratio re-score, emulator);
+  - then the geo20 re-score and emulator, T1 per grid, posteriors at T1, corner plots
+    (`figures/corner_plots_by_grid/gaia_dr4_mira_sormani22/`).
+- **Expected:** search ≈ 364 points × 27 s / 2 workers ≈ 1.4 h; everything ≈ 2.5 h.
+- **Storage:** ≈ 21.3 MB per point → ≈ 8.2 GB.
+- The 990 wide-box-only points are not run; they can be added later by moving these 384 back into a wide-box run.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
