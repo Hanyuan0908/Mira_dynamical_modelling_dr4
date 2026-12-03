@@ -44,6 +44,8 @@ figures, and the key numbers.
 | `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` (+ `_README.md`; superseded) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | the maps' 6D table from release v2 (same 6D values as the final catalogue) (2026-12-03) |
 | `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_velocity_errors_mc.csv` | `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` | per-star Monte Carlo errors of v_R, v_φ, v_z (100 draws of dm, pmra, pmdec, v0) for all 49,373 Galactic 6D Miras (2026-12-03) |
+| `data/gaia_dr3_nearby_stars_200pc_random_sample.csv` | `scripts/plot_mira_location_in_gaia_cmd.py fetch` | 44,355 random Gaia DR3 stars within 200 pc (source_id, G, BP−RP, parallax) for HR-diagram backgrounds (2026-12-03) |
+| `data/sfd_dust_maps/SFD_dust_4096_{ngp,sgp}.fits` | same (from github.com/kbarbary/sfddata) | Schlegel, Finkbeiner & Davis (1998) E(B−V) maps; read with `dustmaps.sfd.SFDQuery(map_dir=...)` (2026-12-03) |
 | `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
@@ -10191,6 +10193,36 @@ simple and striking title that shows: Our Mira RV, and Gaia DR4 Mira RV."
 - **Layout:** mean v_R in 0.4 kpc pixels, ≥ 5 stars, coolwarm ±60 km/s, one shared colour bar; bar axis, Sun and GC markers; no other text.
 - **Numbers:** as in the four-panel entry above. Our RV: m = 2 24.1 ± 0.9 km/s at −18°; Gaia RV: 12.2 ± 1.6 at −36°.
 
+## 2026-12-03 (night) — Miras in the Gaia HR diagram, with nearby stars behind them (demonstration)
+
+**User:** "For demonstration purpose, can you draw me the location of the Mira variable in CMD, and draw some normal stars in the
+background to reference too." Also: "Are they the T-AGB stars?"
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_location_in_gaia_cmd.py fetch | plot`.
+- **Figure:** `figures/gaia_dr4_lpv/mira_location_in_gaia_colour_absolute_magnitude_diagram_with_nearby_stars.png`.
+
+**Background: 44,355 Gaia DR3 stars within 200 pc.**
+- **Cuts:** parallax > 5 mas, parallax/error > 10, BP and RP flux S/N > 20, RUWE < 1.4, random_index < 6e7. M_G from the parallax, no
+  extinction.
+- **Checked as a random sample:** 3,157–4,228 stars in each of the 12 equal-area HEALPix base pixels (max/min 1.34).
+- **Two first attempts withdrawn:** random_index < 4e8 and < 1e8 both returned exactly 50,000 rows, the archive's cap. They covered the sky
+  unevenly (0–13,272 per base pixel), so they were not random samples and were discarded.
+
+**Miras: in_galactic_6d_sample at |b| > 10° (4,653).**
+- **Photometry and distance:** mean DR4 G and BP − RP; the adopted PL distance (so M_G is not independent of the PL relation).
+- **Extinction:** SFD × 0.86, with A_G/E(B−V) 2.740 and E(BP−RP)/E(B−V) 1.339 (mean-star coefficients). Median E(B−V) 0.149, 95% 0.580.
+  The SFD maps were downloaded to `data/sfd_dust_maps/`.
+
+**Result.**
+- **Miras:** M_G 5/50/95% = −2.92 / −1.84 / −0.78; (BP − RP)_0 = 2.65 / 4.64 / 5.70.
+- **Against the nearby giants (M_G < 3, BP − RP > 0.9):** their reddest 1% have BP − RP 1.95, so 100% of the Miras are redder. Their brightest 1%
+  have M_G −1.69, and 60% of the Miras are brighter.
+- **Trend with period:** along the Mira sequence, longer periods are redder and fainter in G (colour scale of the figure).
+- **T-AGB:** Miras are TP-AGB stars (literature: large-amplitude fundamental-mode pulsators on the thermally pulsing AGB). This diagram is
+  consistent with it but cannot show it: a 200 pc sample has no stars near the RGB tip. The direct test would be an infrared CMD
+  (Miras above the RGB tip in Ks); not done.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10322,6 +10354,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation_zmax3.png` | ⟨\|v_R/v_tot\|⟩ at \|z\| < 3. Same script (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax3.png` | Mira v_R butterfly: our RV (all; Gaia-RV subset) vs Gaia DR4 RV (same stars), m = 2 per ring. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax3.png` | Two panels, titles only: "Our Mira RV" vs "Gaia DR4 Mira RV", mean v_R, \|z\| < 3. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py --simple` (2026-12-03) |
+| `gaia_dr4_lpv/mira_location_in_gaia_colour_absolute_magnitude_diagram_with_nearby_stars.png` | Demonstration: Miras (\|b\| > 10°, dereddened, coloured by log P) in the Gaia M_G vs BP−RP diagram over 44,355 random stars within 200 pc. `scripts/plot_mira_location_in_gaia_cmd.py` (2026-12-03) |
 
 ## Next steps
 
