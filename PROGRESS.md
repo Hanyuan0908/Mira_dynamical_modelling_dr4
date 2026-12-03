@@ -9784,6 +9784,53 @@ Wesenheit index as extinction free, but essentially, they are not, right?"
   they track E_cs and the bias?
 - The single-epoch 2MASS phase (test 2) for the remaining part.
 
+## 2026-12-03 — A Mira PL relation in W = Ks − 0.686 (J − Ks), calibrated in the LMC, removes the long-period distance bias
+
+**User:** "Let's try build a relation with 0.686, see if it can solve the bias for us. Because if the dust is the problem, then
+this one should give a better result considering the circumstellar dust, right?"
+
+**Inputs.**
+- **Script:** `scripts/test_mira_pl_relation_wesenheit_0686.py`.
+- **Figure:** `figures/gaia_dr4_lpv/mira_pl_relation_wesenheit_0686_vs_0473_near_far_bulge_bailer_jones.png`.
+
+**LMC calibrations** (DR4 periods; Sanders 2023 model: broken line at log P 2.6, σ(P), outliers; DM 18.477; 100 bootstraps):
+
+| index | ΔG cut | N | a | b | c | σ_2.3 | m− | m+ |
+|---|---|---|---|---|---|---|---|---|
+| e = 0.473 (control) | ≥ 0.43 | 902 | −7.535 ± 0.009 | −3.986 ± 0.066 | −6.859 ± 0.357 | 0.229 | 0.210 | 0.913 |
+| **e = 0.686** | **≥ 0.43** | **902** | **−7.783 ± 0.009** | **−4.126 ± 0.073** | **−6.874 ± 0.383** | **0.229** | **0.194** | **0.877** |
+| e = 0.686 | ≥ 0.3 | 1,324 | −7.799 | −4.157 | −5.902 | 0.218 | 0.158 | 4.750 |
+
+- The e = 0.473 control reproduces Sanders' LMC row (−7.53, −4.05, −6.99).
+- With ΔG ≥ 0.3 the long-period scatter is again inflated by contaminants, so ΔG ≥ 0.43 is used.
+
+**Tests on the final catalogue's Galactic sample** (bulge-peak slope = d ln(peak)/dE per mag; Bailer-Jones = median
+ln(d/r_BJ) at log P 2.05 → 2.525):
+
+| relation | median d / adopted | far/near all | short | long | bulge-peak slope, short / long | Bailer-Jones |
+|---|---|---|---|---|---|---|
+| MW e = 0.473 (adopted) | 1.000 | 1.80 ± 0.18 | 0.98 | 2.40 ± 0.27 | −0.01 / **+0.09** | −0.14 → +0.02 (trend) |
+| LMC e = 0.473 (Sanders) | 1.021 | 2.21 ± 0.21 | 1.76 | 2.54 ± 0.31 | +0.09 / +0.07 | −0.04 → +0.03 |
+| **LMC e = 0.686 (ours)** | **0.969** | **1.16 ± 0.10** | **0.99 ± 0.21** | **1.29 ± 0.12** | **−0.03 / −0.02** | **−0.07 → −0.03 (flat)** |
+| MW e = 0.74 (Sanders, Yuan coefficients) | 0.950 | 0.94 ± 0.08 | 0.57 | 1.16 | −0.09 / −0.00 | −0.17 → −0.03 (trend) |
+
+- **Bulge peak by log P** (2.05 … 2.65) with LMC e = 0.686: 7.30, 7.30, 8.14, 7.84, 7.90, 7.72, 7.48, 7.28. There is no rise with period
+  (MW e = 0.473: 6.98 → 8.78).
+- **The long periods** come out at 1.29 ± 0.12, close to the 1.05–1.18 that unbiased smearing gives in the N-body.
+
+**Conclusions.**
+- **The LMC-calibrated e = 0.686 relation removes the long-period bias** in every test: the near/far asymmetry (all 1.16, short
+  0.99, long 1.29), the bulge-peak trend with colour excess (flat for both groups), and the period trend against Bailer-Jones
+  (flat).
+- It stays within the user's rule of calibrating in the LMC, not on parallaxes.
+- **Remaining:** a global scale about 3–4% short of Bailer-Jones (−0.03 to −0.07) and of the N-body bulge expectation (peaks
+  7.3–7.9 against 7.95). The short-period tension of about 8% earlier today shrinks to this. It is within plausible zero-point
+  systematics (the Lindegren correction for red stars, the N-body geometry, R0).
+- **Why it works** (*interpretation, partly hypothesis*): the larger coefficient corrects the excess reddening of long-period
+  Miras more strongly. The calibration absorbs the intrinsic-colour term, so short periods are not over-corrected. Sanders' MW
+  e = 0.74 variant over-corrects the short periods (0.57) because the MW zero point is already fainter there.
+- **Decision for the user:** adopt the LMC e = 0.686 relation as the Mira distance model (catalogue and maps to be rebuilt)?
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9904,6 +9951,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/nbody_vR_near_far_asymmetry_from_mira_distance_errors.png` | N-body truth smeared with the Mira distance errors (unbiased, and + 3 / 5 / 8% bias), with plane masks: v_R m = 2 near/far. `scripts/test_nbody_near_far_from_mira_distance_errors.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_distance_vs_bailer_jones_edr3_by_period.png` | Mira PL distances (MW and LMC relations) / Bailer-Jones (2021) EDR3 geometric and photogeometric distances by period: predicted-poe > 5 and > 10 selections, and the biased observed-poe selection. `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py compare` (2026-12-03) |
 | `gaia_dr4_lpv/mira_wesenheit_extinction_residual_colour_excess_bulge_peak_and_near_far.png` | Mira Wesenheit extinction residual: J−Ks excess against period at fixed sky position, bulge peak against excess, scans of the interstellar ratio and of a separate circumstellar coefficient against near/far symmetry. `scripts/test_mira_extinction_residual_wesenheit.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_pl_relation_wesenheit_0686_vs_0473_near_far_bulge_bailer_jones.png` | Mira PL relations with Wesenheit coefficient 0.473 vs 0.686 (our LMC DR4 fit) vs 0.74 (Sanders MW, Yuan): near/far, bulge peak by period, bulge-peak trend with colour excess, Bailer-Jones by period. `scripts/test_mira_pl_relation_wesenheit_0686.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9994,6 +10042,9 @@ that is in about 8% tension with Bailer-Jones and the bulge peak; at long period
 Test 1 (extinction): the interstellar ratio 0.473 is right (short periods symmetric). Long-period Miras carry a circumstellar
 J−Ks excess (0.39 mag at log P 2.6–2.7, 0.61 above), and their bulge peak rises with it (8.02 → 8.88 kpc). A separate A_K/E ≈ 0.8 for
 that excess flattens the trend and cuts long-period far/near from 2.40 to about 1.7.
+**PL relation in W = Ks − 0.686 (J − Ks), calibrated in the LMC** (a −7.783, b −4.126, c −6.874): it removes the long-period bias.
+far/near 1.16 (short 0.99, long 1.29), no colour-excess trend, flat against Bailer-Jones; a global scale about 3–4% short remains.
+Adoption pending (user).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
