@@ -9928,6 +9928,71 @@ kinematic bias."
   - Median v_φ at R 6–10 kpc, |z| < 1 is 215.0 km/s.
 - **Kept:** the previous catalogue, `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`, for comparison.
 
+
+## 2026-12-03 (late night) — DR4 Mira libraries restarted on the LMC Wesenheit-0.686 catalogue; the Sanders (2023) MW-relation libraries deleted
+
+**User:** kill the library integration and delete the finished libraries (the distance model was updated); restart
+everything with `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv`; report the differences as a
+sanity check.
+
+**Stopped and deleted:**
+- the 384-point run `gaia_dr4_mira_sormani22`: all 384 points integrated (7.5 GB), 55 re-scored;
+- its untracked results folders, the empty wide-box folder, the run logs, and the old input file
+  `mock/gaia_dr4_mira_observed_R8.hdf5`.
+- Nothing deleted was in git. The old catalogue CSV is kept in data/ for comparison.
+
+**New vs old catalogue** (`compare_dr4_mira_catalogues.py`, matched on source_id; new file md5 5bd17f45…, written 22:55:13,
+unchanged during the check).
+- **Same 52,665 stars.** ra, dec, l, b, proper motions, v0, e_v0, periods and 2MASS J/Ks are identical (max |Δ| 0).
+- **Columns:** M_W_KJK is replaced by M_W, W_JKs and the flag logp_gt_2p6.
+- **Flags:** in_galactic_6d_sample changes for 24 stars (13 in, 11 out): 49,371 → 49,373.
+- **Distance modulus, new − old:** median −0.067 mag (distance ratio 0.970), 16–84% −0.195 to +0.051. By log P:
+
+  | log P | < 2.2 | 2.2–2.3 | 2.3–2.4 | 2.4–2.5 | 2.5–2.6 | 2.6–2.7 | > 2.7 |
+  |---|---|---|---|---|---|---|---|
+  | Δdm [mag] | +0.150 | +0.082 | +0.024 | −0.041 | −0.125 | −0.216 | −0.280 |
+  | distance ratio | 1.072 | 1.038 | 1.011 | 0.981 | 0.944 | 0.905 | 0.879 |
+
+  Short periods move out and long periods in. That is the direction of the README's rationale (W_KJK under-corrects
+  the circumstellar reddening of long-period Miras) and of the earlier parallax-free tests (log P > 2.6 too far,
+  log P < 2.3 too close).
+- **dm_err:** almost unchanged (e.g. 0.281 → 0.280 at log P 2.5–2.6). σ_DM 0.2675 → 0.2664 mag (12.3% both).
+- **6D:**
+  - median |Δx| 0.25 kpc (95%: 0.95), |ΔR| 0.17 kpc (95%: 0.90);
+  - median |Δv_y| 6.3 km/s (95%: 30), via the tangential velocities.
+- **Pipeline sample** (in_galactic, dm_err < 0.4, R < 8): 40,620 → **41,107** stars (40,499 in both, 121 only old, 608
+  only new). log P > 2.6 in it: 5,867 → 6,117.
+- **Kinematics.**
+  - Median v_φ at 2–4 / 4–6 / 6–8 kpc: 162.3 / 204.4 / 218.0 → 161.7 / 204.2 / 215.5 km/s.
+  - Bar near end still at l > 0: inner-Galaxy median distance 7.80 vs 8.55 → 7.59 vs 8.41 kpc.
+  - Median v_R in the near / far bar quadrants (1 < R < 4, |z| < 1.5): −2.6 / −18.8 → −9.4 / −12.8 km/s, much
+    closer to near/far symmetric.
+  - The data's ⟨v_R⟩ m = 2 at 1–4 kpc: 23.5 km/s at +52.7° → 26.0 km/s at +53.7°.
+
+**New input file:** `make_dr4_mira_data.py`, which now defaults to this catalogue and takes `--catalogue`/`--out` →
+`mock/gaia_dr4_mira_lmcw0686_observed_R8.hdf5`: 41,107 stars, σ_DM 0.2664. Frame checks as before (max |Δv| 1e-12 vs
+the catalogue, 6e-4 km/s vs astropy).
+
+**Rotation directions, re-checked on the new sample** (`check_dr4_mira_rotation_directions.py` →
+`results/dr4_mira_rotation_direction_check_gaia_dr4_mira_lmcw0686_observed_R8.csv`; |Ω_b| 35, φ_b 27°, S 1, bar_frac 1):
+
+| configuration | χ² (N 680) | library ⟨v_R⟩ m = 2 |
+|---|---|---|
+| A: pipeline convention | 1235 (χ²/N 1.82) | 20.5 km/s at +56.7° (data 26.0 at +53.7°) |
+| B: bar rotating the wrong way | 6751 | 5.4 at +86.6° |
+| C: bar at the mirrored angle | 3564 | 14.4 at +82.8° |
+| D: no bar | 2521 | 10.2 at +71.3° |
+
+**Restarted:** run `gaia_dr4_mira_lmcw0686_sormani22` (`run_dr4_mira_sormani22.sh`, case `dr4_mira_lmcw_s22`, which
+replaces `dr4_mira_s22`).
+- The OSARG 384-point design: search → sfratio re-scores (default, geo20) → emulators → T1 per grid → posteriors at
+  T1 → corner plots.
+- ≈ 8.3 GB on the laptop disk.
+- **Overnight plan (user, 2026-12-03): results by 07:30.** If the posterior presses against the S or bar_frac edges,
+  extend to the wide box (the existing 1,374-point design, reusing the 384 points). If Ω_b reaches 15 or 45, add a
+  slab. If a 75%-subset refit moves Ω_b noticeably, add points inside the posterior. A φ_b pile-up at 20° is reported,
+  not extended (the user's decision).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

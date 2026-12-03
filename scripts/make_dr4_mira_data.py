@@ -13,7 +13,9 @@ single number the pipeline smears the library with); per-star values in DM_err.
 Positions and velocities: recomputed here from (l, b, d = 10^(dm/5 + 1) pc, pm_l*, pm_b, v0) with
 observe.to_galactocentric (R0 8.122 kpc, z_sun 20.8 pc, v_sun (12.9, 245.6, 7.78) km/s: the frame of every mock), and
 checked against the catalogue's own x..vz columns and against astropy.
-Usage: python make_dr4_mira_data.py  ->  mock/gaia_dr4_mira_observed_R8.hdf5
+Usage: python make_dr4_mira_data.py [--catalogue data/<csv> --out <name>.hdf5]
+       default: the LMC Wesenheit-0.686 catalogue -> mock/gaia_dr4_mira_lmcw0686_observed_R8.hdf5 (2026-12-03, night; the
+       Sanders 2023 MW-relation version and its libraries were deleted at the user's request)
 """
 import hashlib
 import os
@@ -28,13 +30,21 @@ from astropy.coordinates import SkyCoord, Galactocentric, CartesianDifferential
 from common import ROOT, MOCK_DIR, rel, R0_KPC, Z_SUN_KPC, V_SUN_KMS
 import observe
 
-SRC = ROOT / "data" / "gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv"
-OUT = MOCK_DIR / "gaia_dr4_mira_observed_R8.hdf5"
+SRC = ROOT / "data" / "gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv"
+OUT = MOCK_DIR / "gaia_dr4_mira_lmcw0686_observed_R8.hdf5"
 SIGMA_M_MAX = 0.4
 R_MAX = 8.0
 
 
 def main():
+    global SRC, OUT
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--catalogue", default=None, help="CSV under data/ (default: the LMC Wesenheit-0.686 catalogue)")
+    ap.add_argument("--out", default=None, help="output file name in mock/")
+    a = ap.parse_args()
+    if a.catalogue: SRC = ROOT / a.catalogue
+    if a.out: OUT = MOCK_DIR / a.out
     d = pd.read_csv(SRC, low_memory=False)
     gal = d.in_galactic_6d_sample.astype(str) == "True"
     cut1 = gal & (d.dm_err < SIGMA_M_MAX) & np.isfinite(d.dm) & np.isfinite(d.v0)

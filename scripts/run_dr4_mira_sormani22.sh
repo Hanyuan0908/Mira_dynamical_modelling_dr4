@@ -3,15 +3,16 @@
 # result, then see whether to change or improve the grid"). The OSARG pipeline unchanged (run_osarg_sormani22_local.sh:
 # search at 50 Myr, sfratio re-score K = 10 on the default grid, emulator) in the Sormani+22 family, then the geo20
 # |z| < 2 re-score and emulator, T1 per grid (chi2_jitter_per_grid.py), posteriors at T1 (compare_grid_strategies.py)
-# and corner plots. The 20 points already integrated in the stopped wide-box run (same design, idx < 384) were moved in.
+# and corner plots. 2026-12-03 (night): restarted from scratch on the LMC Wesenheit-0.686 catalogue (user); the Sanders
+# 2023 MW-relation libraries were deleted.
 set -u
 cd "$(dirname "$0")"
 PY=${PYTHON:-$HOME/miniforge3/envs/astro312/bin/python}
 export MIRA_DR4_RUNS=${MIRA_DR4_RUNS:-$HOME/mira_dr4_runs}
-export RUN=gaia_dr4_mira_sormani22 MOCK=gaia_dr4_mira_observed_R8.hdf5
+export RUN=gaia_dr4_mira_lmcw0686_sormani22 MOCK=gaia_dr4_mira_lmcw0686_observed_R8.hdf5
 export DESIGN=results/osarg_zhang2024_mw_hunter24/design.csv
 export THREADS=${THREADS:-5} WORKERS=${WORKERS:-2} RS_WORKERS=${RS_WORKERS:-6}
-CASE=dr4_mira_s22
+CASE=dr4_mira_lmcw_s22
 B=fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024
 mkdir -p ../results/$RUN && cp ../results/osarg_zhang2024_mw_hunter24/design_box.json ../results/$RUN/
 echo "=== $RUN: $(date '+%F %T'); $WORKERS workers x $THREADS threads ==="
@@ -37,6 +38,6 @@ echo "=== posteriors at T1 $(date '+%F %T') ==="
 OMP_NUM_THREADS=8 "$PY" -W ignore compare_grid_strategies.py --run "$RUN" --case "$CASE" > "$LOGS/posteriors.log" 2>&1 \
   || { echo "FAILED posteriors"; tail -3 "$LOGS/posteriors.log"; exit 1; }
 tail -6 "$LOGS/posteriors.log"
-"$PY" -W ignore plot_corner_by_grid.py --run "$RUN" --label "Gaia DR4 Miras, Sormani+22, T1" > "$LOGS/corners.log" 2>&1 \
+"$PY" -W ignore plot_corner_by_grid.py --run "$RUN" --label "Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, T1" > "$LOGS/corners.log" 2>&1 \
   || { echo "FAILED corner plots"; tail -3 "$LOGS/corners.log"; }
 echo "ALL DONE $(date '+%F %T'); size: $(du -sh $MIRA_DR4_RUNS/$RUN | cut -f1)"

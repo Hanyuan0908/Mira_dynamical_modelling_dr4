@@ -15,7 +15,8 @@ distance draws, rotated to the data frame; scheme B; default grid):
   D  no bar (reference)                      bar_frac = 1e-4, otherwise A
 Also from the data alone: the disc's sense of rotation, and the near side of the bar (median distance of inner-Galaxy
 stars at l > 0 vs l < 0). Expectation if the conventions are right: chi2(A) far below B and C.
-Usage: python check_dr4_mira_rotation_directions.py  ->  results/dr4_mira_rotation_direction_check.csv
+Usage: python check_dr4_mira_rotation_directions.py  ->  results/dr4_mira_rotation_direction_check_<mock stem>.csv
+(the first run, on the Sanders 2023 MW-relation sample, wrote results/dr4_mira_rotation_direction_check.csv)
 """
 import time
 
@@ -30,7 +31,7 @@ import test1_nbody_qmc as old
 from rescore_empirical_selection import data_lbdR, library_fit_empirical
 
 B = "fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024"
-MOCK = MOCK_DIR / "gaia_dr4_mira_observed_R8.hdf5"
+MOCK = MOCK_DIR / "gaia_dr4_mira_lmcw0686_observed_R8.hdf5"   # LMC Wesenheit-0.686 distances (2026-12-03, night)
 OM, S, F = 35.0, 1.0, 1.0
 CONFIGS = [("A: pipeline convention", +27.0, -OM, F), ("B: bar rotating the wrong way", +27.0, +OM, F),
            ("C: bar at the mirrored angle", -27.0, -OM, F), ("D: no bar (reference)", +27.0, -OM, 1e-4)]
@@ -85,7 +86,7 @@ def main():
               f"| integrate {t1 - t0:.0f} s, score {time.time() - t1:.0f} s", flush=True)
     df = pd.DataFrame(rows)
     df["dchi2_vs_A"] = df.chi2 - df.chi2.iloc[0]
-    df.to_csv(RESULTS_DIR / "dr4_mira_rotation_direction_check.csv", index=False)
+    df.to_csv(RESULTS_DIR / f"dr4_mira_rotation_direction_check_{MOCK.stem}.csv", index=False)
     print(df[["config", "chi2", "dchi2_vs_A", "vR_m2_amp", "vR_m2_phase"]].round(2).to_string(index=False))
 
 
