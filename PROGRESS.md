@@ -8873,6 +8873,10 @@ Mira and draw the kinematic maps?"
   1.0 kpc). The relative excess must vanish at the centre, so that contour pinches into two lobes; dropped.
 - **Other change:** the ≥ 5-star footprint on the density panel is now drawn dotted, to tell it from the bar outline.
 
+**Decision (user):** "Okay remove the bar contour, just make the dash line stronger would be good."
+- The bar outline is removed (the function too).
+- The bar major axis (27°, ±5 kpc) is now a bold dashed line (lw 2.4, dashes 6:3) on every map.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
