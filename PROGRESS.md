@@ -8989,6 +8989,75 @@ mira_lc/data/dr4_rv/release/dr4_mira_vlos_v1_20261203/"
   `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png`.
 - Table: `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv`.
 
+## 2026-12-03 — Are the Mira distances ZS23's, and is the near/far v_R asymmetry a distance bias? (Partly: long-period ZS23 distances are too far.) And the m > 0 part of v_φ
+
+**User:** "Are you using the period-luminosity relation used in ZS23? The butterfly pattern looks very asymmetric in the near
+and far side, could that be a distance bias issue?" Then: "when draw vphi, can you draw <vphi> − <vphi>_m=0 to isolate m>0
+mode?"
+
+**Inputs.**
+- **Script:** `scripts/test_dr4_mira_distance_bias_and_near_far_asymmetry.py`, on the v1 6D table (48,696 at d < 30 kpc).
+- **Figure:** `figures/gaia_dr4_lpv/dr4_mira_zs23_distance_bias_by_period_parallax_bulge_and_near_far_vR_quadrupole.png`.
+
+**1. The relation is ZS23's.**
+- Our distances (M_KJK = −7.53 − 4.05 (log P − 2.3) below 2.6, −8.75 − 6.99 (log P − 2.6) above; W_KJK = Ks − 0.473 (J − Ks)) against
+  the DR3 Mira catalogue's ZS23 `luminosity_distance`, 40,207 stars: ln(ours / catalogue) median 0.000, robust sd 0.014.
+- With the DR3 period in our relation: median −0.001, sd 0.0007, |median| ≤ 0.0012 in every log P bin. So the formula is
+  identical, and the 1.4% scatter is DR4 vs DR3 periods.
+
+**2. DR4 parallaxes.**
+- Selection: parallax − `tentative_parallax_bias`, RUWE < 1.4, predicted poe > 5 (11,951 stars). Values are median
+  ln(d ϖ); positive means the distance is too far.
+
+| log P | d 2–4 kpc | d 4–6 kpc | d 6–9 kpc | pooled 2–14 kpc: factor exp(−median) |
+|---|---|---|---|---|
+| 1.9–2.2 | −0.025 | −0.054 | +0.016 | 1.011 |
+| 2.2–2.3 | −0.002 | +0.022 | +0.016 | 0.979 |
+| 2.3–2.4 | +0.013 | +0.048 | +0.042 | 0.962 |
+| 2.4–2.45 | +0.014 | +0.070 | +0.044 | 0.963 |
+| 2.45–2.5 | +0.016 | +0.045 | +0.013 | 0.974 |
+| 2.5–2.55 | +0.034 | +0.046 | +0.051 | 0.960 |
+| 2.55–2.6 | +0.032 | +0.032 | +0.012 | 0.969 |
+| 2.6–2.7 | +0.069 | +0.082 | +0.067 | 0.927 |
+| 2.7–3.1 | | +0.119 (39 stars) | | 0.845 |
+
+- **A trend with period at fixed distance:** about +0.1 from short to long periods in the 4–6 kpc slice.
+- **Caveat:** the overall +0.03 to +0.05 at 4–9 kpc may partly be a residual parallax zero point. The LA-LPV fit wanted
+  +6.7 µas, which is about +0.03 at 5 kpc. The difference between periods at the same distance does not depend on it.
+
+**3. Bulge peak (parallax-free).**
+- KDE mode at |l| < 4°, 1° < |b| < 6°: log P < 2.2: 7.74; 2.2–2.3: 7.76; 2.3–2.4: 8.78; 2.4–2.45: 8.52; 2.45–2.5: 8.28;
+  2.5–2.55: 8.30; 2.55–2.6: 7.92; 2.6–2.7: 8.66 kpc (± 0.1–0.4).
+- At 3° < |b| < 8°: 7.86 / 7.94 / 8.06 / 8.38 / 8.16 / 8.26 / 7.76 / 8.82.
+- An unbiased scale gives 7.9–8.0 (N-body). So the short periods are about right; the longer ones are 3–10% too far.
+
+**4. Rescaling per log P bin, then v_R m = 2 at R 1–4 kpc** (near / far, km/s):
+
+| distances | all | log P < 2.45 | log P ≥ 2.45 |
+|---|---|---|---|
+| ZS23 as used | 15.8 / 34.9 (2.21) | 14.5 / 25.4 (1.75) | 16.9 / 43.1 (2.55) |
+| × parallax factor | 20.5 / 31.3 (1.53) | 16.9 / 22.8 (1.35) | 23.1 / 38.6 (1.67) |
+| × bulge factor (8.0 / peak) | 20.5 / 31.0 (1.51) | **20.5 / 19.1 (0.93)** | 21.2 / 40.7 (1.92) |
+
+**Answer.**
+- The asymmetry is partly a distance bias. ZS23 places Miras with log P ≳ 2.3 about 3–4% too far, and those with log P > 2.6
+  7–15% too far.
+- Correcting the mean bias per period halves the excess of the far/near ratio. For short periods it removes it.
+- Long periods remain 1.7–1.9×. *Hypotheses, untested:* period-dependent scatter or tails; or a bias that grows with
+  extinction or distance (the far side is more extincted). A per-bin factor corrects only the mean.
+- Next test proposed: the N-body with the measured period-dependent bias plus scatter, to see which far/near ratio it gives.
+
+**v_φ, m > 0 part** (user request).
+- Map (c) of `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png` now shows the per-pixel median of
+  v_φ − ⟨v_φ⟩_{m=0}(R).
+- ⟨v_φ⟩_{m=0} is the m = 0 term of an m = 0, 2, 4 Fourier fit to v_φ(φ) in each 0.5 kpc ring, |z| < 1 kpc (the pipeline's v_φ
+  basis; odd terms not fitted).
+- **m = 0** (km/s): 22.8 at R 0.25, 80.6 at 1.25, 132.5 at 2.25, 170.9 at 3.25, 193.8 at 4.25, 205.8 at 5.25, 217.2 at 7.25,
+  224.1 at 8.25.
+- **|m = 2|:** 11.4 / 15.5 / 23.4 / 21.1 / 5.0 / 1.5 / 3.0 / 5.5.
+- **Map:** slower than the ring average along the bar's major axis, faster across it on both sides (the bar's v_φ
+  quadrupole), at R ≲ 4 kpc.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9096,6 +9165,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lmc_mira_period_jks_colour_orich_crich.png` | LMC Miras (ΔG ≥ 0.3): log P vs J−Ks, O/C by Gaia–2MASS; O-rich by OGLE-III type with running median and the period–colour fit. `scripts/plot_lmc_mira_period_jks_colour.py` (2026-12-02) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png` | Miras with mira_lc re-measured DR4 RVs (V0), full 6D, \|z\| < 1: face-on density, median v_R, v_φ, σ_R, σ_φ, v_z. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png` | Mean v_R butterfly: Miras with V0, the same Miras with Gaia's DR4 RVs, DR4 LA-LPV Tier 1; m = 2 amplitude and node per ring. Same script (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_zs23_distance_bias_by_period_parallax_bulge_and_near_far_vR_quadrupole.png` | Mira ZS23 distances: vs the DR3 catalogue's luminosity_distance; DR4 parallax and bulge-peak bias by period; near/far v_R m = 2 after rescaling per period. `scripts/test_dr4_mira_distance_bias_and_near_far_asymmetry.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9153,6 +9223,9 @@ far side is 2.2× the near side (2.6× at log P ≥ 2.45). *Hypothesis, untested
 high. Next: test by period.
 **Mira RV release v1 (2026-12-03):** 48,859 Miras with full 6D (|z| < 1: 39,050). v_R m = 2 is 22.3 ± 1.0 km/s at −20°;
 the far side is still 2.2× the near side.
+The distances are exactly ZS23's. DR4 parallaxes and the bulge peak put ZS23 long-period distances too far (factor 0.96 at
+log P 2.3–2.6, 0.93 at 2.6–2.7, 0.85 above). Rescaling per period cuts far/near from 2.21 to 1.5, balances the short periods
+(0.93) and leaves long periods at 1.7–1.9. Map (c) now shows v_φ − ⟨v_φ⟩_{m=0} (user).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 

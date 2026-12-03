@@ -171,6 +171,25 @@ def build(vlos_file):
     return s
 
 
+def vphi_m0(df, dr=0.5, rmax=12.0, nmin=50):
+    """<v_phi>_{m=0}(R): per ring of width dr, least-squares fit of v_phi = a0 + a2 cos 2phi + b2 sin 2phi + a4 cos 4phi + b4 sin 4phi
+    (the m = 0, 2, 4 basis of the pipeline's v_phi Fourier terms) to the stars; returns the per-star a0 of its ring (NaN where
+    the ring has < nmin stars) and the table of (ring centre, a0, |m=2|, N)."""
+    R, phi, v = df["R"].to_numpy(), df["phi"].to_numpy(), df["vphi"].to_numpy()
+    edges = np.arange(0, rmax + 1e-9, dr)
+    a0 = np.full(len(df), np.nan)
+    rows = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (R >= lo) & (R < hi) & np.isfinite(v)
+        if m.sum() < nmin:
+            continue
+        X = np.column_stack([np.ones(m.sum()), np.cos(2 * phi[m]), np.sin(2 * phi[m]), np.cos(4 * phi[m]), np.sin(4 * phi[m])])
+        c = np.linalg.lstsq(X, v[m], rcond=None)[0]
+        a0[m] = c[0]
+        rows.append((0.5 * (lo + hi), c[0], np.hypot(c[1], c[2]), int(m.sum())))
+    return a0, np.array(rows)
+
+
 def face_map(df, q, e, stat, nmin=10):
     ix, iy = np.digitize(df["x"], e) - 1, np.digitize(df["y"], e) - 1
     ok = (ix >= 0) & (ix < len(e) - 1) & (iy >= 0) & (iy < len(e) - 1) & np.isfinite(df[q].to_numpy())
@@ -210,7 +229,11 @@ def main():
     near = s[s["d_kpc"] < 30]
     for q in ["d_kpc", "R", "z", "vR", "vphi", "vz"]:
         print(f"  {q}: percentiles 1/16/50/84/99 {np.percentile(near[q], [1, 16, 50, 84, 99]).round(2)}")
-    sz = near[near["z"].abs() < 1]
+    sz = near[near["z"].abs() < 1].copy()
+    a0, m0rows = vphi_m0(sz)
+    sz["dvphi"] = sz["vphi"] - a0
+    print("  <v_phi>_{m=0}(R) per 0.5 kpc ring, |z| < 1 (m = 0, 2, 4 fit): " +
+          "; ".join(f"R {r:.2f}: {c:.1f} (|m=2| {m2a:.1f}, N {n})" for r, c, m2a, n in m0rows[::2]))
     print(f"  |z| < 1 kpc: {len(sz):,}; R < 5: {int((sz['R'] < 5).sum()):,}; R < 6: {int((sz['R'] < 6).sum()):,}")
     print("  per R bin, |z| < 1 kpc: median v_phi (robust sd), median v_R (robust sd), median v_z (robust sd)")
     for lo, hi in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 12), (12, 15)]:
@@ -257,7 +280,8 @@ def main():
                  f"dotted outline: pixels with ≥ {nmin} stars, used in (b)–(f) ({int(np.sum(h >= nmin))} pixels, "
                  f"{100 * h[h >= nmin].sum() / h.sum():.1f}% of the stars)", loc="left")
     panels = [(axs[0, 1], "vR", "median", CMAP_DIV, (-60, 60), r"median $v_R$ (km/s)", "(b) median $v_R$"),
-              (axs[0, 2], "vphi", "median", CMAP_VPHI, (0, 260), r"median $v_\phi$ (km/s)", r"(c) median $v_\phi$ (positive = with rotation)"),
+              (axs[0, 2], "dvphi", "median", CMAP_DIV, (-50, 50), r"median $v_\phi - \langle v_\phi\rangle_{m=0}(R)$ (km/s)",
+               r"(c) $v_\phi - \langle v_\phi\rangle_{m=0}(R)$ (m > 0 part)"),
               (axs[1, 0], "vR", robust_sd, CMAP_SIG, (20, 160), r"robust $\sigma_R$ (km/s)", r"(d) $\sigma_R$ (1.4826 × MAD)"),
               (axs[1, 1], "vphi", robust_sd, CMAP_SIG, (20, 160), r"robust $\sigma_\phi$ (km/s)", r"(e) $\sigma_\phi$ (1.4826 × MAD)"),
               (axs[1, 2], "vz", "median", CMAP_DIV, (-30, 30), r"median $v_z$ (km/s)", r"(f) median $v_z$")]
@@ -270,8 +294,10 @@ def main():
         ax.set_title(f"{title}, {pix:g} kpc pixels with ≥ {nmin} stars", loc="left")
     fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: ZS23 O-rich W_KJK "
              "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
-             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.", fontsize=8, color=INK_2)
-    fig.tight_layout(rect=(0, 0.012, 1, 1))
+             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.\n"
+             "(c): per star, v_phi minus the m = 0 term of an m = 0, 2, 4 Fourier fit to v_phi(phi) in its 0.5 kpc ring (|z| < 1 kpc); positive v_phi = with rotation.",
+             fontsize=8, color=INK_2)
+    fig.tight_layout(rect=(0, 0.025, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps")
 
     # ---------------- figure 2: the v_R butterfly ----------------
