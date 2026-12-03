@@ -9058,6 +9058,70 @@ mode?"
 - **Map:** slower than the ring average along the bar's major axis, faster across it on both sides (the bar's v_φ
   quadrupole), at R ≲ 4 kpc.
 
+## 2026-12-03 — The Mira PL relation against Sanders (2023): ours is his LMC relation exactly. His MW relation fixes the middle periods but neither fixes the long periods
+
+**User:** "Check whether this relation is consistent with Sanders J. 2023 for his table in the appendix calibrate the
+period-luminosity relation in the LMC... We need a good distance model for the dynamical modelling work, right?"
+
+**Source and outputs.**
+- **Source:** Sanders (2023, MNRAS 523, 2369; arXiv:2304.01671), LaTeX source.
+  - Appendix table "Period–luminosity relations for LMC O-rich Mira", plus the main-text Milky Way table.
+  - Form: a + b (log P − 2.3) for log P ≤ 2.6, a + 0.3b + c (log P − 2.6) above.
+  - Scatter: σ = e^{ln σ_2.3} + m_σ− (log P − 2.3), then + m_σ+ above 2.6.
+- **Script:** `scripts/compare_mira_pl_relations_sanders2023_lmc_vs_mw.py`.
+- **Figure:** `figures/gaia_dr4_lpv/mira_pl_relation_sanders2023_lmc_vs_mw_parallax_bulge_and_near_far_test.png`.
+
+**1. Consistency.**
+- Our relation is the appendix's **full-LMC O-rich W_{Ks,J−Ks}** row: a = −7.53 ± 0.03, b = −4.05 ± 0.06, c = −6.99 ± 0.34.
+- Same Wesenheit coefficient (0.473, Wang & Chen 2019) and LMC modulus (18.477, Pietrzyński+2019).
+- The only difference is a rounding: our long-branch constant is −8.75 instead of a + 0.3b = −8.745 (0.005 mag).
+- With −8.745 the distances reproduce ours: median ratio 1.0000.
+- The same row gives the scatter: ln σ_2.3 = −1.47 (0.230 mag), m_σ− = 0.20, m_σ+ = 0.89.
+  σ = 0.170 / 0.230 / 0.290 / 0.379 / 0.468 mag at log P 2.0 / 2.3 / 2.6 / 2.7 / 2.8 (8 / 11 / 13 / 17 / 22% in distance).
+
+**2. Against his Milky Way relation** (main table, W_{Ks,J−Ks}: a −7.40, b −4.52, c −7.06; ln σ_2.3 −1.90, m_σ− 0.01,
+m_σ+ 1.42; disc Miras with EDR3 parallaxes, bulge and |b| < 3° excluded).
+- **Offset:** M(MW) − M(LMC) = +0.271 / +0.177 / +0.130 / +0.083 / +0.036 / −0.011 / −0.025 mag at log P 2.0 / 2.2 / 2.3 / 2.4 /
+  2.5 / 2.6 / 2.8. So the MW relation puts stars 12% / 8% / 6% / 4% / 2% closer, and 1% farther above 2.6.
+- **MW scatter:** 0.147–0.153 mag up to log P 2.6, then 0.295 / 0.437 at 2.7 / 2.8.
+- **Sample period distribution:** log P percentiles 5/25/50/75/95 are 2.20 / 2.38 / 2.48 / 2.56 / 2.67.
+
+**3. Tests on the v1 6D Miras.**
+
+| log P | DR4 parallax, median ln(dϖ): LMC | MW | bulge peak (kpc): LMC | MW |
+|---|---|---|---|---|
+| 1.9–2.2 | −0.011 ± 0.009 | −0.105 ± 0.008 | 7.74 ± 0.10 | 6.98 ± 0.10 |
+| 2.2–2.3 | +0.021 | −0.047 | 7.76 ± 0.10 | 7.24 ± 0.12 |
+| 2.3–2.4 | +0.039 | −0.012 | 8.78 ± 0.39 | 8.34 ± 0.34 |
+| 2.4–2.45 | +0.038 | +0.009 | 8.52 ± 0.23 | 8.24 ± 0.23 |
+| 2.45–2.5 | +0.027 | +0.006 | 8.28 ± 0.19 | 8.12 ± 0.17 |
+| 2.5–2.55 | +0.041 | +0.030 | 8.30 ± 0.10 | 8.20 ± 0.15 |
+| 2.55–2.6 | +0.032 | +0.031 | 7.92 ± 0.20 | 7.90 ± 0.20 |
+| 2.6–2.7 | +0.073 ± 0.010 | +0.078 ± 0.010 | 8.64 ± 0.44 | 8.74 ± 0.44 |
+| 2.7–3.1 | +0.166 ± 0.038 | +0.174 ± 0.039 | — | — |
+
+- Parallax selection: RUWE < 1.4, predicted poe > 5, d 2–14 kpc. Overall median ln(dϖ): LMC +0.032, MW −0.006. Bulge:
+  |l| < 4°, 1° < |b| < 6°; an unbiased scale gives 7.9–8.0 kpc.
+- **v_R m = 2 far/near ratio** (R 1–4 kpc): LMC 2.19 (short 1.75, long 2.52); MW **1.78** (short **0.97**, long 2.38).
+
+**Conclusions.**
+- **Neither published relation is right for this sample over all periods.**
+  - Below log P 2.3 the LMC relation agrees with parallaxes and the bulge. The MW relation is 5–10% too close there.
+  - At 2.3–2.55 the MW relation does better: parallax −0.01 to +0.03, bulge 8.1–8.3 kpc. The LMC relation is 3–4% too far
+    by parallax and 4–10% by the bulge.
+  - Above 2.6 both are too far: 7% at 2.6–2.7, about 17% above 2.7. The relations differ by only 0.01–0.03 mag there.
+- **Caveat on the overall offsets:** a residual DR4 parallax zero point of about +7 µas (LA-LPV fit) would add about +0.03 at
+  5 kpc to every bin. The trends with period and the bulge test do not depend on it.
+- **The near/far asymmetry:** with the MW relation the short-period Miras are balanced (0.97). The long periods stay at 2.4×,
+  consistent with the long-period distances being too far whichever published relation is used.
+  - *Hypothesis, untested:* circumstellar dust in long-period, metal-rich Miras with A_K/E(J−K) > 0.473. The Wesenheit then
+    under-corrects, and those stars look fainter and farther.
+  - Test: δ against the J−Ks excess at fixed period.
+- **Proposed (not run):** a distance model fitted for this sample. Fit a broken-linear W_{Ks,J−Ks} relation (free a, b, c,
+  the break slope, a DR4 parallax offset, the period-dependent scatter σ(P) and an outlier fraction, Sanders' model) to the
+  DR4 parallaxes, with the Sanders LMC / MW relations as priors. Validate on the bulge peak and near/far symmetry.
+  Deliverable: a per-star distance and σ_DM(P) for the pipeline. Estimated 30–60 min of compute.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9166,6 +9230,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png` | Miras with mira_lc re-measured DR4 RVs (V0), full 6D, \|z\| < 1: face-on density, median v_R, v_φ, σ_R, σ_φ, v_z. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png` | Mean v_R butterfly: Miras with V0, the same Miras with Gaia's DR4 RVs, DR4 LA-LPV Tier 1; m = 2 amplitude and node per ring. Same script (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_zs23_distance_bias_by_period_parallax_bulge_and_near_far_vR_quadrupole.png` | Mira ZS23 distances: vs the DR3 catalogue's luminosity_distance; DR4 parallax and bulge-peak bias by period; near/far v_R m = 2 after rescaling per period. `scripts/test_dr4_mira_distance_bias_and_near_far_asymmetry.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_pl_relation_sanders2023_lmc_vs_mw_parallax_bulge_and_near_far_test.png` | Sanders (2023) LMC vs MW O-rich Mira W_KJK relations: the relations, their difference, scatter σ(P); DR4 parallax and bulge-peak tests by period; near/far v_R m = 2. `scripts/compare_mira_pl_relations_sanders2023_lmc_vs_mw.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9226,6 +9291,9 @@ the far side is still 2.2× the near side.
 The distances are exactly ZS23's. DR4 parallaxes and the bulge peak put ZS23 long-period distances too far (factor 0.96 at
 log P 2.3–2.6, 0.93 at 2.6–2.7, 0.85 above). Rescaling per period cuts far/near from 2.21 to 1.5, balances the short periods
 (0.93) and leaves long periods at 1.7–1.9. Map (c) now shows v_φ − ⟨v_φ⟩_{m=0} (user).
+Our relation is exactly Sanders (2023)'s LMC O-rich W_KJK relation. His MW relation is better at log P 2.3–2.5 but 5–10%
+too close below 2.3. Both are too far above 2.6 (7–17%). Proposed: a W_KJK relation fitted to DR4 parallaxes for this sample,
+giving per-star distances and σ_DM(P) for the pipeline (about 30–60 min).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
