@@ -9993,6 +9993,47 @@ replaces `dr4_mira_s22`).
   slab. If a 75%-subset refit moves Ω_b noticeably, add points inside the posterior. A φ_b pile-up at 20° is reported,
   not extended (the user's decision).
 
+## 2026-12-03 (night) — Mira face-on maps with the m > 0 part of σ_R and σ_φ, in coolwarm
+
+**User:** "Can you draw another copy of this plot [the face-on kinematic maps with the 0.686 relation] but show the sigma_R and
+sigma_phi the same way as vphi to show the m>0 mode? And I want the colour bar to be coolwarm instead of the one we are using."
+
+**Inputs.**
+- **Script:** `scripts/plot_dr4_mira_face_on_maps_m_above_0_residuals.py`.
+- **Figure:** `figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_m_above_0_residuals_vphi_sigmaR_sigmaphi_coolwarm_lmc_wesenheit0686_relation.png`.
+- **Data:** the adopted catalogue, in_galactic_6d_sample, |z| < 1: 40,075 stars, as in the original.
+
+**Method.**
+- **(c):** unchanged (per-star v_φ minus the ring m = 0 term).
+- **(d), (e):** a dispersion is not a per-star quantity. In each 0.5 kpc ring the robust σ (1.4826 MAD) of 24 azimuthal sectors (≥ 15
+  stars each, ≥ 8 sectors) is fitted with m = 0, 2, 4 (weights n/σ²). The pixel value is the robust σ minus the mean a0 of its stars'
+  rings.
+- **Pixel counts:** 974 pixels against 986 for v_φ; the outermost rings lack sectors.
+- **Finite-sample correction:** 1.4826 MAD is biased low for small n (Gaussian Monte Carlo: c(n) = 1.203 at n = 5, 1.093 at 10,
+  1.040 at 20, 1.009 at 100).
+  - Uncorrected, the 263 pixels with 5–9 stars sit at −4.1 (σ_R) and −1.9 (σ_φ) km/s.
+  - Corrected: +1.5 / +3.1, against +0.5 / −0.9 for the 336 pixels with ≥ 30 stars.
+  - A dependence on star count of about 1–4 km/s remains (cause untested).
+- **Colours:** coolwarm for (b)–(f). Empty pixels are drawn in #8a8984 (L* 57.0), because coolwarm's centre #dddcdc (L* 88.0) is too close to
+  the usual grey #c9c8c3 (L* 80.6).
+
+**Results.**
+- **σ_R ring m = 2:** 24.1, 23.9, 23.3, 22.2, 20.3, 15.8, 18.9 km/s at R 0.25–3.25, with the maximum at −28, −19, −21, −18, −12, −22, −26°
+  (bar axis −27°). Then 8.0 at 3.75 and ≤ 5.8 beyond.
+- **σ_R residual:** pixels within 30° of the bar axis +18.6 (R 1–3) / +9.0 (R 3–5); 60–90° from it −12.4 / −3.9.
+- **σ_φ ring m = 2:** 14–19 km/s at R < 2, with the maximum at +44 to +85°, i.e. roughly across the bar (+63°). Then 8–12 km/s at R 2.75–4.25,
+  with the maximum at −17 to −29° (along the bar).
+- **Near/far:** median residual near (x < 0) / far (x > 0), in km/s:
+
+| | R 1–3 | R 3–5 |
+|---|---|---|
+| σ_R | −3.4 / −0.9 | −0.3 / +9.0 |
+| σ_φ | −1.9 / +11.3 | −2.9 / +14.8 |
+
+- **Hypothesis, untested:** the far-side excess comes from distance errors. A 12% error is a larger absolute error at 10 kpc than at 6 kpc,
+  which inflates the tangential velocities, and therefore σ, more on the far side. **Test:** the N-body with the Mira distance errors
+  (as `scripts/test_nbody_near_far_from_mira_distance_errors.py`) through the same residual maps.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10116,6 +10157,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_pl_relation_wesenheit_0686_vs_0473_near_far_bulge_bailer_jones.png` | Mira PL relations with Wesenheit coefficient 0.473 vs 0.686 (our LMC DR4 fit) vs 0.74 (Sanders MW, Yuan): near/far, bulge peak by period, bulge-peak trend with colour excess, Bailer-Jones by period. `scripts/test_mira_pl_relation_wesenheit_0686.py` (2026-12-03) |
 | `gaia_dr4_lpv/lmc_mira_period_luminosity_relation_wesenheit_0686_vs_0473_and_scatter_by_period.png` | LMC O-rich Mira PL relation in W(0.686) and W(0.473): fits, residuals, scatter per 0.1 dex vs fitted σ(P). `scripts/plot_lmc_mira_pl_relation_w0686_vs_w0473.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_lmc_wesenheit0686_relation.png` (and the butterfly / period-bin versions with the same suffix) | Mira kinematic maps with the LMC W(0.686) relation, release v2. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation lmc686`; `scripts/plot_mira_vR_butterfly_by_period_bin.py --table ... --suffix lmc_wesenheit0686_relation` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_m_above_0_residuals_vphi_sigmaR_sigmaphi_coolwarm_lmc_wesenheit0686_relation.png` | Mira face-on maps (0.686 relation) with the m > 0 part of v_φ, σ_R and σ_φ (ring m = 0 term removed), coolwarm. `scripts/plot_dr4_mira_face_on_maps_m_above_0_residuals.py` (2026-12-03) |
 
 ## Next steps
 
@@ -10215,6 +10257,9 @@ every period bin below log P 2.6 is symmetric (0.89–1.20); ≥ 2.6 is still 1.
 d_err/d 12.3%). ADOPTED catalogue: `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv`. 52,665 stars; Galactic
 6D sample 49,373 (|z| < 3: 48,747); log P ≤ 2.6: 41,554 (|z| < 3: 40,952; R < 6 & |z| < 3: 28,845); `logp_gt_2p6` flag for dropping
 the rest. The map script defaults to `--relation lmc686`.
+m > 0 part of the dispersions: σ_R m = 2 is 16–24 km/s at R < 3.3, with the maximum along the bar (−12 to −28°). The far side is higher in
+σ_φ (+11.3 / +14.8 km/s against −1.9 / −2.9 near side at R 1–3 / 3–5). *Hypothesis, untested:* distance-error inflation. Test: the
+N-body with Mira errors.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
