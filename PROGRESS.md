@@ -9665,6 +9665,50 @@ distances to verify the PLR, that one should be zero-point free, and if that sho
 - **The 5–8% bias that the near/far symmetry needs** (N-body) is for log P ≳ 2.45–2.6+, which BJ can only probe up to 2.6.
   Below 2.6 BJ allows up to about 5–9% of relative trend, so it neither confirms nor excludes the bias at the longest periods.
 
+## 2026-12-03 — Which distance scale makes the near/far v_R symmetric? A tension of about 8% with Bailer-Jones / bulge peak at short periods
+
+**User:** "But we see that the LMC relation cause an even stronger near/far-side asymmetry, right?"
+
+**Yes.** v_R m = 2 far/near (R 1–4 kpc):
+
+| relation | all | log P < 2.45 | log P ≥ 2.45 |
+|---|---|---|---|
+| LMC | 2.19 | 1.75 | 2.52 |
+| MW (adopted) | 1.78 | 0.97 | 2.38 |
+
+**Scale needed for symmetry** (`scripts/test_mira_distance_scale_for_near_far_symmetry.py`): LMC-relation distances × factor,
+v☉,y scaled with R0; near/far (ratio):
+
+| factor | log P < 2.45, R0 8.122 | log P < 2.45, R0 8.275 | log P ≥ 2.45, R0 8.122 | log P ≥ 2.45, R0 8.275 |
+|---|---|---|---|---|
+| 0.90 | 23.1 / 15.8 (0.69) | 26.9 / 11.2 (0.41) | 32.1 / 32.4 (**1.01**) | 35.4 / 28.5 (0.81) |
+| 0.92 | 22.1 / 16.5 (0.75) | 22.7 / 16.2 (0.71) | 28.5 / 33.9 (1.19) | 31.6 / 33.2 (**1.05**) |
+| 0.94 | 22.1 / 18.6 (0.84) | 22.4 / 16.8 (0.75) | 24.7 / 36.5 (1.48) | 28.4 / 34.0 (1.19) |
+| 0.96 | 18.1 / 22.1 (1.22) | 21.0 / 19.3 (**0.92**) | 21.6 / 38.4 (1.78) | 24.8 / 35.8 (1.44) |
+| 0.98 | 15.9 / 25.0 (1.57) | 18.3 / 22.1 (1.20) | 18.6 / 39.9 (2.14) | 21.9 / 37.6 (1.72) |
+| 1.00 | 14.5 / 25.6 (1.76) | 16.2 / 24.6 (1.52) | 16.9 / 43.0 (2.54) | 18.3 / 40.4 (2.21) |
+
+- **The ratio is a very sensitive scale probe:** it changes by 0.3–0.4 per 2% in distance.
+- **Symmetry** (allowing the N-body's 1.05–1.18 from smearing) needs:
+  - log P < 2.45: × 0.95–0.96 at R0 8.122, × 0.96–0.97 at 8.275;
+  - log P ≥ 2.45: × 0.90–0.91 at R0 8.122, × 0.92–0.93 at 8.275.
+- The MW relation is × 0.88 / 0.92 / 0.94 / 0.96 / 0.98 of the LMC distance at log P 2.0 / 2.2 / 2.3 / 2.4 / 2.5, hence its
+  short-period symmetry.
+
+**The tension.**
+- **Short periods:** the distance-scale tests point the other way. Bailer-Jones (L21 zero point, EDR3) gives LMC-relation
+  short periods 3–6% too close (× 1.03–1.06). The bulge peak (N-body expectation) gives 7.74 against 7.95 (× 1.03).
+  - So kinematic symmetry and those two tests disagree by about 8% for log P < 2.45.
+  - Sanders' MW calibration (EDR3 with his own fitted colour-dependent zero-point term) lands on the shorter scale, as the
+    symmetry does.
+  - *Hypotheses, untested:* the L21 correction, extrapolated to Miras' ν_eff of about 1.11, is off by about 10 µas (4% at
+    3 kpc); or the N-body bulge geometry sets the expected peak a few % wrong; or the MW bar's v_R field is not near/far
+    symmetric in our selection.
+- **Long periods:** all three agree in sign. Kinematics needs × 0.90–0.93, the bulge peak + 9% at log P 2.6–2.7, the N-body
+  an 8% bias. Bailer-Jones cannot test log P > 2.6.
+- **Caution:** using near/far symmetry to set the distance scale assumes a bisymmetric bar, which the dynamical model also
+  assumes. It cannot then serve as an independent test of that model.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9869,6 +9913,8 @@ Near/far (2026-12-03): the asymmetry is also in v_φ m = 2 (long periods 1.47×)
 long periods' 2.40 needs about an 8% distance overestimate.
 Bailer-Jones EDR3 geometric distances (predicted-poe selection): the LMC relation agrees within about 5% for log P < 2.6, with a mild
 +0.09 ± 0.03 trend at 2.5–4 kpc. The MW relation is 7–17% too close at short periods. log P > 2.6 cannot be tested (13 stars).
+Near/far symmetry needs LMC-relation distances × 0.95–0.96 (log P < 2.45) and × 0.90–0.91 (≥ 2.45) at R0 8.122. At short periods
+that is in about 8% tension with Bailer-Jones and the bulge peak; at long periods all agree.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
