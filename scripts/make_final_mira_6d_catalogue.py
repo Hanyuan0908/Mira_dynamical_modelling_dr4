@@ -5,8 +5,10 @@ Galactocentric Cartesian and cylindrical positions and velocities.
 
 Distance: W_KJK = Ks - 0.473 (J - Ks) (2MASS J, Ks quality A-C via the DR4-LPV x 2MASS cross-match); M = -7.40 - 4.52 (log P - 2.3)
 below log P 2.6, -7.40 + 0.3 (-4.52) - 7.06 (log P - 2.6) above; period = DR4 dominant fundamental (largest G amplitude), else the
-release's period. Distance-modulus error = the relation's scatter sigma(P) = exp(-1.90) + 0.01 (log P - 2.3) below 2.6,
-exp(-1.90) + 0.3 x 0.01 + 1.42 (log P - 2.6) above (Sanders 2023, single-epoch 2MASS), in quadrature with the 2MASS errors.
+release's period. Distance-modulus error: the LMC scatter of Sanders (2023), sigma(P) = exp(-1.47) + 0.20 (log P - 2.3) below
+2.6, exp(-1.47) + 0.3 x 0.20 + 0.89 (log P - 2.6) above (single-epoch 2MASS), in quadrature with the 2MASS errors. Decision (user)
+2026-12-03: the MW relation's own scatter (ln sigma_2.3 -1.90) is not used: it likely absorbed the Ks-amplitude (single-epoch)
+scatter into the parallax error model.
 Astrometry: the release's DR4 positions and proper motions (checked against gaiadr4_lpv_astrometry.fits).
 Frame: observe.to_galactocentric (AGAMA; R0 8.122 kpc, z_sun 20.8 pc, v_sun (12.9, 245.6, 7.78) km/s; astropy-default axes:
 Sun at x = -R0, y towards l = 90 deg, z towards the NGP). Cylindrical: R = sqrt(x^2 + y^2), phi = atan2(y, x),
@@ -30,12 +32,12 @@ from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import dr4_dominant_period, m_k
 
 V2 = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v2_final_20261203/dr4_mira_vlos_v2.csv"
 OUT = DATA_DIR / "gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv"
-MW_SIG = dict(lns=-1.90, msm=0.01, msp=1.42)
+SIG_LMC = dict(lns=-1.47, msm=0.20, msp=0.89)       # Sanders (2023) LMC O-rich W_KJK scatter (our DR4 LMC fit, Delta G >= 0.43: -1.473, 0.21, 0.91)
 
 
 def sigma_dm(lp):
-    s0 = np.exp(MW_SIG["lns"])
-    return np.where(lp <= 2.6, s0 + MW_SIG["msm"] * (lp - 2.3), s0 + 0.3 * MW_SIG["msm"] + MW_SIG["msp"] * (lp - 2.6))
+    s0 = np.exp(SIG_LMC["lns"])
+    return np.where(lp <= 2.6, s0 + SIG_LMC["msm"] * (lp - 2.3), s0 + 0.3 * SIG_LMC["msm"] + SIG_LMC["msp"] * (lp - 2.6))
 
 
 def main():
@@ -131,7 +133,7 @@ Made by `scripts/make_final_mira_6d_catalogue.py` (mira_dynamics_dr4) from mira_
 | `period_used`, `period_used_src`, `logp` | d | period for the distance: DR4 dominant if available, else the release's |
 | `W_KJK` | mag | Ks − 0.473 (J − Ks) (2MASS quality A–C only) |
 | `M_W_KJK` | mag | Sanders (2023) Milky Way O-rich relation: −7.40 − 4.52 (log P − 2.3) below log P 2.6, −8.756 − 7.06 (log P − 2.6) above |
-| `dm`, `dm_err` | mag | distance modulus and its error (relation scatter σ(P) ⊕ 2MASS errors) |
+| `dm`, `dm_err` | mag | distance modulus and its error: the LMC PL scatter of Sanders (2023), σ(P) = e^−1.47 + 0.20 (log P − 2.3) below log P 2.6, + 0.89 per dex above (0.17 / 0.23 / 0.29 / 0.38 / 0.47 mag at log P 2.0 / 2.3 / 2.6 / 2.7 / 2.8), ⊕ the 2MASS errors. The MW relation's own scatter is not used (Decision (user) 2026-12-03: it likely absorbed the single-epoch Ks amplitude scatter into the parallax error model) |
 | `d_kpc`, `d_err_kpc` | kpc | heliocentric distance and its 1σ error |
 | `pml`, `pmb` | mas/yr | proper motion in Galactic coordinates (μ_l cos b, μ_b) |
 | `x`, `y`, `z` | kpc | Galactocentric Cartesian position: Sun at x = −8.122, y toward l = 90°, z toward the NGP (z☉ = 20.8 pc) |

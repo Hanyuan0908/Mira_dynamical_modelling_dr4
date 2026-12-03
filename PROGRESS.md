@@ -9423,6 +9423,37 @@ those with a bad RV flag. And add galactic cartesian and cylindrical coordinate 
   within ±0.2 km/s per period bin.
 - Short periods stay symmetric for any shift in this range (0.86–1.12).
 
+## 2026-12-03 — Decision (user): Mira distance errors from the LMC PL scatter, not the MW relation's
+
+**User:** "Although we are using the MW PLR, we don't use the scatter in that relation as that likely is unreliable that
+absorbed Ks-band amplitude scattering into the parallax error. So use the scattering of the PLR of the LMC instead."
+
+**Decision (user).**
+- **Mean relation:** still the Sanders (2023) MW O-rich W_KJK.
+- **Distance-modulus error:** the Sanders (2023) **LMC** scatter, σ(P) = e^−1.47 + 0.20 (log P − 2.3) below log P 2.6, +0.89 per dex
+  above. That is 0.17 / 0.23 / 0.29 / 0.38 / 0.47 mag at log P 2.0 / 2.3 / 2.6 / 2.7 / 2.8, combined in quadrature with the 2MASS errors.
+- **Not used:** the MW relation's own scatter (ln σ_2.3 −1.90, i.e. 0.15 mag).
+- Our DR4 LMC fit reproduces the LMC values with Sanders' amplitude cut (ΔG ≥ 0.43: −1.473, 0.21, 0.91). With ΔG ≥ 0.3 the
+  long-period slope is inflated by contaminants (m+ 4.8), so the published values are used.
+- Memory `project-mira-distance-relation` updated.
+
+**Catalogue rebuilt** (`scripts/make_final_mira_6d_catalogue.py`).
+- `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` and its README.
+- Only `dm_err` and `d_err_kpc` change; distances, 6D and counts are identical.
+- **Galactic sample (49,371):** d_err/d percentiles 16/50/84 are 0.109 / 0.123 / 0.135 (was a 0.072 median); dm_err
+  0.238 / 0.268 / 0.292 mag.
+
+| log P | N | median d_err/d | median dm_err (mag) |
+|---|---|---|---|
+| < 2.3 | 6,166 | 10.0% | 0.217 |
+| 2.3–2.45 | 14,303 | 11.6% | 0.251 |
+| 2.45–2.6 | 20,995 | 12.7% | 0.277 |
+| 2.6–2.7 | 6,585 | 14.8% | 0.322 |
+| ≥ 2.7 | 1,223 | 18.8% | 0.408 |
+
+- **For the pipeline:** the current single Gaussian σ_DM of 0.208 / 0.271 mag compares with a median of 0.268 mag here, which
+  rises with period.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9616,6 +9647,8 @@ Without log P > 2.6: 40,948 Miras with 6D (|z| < 3: 40,515; R < 6 & |z| < 3: 28,
 Galactic 6D sample 49,371 (|z| < 3: 48,792; log P ≤ 2.6: 41,563). Cartesian and cylindrical columns; distance errors from σ(P).
 v_R m = 2 is 22.6 ± 1.1 km/s at −19°, far/near 1.79 (log P ≤ 2.6: 1.59). A global RV shift of ±3 km/s changes far/near by only
 about ±0.15 (long periods ±0.25), so it cannot remove the asymmetry.
+**Decision (user):** distance errors use the Sanders (2023) LMC PL scatter, not the MW relation's (median d_err/d 12.3%; 10% at log P < 2.3,
+19% at ≥ 2.7).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
