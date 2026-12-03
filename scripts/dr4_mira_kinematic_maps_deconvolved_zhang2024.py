@@ -3,11 +3,11 @@ intrinsic dispersion sigma*_i with the measurement error of each star deconvolve
 User, 2026-12-03.
 
 Data: the adopted catalogue (data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv), in_galactic_6d_sample,
-|z| < 1 kpc (40,075 stars).
+|z| < --zmax (default 3 kpc: 48,747 stars; the first run used |z| < 1, 40,075 stars, and its figures carry no _zmax suffix).
 
 Per-star velocity errors (Zhang+24: "uncertainties are propagated using the Monte Carlo method"): K = 100 draws of the distance
 modulus (dm +- dm_err, the LMC W(0.686) scatter + 2MASS), pmra, pmdec (+- their errors; DR4 gives no pmra-pmdec correlation in
-this file, so independent) and v0 (+- e_v0), each turned into Galactocentric (v_R, v_phi, v_z) with observe.to_galactocentric;
+this file, so independent) and v0 (+- e_v0) for every star of in_galactic_6d_sample, each turned into Galactocentric (v_R, v_phi, v_z) with observe.to_galactocentric;
 sigma_{i,j} = the standard deviation over the draws. The star's own values stay the catalogue's (nominal) ones. Cached in
 data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_velocity_errors_mc.csv.
 
@@ -20,10 +20,14 @@ Figure 1 (separate, as asked): <|v_R / v_tot|> = (1/N) sum_j |v_R,j| / v_tot,j w
 0.4 kpc pixels as in Zhang+24, >= 5 stars; with its m = 2 amplitude and the angle of the maximum per 0.5 kpc ring (equal-weight
 mean over 24 azimuthal sectors, unweighted m = 0-4 fit; 100 bootstraps).
   figures/gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation.png
-Figure 2: the face-on maps of plot_dr4_mira_face_on_maps_m_above_0_residuals.py (m > 0 part of V_phi, sigma*_R, sigma*_phi; ring
-levels = equal-weight mean over 24 sectors), with every kinematic quantity from the eq. 3 fit; coolwarm.
-  figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_m_above_0_residuals_coolwarm_lmc_wesenheit0686_relation.png
-Run: python scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py
+Figure 2: face-on maps with every kinematic quantity from the eq. 3 fit: (a) density (blue log scale), (b) V_R, (c) V_phi minus its
+ring level (equal-weight mean over 24 sectors), (f) V_z in coolwarm; (d), (e):
+  --sigma raw (default; user, 2026-12-03: "show the sigma_R and sigma_phi themselves, with a colour bar different from the density
+    plot"): sigma*_R and sigma*_phi on the orange single-hue scale common.CMAP_SIGMA, 20-160 km/s
+    -> figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_sigma_orange_coolwarm_lmc_wesenheit0686_relation.png
+  --sigma residual: their m > 0 parts (ring level removed), coolwarm
+    -> figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_m_above_0_residuals_coolwarm_lmc_wesenheit0686_relation.png
+Run: python scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py [--sigma raw | residual]
 """
 import numpy as np
 import pandas as pd
@@ -33,10 +37,12 @@ from scipy.optimize import minimize, minimize_scalar
 from astropy.coordinates import SkyCoord
 import astropy.units as u
 
-from common import CMAP_SEQ, ACCENT, INK_2, BLUE_RAMP, DATA_DIR, set_style, savefig
+import argparse
+
+from common import CMAP_SEQ, CMAP_SIGMA, ACCENT, INK_2, BLUE_RAMP, DATA_DIR, set_style, savefig
 from observe import to_galactocentric
 from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import face_map, decorate, robust_sd, BAR_DEG, CMAP_SIG, NO_DATA
-from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT, ZMAX, DR, NSEC, NSEC_MIN, CMAP, NO_DATA_CW
+from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT, DR, NSEC, NSEC_MIN, CMAP, NO_DATA_CW
 
 ERR_FILE = DATA_DIR / (CAT.stem + "_velocity_errors_mc.csv")
 K_DRAW, NMIN, PIX, PIX_RATIO = 100, 5, 0.5, 0.4
@@ -191,12 +197,21 @@ def ratio_sector_phase(R, phi, q, lo, hi):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sigma", choices=["raw", "residual"], default="raw")
+    ap.add_argument("--zmax", type=float, default=3.0, help="|z| cut (kpc); default 3 (user, 2026-12-03: not only |z| < 1); outputs "
+                    "get _zmax<x> unless it is 1")
+    a = ap.parse_args()
+    ZMAX = a.zmax
+    zsuf = "" if ZMAX == 1 else f"_zmax{ZMAX:g}"
     c = pd.read_csv(CAT, low_memory=False)
-    s = c[c["in_galactic_6d_sample"] & (c["z"].abs() < ZMAX)].reset_index(drop=True)
-    print(f"{CAT.name}: in_galactic_6d_sample & |z| < {ZMAX:g}: {len(s):,}")
-    err = mc_errors(s)
-    for q in COMP:
-        s[f"e_{q}"] = err[f"e_{q}"].to_numpy()
+    g = c[c["in_galactic_6d_sample"]].reset_index(drop=True)
+    err = mc_errors(g)                      # per-star errors for the whole Galactic sample, cached once
+    s = g[g["z"].abs() < ZMAX].reset_index(drop=True)
+    s = s.merge(err[["source_id"] + [f"e_{q}" for q in COMP]], on="source_id", how="left", validate="one_to_one")
+    assert s[[f"e_{q}" for q in COMP]].notna().all().all()
+    print(f"{CAT.name}: in_galactic_6d_sample {len(g):,}; |z| < {ZMAX:g}: {len(s):,} (|z| < 1: {int((g['z'].abs() < 1).sum()):,})")
+    err = err.set_index("source_id").loc[s["source_id"]].reset_index()
     X, R = s["x"].to_numpy(), s["R"].to_numpy()
     print("\nper-star velocity error (MC std), median near (x < 0) | far (x > 0):")
     for lo, hi in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 8), (8, 12)]:
@@ -274,7 +289,7 @@ def main():
              f"(b, c): per ring, mean over {NSEC} azimuthal sectors (≥ {NSEC_MIN} stars), unweighted m = 0–4 fit; errors from 100 bootstraps. "
              f"Dashed: bar major axis at {BAR_DEG:g}°.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    savefig(fig, "gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation{zsuf}")
     plt.close(fig)
 
     # ---------------- figure 2: deconvolved face-on maps, m > 0 residuals ----------------
@@ -329,25 +344,36 @@ def main():
     decorate(ax, 12)
     ax.set_title(f"(a) Miras with a reliable mira_lc velocity and full 6D, |z| < {ZMAX:g} kpc: {len(s):,}\n"
                  f"dotted outline: pixels with ≥ {NMIN} stars, used in (b)–(f) ({int(np.sum(h >= NMIN))} pixels)", loc="left")
-    maps = [(axs[0, 1], pf["V_vR"], (-60, 60), r"$V_R$ (km/s)", r"(b) $V_R$"),
-            (axs[0, 2], res["V_vphi"], (-50, 50), r"$V_\phi - V_{\phi,m=0}(R)$ (km/s)", r"(c) $V_\phi - V_{\phi,m=0}(R)$ (m > 0 part)"),
-            (axs[1, 0], res["S_vR"], (-30, 30), r"$\sigma^\star_R - \sigma^\star_{R,m=0}(R)$ (km/s)", r"(d) $\sigma^\star_R - \sigma^\star_{R,m=0}(R)$ (m > 0 part)"),
-            (axs[1, 1], res["S_vphi"], (-30, 30), r"$\sigma^\star_\phi - \sigma^\star_{\phi,m=0}(R)$ (km/s)",
-             r"(e) $\sigma^\star_\phi - \sigma^\star_{\phi,m=0}(R)$ (m > 0 part)"),
-            (axs[1, 2], pf["V_vz"], (-30, 30), r"$V_z$ (km/s)", r"(f) $V_z$")]
-    for ax, mp, (lo, hi), lab, title in maps:
+    if a.sigma == "raw":
+        sig_panels = [(axs[1, 0], pf["S_vR"], (20, 160), r"$\sigma^\star_R$ (km/s)", r"(d) $\sigma^\star_R$", CMAP_SIGMA),
+                      (axs[1, 1], pf["S_vphi"], (20, 160), r"$\sigma^\star_\phi$ (km/s)", r"(e) $\sigma^\star_\phi$", CMAP_SIGMA)]
+    else:
+        sig_panels = [(axs[1, 0], res["S_vR"], (-30, 30), r"$\sigma^\star_R - \sigma^\star_{R,m=0}(R)$ (km/s)",
+                       r"(d) $\sigma^\star_R - \sigma^\star_{R,m=0}(R)$ (m > 0 part)", CMAP),
+                      (axs[1, 1], res["S_vphi"], (-30, 30), r"$\sigma^\star_\phi - \sigma^\star_{\phi,m=0}(R)$ (km/s)",
+                       r"(e) $\sigma^\star_\phi - \sigma^\star_{\phi,m=0}(R)$ (m > 0 part)", CMAP)]
+    maps = [(axs[0, 1], pf["V_vR"], (-60, 60), r"$V_R$ (km/s)", r"(b) $V_R$", CMAP),
+            (axs[0, 2], res["V_vphi"], (-50, 50), r"$V_\phi - V_{\phi,m=0}(R)$ (km/s)", r"(c) $V_\phi - V_{\phi,m=0}(R)$ (m > 0 part)", CMAP)] + \
+        sig_panels + [(axs[1, 2], pf["V_vz"], (-30, 30), r"$V_z$ (km/s)", r"(f) $V_z$", CMAP)]
+    if a.sigma == "raw":
+        for q in ["vR", "vphi"]:
+            f = np.isfinite(pf[f"S_{q}"])
+            print(f"  sigma*_{q[1:]} map: percentiles 2/16/50/84/98 {np.percentile(pf[f'S_{q}'][f], [2, 16, 50, 84, 98]).round(1)}; "
+                  f"below 20: {int((pf[f'S_{q}'][f] < 20).sum())} pixels, above 160: {int((pf[f'S_{q}'][f] > 160).sum())}")
+    for ax, mp, (lo, hi), lab, title, cmap in maps:
         ax.set_facecolor(NO_DATA_CW)
-        im = ax.pcolormesh(e, e, mp.T, cmap=CMAP, vmin=lo, vmax=hi, rasterized=True)
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab)
+        im = ax.pcolormesh(e, e, mp.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab, extend="both" if cmap is CMAP_SIGMA else "neither")
         decorate(ax, 12)
         ax.set_title(f"{title}, deconvolved, {PIX:g} kpc pixels", loc="left")
     fig.text(0.01, 0.003, f"{CAT.name} (in_galactic_6d_sample). V and σ*: per pixel, maximum likelihood with each star's measurement error deconvolved "
              f"(Zhang et al. 2024 eq. 3, Nelder–Mead); per-star errors from {K_DRAW} Monte Carlo draws of distance modulus, proper motions and v0. "
-             f"Dark grey: < {NMIN} stars.\nm = 0 levels of (c)–(e): per 0.5 kpc ring, the equal-weight mean over {NSEC} azimuthal sectors of the sectors' "
+             f"Dark grey: < {NMIN} stars.\nm = 0 level{'s of (c)–(e)' if a.sigma == 'residual' else ' of (c)'}: per 0.5 kpc ring, the equal-weight mean over {NSEC} azimuthal sectors of the sectors' "
              f"eq. 3 values; pixel value minus the mean level of its stars' rings. Dashed: bar major axis at {BAR_DEG:g}°. Sun: star; Galactic centre: plus.",
              fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.025, 1, 1))
-    savefig(fig, "gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_m_above_0_residuals_coolwarm_lmc_wesenheit0686_relation")
+    savefig(fig, "gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_" +
+            ("sigma_orange_coolwarm" if a.sigma == "raw" else "m_above_0_residuals_coolwarm") + f"_lmc_wesenheit0686_relation{zsuf}")
 
 
 if __name__ == "__main__":

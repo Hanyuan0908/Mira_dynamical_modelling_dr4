@@ -51,6 +51,13 @@ CMAP_SEQ.set_under("white")
 CMAP_SEQ_W = LinearSegmentedColormap.from_list("blue_seq_w", ["#ffffff"] + BLUE_RAMP)
 CMAP_SEQ_W.set_bad("white")
 CMAP_SEQ_W.set_under("white")
+# single-hue orange ramp (from ACCENT) for velocity dispersions, so they read differently from the blue density maps
+# (L* 93 -> 22, even steps; 2026-12-03, user: the density plot keeps its own colour bar style)
+ORANGE_RAMP = ["#fde7da", "#f9c4a6", "#f39a6e", "#eb6834", "#c9481a", "#98330f", "#5e1f08"]
+CMAP_SIGMA = LinearSegmentedColormap.from_list("orange_seq", ORANGE_RAMP)
+CMAP_SIGMA.set_under(ORANGE_RAMP[0])
+CMAP_SIGMA.set_over(ORANGE_RAMP[-1])
+CMAP_SIGMA.set_bad((0, 0, 0, 0))
 
 MIRA_COLUMNS = ["source_id", "l", "b", "period", "age_both", "luminosity_distance",
                 "luminosity_distance_err", "x", "y", "z"]

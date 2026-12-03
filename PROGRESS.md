@@ -43,7 +43,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_lmc_wesenheit0686_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default since 2026-12-03 evening) | the maps' 6D table with the 0.686 relation (same 6D values as the adopted catalogue) |
 | `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` (+ `_README.md`; superseded) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | the maps' 6D table from release v2 (same 6D values as the final catalogue) (2026-12-03) |
-| `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_velocity_errors_mc.csv` | `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` | per-star Monte Carlo errors of v_R, v_φ, v_z (100 draws of dm, pmra, pmdec, v0) for the 40,075 |z| < 1 Galactic Miras (2026-12-03) |
+| `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_velocity_errors_mc.csv` | `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` | per-star Monte Carlo errors of v_R, v_φ, v_z (100 draws of dm, pmra, pmdec, v0) for all 49,373 Galactic 6D Miras (2026-12-03) |
 | `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
@@ -10128,6 +10128,54 @@ add a vR/vtot as Zhang et al. did separately from other plots first."
     10–29, 0.990 at ≥ 30. The σ*_φ residual median is −10.8 at 5–9 stars against −2.4 at ≥ 30, which makes the outer rim of (e) blue. A REML
     version or a higher star minimum would remove it (not done).
 
+## 2026-12-03 (night) — Deconvolved σ*_R and σ*_φ on their own colour scale; maps at |z| < 3; our RV against Gaia DR4 RV for the Mira butterfly
+
+**User:**
+- "Let's turn back to show the sigma_R and sigma_phi themselves, but use a different colour bar from the density plot. Density plot
+  should have its own colourbar style."
+- "Also, don't just show |z|<1, we have a lot more stars at large z."
+- "And show a plot of our RV and DR4 RV comparison as in this plot [the v_R butterfly vs Gaia RV and LA-LPV figure] but for Mira vR only."
+
+**1. Deconvolved maps with σ* itself, and |z| < 3.**
+- **Script:** `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py`, now with `--sigma raw | residual` (default raw) and `--zmax`
+  (default 3; suffix `_zmax3`).
+- **Errors:** the Monte Carlo errors now cover the whole Galactic 6D sample (49,373), cached once.
+- **New colour map `common.CMAP_SIGMA`** for dispersions: a single-hue orange ramp from ACCENT, L* 93.1 → 21.5 in even steps (the blue
+  density ramp runs 89.1 → 22.9), 20–160 km/s. The density keeps its blue log scale; the velocities stay coolwarm.
+- **Figures:**
+  - `figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png`
+    (48,747 stars, 1,217 pixels).
+  - The same at |z| < 1, without the suffix.
+- **σ*_R pixels (|z| < 3):** 2/16/50/84/98% = 17.2 / 33.0 / 48.9 / 72.7 / 97.0 km/s.
+- **σ*_φ pixels:** 0.0 / 19.8 / 39.6 / 66.3 / 92.7. 195 pixels lie below 20, i.e. σ* pushed to ≈ 0 where the errors are as large as the
+  spread (the far side: v_φ errors 37–44 km/s).
+- **Far − near (R 1–3 / 3–5):**
+  - σ*_φ +2.4 / +7.9 (robust sd +11.1 / +19.4);
+  - σ*_R −3.8 / +14.0.
+- **⟨|v_R/v_tot|⟩ at |z| < 3**
+  (`figures/gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation_zmax3.png`):
+  - R 1–4: A2/A0 0.139, maximum at −22.7 ± 1.7° (at |z| < 1: 0.170, −20.7 ± 1.5°);
+  - rings R 0.25–3.75: maximum at −30, −25, −33, −20, −20, −21, −19, −19°.
+
+**2. Our RV against Gaia DR4 RV, Miras only.**
+- **Script:** `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py`.
+- **Figure:** `figures/gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax3.png`.
+- **Method:** the original figure's m = 2 fit with |z| < 3; coolwarm.
+- **Samples:** 48,747 Miras at |z| < 3; 20,680 (42.4%) have a valid Gaia DR4 RV.
+- **Gaia RV − our V0, same stars:** median +0.84, robust sd 4.34 km/s, but 14.6% differ by > 20 km/s and 13.5% by > 50 km/s.
+
+| R 1–4 kpc, \|z\| < 3 | N (R 1–4) | m = 2 (km/s) at node | near | far |
+|---|---|---|---|---|
+| every Mira, our RV | 18,581 | 24.1 ± 0.9 at −17.8 ± 1.3 | 22.2 at −19 | 27.1 at −17 |
+| Miras with a Gaia RV, our RV | 8,083 | 19.6 ± 1.6 at −20.7 ± 2.2 | 18.8 at −24 | 21.5 at −15 |
+| same stars, Gaia RV | 8,083 | 12.2 ± 1.6 at −35.8 ± 3.8 | 13.1 at −40 | 11.0 at −25 |
+
+- **Same stars:** the positions, distances and proper motions are identical, so the drop (19.6 → 12.2 km/s) and the node rotation (−21 → −36°)
+  come from the RVs alone. This matches the maser benchmark of 2026-12-02/03: Gaia's RVs fail for 22–60% of the valid ones, ours for 0–8%
+  at G_RVS < 13.
+- **The Gaia-RV subset is weaker even with our RVs** (19.6 against 24.1): a sample difference whose cause is not tested.
+- **At |z| < 1, for reference:** 26.2 ± 1.1 at −17.8 / 22.5 ± 1.7 at −21.7 / 14.4 ± 1.8 at −37.3.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10255,6 +10303,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_sigma_phi_and_sigma_R_against_azimuth_per_ring_m0_estimators.png` | Mira sector σ_φ against azimuth per ring, weighted vs equal-weight m = 0 level. `scripts/test_mira_sigma_phi_m0_estimator.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation.png` | Mira ⟨\|v_R/v_tot\|⟩ map (Zhang+24 eq. 4), its m = 2 strength and orientation per ring. `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_m_above_0_residuals_coolwarm_lmc_wesenheit0686_relation.png` | Mira face-on maps with measurement errors deconvolved (Zhang+24 eq. 3), m > 0 parts of V_φ, σ*_R, σ*_φ, coolwarm. Same script (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` (and the \|z\| < 1 version without the suffix) | Mira face-on maps, Zhang+24 deconvolution: density (blue), V_R, V_φ m > 0, V_z (coolwarm), σ*_R, σ*_φ (orange). `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation_zmax3.png` | ⟨\|v_R/v_tot\|⟩ at \|z\| < 3. Same script (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax3.png` | Mira v_R butterfly: our RV (all; Gaia-RV subset) vs Gaia DR4 RV (same stars), m = 2 per ring. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py` (2026-12-03) |
 
 ## Next steps
 
@@ -10359,6 +10410,8 @@ m > 0 part with an equal-weight m = 0 level: σ_R m = 2 is 15–25 km/s at R < 3
 across the bar (R < 2) to along it (R 2.5–3.5); its m = 1 (hotter far side, 10–15 km/s) is of the size expected from distance errors.
 **Zhang+24 deconvolution (eq. 3)** removes that far-side σ_φ excess: far − near +21.0 / +15.3 (robust sd) → −2.7 / +4.6 km/s (σ*) at R 1–3 / 3–5.
 ⟨|v_R/v_tot|⟩ m = 2 at R 1–4 kpc: A2/A0 0.170, maximum at −20.7 ± 1.5° (bar axis −27°).
+Maps now at |z| < 3 (48,747 Miras); σ* on its own orange scale. Our RV against Gaia's, same 20,680 stars: v_R m = 2 19.6 ± 1.6 at −21° against
+12.2 ± 1.6 at −36° (13.5% of Gaia RVs off by > 50 km/s).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
