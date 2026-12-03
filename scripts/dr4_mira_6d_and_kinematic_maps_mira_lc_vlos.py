@@ -40,6 +40,13 @@ from test_dr4_mira_vR_quadrupole_vs_osarg import m2
 
 VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv"
 CMAP_DIV = LinearSegmentedColormap.from_list("div", ["#1f5fbf", "#9ec5f4", "#f2f1ee", "#f4a582", "#b2182b"])
+CMAP_SIG = CMAP_SEQ.copy()
+CMAP_SIG.set_under(BLUE_RAMP[0])          # common CMAP_SEQ draws values below vmin WHITE, which looked like empty pixels
+CMAP_SIG.set_over(BLUE_RAMP[-1])
+CMAP_SIG.set_bad((0, 0, 0, 0))             # empty pixels transparent, so the grey background shows (common CMAP_SEQ: white)
+CMAP_VPHI = CMAP_SEQ.copy()
+CMAP_VPHI.set_bad((0, 0, 0, 0))
+NO_DATA = "#c9c8c3"                        # grey background: pixels with < 10 stars; near-zero velocities stay visibly near-white
 BAR_DEG = 27.0
 
 
@@ -230,22 +237,27 @@ def main():
     ax = axs[0, 0]
     im = ax.pcolormesh(e, e, np.ma.masked_equal(h.T, 0), cmap=CMAP_SEQ, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label="stars per 0.5 × 0.5 kpc")
+    cx = 0.5 * (e[1:] + e[:-1])
+    ax.contour(cx, cx, (h.T >= 10).astype(float), levels=[0.5], colors="k", linewidths=0.9)
     decorate(ax, 12)
-    ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D, |z| < 1 kpc: {len(sz):,}", loc="left")
+    ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D, |z| < 1 kpc: {len(sz):,}\n"
+                 f"black outline: pixels with ≥ 10 stars, used in (b)–(f) ({int(np.sum(h >= 10))} pixels, "
+                 f"{100 * h[h >= 10].sum() / h.sum():.0f}% of the stars)", loc="left")
     panels = [(axs[0, 1], "vR", "median", CMAP_DIV, (-60, 60), r"median $v_R$ (km/s)", "(b) median $v_R$"),
-              (axs[0, 2], "vphi", "median", CMAP_SEQ, (0, 260), r"median $v_\phi$ (km/s)", r"(c) median $v_\phi$ (positive = with rotation)"),
-              (axs[1, 0], "vR", robust_sd, CMAP_SEQ, (40, 200), r"robust $\sigma_R$ (km/s)", r"(d) $\sigma_R$ (1.4826 × MAD)"),
-              (axs[1, 1], "vphi", robust_sd, CMAP_SEQ, (40, 200), r"robust $\sigma_\phi$ (km/s)", r"(e) $\sigma_\phi$ (1.4826 × MAD)"),
+              (axs[0, 2], "vphi", "median", CMAP_VPHI, (0, 260), r"median $v_\phi$ (km/s)", r"(c) median $v_\phi$ (positive = with rotation)"),
+              (axs[1, 0], "vR", robust_sd, CMAP_SIG, (20, 160), r"robust $\sigma_R$ (km/s)", r"(d) $\sigma_R$ (1.4826 × MAD)"),
+              (axs[1, 1], "vphi", robust_sd, CMAP_SIG, (20, 160), r"robust $\sigma_\phi$ (km/s)", r"(e) $\sigma_\phi$ (1.4826 × MAD)"),
               (axs[1, 2], "vz", "median", CMAP_DIV, (-30, 30), r"median $v_z$ (km/s)", r"(f) median $v_z$")]
     for ax, q, stat, cmap, (lo, hi), lab, title in panels:
         mp = face_map(sz, q, e, stat)
+        ax.set_facecolor(NO_DATA)
         im = ax.pcolormesh(e, e, mp.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab, extend="both" if cmap is CMAP_SIG else "neither")
         decorate(ax, 12)
         ax.set_title(f"{title}, 0.5 kpc pixels with ≥ 10 stars", loc="left")
     fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: ZS23 O-rich W_KJK "
              "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
-             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus.", fontsize=8, color=INK_2)
+             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < 10 stars.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps")
 
@@ -260,6 +272,7 @@ def main():
                                          vR=(t1["x"] * t1["vx"] + t1["y"] * t1["vy"]) / np.hypot(t1["x"], t1["y"])),
                                       "(c) DR4 LA-LPV Tier 1 (OSARG), for reference")]):
         mp = face_map(df, "vR", e2, "mean", nmin=10)
+        ax.set_facecolor(NO_DATA)
         im = ax.pcolormesh(e2, e2, mp.T, cmap=CMAP_DIV, vmin=-60, vmax=60, rasterized=True)
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=r"mean $v_R$ (km/s)")
         decorate(ax, 8)
@@ -280,7 +293,7 @@ def main():
     ax.set_title("(d) m = 2 amplitude per 1 kpc ring (labels: node angle)", loc="left")
     ax.legend(fontsize=8)
     ax.set_ylim(0, None)
-    fig.text(0.01, 0.003, "Mean v_R in 0.4 kpc pixels with ≥ 10 stars. Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
+    fig.text(0.01, 0.003, "Mean v_R in 0.4 kpc pixels with ≥ 10 stars (grey: fewer). Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
              f"Dashed: bar major axis at {BAR_DEG:g}°.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv")

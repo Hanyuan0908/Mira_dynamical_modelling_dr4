@@ -8845,6 +8845,17 @@ Mira and draw the kinematic maps?"
     long periods.
   - Test proposed: the near/far ratio after scaling the long-period distances, and DR4 parallaxes vs ZS23 distance by period.
 
+**Figure corrected (user: "why is the spatial coverage of the kinematic maps smaller than the density map?").**
+- **By design:** the velocity panels use pixels with ≥ 10 stars, the density panel every pixel with ≥ 1. That is 711 of
+  1,678 pixels, but they hold 33,864 of the 37,197 stars at |z| < 1 (91%).
+- **My display error:** pixels with data were drawn white and looked empty.
+  - σ panels: values below the 40 km/s colour floor became white (`common.CMAP_SEQ` has `set_under("white")`). That hit 180
+    of 711 σ_R pixels and 324 of 711 σ_φ pixels, i.e. the outer disc, where σ_φ is 27–34 km/s and σ_R 36–44 km/s at
+    R 6–10 kpc.
+  - Diverging panels: near-zero values are near-white on a white background (285 of 711 v_R pixels have |v_R| < 8 km/s).
+- **Fixed:** grey background for pixels with < 10 stars; σ scale 20–160 km/s with no white floor; the ≥ 10-star footprint
+  outlined on the density panel. All five velocity panels now show the same 711 pixels. No number changed.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
