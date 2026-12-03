@@ -41,7 +41,8 @@ from select_galactic_field_orich_miras_gaia_2mass import read_dr4_columns, m_kjk
 from check_dr4_lpv_2mass_crossmatch_lmc import load_xmatch
 from test_dr4_mira_vR_quadrupole_vs_osarg import m2
 
-VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv"
+VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v1_20261203/dr4_mira_vlos_v1.csv"
+VLOS_V0_SNAPSHOT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv"
 CMAP_DIV = LinearSegmentedColormap.from_list("div", ["#1f5fbf", "#9ec5f4", "#f2f1ee", "#f4a582", "#b2182b"])
 CMAP_SIG = CMAP_SEQ.copy()
 CMAP_SIG.set_under(BLUE_RAMP[0])          # common CMAP_SEQ draws values below vmin WHITE, which looked like empty pixels
@@ -77,6 +78,10 @@ def dr4_dominant_period(ids):
 
 def build(vlos_file):
     v = pd.read_csv(vlos_file)
+    if "v0" in v.columns and "V0" not in v.columns:          # release v1 (2026-12-03) column names
+        v = v.rename(columns={"v0": "V0", "e_v0": "e_V0", "chem_dr3": "C_or_O"})
+        # v1 carries its own DR4 astrometry; the DR4 astrometry is read below by DR4 source_id (the same values), so drop it here
+        v = v.drop(columns=[c for c in ["parallax", "parallax_error", "pmra", "pmra_error", "pmdec", "pmdec_error", "ruwe"] if c in v.columns])
     print(f"snapshot {vlos_file.name}: {len(v):,} rows; reliable {int((v['reliable'] == True).sum()):,}")
     lmc = v["lmc_aperture"].astype(str).str.lower().eq("true")
     gc = v["gc_cluster"].notna()

@@ -38,6 +38,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_lalpv_final_distances_and_6d.csv` | `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` | 257,593 field DR4 LA-LPVs: tier, d_final (adopted), d_zhang24, PMs, RV, has_6d (196,114), x..vz, R (2026-12-02) |
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
+| `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
 | `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
@@ -8933,6 +8934,61 @@ How many are there, and how much they overlap with the Mira sample we using now.
 - These O-rich new candidates are the pool a mira_lc RV extension would have to cover. *Not tested:* how many have DR4
   epoch RVS spectra.
 
+## 2026-12-03 — Mira 6D and kinematic maps redrawn with the mira_lc RV release v1
+
+**User:** "Here is an update on the Mira RV catalogue. Redraw the kinematic figures.
+mira_lc/data/dr4_rv/release/dr4_mira_vlos_v1_20261203/"
+
+**The release** (its README).
+- 57,898 Miras with DR4 epoch RVS spectra; v0 measured for 57,702; reliable (flag 0) 51,797 (89.5%). Extraction about 88%
+  complete.
+- All-DR4 pipeline: DR4 period-bin templates. Zero point depends on period (−0.9 to +1.5 km/s) and is set by
+  centre-of-mass references only.
+- e_v0 is 1.9 / 2.6 / 3.1 / 3.4 / 4.3 km/s from G_RVS < 11 to ≥ 14.
+- Columns renamed: `v0`, `e_v0`, `chem_dr3`. DR4 astrometry is included.
+
+**Script change.**
+- `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` now defaults to the v1 file. It renames the v1 columns and drops
+  v1's own astrometry columns, which collided with the DR4 astrometry the script reads by DR4 id (same values).
+- The v0 snapshot still runs with `--vlos`.
+- **Ids:** v1's source_id matches the DR3 column of the DR4–2MASS cross-match for 57,879 of 57,898. DR4 id = DR3 id for
+  96.5% of cross-match rows.
+
+**v1 against v0.**
+- 54,892 stars are in both, 48,253 reliable in both. v1 − v0: median +0.70 km/s, robust sd 0.96 km/s, 2.4% differ by more
+  than 5 km/s.
+- 3,006 stars are new (2,991 reliable).
+
+**Sample.**
+- Reliable 51,797; outside the LMC aperture (431) and not GC (29): 51,337.
+- 2MASS J, Ks A–C (distance): 48,859, with DR4 ΔG ≥ 0.3 46,857, ΔG < 0.3 940 and no DR4 G model 1,062.
+- **Full 6D: 48,859** (v0: 45,997); |z| < 1 kpc 39,050; R < 5: 23,994; R < 6: 27,698.
+- Distances match the candidate table for all 45,256 shared stars.
+- V0 − Gaia (offset-corrected), 20,810 stars: median −0.86 km/s, robust sd 4.31, 14.5% beyond 20 km/s.
+
+**Kinematics** (|z| < 1 kpc; essentially as with v0).
+- Median v_φ (σ_φ): 44.1 (117.3) at R 0–1, 200.1 (47.4) at 4–5, 221.5 (34.4) at 8–9, 218.9 (35.2) at 12–15 km/s.
+- Median v_R within ±5 km/s in every ring.
+
+**v_R m = 2 at R 1–4 kpc, |z| < 1:**
+
+| sample | N | all | near | far |
+|---|---|---|---|---|
+| Miras, v1 | 15,086 | 22.3 ± 1.0 at −19.6° | 15.8 at −33° | 34.9 at −11° |
+| log P < 2.45 | | 19.0 at −19.6° | 14.5 | 25.4 |
+| log P ≥ 2.45 | | 25.0 at −19.7° | 16.9 | 43.1 |
+| same 5,934 stars, v1 | 5,934 | 18.7 at −24° | | |
+| same 5,934 stars, Gaia RV | 5,934 | 11.9 at −44° | | |
+
+- Rings 0–1 … 5–6 kpc: 16.5, 25.5, 21.1, 19.0, 10.5, 5.2 km/s.
+- **Conclusion:** the far/near asymmetry (2.2×, 2.6× at long periods) is unchanged, so it does not come from the RV zero
+  point. That fits the distance hypothesis of the v0 entry (untested).
+
+**Outputs.**
+- Figures overwritten: `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png` and
+  `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png`.
+- Table: `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9095,6 +9151,8 @@ LMC Miras: O-rich period–colour J−Ks = 1.161 + 0.632 (log P − 2.3), scatte
 butterfly is back: m = 2 is 22.5 ± 1.1 km/s at −20°, against 11.9 at −43° with Gaia's RVs for the same stars. But the
 far side is 2.2× the near side (2.6× at log P ≥ 2.45). *Hypothesis, untested:* long-period ZS23 distances are biased
 high. Next: test by period.
+**Mira RV release v1 (2026-12-03):** 48,859 Miras with full 6D (|z| < 1: 39,050). v_R m = 2 is 22.3 ± 1.0 km/s at −20°;
+the far side is still 2.2× the near side.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
