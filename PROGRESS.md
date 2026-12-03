@@ -9156,6 +9156,67 @@ m_σ+ 1.42; disc Miras with EDR3 parallaxes, bulge and |b| < 3° excluded).
 - The asymmetry that remains comes from the long periods (log P ≥ 2.45: far 2.4× near), where the two relations agree
   (§ previous entry).
 
+## 2026-12-03 — Our own O-rich Mira PL relation, calibrated in the LMC with DR4 periods (no parallaxes): it agrees with the Sanders (2023) LMC relation in use
+
+**User:** "Fit relation to parallax is insecure because Gaia parallax has known zero-point issue in DR3, don't know if the
+problem persist in DR4, so the parallax should not be trusted. If we calibrate our own relation, we should calibrate it from
+the LMC field, and you can then see if our relation is agreed to what we used currently."
+
+**Decision (user):**
+- Period–luminosity relations are calibrated in the LMC, not on Gaia parallaxes.
+- Parallax-based results are cross-checks only, labelled as depending on the zero point.
+- Saved to memory (`feedback-no-parallax-calibration`).
+- **Consequences for earlier entries:**
+  - The LA-LPV relation adopted 2026-12-02 took its slope from DR4 parallaxes; it needs revisiting. The bulge-width test
+    supporting the flat slope was parallax-free.
+  - The parallax half of today's Mira long-period-bias test depends on the zero point. The bulge-peak half does not.
+
+**Inputs.**
+- **Script:** `scripts/calibrate_mira_pl_relation_lmc_dr4.py`.
+- **Figure:** `figures/gaia_dr4_lpv/mira_pl_relation_lmc_calibration_dr4_vs_sanders2023.png`:
+  - (a) LMC data with both relations;
+  - (b) M_ours − M_Sanders for each variant, with the bootstrap band;
+  - (c) the Milky Way near/far v_R test.
+- **Sample:** LMC DR4 LPVs within 8°, ΔG ≥ 0.3 (dominant-fundamental semi-amplitude; our Mira definition), 2MASS J and Ks
+  A–C, Gaia–2MASS O-rich (Lebzelter+2018 LMC boundary), 1.9 ≤ log P ≤ 3.0: **1,324 stars**.
+  - log P percentiles 5/50/95: 2.05 / 2.27 / 2.77.
+  - Only 144 stars lie above log P 2.6 (53 / 46 / 35 / 10 per 0.1 dex).
+- **Model** (Sanders 2023 appendix form):
+  - W_KJK = Ks − 0.473 (J − Ks); DM 18.477.
+  - Mean: a + b (log P − 2.3) below 2.6, a + 0.3b + c (log P − 2.6) above.
+  - Scatter σ(P) with ln σ_2.3, m_σ−, m_σ+, added in quadrature to the 2MASS errors.
+  - Gaussian outlier component (f, s_out). Maximum likelihood, 300 bootstraps.
+
+**Fits** (Sanders 2023 LMC: a −7.53 ± 0.03, b −4.05 ± 0.06, c −6.99 ± 0.34; ln σ −1.47 ± 0.03, m− 0.20 ± 0.04, m+ 0.89 ± 0.27):
+
+| variant | N | a | b | c | ln σ_2.3 | m− | m+ | outlier f |
+|---|---|---|---|---|---|---|---|---|
+| ΔG ≥ 0.3, r < 8° | 1,324 | −7.549 ± 0.007 | −4.008 ± 0.050 | −5.96 ± 0.63 | −1.522 | 0.172 | 4.79 ± 0.60 | 0.036 |
+| + LMC disc geometry | 1,324 | −7.566 ± 0.007 | −4.010 ± 0.047 | −5.92 ± 0.61 | −1.518 | 0.194 | 4.72 | 0.036 |
+| ΔG ≥ 0.43 (≈ Sanders' 0.865 peak-to-peak) | 902 | −7.535 ± 0.009 | −3.986 ± 0.064 | **−6.86 ± 0.35** | **−1.473** | 0.210 | **0.91 ± 0.32** | 0.023 |
+| r < 3° | 809 | −7.550 ± 0.010 | −4.024 ± 0.064 | −7.06 ± 0.62 | −1.549 | 0.166 | 3.58 | 0.045 |
+| r 3–8° | 515 | −7.550 ± 0.012 | −3.987 ± 0.091 | −3.99 ± 1.19 | −1.513 | 0.161 | 6.05 | 0.041 |
+
+- **M_ours − M_Sanders** (ΔG ≥ 0.3): −0.032 ± 0.013 / −0.019 ± 0.007 / −0.011 ± 0.015 / −0.007 ± 0.020 mag at log P 2.0 / 2.3 /
+  2.5 / 2.6. Above the break: +0.10 ± 0.06 at 2.7 and +0.20 ± 0.13 at 2.8.
+- **With ΔG ≥ 0.43:** within 0.025 mag at every period from 2.0 to 2.9, and the scatter model is the same.
+- **The disc geometry** shifts a by −0.017 mag, which Sanders quotes as about 0.015.
+
+**Conclusions.**
+- **Our DR4 LMC calibration agrees with the relation in use below log P 2.6**, to ≤ 0.03 mag (≤ 1.5% in distance). With
+  Sanders' amplitude cut it reproduces his whole relation, scatter included.
+- **Above 2.6 the LMC constrains the relation weakly.** There are only 144 stars, c is uncertain by ± 0.6, and ΔG 0.3–0.43
+  stars inflate the scatter (m+ 4.8 vs 0.9). The inner and outer LMC disagree (c −7.06 vs −3.99).
+- **Effect on the Milky Way 6D Miras** (v1): d_ours / d_Sanders median 1.005. By log P: 1.012 (1.9–2.2), 1.008 (2.2–2.4),
+  1.006 / 1.004 (2.4–2.6), 0.987 (2.6–2.7), 0.943 (> 2.7).
+  - v_R m = 2 near / far: 16.2 / 35.4 (2.18) against 15.9 / 34.9 (2.19) with the current relation.
+  - Short periods: 14.4 / 26.4 (1.84); long: 17.6 / 43.3 (2.47).
+- **The LMC calibration neither changes the distances nor removes the near/far asymmetry.**
+  - If the MW long-period Miras are biased, the LMC relation cannot show it; their luminosity at long period may differ
+    from the LMC's (population; Sanders 2023 Sect. on MW vs LMC).
+  - The remaining parallax-free evidence is the bulge peak (long periods 8.6–8.8 vs 7.9–8.0 kpc, ± 0.4) and the near/far
+    asymmetry itself.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9266,6 +9327,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_zs23_distance_bias_by_period_parallax_bulge_and_near_far_vR_quadrupole.png` | Mira ZS23 distances: vs the DR3 catalogue's luminosity_distance; DR4 parallax and bulge-peak bias by period; near/far v_R m = 2 after rescaling per period. `scripts/test_dr4_mira_distance_bias_and_near_far_asymmetry.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_relation_sanders2023_lmc_vs_mw_parallax_bulge_and_near_far_test.png` | Sanders (2023) LMC vs MW O-rich Mira W_KJK relations: the relations, their difference, scatter σ(P); DR4 parallax and bulge-peak tests by period; near/far v_R m = 2. `scripts/compare_mira_pl_relations_sanders2023_lmc_vs_mw.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png` (and `..._vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation.png`) | The Mira kinematic maps and v_R butterfly with distances from the Sanders (2023) Milky Way PL relation. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` (2026-12-03) |
+| `gaia_dr4_lpv/mira_pl_relation_lmc_calibration_dr4_vs_sanders2023.png` | Our O-rich Mira W_KJK relation calibrated in the LMC (DR4 periods, no parallaxes) against Sanders (2023) LMC: data and fits, differences per variant, Milky Way near/far v_R test. `scripts/calibrate_mira_pl_relation_lmc_dr4.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9330,6 +9392,10 @@ Our relation is exactly Sanders (2023)'s LMC O-rich W_KJK relation. His MW relat
 too close below 2.3. Both are too far above 2.6 (7–17%). Proposed: a W_KJK relation fitted to DR4 parallaxes for this sample,
 giving per-star distances and σ_DM(P) for the pipeline (about 30–60 min).
 With the MW relation the v_R butterfly far/near ratio is 1.78 (LMC: 2.21), short periods 0.97, long periods still 2.38.
+**Decision (user, 2026-12-03):** no parallax calibration; calibrate in the LMC. Our DR4 LMC calibration agrees with the
+relation in use (Sanders 2023 LMC) to ≤ 0.03 mag below log P 2.6, and to ≤ 0.025 mag everywhere with ΔG ≥ 0.43. Long
+periods are weakly constrained (144 stars). MW distances change by ≤ 1.2% below 2.6; the near/far asymmetry is unchanged
+(2.18). Open: the LA-LPV relation (slope fitted to parallaxes) needs revisiting under this decision.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
