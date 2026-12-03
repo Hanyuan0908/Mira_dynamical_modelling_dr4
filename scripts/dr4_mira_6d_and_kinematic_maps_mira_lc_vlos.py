@@ -1,0 +1,290 @@
+"""6D phase space and kinematic maps of the Galactic Miras with the line-of-sight velocities re-measured by mira_lc from the
+Gaia DR4 epoch RVS spectra (pipeline v0; mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_<stamp>.csv).
+
+Stars: the snapshot's rows with reliable == True (flag 0), outside the LMC aperture and not globular-cluster members.
+All are O-rich by the DR3 Mira catalogue (C-rich Miras are not measured: no carbon template), so no Gaia-2MASS O/C split.
+Line-of-sight velocity: V0 (barycentric, maser centre-of-mass frame, global zero point already applied). Known uncorrected
+systematics (snapshot README): -2 to +1.8 km/s with period and about +1 km/s for G_RVS >= 11.
+Distances: as for the DR4 O-rich candidates (select_galactic_field_orich_miras_gaia_2mass.py): ZS23 O-rich W_KJK relation
+(M_KJK = -7.53 - 4.05 (log P - 2.3) below log P 2.6, -8.75 - 6.99 (log P - 2.6) above; W_KJK = Ks - 0.473 (J - Ks)), 2MASS J
+and Ks quality A-C through the DR4-LPV x 2MASS cross-match (via DR3), period = DR4 dominant fundamental (largest G
+amplitude); stars without a DR4 G model use the snapshot's period (period_used_src says which).
+Proper motions and positions: DR4 astrometry (gaiadr4_lpv_astrometry.fits); DR3 (data/gaia_dr3_lpv_mira.csv) where DR4 has none.
+Frame: observe.to_galactocentric (R0 8.122 kpc, z_sun 20.8 pc, v_sun (12.9, 245.6, 7.78) km/s); v_R = (x v_x + y v_y)/R,
+v_phi = -(x v_y - y v_x)/R (positive along rotation).
+Comparison: the same stars with Gaia's own DR4 radial_velocity_single (valid, minus the maser offset, from
+data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv) at the same distances, and the DR4 LA-LPV Tier 1 sample
+(data/gaia_dr4_lalpv_final_distances_and_6d.csv). v_R m = 2 quadrupole at R 1-4 kpc, |z| < 1 kpc (test_dr4_mira_vR_quadrupole_vs_osarg.m2).
+
+Writes data/gaia_dr4_mira_6d_mira_lc_vlos_v0_<stamp>.csv and
+  figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png
+  figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png
+Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>]
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm, LinearSegmentedColormap
+from astropy.io import fits
+from astropy.coordinates import SkyCoord
+import astropy.units as u
+
+from common import CMAP_SEQ, ACCENT, INK_2, BLUE_RAMP, DATA_DIR, R0_KPC, Z_SUN_KPC, set_style, savefig
+from observe import to_galactocentric
+from select_galactic_field_orich_miras_gaia_2mass import read_dr4_columns, m_kjk_zs23, DR4_LPV_FILE
+from check_dr4_lpv_2mass_crossmatch_lmc import load_xmatch
+from test_dr4_mira_vR_quadrupole_vs_osarg import m2
+
+VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv"
+CMAP_DIV = LinearSegmentedColormap.from_list("div", ["#1f5fbf", "#9ec5f4", "#f2f1ee", "#f4a582", "#b2182b"])
+BAR_DEG = 27.0
+
+
+def robust_sd(x):
+    x = np.asarray(x, float)
+    return 1.4826 * np.median(np.abs(x - np.median(x)))
+
+
+def dr4_dominant_period(ids):
+    """Dominant fundamental (largest G semi-amplitude among model_phot_frequency[0::2]) of these DR4 LPVs."""
+    with fits.open(DR4_LPV_FILE, memmap=True) as h:
+        d = h[1].data
+        sid = np.asarray(d["source_id"]).astype(np.int64)
+        w = np.flatnonzero(np.isin(sid, np.asarray(ids, np.int64)))
+        nf = np.asarray(d["model_phot_num_frequencies"][w])
+        fr = np.asarray(d["model_phot_frequency"][w])[:, 0::2].astype(np.float64)
+        amp = np.asarray(d["model_g_amplitude"][w])[:, 0::2].astype(np.float64)
+    am = np.where(np.isfinite(fr) & np.isfinite(amp), amp, -np.inf)
+    i = np.argmax(am, axis=1)
+    rr = np.arange(len(w))
+    has = (nf > 0) & np.isfinite(am[rr, i])
+    return pd.DataFrame({"source_id_dr4": sid[w], "period_dr4": np.where(has, 1 / fr[rr, i], np.nan),
+                         "amp_g_dom": np.where(has, am[rr, i], np.nan)})
+
+
+def build(vlos_file):
+    v = pd.read_csv(vlos_file)
+    print(f"snapshot {vlos_file.name}: {len(v):,} rows; reliable {int((v['reliable'] == True).sum()):,}")
+    lmc = v["lmc_aperture"].astype(str).str.lower().eq("true")
+    gc = v["gc_cluster"].notna()
+    use = (v["reliable"] == True) & ~lmc & ~gc
+    print(f"  reliable outside the LMC aperture ({int((lmc & (v['reliable'] == True)).sum())}) and not GC members "
+          f"({int((gc & (v['reliable'] == True)).sum())}): {use.sum():,}")
+    s = v[use].rename(columns={"source_id": "dr3_source_id", "ra": "ra_dr3", "dec": "dec_dr3", "period": "period_vlos"}).copy()
+    s["dr3_source_id"] = s["dr3_source_id"].astype(np.int64)
+    # DR3 -> DR4 and 2MASS through the DR4-LPV x 2MASS cross-match (one row per DR4 source; keep the closest per DR3 id)
+    xm, _ = load_xmatch()
+    xm = xm.dropna(subset=["dr3_source_id"]).copy()
+    xm["dr3_source_id"] = xm["dr3_source_id"].astype(np.int64)
+    for c in ["ph_qual"]:
+        if xm[c].dtype == object:
+            xm[c] = xm[c].map(lambda q: q.decode() if isinstance(q, bytes) else q)
+    xm = xm.sort_values("dr3_angular_distance_mas").drop_duplicates("dr3_source_id")
+    xm["source_id"] = xm["source_id"].astype(np.int64).astype("Int64")      # nullable: 19-digit ids must never pass through float64
+    s = s.merge(xm[["source_id", "dr3_source_id", "j_m", "ks_m", "ph_qual"]].rename(columns={"source_id": "source_id_dr4"}),
+                on="dr3_source_id", how="left")
+    assert str(s["source_id_dr4"].dtype) == "Int64"
+    print(f"  with a DR4 LPV source_id and 2MASS row: {s['source_id_dr4'].notna().sum():,}")
+    per = dr4_dominant_period(s["source_id_dr4"].dropna().astype(np.int64))
+    per["source_id_dr4"] = per["source_id_dr4"].astype("Int64")
+    s = s.merge(per, on="source_id_dr4", how="left")
+    s["period"] = np.where(np.isfinite(s["period_dr4"]), s["period_dr4"], s["period_vlos"])
+    s["period_used_src"] = np.where(np.isfinite(s["period_dr4"]), "dr4_dominant", "snapshot_" + s["period_src"].astype(str))
+    s["logp"] = np.log10(s["period"])
+    q = s["ph_qual"].fillna("XXX").astype(str)
+    s["jk_ok"] = q.str[0].isin(list("ABC")) & q.str[2].isin(list("ABC")) & np.isfinite(s["j_m"]) & np.isfinite(s["ks_m"])
+    s["dm"] = np.where(s["jk_ok"], s["ks_m"] - 0.473 * (s["j_m"] - s["ks_m"]) - m_kjk_zs23(s["logp"]), np.nan)
+    s["d_kpc"] = 10 ** (s["dm"] / 5 - 2)
+    print(f"  period from DR4 dominant: {(s['period_used_src'] == 'dr4_dominant').sum():,}; from the snapshot: "
+          f"{dict(s.loc[s['period_used_src'] != 'dr4_dominant', 'period_used_src'].value_counts())}")
+    print(f"  2MASS J, Ks quality A-C (distance): {s['jk_ok'].sum():,}; DR4 Delta G >= 0.3 among them: "
+          f"{int((s['jk_ok'] & (s['amp_g_dom'] >= 0.3)).sum()):,}, < 0.3: {int((s['jk_ok'] & (s['amp_g_dom'] < 0.3)).sum()):,}, "
+          f"no DR4 G model: {int((s['jk_ok'] & s['amp_g_dom'].isna()).sum()):,}")
+    # astrometry: DR4 first, DR3 where DR4 has none
+    a4 = read_dr4_columns("gaiadr4_lpv_astrometry.fits", s["source_id_dr4"].dropna().astype(np.int64), ["ra", "dec", "pmra", "pmdec", "ruwe"])
+    a4 = a4.rename(columns={"source_id": "source_id_dr4"})
+    a4["source_id_dr4"] = a4["source_id_dr4"].astype("Int64")
+    s = s.merge(a4, on="source_id_dr4", how="left")
+    a3 = pd.read_csv(DATA_DIR / "gaia_dr3_lpv_mira.csv", usecols=["source_id", "pmra", "pmdec"]).rename(
+        columns={"source_id": "dr3_source_id", "pmra": "pmra_dr3", "pmdec": "pmdec_dr3"})
+    s = s.merge(a3.drop_duplicates("dr3_source_id"), on="dr3_source_id", how="left")
+    dr4pm = np.isfinite(s["pmra"]) & np.isfinite(s["pmdec"])
+    s["pm_src"] = np.where(dr4pm, "dr4", np.where(np.isfinite(s["pmra_dr3"]), "dr3", "none"))
+    s["ra"] = np.where(np.isfinite(s["ra"]), s["ra"], s["ra_dr3"])
+    s["dec"] = np.where(np.isfinite(s["dec"]), s["dec"], s["dec_dr3"])
+    s["pmra"] = np.where(dr4pm, s["pmra"], s["pmra_dr3"])
+    s["pmdec"] = np.where(dr4pm, s["pmdec"], s["pmdec_dr3"])
+    print(f"  proper motions: {dict(s['pm_src'].value_counts())}")
+    six = s["jk_ok"] & (s["pm_src"] != "none") & np.isfinite(s["V0"])
+    s = s[six].copy()
+    c = SkyCoord(ra=s["ra"].to_numpy() * u.deg, dec=s["dec"].to_numpy() * u.deg, pm_ra_cosdec=s["pmra"].to_numpy() * u.mas / u.yr,
+                 pm_dec=s["pmdec"].to_numpy() * u.mas / u.yr).galactic
+    s["l"], s["b"] = c.l.deg, c.b.deg
+    s["pml"], s["pmb"] = c.pm_l_cosb.to_value(u.mas / u.yr), c.pm_b.to_value(u.mas / u.yr)
+    x, y, z, vx, vy, vz = to_galactocentric(s["l"].to_numpy(), s["b"].to_numpy(), s["d_kpc"].to_numpy(), s["pml"].to_numpy(),
+                                            s["pmb"].to_numpy(), s["V0"].to_numpy())
+    s["x"], s["y"], s["z"], s["vx"], s["vy"], s["vz"] = x, y, z, vx, vy, vz
+    s["R"], s["phi"] = np.hypot(x, y), np.arctan2(y, x)
+    s["vR"], s["vphi"] = (x * vx + y * vy) / s["R"], -(x * vy - y * vx) / s["R"]
+    print(f"6D: {len(s):,} (d < 30 kpc: {int((s['d_kpc'] < 30).sum()):,})")
+    # check against the DR4 O-rich candidate table's distances
+    cand = pd.read_csv(DATA_DIR / "gaia_dr4_galactic_field_orich_mira_candidates.csv", usecols=["source_id", "d_kpc"]).rename(
+        columns={"source_id": "source_id_dr4", "d_kpc": "d_cand"})
+    cand["source_id_dr4"] = cand["source_id_dr4"].astype("Int64")
+    k = s.merge(cand, on="source_id_dr4", how="inner")
+    rr = k["d_kpc"] / k["d_cand"]
+    print(f"  check vs the candidate table: {len(k):,} in common; d / d_candidate median {np.median(rr):.4f}, "
+          f"fraction within 0.1%: {np.mean(np.abs(rr - 1) < 1e-3):.3f}")
+    # Gaia's own DR4 RV for the same stars, same distances
+    g6 = pd.read_csv(DATA_DIR / "gaia_dr4_galactic_field_orich_mira_rv_6d.csv", usecols=["source_id", "v_los"]).rename(
+        columns={"source_id": "source_id_dr4", "v_los": "v_los_gaia"})
+    g6["source_id_dr4"] = g6["source_id_dr4"].astype("Int64")
+    s = s.merge(g6, on="source_id_dr4", how="left")
+    hg = np.isfinite(s["v_los_gaia"])
+    xg, yg, zg, vxg, vyg, vzg = to_galactocentric(s.loc[hg, "l"].to_numpy(), s.loc[hg, "b"].to_numpy(), s.loc[hg, "d_kpc"].to_numpy(),
+                                                  s.loc[hg, "pml"].to_numpy(), s.loc[hg, "pmb"].to_numpy(), s.loc[hg, "v_los_gaia"].to_numpy())
+    for c_, val in zip(["vx_gaia", "vy_gaia"], [vxg, vyg]):
+        s[c_] = np.nan
+        s.loc[hg, c_] = val
+    s["vR_gaia"] = (s["x"] * s["vx_gaia"] + s["y"] * s["vy_gaia"]) / s["R"]
+    dv = (s["V0"] - s["v_los_gaia"])[hg]
+    print(f"  with a valid Gaia DR4 RV too: {hg.sum():,}; V0 - Gaia (offset-corrected): median {np.median(dv):+.2f}, robust sd "
+          f"{robust_sd(dv):.2f} km/s, |diff| > 20 km/s {np.mean(np.abs(dv) > 20):.3f}")
+    return s
+
+
+def face_map(df, q, e, stat, nmin=10):
+    ix, iy = np.digitize(df["x"], e) - 1, np.digitize(df["y"], e) - 1
+    ok = (ix >= 0) & (ix < len(e) - 1) & (iy >= 0) & (iy < len(e) - 1) & np.isfinite(df[q].to_numpy())
+    g = pd.DataFrame({"ix": ix[ok], "iy": iy[ok], "v": df[q].to_numpy()[ok]}).groupby(["ix", "iy"])["v"]
+    n, val = g.size(), g.agg(stat)
+    mp = np.full((len(e) - 1, len(e) - 1), np.nan)
+    for (i, j), vv in val.items():
+        if n[(i, j)] >= nmin:
+            mp[i, j] = vv
+    return mp
+
+
+def decorate(ax, lim):
+    ax.plot(-R0_KPC, 0, marker="*", ms=12, color=ACCENT, mec="k", mew=0.5, ls="none")
+    ax.plot(0, 0, marker="+", ms=12, color="k", mew=1.5, ls="none")
+    a = np.radians(BAR_DEG)
+    ax.plot([-5 * np.cos(a), 5 * np.cos(a)], [5 * np.sin(a), -5 * np.sin(a)], "k--", lw=0.8)
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (kpc)")
+    ax.set_ylabel("y (kpc)")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vlos", type=Path, default=VLOS_DEFAULT)
+    a = ap.parse_args()
+    stamp = a.vlos.stem.replace("dr4_mira_vlos_", "")
+    s = build(a.vlos)
+    out = DATA_DIR / f"gaia_dr4_mira_6d_mira_lc_vlos_{stamp}.csv"
+    s.to_csv(out, index=False)
+    print(f"wrote {out}")
+    near = s[s["d_kpc"] < 30]
+    for q in ["d_kpc", "R", "z", "vR", "vphi", "vz"]:
+        print(f"  {q}: percentiles 1/16/50/84/99 {np.percentile(near[q], [1, 16, 50, 84, 99]).round(2)}")
+    sz = near[near["z"].abs() < 1]
+    print(f"  |z| < 1 kpc: {len(sz):,}; R < 5: {int((sz['R'] < 5).sum()):,}; R < 6: {int((sz['R'] < 6).sum()):,}")
+    print("  per R bin, |z| < 1 kpc: median v_phi (robust sd), median v_R (robust sd), median v_z (robust sd)")
+    for lo, hi in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 12), (12, 15)]:
+        b = sz[(sz["R"] >= lo) & (sz["R"] < hi)]
+        if len(b) >= 20:
+            print(f"    R {lo}-{hi}: N {len(b):5d}; v_phi {b['vphi'].median():6.1f} ({robust_sd(b['vphi']):5.1f}); v_R {b['vR'].median():6.1f} "
+                  f"({robust_sd(b['vR']):5.1f}); v_z {b['vz'].median():5.1f} ({robust_sd(b['vz']):5.1f})")
+    # quadrupole
+    print("\nv_R m = 2 at R 1-4 kpc, |z| < 1 kpc (amplitude km/s at node deg; node = 45 deg behind the maximum):")
+    res = {}
+    lp = near["logp"]
+    common = near[np.isfinite(near["vR_gaia"])]
+    cg = common.assign(vx=common["vx_gaia"], vy=common["vy_gaia"])
+    t1 = pd.read_csv(DATA_DIR / "gaia_dr4_lalpv_final_distances_and_6d.csv")
+    t1 = t1[t1["has_6d"] & (t1["tier"] == 1)]
+    for lab, df in [("Miras, mira_lc V0 (all)", near), ("Miras, log P < 2.45", near[lp < 2.45]), ("Miras, log P >= 2.45", near[lp >= 2.45]),
+                    ("Miras, DR4 Delta G >= 0.3", near[near["amp_g_dom"] >= 0.3]),
+                    ("same stars as Gaia-RV sample, mira_lc V0", common), ("same stars, Gaia DR4 RV", cg),
+                    ("LA-LPV Tier 1 (DR4, final distances)", t1)]:
+        qa, qn, qf = m2(df, 1, 4), m2(df[df["x"] < 0], 1, 4), m2(df[df["x"] > 0], 1, 4)
+        res[lab] = (qa, qn, qf)
+        print(f"  {lab}: N {qa['N']:,}; all {qa['amp']:.1f} +- {qa['amp_err']:.1f} @ {qa['node']:+.1f} +- {qa['node_err']:.1f}; near "
+              f"{qn['amp']:.1f} +- {qn['amp_err']:.1f} @ {qn['node']:+.0f}; far {qf['amp']:.1f} +- {qf['amp_err']:.1f} @ {qf['node']:+.0f}")
+    ring = {}
+    for lab, df in [("Miras, mira_lc V0", near), ("same stars, Gaia DR4 RV", cg), ("LA-LPV Tier 1", t1)]:
+        ring[lab] = [m2(df, r0, r0 + 1, nboot=100) for r0 in range(0, 6)]
+        print(f"  rings {lab}: " + "; ".join(f"R {r0}-{r0 + 1}: {q['amp']:.1f} +- {q['amp_err']:.1f} @ {q['node']:+.0f}"
+                                            for r0, q in zip(range(0, 6), ring[lab])))
+
+    # ---------------- figure 1: face-on maps ----------------
+    set_style()
+    fig, axs = plt.subplots(2, 3, figsize=(20.5, 13.0))
+    e = np.arange(-12, 12.01, 0.5)
+    h, _, _ = np.histogram2d(sz["x"], sz["y"], bins=[e, e])
+    ax = axs[0, 0]
+    im = ax.pcolormesh(e, e, np.ma.masked_equal(h.T, 0), cmap=CMAP_SEQ, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label="stars per 0.5 × 0.5 kpc")
+    decorate(ax, 12)
+    ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D, |z| < 1 kpc: {len(sz):,}", loc="left")
+    panels = [(axs[0, 1], "vR", "median", CMAP_DIV, (-60, 60), r"median $v_R$ (km/s)", "(b) median $v_R$"),
+              (axs[0, 2], "vphi", "median", CMAP_SEQ, (0, 260), r"median $v_\phi$ (km/s)", r"(c) median $v_\phi$ (positive = with rotation)"),
+              (axs[1, 0], "vR", robust_sd, CMAP_SEQ, (40, 200), r"robust $\sigma_R$ (km/s)", r"(d) $\sigma_R$ (1.4826 × MAD)"),
+              (axs[1, 1], "vphi", robust_sd, CMAP_SEQ, (40, 200), r"robust $\sigma_\phi$ (km/s)", r"(e) $\sigma_\phi$ (1.4826 × MAD)"),
+              (axs[1, 2], "vz", "median", CMAP_DIV, (-30, 30), r"median $v_z$ (km/s)", r"(f) median $v_z$")]
+    for ax, q, stat, cmap, (lo, hi), lab, title in panels:
+        mp = face_map(sz, q, e, stat)
+        im = ax.pcolormesh(e, e, mp.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab)
+        decorate(ax, 12)
+        ax.set_title(f"{title}, 0.5 kpc pixels with ≥ 10 stars", loc="left")
+    fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: ZS23 O-rich W_KJK "
+             "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
+             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus.", fontsize=8, color=INK_2)
+    fig.tight_layout(rect=(0, 0.012, 1, 1))
+    savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps")
+
+    # ---------------- figure 2: the v_R butterfly ----------------
+    fig, axs = plt.subplots(2, 2, figsize=(15.5, 14.0))
+    e2 = np.arange(-8, 8.01, 0.4)
+    for ax, (lab, df, title) in zip([axs[0, 0], axs[0, 1], axs[1, 0]],
+                                    [("Miras, mira_lc V0 (all)", near[near["z"].abs() < 1], "(a) Miras, mira_lc V0"),
+                                     ("same stars, Gaia DR4 RV", cg[cg["z"].abs() < 1].assign(vR=cg["vR_gaia"]),
+                                      "(b) Miras with a valid Gaia DR4 RV, Gaia's RV (same distances)"),
+                                     ("LA-LPV Tier 1 (DR4, final distances)", t1[t1["z"].abs() < 1].assign(
+                                         vR=(t1["x"] * t1["vx"] + t1["y"] * t1["vy"]) / np.hypot(t1["x"], t1["y"])),
+                                      "(c) DR4 LA-LPV Tier 1 (OSARG), for reference")]):
+        mp = face_map(df, "vR", e2, "mean", nmin=10)
+        im = ax.pcolormesh(e2, e2, mp.T, cmap=CMAP_DIV, vmin=-60, vmax=60, rasterized=True)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=r"mean $v_R$ (km/s)")
+        decorate(ax, 8)
+        qa, qn, qf = res[lab]
+        ax.set_title(f"{title}, |z| < 1, N {len(df):,}\nm = 2 at R 1–4: {qa['amp']:.1f} ± {qa['amp_err']:.1f} km/s at {qa['node']:+.0f}°; "
+                     f"near {qn['amp']:.1f} at {qn['node']:+.0f}°, far {qf['amp']:.1f} at {qf['node']:+.0f}°", loc="left")
+    ax = axs[1, 1]
+    rc = np.arange(0.5, 6.0, 1.0)
+    for (lab, col, mk) in [("Miras, mira_lc V0", ACCENT, "o"), ("same stars, Gaia DR4 RV", "#8a8984", "s"), ("LA-LPV Tier 1", BLUE_RAMP[5], "D")]:
+        amp = np.array([q["amp"] for q in ring[lab]])
+        err = np.array([q["amp_err"] for q in ring[lab]])
+        node = np.array([q["node"] for q in ring[lab]])
+        ax.errorbar(rc, amp, yerr=err, color=col, marker=mk, ms=7, lw=1.6, capsize=2, label=lab)
+        for x_, y_, n_ in zip(rc, amp, node):
+            ax.annotate(f"{n_:+.0f}°", (x_, y_), textcoords="offset points", xytext=(6, 4), fontsize=7, color=col)
+    ax.set_xlabel("R ring (kpc)")
+    ax.set_ylabel(r"$\langle v_R \rangle$ m = 2 amplitude (km/s), |z| < 1 kpc")
+    ax.set_title("(d) m = 2 amplitude per 1 kpc ring (labels: node angle)", loc="left")
+    ax.legend(fontsize=8)
+    ax.set_ylim(0, None)
+    fig.text(0.01, 0.003, "Mean v_R in 0.4 kpc pixels with ≥ 10 stars. Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
+             f"Dashed: bar major axis at {BAR_DEG:g}°.", fontsize=8, color=INK_2)
+    fig.tight_layout(rect=(0, 0.012, 1, 1))
+    savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv")
+
+
+if __name__ == "__main__":
+    main()

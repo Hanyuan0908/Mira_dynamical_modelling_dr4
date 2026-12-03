@@ -38,6 +38,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_lalpv_final_distances_and_6d.csv` | `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` | 257,593 field DR4 LA-LPVs: tier, d_final (adopted), d_zhang24, PMs, RV, has_6d (196,114), x..vz, R (2026-12-02) |
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
+| `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
@@ -8769,6 +8770,81 @@ narrower PL-distance distribution. Half-width of the 16–84% range of ln d, 4�
 - *Suggestion, untested:* the O-rich sequence could give E(J−Ks) for field O-rich Miras from their periods. The LMC is
   metal-poor, so the calibration may not transfer to the bulge.
 
+## 2026-12-03 — Mira 6D phase space with the mira_lc re-measured DR4 RVs, and kinematic maps: the v_R butterfly is back, but the far side is twice the near side
+
+**User:** "We have some Mira RV recalculated now:
+mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv. Can you use them to derive the 6D phase space of
+Mira and draw the kinematic maps?"
+
+**Inputs.**
+- **Script:** `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (`--vlos` takes later snapshots).
+- **Figures:**
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png`: |z| < 1 kpc, 0.5 kpc square pixels with
+    ≥ 10 stars: density, median v_R, median v_φ, robust σ_R, σ_φ, median v_z;
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png`: mean v_R for the Miras with V0,
+    the same Miras with Gaia's own DR4 RVs, and DR4 LA-LPV Tier 1; m = 2 amplitude per 1 kpc ring.
+- **Table:** `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv`.
+
+**Velocities.** The snapshot's V0 is barycentric, in the maser frame, with the global zero point applied.
+- 54,892 rows; reliable (flag 0) 48,570. Outside the LMC aperture (428 removed) and not GC members (29): 48,113.
+- Snapshot README: the extraction is still running. The uncorrected zero-point systematics are −2 to +1.8 km/s with period
+  and about +1 km/s at G_RVS ≥ 11, negligible against σ of 40–120 km/s.
+
+**Distances and proper motions.** As for the DR4 O-rich candidates:
+- ZS23 O-rich W_KJK relation, DR4 dominant period (47,042; 1,071 use the snapshot's period because DR4 has no G model),
+  2MASS J, Ks quality A–C via the DR4–2MASS cross-match;
+- DR4 proper motions (48,096; DR3 for 9). No Gaia–2MASS O/C split: all stars are O-rich by the DR3 catalogue.
+- **Check:** for the 42,655 stars in the candidate table, d / d_candidate = 1.0000 (100% within 0.1%).
+- **Bug found and fixed before any result was used.** Merging with missing values turned the DR4 source_id into float64,
+  which cannot hold 19-digit ids, so only 10,623 stars got their DR4 period and 10,927 their DR4 proper motion. Fix:
+  nullable Int64 ids, with an assert.
+
+**Sample.**
+- **Full 6D: 45,997 Miras** (d < 30 kpc: 45,863). At |z| < 1 kpc: 37,524, with R < 5: 23,694 and R < 6: 27,260.
+- 19,285 also have a valid Gaia DR4 RV. V0 − Gaia (offset-corrected): median −1.81 km/s, robust sd 4.03, and 15.0% differ by
+  more than 20 km/s.
+
+**Kinematics** (|z| < 1 kpc, per R bin: median v_φ (robust σ_φ), median v_R (σ_R), median v_z (σ_z)):
+
+| R (kpc) | N | v_φ (σ_φ) | v_R (σ_R) | v_z (σ_z) |
+|---|---|---|---|---|
+| 0–1 | 4,739 | 43.4 (117.2) | 1.0 (120.7) | −1.8 (103.7) |
+| 1–2 | 6,437 | 86.5 (100.7) | −0.7 (113.4) | −3.2 (92.9) |
+| 2–3 | 4,538 | 146.2 (85.8) | 4.7 (93.4) | −3.4 (69.4) |
+| 3–4 | 3,919 | 179.5 (63.2) | 3.1 (72.9) | −1.0 (49.3) |
+| 4–5 | 4,061 | 200.4 (47.4) | −1.5 (62.3) | 0.4 (36.7) |
+| 6–7 | 3,153 | 218.2 (36.5) | −0.5 (47.8) | −0.8 (27.8) |
+| 8–9 | 1,789 | 222.2 (34.8) | −3.3 (41.8) | −1.0 (22.7) |
+| 12–15 | 464 | 225.4 (41.7) | 3.5 (35.4) | 1.1 (23.2) |
+
+**v_R m = 2 at R 1–4 kpc, |z| < 1 kpc:**
+
+| sample | N | all | near (x < 0) | far (x > 0) |
+|---|---|---|---|---|
+| Miras, mira_lc V0 | 14,894 | **22.5 ± 1.1 at −19.7 ± 1.4°** | 16.1 ± 1.5 at −32° | **34.6 ± 1.8 at −11°** |
+| Miras, log P < 2.45 | 6,527 | 19.3 ± 1.9 at −20.3° | 15.7 at −29° | 24.7 at −13° |
+| Miras, log P ≥ 2.45 | 8,367 | 25.1 ± 1.4 at −19.4° | 16.6 at −35° | **43.1 at −10°** |
+| same stars as the Gaia-RV sample, V0 | 5,880 | 19.0 ± 1.9 at −24.2° | 15.7 at −34° | 27.5 at −12° |
+| same stars, **Gaia DR4 RV** | 5,880 | **11.9 ± 2.0 at −42.6°** | 12.6 at −54° | 14.8 at −22° |
+| DR4 LA-LPV Tier 1 (reference) | 25,775 | 24.1 ± 1.0 at −13.3° | 24.7 at −15° | 22.0 at −12° |
+
+- **Per 1 kpc ring** (R 0–1 … 5–6):
+  - V0 Miras: 16.6, 25.6, 21.1, 19.6, 10.0, 4.9 km/s; nodes −2° to −25°.
+  - LA-LPV Tier 1: 18.9, 24.5, 25.9, 21.5, 13.0, 6.8; nodes −4° to −14°.
+  - Gaia-RV Miras: 5.1, 12.2, 10.5, 14.0, 9.4, 0.9; nodes −34° to −60°.
+
+**Conclusions.**
+- **The re-measured RVs restore the bar's v_R quadrupole.** With the same stars and distances, the amplitude goes from 11.9
+  to 19.0 km/s and the node from −43° to −24°. Over all 14,894 V0 Miras it is 22.5 km/s, as for the LA-LPVs (24.1).
+  - This confirms that Gaia's own Mira RVs were the problem (2026-12-02 entry): they gave no butterfly.
+- **The far side is 2.2× the near side** (34.6 vs 16.1), and 2.6× for log P ≥ 2.45 (43.1 vs 16.6), against 1.6× for
+  shorter periods. Tier 1 LA-LPVs are balanced (0.9×).
+  - In the N-body test (2026-12-02), far/near ≫ 1 appears only with distances biased high. *Hypothesis, untested:* the ZS23
+    W_KJK distances of long-period Miras are overestimated in the bulge, through the steep log P ≥ 2.6 branch,
+    circumstellar dust, or extinction. The earlier entry already found the quadrupole tracking the distance scale and the
+    long periods.
+  - Test proposed: the near/far ratio after scaling the long-period distances, and DR4 parallaxes vs ZS23 distance by period.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -8874,6 +8950,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/lalpv_dr4_improved_selection_distance_error_vs_dr3_and_vR_map_zhang24_relation.png` (and `_dr4recal_relation`) | Improved DR4 LA-LPV selection (Tier 1 OSARG with 5–95% G range ≥ 0.15; Tier 2 LSP): held-out PL vs DR4 parallax distances against the paper's DR3 stars, error vs PL distance, LMC P–W, mean v_R map and face-on density. `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` (2026-12-02) |
 | `gaia_dr4_lpv/lalpv_dr4_final_distances_error_model_for_pipeline_bulge_test_and_6d_sample.png` | Final DR4 LA-LPV distances (DR4 slope, LMC zero point): bulge-peak test vs log P, held-out parallaxes, error vs distance with injections, the pipeline error model in distance modulus, Tier 1 v_R map, R distribution of the 6D stars vs DR3. `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` (2026-12-02) |
 | `gaia_dr4_lpv/lmc_mira_period_jks_colour_orich_crich.png` | LMC Miras (ΔG ≥ 0.3): log P vs J−Ks, O/C by Gaia–2MASS; O-rich by OGLE-III type with running median and the period–colour fit. `scripts/plot_lmc_mira_period_jks_colour.py` (2026-12-02) |
+| `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png` | Miras with mira_lc re-measured DR4 RVs (V0), full 6D, \|z\| < 1: face-on density, median v_R, v_φ, σ_R, σ_φ, v_z. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png` | Mean v_R butterfly: Miras with V0, the same Miras with Gaia's DR4 RVs, DR4 LA-LPV Tier 1; m = 2 amplitude and node per ring. Same script (2026-12-03) |
 
 ## Next steps
 
@@ -8925,6 +9003,10 @@ biased (< 0.02) errors. Proposed: re-run the OSARG mock with the measured mixtur
 - **Next (proposed, not run):** a mock re-score with the mixture at both brackets; and a colour term for the J−Ks / ν_eff
   bulge trend.
 LMC Miras: O-rich period–colour J−Ks = 1.161 + 0.632 (log P − 2.3), scatter 0.084 mag.
+**Mira 6D with the mira_lc re-measured RVs (2026-12-03):** 45,997 Miras with full 6D (|z| < 1: 37,524). The v_R
+butterfly is back: m = 2 is 22.5 ± 1.1 km/s at −20°, against 11.9 at −43° with Gaia's RVs for the same stars. But the
+far side is 2.2× the near side (2.6× at log P ≥ 2.45). *Hypothesis, untested:* long-period ZS23 distances are biased
+high. Next: test by period.
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
