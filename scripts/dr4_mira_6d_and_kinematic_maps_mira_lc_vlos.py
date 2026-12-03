@@ -22,7 +22,8 @@ Writes data/gaia_dr4_mira_6d_mira_lc_vlos_v0_<stamp>.csv and
 Every map: the bar's major axis at 27 deg (near end at y > 0) as a bold dashed line, 5 kpc either side of the centre.
 Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for the face-on maps and --pix-butterfly
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
---relation lmc (default; Sanders 2023 LMC = ZS23) | mw (Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation).
+--relation mw (DEFAULT since 2026-12-03, Decision (user): Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation)
+| lmc (Sanders 2023 LMC = ZS23; outputs without suffix).
 Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
 """
 import argparse
@@ -237,8 +238,9 @@ def main():
     ap.add_argument("--pix", type=float, default=0.5, help="face-on map pixel size (kpc); 0.75 was tried and washes out the bar signal")
     ap.add_argument("--pix-butterfly", type=float, default=0.4, help="pixel size (kpc) of the mean v_R butterfly maps")
     ap.add_argument("--nmin", type=int, default=5, help="minimum stars per pixel in the velocity maps; was 10")
-    ap.add_argument("--relation", choices=list(RELATIONS), default="lmc",
-                    help="PL relation for the distances: lmc (Sanders 2023 LMC = ZS23, default) or mw (Sanders 2023 Milky Way)")
+    ap.add_argument("--relation", choices=list(RELATIONS), default="mw",
+                    help="PL relation for the distances: mw (Sanders 2023 Milky Way; default since the user's decision of 2026-12-03) "
+                         "or lmc (Sanders 2023 LMC = ZS23, used until then)")
     a = ap.parse_args()
     stamp = a.vlos.stem.replace("dr4_mira_vlos_", "")
     rel = RELATIONS[a.relation]

@@ -9217,6 +9217,55 @@ the LMC field, and you can then see if our relation is agreed to what we used cu
   - The remaining parallax-free evidence is the bulge peak (long periods 8.6–8.8 vs 7.9–8.0 kpc, ± 0.4) and the near/far
     asymmetry itself.
 
+## 2026-12-03 — Decision (user): Mira distances from the Sanders (2023) Milky Way relation; the remaining near/far asymmetry is not a height effect
+
+**User:** "The parallax in Sanders 2023 has been calibrated very carefully, and the Milky Way are more metal-rich and the
+metallicity dependence of the Mira variables are unknown, so using the MW calibrated relation should be more confident, and
+it did gives better kinematic pattern than the LMC relation. The rest of the asymmetric could also be that the far-side of
+the bar are more populated at large |z|, so the amplitude goes higher accordingly."
+
+**Decision (user).**
+- Mira distances use the **Sanders (2023) Milky Way O-rich W_{Ks,J−Ks} relation**: a −7.40, b −4.52, c −7.06; scatter
+  ln σ_2.3 −1.90, m− 0.01, m+ 1.42.
+- `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` now defaults to `--relation mw`.
+- The adopted 6D table is `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv`.
+- **Rationale:** his carefully modelled parallax zero point; the MW is more metal-rich than the LMC; the metallicity
+  dependence is unknown; the butterfly is more symmetric (far/near 1.78 vs 2.19).
+- **The no-parallax rule** of the previous entry applies to our own fits to raw parallaxes, not to Sanders' calibration.
+- Memory: `project-mira-distance-relation`; `feedback-no-parallax-calibration` updated.
+- **Known caveats of the MW relation** (2026-12-03 entries): the bulge peak is 5–10% too close for log P < 2.3 (12% of the
+  sample); long periods (> 2.6, 16%) are too far with either relation.
+
+**Test of the height hypothesis.**
+- **Inputs:** `scripts/test_mira_near_far_asymmetry_vs_height.py`, MW-relation 6D table, R 1–4 kpc, |z| < 1 kpc.
+- **Figure:** `figures/gaia_dr4_lpv/mira_vR_quadrupole_near_far_asymmetry_vs_height_sanders2023_mw_relation.png`.
+- **The far side does sit higher.**
+  - Near side (x < 0): 9,525 stars, |z| 16/50/84% 0.22 / 0.42 / 0.73 kpc, 22.1% at |z| < 0.25, median d 6.5 kpc.
+  - Far side (x > 0): 5,883 stars, 0.36 / 0.57 / 0.82 kpc, **4.2%** at |z| < 0.25, median d 9.7 kpc.
+  - KS D = 0.245, p ≈ 1e−192.
+- **But the far side is larger at every height.** v_R m = 2 amplitude (km/s):
+
+| \|z\| (kpc) | all | near | far | far/near |
+|---|---|---|---|---|
+| 0–0.25 | 17.0 ± 3.0 | 15.6 ± 3.7 | 38.2 ± 9.9 (248 stars) | 2.4 |
+| 0.25–0.5 | 25.8 ± 1.7 | 21.3 ± 2.1 | 35.6 ± 3.4 | 1.7 |
+| 0.5–0.75 | 23.5 ± 2.1 | 16.4 ± 2.5 | 31.8 ± 2.9 | 1.9 |
+| 0.75–1.0 | 19.3 ± 2.2 | 14.2 ± 3.3 | 27.4 ± 3.3 | 1.9 |
+
+- **The amplitude falls with |z| above 0.5 kpc on both sides**, so higher stars do not carry a larger quadrupole.
+- **Matching the heights:**
+  - far side reweighted to the near side's |z| distribution: far 31.0 ± 3.2, **far/near 1.72**;
+  - near side reweighted to the far side's: 1.83;
+  - same |z| range on both sides: 1.77 (0.25–1.0), 1.91 (0.4–1.0), 1.67 (0–0.4);
+  - as observed: 1.78.
+- **Conclusion:** the height difference is real but does not explain the asymmetry. Matching heights changes far/near by
+  ≤ 0.1, and the far side is 1.7–2.4× the near side within every |z| bin.
+- **Other differences between the sides:**
+  - The nodes differ: far −11° to −13°, near −22° to −36°.
+  - The far side is 3 kpc farther from the Sun, so the same fractional distance error is a 1.5× larger error in kpc there.
+  - *Hypotheses, untested:* period- or distance-dependent distance bias; the selection of the far side (brighter, longer
+    periods). Test: the N-body with the same far/near selection and a measured error model.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9328,6 +9377,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_pl_relation_sanders2023_lmc_vs_mw_parallax_bulge_and_near_far_test.png` | Sanders (2023) LMC vs MW O-rich Mira W_KJK relations: the relations, their difference, scatter σ(P); DR4 parallax and bulge-peak tests by period; near/far v_R m = 2. `scripts/compare_mira_pl_relations_sanders2023_lmc_vs_mw.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png` (and `..._vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation.png`) | The Mira kinematic maps and v_R butterfly with distances from the Sanders (2023) Milky Way PL relation. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_relation_lmc_calibration_dr4_vs_sanders2023.png` | Our O-rich Mira W_KJK relation calibrated in the LMC (DR4 periods, no parallaxes) against Sanders (2023) LMC: data and fits, differences per variant, Milky Way near/far v_R test. `scripts/calibrate_mira_pl_relation_lmc_dr4.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_vR_quadrupole_near_far_asymmetry_vs_height_sanders2023_mw_relation.png` | Mira v_R butterfly near vs far side against height: \|z\| distributions, m = 2 amplitude per \|z\| bin and side, \|z\|-matched comparisons (MW relation). `scripts/test_mira_near_far_asymmetry_vs_height.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9396,6 +9446,9 @@ With the MW relation the v_R butterfly far/near ratio is 1.78 (LMC: 2.21), short
 relation in use (Sanders 2023 LMC) to ≤ 0.03 mag below log P 2.6, and to ≤ 0.025 mag everywhere with ΔG ≥ 0.43. Long
 periods are weakly constrained (144 stars). MW distances change by ≤ 1.2% below 2.6; the near/far asymmetry is unchanged
 (2.18). Open: the LA-LPV relation (slope fitted to parallaxes) needs revisiting under this decision.
+**Decision (user, 2026-12-03): Mira distances use the Sanders (2023) Milky Way relation** (script default `--relation mw`;
+adopted table `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv`). The remaining asymmetry (far/near 1.78) is
+not a height effect: the far side is 1.7–2.4× the near side in every |z| bin, and |z|-matching gives 1.72–1.83.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
