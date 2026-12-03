@@ -10176,6 +10176,21 @@ add a vR/vtot as Zhang et al. did separately from other plots first."
 - **The Gaia-RV subset is weaker even with our RVs** (19.6 against 24.1): a sample difference whose cause is not tested.
 - **At |z| < 1, for reference:** 26.2 ± 1.1 at −17.8 / 22.5 ± 1.7 at −21.7 / 14.4 ± 1.8 at −37.3.
 
+## 2026-12-03 (night) — Two-panel version of the Mira RV comparison
+
+**User:** "The upper right panel is not needed! Just make a simple two panel plot without all the annotation words too. We just need
+simple and striking title that shows: Our Mira RV, and Gaia DR4 Mira RV."
+
+**Inputs.**
+- **Script:** `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py --simple`.
+- **Figure:** `figures/gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax3.png`.
+
+**The figure.**
+- **Left, "Our Mira RV":** every Mira at |z| < 3 (48,747; 1,296 pixels).
+- **Right, "Gaia DR4 Mira RV":** the 20,680 with a valid Gaia RV (857 pixels).
+- **Layout:** mean v_R in 0.4 kpc pixels, ≥ 5 stars, coolwarm ±60 km/s, one shared colour bar; bar axis, Sun and GC markers; no other text.
+- **Numbers:** as in the four-panel entry above. Our RV: m = 2 24.1 ± 0.9 km/s at −18°; Gaia RV: 12.2 ± 1.6 at −36°.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10306,6 +10321,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` (and the \|z\| < 1 version without the suffix) | Mira face-on maps, Zhang+24 deconvolution: density (blue), V_R, V_φ m > 0, V_z (coolwarm), σ*_R, σ*_φ (orange). `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mean_abs_vR_over_vtot_map_zhang2024_lmc_wesenheit0686_relation_zmax3.png` | ⟨\|v_R/v_tot\|⟩ at \|z\| < 3. Same script (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax3.png` | Mira v_R butterfly: our RV (all; Gaia-RV subset) vs Gaia DR4 RV (same stars), m = 2 per ring. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax3.png` | Two panels, titles only: "Our Mira RV" vs "Gaia DR4 Mira RV", mean v_R, \|z\| < 3. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py --simple` (2026-12-03) |
 
 ## Next steps
 

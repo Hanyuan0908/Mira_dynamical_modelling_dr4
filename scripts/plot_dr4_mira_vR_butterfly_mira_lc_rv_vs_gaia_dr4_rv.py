@@ -10,7 +10,10 @@ amplitude per 1 kpc ring for the three. The m = 2 fit is the one of the original
 per-star least squares of v_R on m = 0, 2, 4 at R 1-4 kpc, node 45 deg behind the maximum, 200 bootstraps), with its |z| cut set to
 --zmax. Mean v_R in 0.4 kpc pixels with >= 5 stars; coolwarm.
 Figure: figures/gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax<z>.png
-Run: python scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py [--zmax 3]
+--simple (user, 2026-12-03: "The upper right panel is not needed! Just make a simple two panel plot without all the annotation words";
+titles "Our Mira RV" and "Gaia DR4 Mira RV"): panels (a) and (c) only, one shared colour bar, no numbers or footnote ->
+  figures/gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax<z>.png
+Run: python scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py [--zmax 3] [--simple]
 """
 import argparse
 
@@ -28,9 +31,27 @@ PIX, NMIN = 0.4, 5
 GREY = INK_MUTED
 
 
+def simple_figure(ours, gaia, zmax):
+    set_style()
+    k2 = int(np.ceil(8 / PIX))
+    e2 = (np.arange(-k2, k2 + 2) - 0.5) * PIX
+    fig, axs = plt.subplots(1, 2, figsize=(14.5, 6.9), constrained_layout=True)
+    for ax, df, title in [(axs[0], ours, "Our Mira RV"), (axs[1], gaia, "Gaia DR4 Mira RV")]:
+        mp = face_map(df, "vR", e2, "mean", nmin=NMIN)
+        ax.set_facecolor(NO_DATA_CW)
+        im = ax.pcolormesh(e2, e2, mp.T, cmap=CMAP, vmin=-60, vmax=60, rasterized=True)
+        decorate(ax, 8)
+        ax.set_title(title, fontsize=17, fontweight="bold", loc="center")
+        print(f"  {title}: {len(df):,} stars, {int(np.isfinite(mp).sum())} pixels")
+    axs[1].set_ylabel("")
+    fig.colorbar(im, ax=axs, fraction=0.03, pad=0.02, label=r"mean $v_R$ (km/s)")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax{zmax:g}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zmax", type=float, default=3.0)
+    ap.add_argument("--simple", action="store_true", help="two panels (our RV, all Miras | Gaia DR4 RV), titles only")
     a = ap.parse_args()
     q2.Z_CUT = a.zmax
     t = pd.read_csv(TABLE, low_memory=False)
@@ -43,6 +64,9 @@ def main():
           f"{100 * np.mean(np.abs(dv) > 20):.1f}%, > 50 km/s: {100 * np.mean(np.abs(dv) > 50):.1f}%")
     dvr = (same["vR_gaia"] - same["vR"]).to_numpy()
     print(f"  v_R(Gaia RV) - v_R(mira_lc): median {np.median(dvr):+.2f}, robust sd {robust_sd(dvr):.2f} km/s")
+    if a.simple:
+        simple_figure(t, gaia, a.zmax)
+        return
     cases = [("Miras, mira_lc RV, all", t, "(a) every Mira, our (mira_lc) RV"),
              ("Miras with a Gaia RV, mira_lc RV", same, "(b) Miras with a valid Gaia DR4 RV, our RV"),
              ("same stars, Gaia DR4 RV", gaia, "(c) the same stars, Gaia DR4 RV")]
