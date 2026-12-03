@@ -9539,6 +9539,79 @@ did the simulation tests use?
 - **Storage:** ≈ 21.3 MB per point → ≈ 8.2 GB.
 - The 990 wide-box-only points are not run; they can be added later by moving these 384 back into a wide-box run.
 
+## 2026-12-03 — Mira near/far asymmetry: in which fields, how R0 changes it, and how much plain distance smearing can make (N-body)
+
+**User:**
+1. "Interestingly the vR asymmetry is only in the vR field visually. The kinematic patterns looks good in the other kinematic
+   field."
+2. "What if we use a different R0 (solar radius) when computing the kinematic from astrometry?"
+3. "Some asymmetry can be expected because of the distance error smears the physical distance more in the far side,
+   especially the end of the far side bar."
+
+All three use the final catalogue (release v2, Sanders 2023 MW relation, Galactic sample), R 1–4 kpc, |z| < 1 kpc.
+
+**1. Other fields** (`scripts/test_mira_near_far_symmetry_other_fields.py`;
+`figures/gaia_dr4_lpv/mira_near_far_symmetry_vR_vphi_dispersions_by_period.png`).
+- m = 2 amplitudes, near / far (km/s):
+
+| field | all periods | log P < 2.45 | log P ≥ 2.45 |
+|---|---|---|---|
+| v_R | 17.9 / 32.1 (1.80) | 19.7 / 19.3 (0.98) | 17.3 / 41.4 (2.40) |
+| v_φ − ⟨v_φ⟩_{m=0} | 17.2 / 21.5 (1.25) | 13.3 / 10.5 (0.79) | 20.2 / 29.6 (1.47) |
+
+- **Robust σ, far/near** (R 1–2 / 2–3 / 3–4):
+  - σ_R: all 0.98 / 1.12 / 1.32; short 0.92 / 1.02 / 1.10; long 1.04 / 1.20 / 1.45.
+  - σ_φ: all 1.20 / 1.15 / 1.29; short 1.09 / 1.00 / 1.12; long 1.32 / 1.28 / 1.44.
+- **Median v_z:** near −1.7, far −3.4 km/s (long periods −1.3 / −5.0).
+- **Answer:** visually the asymmetry shows in v_R, but it is also in the other fields, more weakly. For the long periods v_φ m = 2
+  is 1.47× and the dispersions are 1.2–1.45× on the far side. The short periods are near/far symmetric in every field (within
+  about 10%, given the errors).
+
+**2. R0** (`scripts/test_mira_near_far_vs_R0.py`; `figures/gaia_dr4_lpv/mira_vR_vphi_near_far_asymmetry_vs_solar_radius_R0.png`).
+- **Method:** AGAMA transform with R0 = 7.8 … 8.4 kpc. Either (a) v☉ fixed, or (b) v☉,y = 245.6 × R0 / 8.122, which keeps Sgr A*'s
+  proper motion fixed: the consistent choice. At 8.122 it reproduces the catalogue to 6 × 10⁻¹³.
+- **v_R far/near, (b) consistent v☉** (all / short / long):
+
+| R0 (kpc) | all | short | long |
+|---|---|---|---|
+| 7.8 | 2.93 | 1.79 | 3.45 |
+| 8.0 | 2.20 | 1.27 | 2.82 |
+| 8.122 | 1.80 | 0.98 | 2.40 |
+| 8.2 | 1.67 | 0.94 | 2.15 |
+| 8.275 (GRAVITY 2021) | 1.55 | 0.84 | 2.05 |
+| 8.4 | 1.28 | 0.65 | 1.68 |
+
+- **With v☉ fixed (a)** the dependence is steeper: all 3.39 (7.8) → 1.80 → 1.19 (8.275) → 0.79 (8.4); long periods balance near
+  8.4 (1.13), short ones at 8.12.
+- **v_φ m = 2 far/near, (b):** all 1.38 (7.8) → 1.25 (8.122) → 1.08 (8.275) → 0.93 (8.4).
+- **Answer:** R0 acts like a global distance scale. Moving the Galactic centre relative to the stars changes the far/near
+  balance strongly.
+  - The short-period Miras are balanced at the adopted R0 = 8.12–8.2.
+  - A single R0 cannot balance short and long periods together. That again points to the long-period distances: they are too
+    far relative to the short ones by roughly the R0 offset that would balance them, about 0.3 kpc or 4%.
+
+**3. Distance smearing alone, N-body**
+(`scripts/test_nbody_near_far_from_mira_distance_errors.py`; `figures/gaia_dr4_lpv/nbody_vR_near_far_asymmetry_from_mira_distance_errors.png`).
+- **Set-up:** the barred N-body as truth (600k particles, bar 27°). Distances smeared per particle with the catalogue's `dm_err`
+  (median 0.268 mag all periods, 0.282 long), optionally × (1 + bias). Plane masks |b| > 2° and > 3°. 5 realisations each.
+- **v_R m = 2 far/near:**
+
+| model | no mask | \|b\| > 2° | \|b\| > 3° |
+|---|---|---|---|
+| no error | 1.12 | 1.01 | 1.06 |
+| Mira errors (all periods), unbiased | 1.05 ± 0.04 | 1.10 ± 0.02 | 1.18 ± 0.05 |
+| long-period errors, unbiased | 1.06 ± 0.03 | 1.09 ± 0.04 | 1.15 ± 0.07 |
+| + 3% bias | 1.40 | 1.35 | 1.50 |
+| + 5% bias | 1.60 | 1.66 | 1.72 |
+| + 8% bias | 1.99 | 2.09 | 2.27 |
+
+- **Nodes:** with the 8% bias, near −17° to −21° and far −6° to −7°. The data's long periods give −33° / −11°.
+- **Answer:**
+  - Your point holds for a small part: unbiased smearing makes the far side 5–18% stronger, depending on the plane mask.
+    That matches the short-period Miras (0.98 ± 0.1).
+  - The long-period 2.40 needs their distances about 8% too far on average (2.09–2.27 at 8%). The all-period 1.80 needs about 5%.
+  - This agrees with the parallax-free bulge peaks: long periods 4–10% too far, 2.6–2.7 about 9%.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9654,6 +9727,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png` | Mira mean v_R maps in five log P bins and the near/far m = 2 amplitudes per bin (MW relation). `scripts/plot_mira_vR_butterfly_by_period_bin.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation_logp_le_2.6.png` (and `_zmax3`; butterfly versions likewise) | Mira kinematic maps with log P ≤ 2.6 only (MW relation), \|z\| < 1 and < 3. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --logp-max 2.6 [--zmax 3]` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_quadrupole_near_far_vs_rv_zero_point_shift.png` | Mira v_R m = 2 near / far against a global RV shift of −5 … +5 km/s, all and by period. `scripts/test_mira_rv_zero_point_shift_near_far.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_near_far_symmetry_vR_vphi_dispersions_by_period.png` | Mira near/far: m = 2 of v_R and of v_φ − ⟨v_φ⟩_{m=0}, far/near σ_R and σ_φ per ring, by period. `scripts/test_mira_near_far_symmetry_other_fields.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_vR_vphi_near_far_asymmetry_vs_solar_radius_R0.png` | Mira v_R m = 2 near/far against the R0 used in the transformation (v☉ fixed, or scaled with R0), by period. `scripts/test_mira_near_far_vs_R0.py` (2026-12-03) |
+| `gaia_dr4_lpv/nbody_vR_near_far_asymmetry_from_mira_distance_errors.png` | N-body truth smeared with the Mira distance errors (unbiased, and + 3 / 5 / 8% bias), with plane masks: v_R m = 2 near/far. `scripts/test_nbody_near_far_from_mira_distance_errors.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9734,6 +9810,9 @@ v_R m = 2 is 22.6 ± 1.1 km/s at −19°, far/near 1.79 (log P ≤ 2.6: 1.59). A
 about ±0.15 (long periods ±0.25), so it cannot remove the asymmetry.
 **Decision (user):** distance errors use the Sanders (2023) LMC PL scatter, not the MW relation's (median d_err/d 12.3%; 10% at log P < 2.3,
 19% at ≥ 2.7).
+Near/far (2026-12-03): the asymmetry is also in v_φ m = 2 (long periods 1.47×) and in the dispersions. It depends strongly on R0
+(Sgr A*-consistent: 2.93 at 7.8 → 1.80 at 8.122 → 1.55 at 8.275 kpc). In the N-body, unbiased Mira errors give only 1.05–1.18, and the
+long periods' 2.40 needs about an 8% distance overestimate.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
