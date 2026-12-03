@@ -22,9 +22,9 @@ Writes data/gaia_dr4_mira_6d_mira_lc_vlos_v0_<stamp>.csv and
 Every map: the bar's major axis at 27 deg (near end at y > 0) as a bold dashed line, 5 kpc either side of the centre.
 Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for the face-on maps and --pix-butterfly
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
---relation mw (DEFAULT since 2026-12-03, Decision (user): Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation)
-| lmc (Sanders 2023 LMC = ZS23; outputs without suffix) | lmc686 (our LMC calibration in W = Ks - 0.686 (J - Ks); suffix
-_lmc_wesenheit0686_relation).
+--relation lmc686 (DEFAULT since 2026-12-03 evening, Decision (user): our LMC calibration in W = Ks - 0.686 (J - Ks); suffix
+_lmc_wesenheit0686_relation) | mw (Sanders 2023 Milky Way W_KJK relation, the default earlier on 2026-12-03; suffix
+_sanders2023_mw_relation) | lmc (Sanders 2023 LMC = ZS23; outputs without suffix).
 --logp-max X keeps log P <= X (suffix _logp_le_X); --zmax Z sets the maps' |z| cut (suffix _zmaxZ; the m = 2 fits stay at |z| < 1).
 Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--logp-max 2.6] [--zmax 3] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
 """
@@ -245,9 +245,10 @@ def main():
     ap.add_argument("--pix", type=float, default=0.5, help="face-on map pixel size (kpc); 0.75 was tried and washes out the bar signal")
     ap.add_argument("--pix-butterfly", type=float, default=0.4, help="pixel size (kpc) of the mean v_R butterfly maps")
     ap.add_argument("--nmin", type=int, default=5, help="minimum stars per pixel in the velocity maps; was 10")
-    ap.add_argument("--relation", choices=list(RELATIONS), default="mw",
-                    help="PL relation for the distances: mw (Sanders 2023 Milky Way; default since the user's decision of 2026-12-03) "
-                         "or lmc (Sanders 2023 LMC = ZS23, used until then)")
+    ap.add_argument("--relation", choices=list(RELATIONS), default="lmc686",
+                    help="PL relation for the distances: lmc686 (our LMC calibration in W = Ks - 0.686 (J - Ks); default since the "
+                         "user's decision of 2026-12-03 evening), mw (Sanders 2023 Milky Way W_KJK, default earlier that day) or lmc "
+                         "(Sanders 2023 LMC = ZS23, used before)")
     ap.add_argument("--logp-max", type=float, default=None, help="keep only Miras with log P <= this (e.g. 2.6); outputs get _logp_le_<x>")
     ap.add_argument("--zmax", type=float, default=1.0, help="|z| cut (kpc) of the maps (the m = 2 fits stay at |z| < 1); outputs get _zmax<x> if not 1")
     a = ap.parse_args()

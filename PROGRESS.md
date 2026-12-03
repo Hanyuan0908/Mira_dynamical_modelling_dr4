@@ -39,7 +39,9 @@ figures, and the key numbers.
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` | as the v1 table, distances from the Sanders (2023) Milky Way relation (2026-12-03) |
-| **`data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`** (+ `_README.md`) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
+| **`data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv`** (+ `_README.md`) | `scripts/make_final_mira_6d_catalogue.py` (default `--relation lmc686`) | ADOPTED FINAL Mira catalogue (Decision (user) 2026-12-03 evening): 52,665 reliable stars of mira_lc release v2, distances from our LMC W = Ks − 0.686 (J − Ks) relation with its LMC scatter as errors, Galactocentric Cartesian + cylindrical 6D, flags in_galactic_6d_sample (49,373) and logp_gt_2p6 |
+| `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_lmc_wesenheit0686_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default since 2026-12-03 evening) | the maps' 6D table with the 0.686 relation (same 6D values as the adopted catalogue) |
+| `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` (+ `_README.md`; superseded) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | the maps' 6D table from release v2 (same 6D values as the final catalogue) (2026-12-03) |
 | `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
@@ -9885,6 +9887,47 @@ kinematic bias."
   user) leaves a symmetric sample.
 - The face-on maps look like the earlier ones, with a stronger near-side butterfly.
 
+## 2026-12-03 (evening) — Decision (user): Mira distances from our LMC W(0.686) relation; the final 6D catalogue rebuilt with it
+
+**User:** "Looks good, redo a catalogue including the 6D cartesian and cylindrical phase space with this distance."
+
+**Decision (user).**
+- **Mean relation:** our LMC calibration in W_JKs = Ks − 0.686 (J − Ks): M = −7.783 − 4.126 (log P − 2.3) below log P 2.6, −9.021 − 6.874
+  (log P − 2.6) above. It replaces the Sanders (2023) MW W_KJK relation adopted earlier the same day.
+- **Errors:** this relation's own LMC scatter, σ(P) = e^−1.475 + 0.194 (log P − 2.3), + 0.877 per dex above 2.6, combined in
+  quadrature with the 2MASS errors.
+- **Evidence:** the two entries above (near/far 1.16; symmetric below log P 2.6; no colour or period trend).
+
+**Code.**
+- `scripts/make_final_mira_6d_catalogue.py` now takes `--relation lmc686 | mw`, default `lmc686`. `mw` reproduces the earlier catalogue.
+- `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` now defaults to `--relation lmc686`.
+- Memory `project-mira-distance-relation` updated.
+
+**Catalogue.**
+- **File:** `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv` (+ `_README.md`); 79 columns.
+- **Rows:** the 52,665 stars of release v2 with flag == 0. Dropped flags: 2: 6,106; 6: 622; 3: 163; 7: 50; 4: 35; 1: 26; 5: 2.
+- **Distances:** 49,994 stars have 2MASS J, Ks A–C, so a distance. The period is the DR4 dominant one for 51,475.
+- **Galactic 6D sample** (`in_galactic_6d_sample`): 49,373 stars, after excluding LMC aperture 431, globular clusters 29, no
+  distance 2,671, and d ≥ 30 kpc 169.
+
+| | all | \|z\| < 3 | \|z\| < 1 | R < 6 & \|z\| < 3 | R < 6 & \|z\| < 1 | median d_err/d |
+|---|---|---|---|---|---|---|
+| Galactic 6D sample | 49,373 | 48,747 | 40,075 | 33,969 | 28,743 | 0.123 |
+| of which log P ≤ 2.6 | 41,554 | 40,952 | 32,903 | 28,845 | 23,972 | 0.121 |
+
+- **New columns:**
+  - `W_JKs` (Ks − 0.686 (J − Ks)), next to `W_KJK`;
+  - `M_W`, which replaces `M_W_KJK`;
+  - `logp_gt_2p6`, which flags 7,819 stars of the Galactic sample (still near/far asymmetric, 1.67 ± 0.26).
+- **Unchanged columns:** x, y, z, vx, vy, vz, R, phi, phi_deg, vR, vphi, as before.
+- **Median d_err/d by log P:** 0.100 (< 2.3), 0.115 (2.3–2.45), 0.127 (2.45–2.6), 0.147 (2.6–2.7), 0.186 (≥ 2.7).
+- **Distances against the previous (MW 0.473) catalogue, median ratio by log P:** 1.049, 1.001, 0.953, 0.905, 0.879 in the same bins.
+- **Checks:**
+  - It is identical to the maps' 0.686 table (max |Δd| 0, max |Δv_R| 3e−13).
+  - Proper motions match `gaiadr4_lpv_astrometry.fits` to 6e−17 mas/yr.
+  - Median v_φ at R 6–10 kpc, |z| < 1 is 215.0 km/s.
+- **Kept:** the previous catalogue, `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`, for comparison.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10103,6 +10146,10 @@ far/near 1.16 (short 0.99, long 1.29), no colour-excess trend, flat against Bail
 Adoption pending (user).
 LMC scatter is the same for 0.686 and 0.473 (0.22–0.24 mag at log P 2.0–2.4). Maps with 0.686: near 24.7 at −18° / far 28.8 at −19°;
 every period bin below log P 2.6 is symmetric (0.89–1.20); ≥ 2.6 is still 1.67 ± 0.26.
+**Decision (user, 2026-12-03 evening): Mira distances use our LMC W(0.686) relation**, with its LMC scatter as errors (median
+d_err/d 12.3%). ADOPTED catalogue: `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv`. 52,665 stars; Galactic
+6D sample 49,373 (|z| < 3: 48,747); log P ≤ 2.6: 41,554 (|z| < 3: 40,952; R < 6 & |z| < 3: 28,845); `logp_gt_2p6` flag for dropping
+the rest. The map script defaults to `--relation lmc686`.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
