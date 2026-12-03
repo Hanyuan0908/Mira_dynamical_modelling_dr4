@@ -9266,6 +9266,47 @@ the bar are more populated at large |z|, so the amplitude goes higher accordingl
   - *Hypotheses, untested:* period- or distance-dependent distance bias; the selection of the far side (brighter, longer
     periods). Test: the N-body with the same far/near selection and a measured error model.
 
+## 2026-12-03 — Mira v_R butterfly by period bin: the near/far asymmetry comes from log P ≥ 2.4, where only the far side grows
+
+**User:** "Can you make the plot in different period bins, and see if this asymmetry is induced by some period bins in
+particular?"
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vR_butterfly_by_period_bin.py`, on the adopted 6D table (mira_lc v1, Sanders 2023 MW
+  relation), |z| < 1 kpc.
+- **Figure:** `figures/gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png`: mean v_R maps per
+  log P bin (0.5 kpc pixels, ≥ 5 stars) and the near/far m = 2 amplitudes per bin.
+
+**v_R m = 2 at R 1–4 kpc** (km/s at node; far/near with bootstrap error; median heliocentric d and |z|, near / far):
+
+| log P | N (\|z\| < 1) | near | far | far/near | d near / far (kpc) | \|z\| near / far |
+|---|---|---|---|---|---|---|
+| < 2.3 | 4,429 | 20.6 ± 4.5 at −20° | 14.8 ± 6.3 at −20° | **0.72 ± 0.37** | 6.51 / 9.48 | 0.47 / 0.61 |
+| 2.3–2.4 | 5,574 | 18.3 ± 3.4 at −25° | 16.9 ± 4.2 at −18° | **0.92 ± 0.32** | 6.56 / 9.69 | 0.47 / 0.57 |
+| 2.4–2.5 | 10,539 | 21.0 ± 2.8 at −21° | 33.7 ± 3.0 at −11° | 1.61 ± 0.27 | 6.67 / 9.76 | 0.44 / 0.56 |
+| 2.5–2.6 | 12,030 | 15.7 ± 2.4 at −30° | 38.2 ± 3.2 at −12° | **2.43 ± 0.48** | 6.55 / 9.74 | 0.41 / 0.56 |
+| ≥ 2.6 | 6,964 | 21.1 ± 2.9 at −46° | 49.6 ± 4.9 at −9° | **2.35 ± 0.41** | 6.30 / 9.77 | 0.31 / 0.57 |
+| all | 39,536 | 18.1 ± 1.4 at −27° | 32.2 ± 1.8 at −12° | 1.78 ± 0.18 | 6.54 / 9.72 | 0.42 / 0.57 |
+
+- **Leave one bin out** (far/near of all other periods): without < 2.3: 1.90; without 2.3–2.4: 1.97; without 2.4–2.5: 1.84;
+  without 2.5–2.6: **1.57**; without ≥ 2.6: **1.60**.
+
+**Conclusions.**
+- **The asymmetry is induced by the longer periods.** Below log P 2.4 the two sides agree within errors (0.72 ± 0.37,
+  0.92 ± 0.32). From 2.4 up the far side grows with period, 34 → 38 → 50 km/s, while the near side stays at 16–21 km/s.
+- **It is not a sampling difference between the sides.** The near/far distance and |z| medians are about the same in every
+  bin (d 6.3–6.7 vs 9.5–9.8 kpc; |z| 0.3–0.5 vs 0.56–0.61), yet the asymmetry changes from about 0.7–0.9 to about 2.4.
+- **The nodes split too.** At long periods the far-side node is −9° to −12° and the near-side node −30° to −46°. At short
+  periods both are −18° to −25°.
+- **What would cause it** (*hypotheses, untested*):
+  - A distance bias for the long-period Miras (too far). The bulge peak (parallax-free) puts log P 2.6–2.7 at 8.7 kpc, against
+    7.9–8.0. In the N-body, a high distance bias raises the far side much more than the near side (2026-12-02 test). A real
+    kinematic difference between periods would change both sides alike.
+  - Circumstellar dust in long-period Miras. If their dust follows a different extinction law, the Wesenheit under-corrects
+    and the stars look farther.
+- **Test proposed:** the N-body with a period-dependent bias put only on the long-period stars, and the bias that makes the
+  far side match the near side.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9378,6 +9419,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png` (and `..._vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation.png`) | The Mira kinematic maps and v_R butterfly with distances from the Sanders (2023) Milky Way PL relation. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_relation_lmc_calibration_dr4_vs_sanders2023.png` | Our O-rich Mira W_KJK relation calibrated in the LMC (DR4 periods, no parallaxes) against Sanders (2023) LMC: data and fits, differences per variant, Milky Way near/far v_R test. `scripts/calibrate_mira_pl_relation_lmc_dr4.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_quadrupole_near_far_asymmetry_vs_height_sanders2023_mw_relation.png` | Mira v_R butterfly near vs far side against height: \|z\| distributions, m = 2 amplitude per \|z\| bin and side, \|z\|-matched comparisons (MW relation). `scripts/test_mira_near_far_asymmetry_vs_height.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png` | Mira mean v_R maps in five log P bins and the near/far m = 2 amplitudes per bin (MW relation). `scripts/plot_mira_vR_butterfly_by_period_bin.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9449,6 +9491,8 @@ periods are weakly constrained (144 stars). MW distances change by ≤ 1.2% belo
 **Decision (user, 2026-12-03): Mira distances use the Sanders (2023) Milky Way relation** (script default `--relation mw`;
 adopted table `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv`). The remaining asymmetry (far/near 1.78) is
 not a height effect: the far side is 1.7–2.4× the near side in every |z| bin, and |z|-matching gives 1.72–1.83.
+By period: near/far is symmetric below log P 2.4 (0.72 ± 0.37, 0.92 ± 0.32) and asymmetric above (1.61, 2.43, 2.35). Only the far side
+grows with period (15 → 50 km/s); the near side stays at 16–21 km/s.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
