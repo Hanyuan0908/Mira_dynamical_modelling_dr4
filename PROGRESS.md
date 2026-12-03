@@ -39,6 +39,8 @@ figures, and the key numbers.
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` | as the v1 table, distances from the Sanders (2023) Milky Way relation (2026-12-03) |
+| **`data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`** (+ `_README.md`) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
+| `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | the maps' 6D table from release v2 (same 6D values as the final catalogue) (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
 | `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |
@@ -9341,6 +9343,55 @@ particular?"
 - **Maps:** the butterfly, the v_φ m > 0 pattern and the high σ_R / σ_φ along the bar are all as in the full sample.
   The |z| < 3 maps show the same patterns, slightly diluted.
 
+## 2026-12-03 — FINAL Mira 6D catalogue from the mira_lc final RV release (v2), and the kinematic figures redrawn with it
+
+**User:** "Now update the final version using our final catalogue: dr4_mira_vlos_v2.csv in the same folder. Remember to remove
+those with a bad RV flag. And add galactic cartesian and cylindrical coordinate and velocity to the file for convenience."
+
+**The release:** `mira_lc/data/dr4_rv/release/dr4_mira_vlos_v2_final_20261203/dr4_mira_vlos_v2.csv`.
+- Final production run of 20:18–20:31: 59,669 Miras, v0 for 59,428, **52,665 reliable (flag 0)**. Columns as v1.
+- Complete for G_RVS < 14. At 14–14.5, 80% (1,012 stars not yet extracted).
+- **Removed for a bad flag:** 7,004 stars (flag 2: 6,106; 6: 622; 3: 163; 7: 50; 4: 35; 1: 26; 5: 2).
+
+**The final catalogue.**
+- **Script:** `scripts/make_final_mira_6d_catalogue.py`.
+- **Files:** `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv` and its column description
+  `..._README.md`.
+- **Rows:** all 52,665 reliable stars; 77 columns (the release's 45 plus 32 added).
+- **Added: distance.**
+  - DR4 id and 2MASS; the DR4 dominant period (51,475; otherwise the release's).
+  - W_KJK and the adopted Sanders (2023) MW relation: dm, **dm_err** (relation scatter σ(P) ⊕ 2MASS errors), d_kpc,
+    **d_err_kpc** (median d_err/d 7.2%).
+- **Added: kinematics.**
+  - μ_l cos b, μ_b.
+  - **Galactocentric Cartesian** x, y, z, v_x, v_y, v_z.
+  - **Cylindrical** R, φ (rad and deg), v_R, v_φ (positive along rotation), with z and v_z.
+- **Added: flags.**
+  - `has_6d` (49,994).
+  - `in_galactic_6d_sample` (**49,371**): has 6D, not in the LMC aperture (431), not a GC member (29), d < 30 kpc
+    (171 beyond).
+- **Checks.**
+  - The release's DR4 proper motions equal `gaiadr4_lpv_astrometry.fits` (max difference 6 × 10⁻¹⁷ mas/yr).
+  - The catalogue's d, x, y, z, v_R, v_φ, v_z equal the maps' table for all 49,371 stars (max difference 7 × 10⁻¹³).
+  - Only flag 0 remains.
+- **Galactic sample counts:** |z| < 3 48,792; |z| < 1 39,916; R < 6 & |z| < 3 33,652; log P ≤ 2.6 41,563 (|z| < 3: 41,013;
+  R < 6 & |z| < 3: 28,643).
+
+**Kinematic figures redrawn with v2.**
+- The map script now defaults to v2 and the MW relation. A first loop over options failed silently: zsh did not split the
+  unquoted `$args`, and argparse rejected the combined string. Rerun with the options written out (memory:
+  zsh-word-splitting).
+- **All periods:** v_R m = 2 at R 1–4, |z| < 1: 22.6 ± 1.1 at −19°; near 17.9 at −27°, far 32.1 at −12° (1.79).
+  - log P < 2.45: 19.7 / 19.3; log P ≥ 2.45: 17.3 / 41.4.
+  - Gaia's own RVs for the same 6,150 stars: 12.3 at −41°.
+  - Rings 0–1 … 5–6 kpc: 17.8, 25.6, 22.4, 18.9, 10.5, 6.1 km/s.
+- **log P ≤ 2.6:** 22.5 ± 1.2 at −18°; near 18.5, far 29.5 (1.59).
+- **Figures (overwritten with v2):**
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png`;
+  - `..._logp_le_2.6.png`, `..._logp_le_2.6_zmax3.png`;
+  - the `dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation*.png` counterparts.
+- **Table for the maps:** `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9529,6 +9580,9 @@ not a height effect: the far side is 1.7–2.4× the near side in every |z| bin,
 By period: near/far is symmetric below log P 2.4 (0.72 ± 0.37, 0.92 ± 0.32) and asymmetric above (1.61, 2.43, 2.35). Only the far side
 grows with period (15 → 50 km/s); the near side stays at 16–21 km/s.
 Without log P > 2.6: 40,948 Miras with 6D (|z| < 3: 40,515; R < 6 & |z| < 3: 28,499). far/near is 1.61; 2.45–2.6 is still 2.28.
+**FINAL Mira catalogue (release v2):** `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`. 52,665 reliable stars;
+Galactic 6D sample 49,371 (|z| < 3: 48,792; log P ≤ 2.6: 41,563). Cartesian and cylindrical columns; distance errors from σ(P).
+v_R m = 2 is 22.6 ± 1.1 km/s at −19°, far/near 1.79 (log P ≤ 2.6: 1.59).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 

@@ -44,7 +44,8 @@ from select_galactic_field_orich_miras_gaia_2mass import read_dr4_columns, m_kjk
 from check_dr4_lpv_2mass_crossmatch_lmc import load_xmatch
 from test_dr4_mira_vR_quadrupole_vs_osarg import m2
 
-VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v1_20261203/dr4_mira_vlos_v1.csv"
+VLOS_DEFAULT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v2_final_20261203/dr4_mira_vlos_v2.csv"
+VLOS_V1 = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v1_20261203/dr4_mira_vlos_v1.csv"
 VLOS_V0_SNAPSHOT = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/vlos/snapshots/dr4_mira_vlos_v0_20261203_1324.csv"
 CMAP_DIV = LinearSegmentedColormap.from_list("div", ["#1f5fbf", "#9ec5f4", "#f2f1ee", "#f4a582", "#b2182b"])
 CMAP_SIG = CMAP_SEQ.copy()
