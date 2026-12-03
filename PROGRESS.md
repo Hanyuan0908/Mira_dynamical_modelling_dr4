@@ -8856,6 +8856,14 @@ Mira and draw the kinematic maps?"
 - **Fixed:** grey background for pixels with < 10 stars; σ scale 20–160 km/s with no white floor; the ≥ 10-star footprint
   outlined on the density panel. All five velocity panels now show the same 711 pixels. No number changed.
 
+**Pixel threshold and size.**
+- **User:** "Include all the pixels with more than 5 stars and maybe make the pixel larger."
+- **Tried:** 0.75 kpc pixels with ≥ 5 stars (591 pixels, 98.4% of the stars). **Rejected by the user:** "pixel is too large.
+  All the signals are gone."
+- **Decision (user):** the face-on maps keep 0.5 kpc pixels, the butterfly maps 0.4 kpc. Both are now centred on the
+  Galactic centre. Velocity statistics need **≥ 5 stars** per pixel (was 10): 1,000 pixels, 96.2% of the |z| < 1 stars.
+- The pixel size and threshold are now options (`--pix`, `--pix-butterfly`, `--nmin`). No number changed.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
