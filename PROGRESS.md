@@ -41,6 +41,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` | as the v1 table, distances from the Sanders (2023) Milky Way relation (2026-12-03) |
 | **`data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`** (+ `_README.md`) | `scripts/make_final_mira_6d_catalogue.py` | FINAL Mira catalogue: 52,665 reliable stars of mira_lc release v2, Sanders (2023) MW distances with errors, Galactocentric Cartesian and cylindrical positions and velocities; `in_galactic_6d_sample` 49,371 (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | the maps' 6D table from release v2 (same 6D values as the final catalogue) (2026-12-03) |
+| `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
 | `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |
@@ -9612,6 +9613,58 @@ All three use the final catalogue (release v2, Sanders 2023 MW relation, Galacti
   - The long-period 2.40 needs their distances about 8% too far on average (2.09–2.27 at 8%). The all-period 1.80 needs about 5%.
   - This agrees with the parallax-free bulge peaks: long periods 4–10% too far, 2.6–2.7 about 9%.
 
+## 2026-12-03 — Mira PL distances against Bailer-Jones (2021) EDR3 geometric distances: the LMC relation agrees within ~5% below log P 2.6; the MW relation is 7–17% too close at short periods
+
+**User:** "But neither LMC or MW relation support this gradient of PLR, right? How about this, get BJ's EDR3 geometric
+distances to verify the PLR, that one should be zero-point free, and if that show a bias, we then re-calibrate."
+
+**Caveat (stated to the user).** The BJ geometric distances are not zero-point free.
+- They are posteriors from EDR3 parallaxes after the Lindegren+2021 zero-point correction. That correction is extrapolated
+  for Miras: EDR3 ν_eff percentiles 5/50/95 are 1.086 / 1.112 / 1.200, against its calibrated range of 1.24–1.72.
+- They use a Galaxy-model prior, so only parallax-dominated stars are useful.
+- The photogeometric distances also use a colour–magnitude prior that is not built for LPVs. They are shown but not used.
+
+**Inputs.**
+- **Script:** `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch | compare`.
+- **Fetch:** the 52,665 final-catalogue source_ids were uploaded to the Gaia archive (logged in; credentials never printed) and
+  joined to `external.gaiaedr3_distance` and `gaiaedr3.gaia_source`. All 52,665 came back with BJ distances and EDR3 parallaxes.
+- **Data:** `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv`.
+- **Figure:** `figures/gaia_dr4_lpv/mira_pl_distance_vs_bailer_jones_edr3_by_period.png`.
+
+**Selection.**
+- Stars are selected on the PREDICTED EDR3 parallax/error, (1/d_PL) / σ_ϖ (> 5 or > 10), with RUWE < 1.4.
+- **First run, biased, kept in the figure for reference:** it cut on the observed poe > 5 and the BJ posterior width < 0.15.
+  That keeps stars whose parallax scattered high, so the BJ distance is too small. It gave ln(d_PL / r_BJ) from +0.07 at
+  log P 2.05 to +0.95 at 2.65, with the MW and LMC relations alike.
+
+**Results** (Galactic 6D sample, median ln(d_PL / r_geo)).
+- **Predicted poe > 5** (1,767 stars; median r_geo 3.7 kpc), log P 2.05 / 2.25 / 2.35 / 2.425 / 2.475 / 2.525 / 2.575:
+  - LMC relation: −0.044 / −0.027 / −0.024 / −0.019 / +0.003 / +0.030 / −0.056 (± 0.015–0.05);
+  - MW relation: −0.143 / −0.100 / −0.070 / −0.051 / −0.019 / +0.021 / −0.056.
+- **Predicted poe > 10** (223 stars; log P ≤ 2.4 only):
+  - LMC: −0.043 / −0.008 / −0.046;
+  - MW: −0.148 / −0.084 / −0.102.
+- **At fixed PL distance** (poe > 5; log P < 2.3 / 2.3–2.45 / 2.45–2.6):
+
+| d_PL (kpc) | LMC relation | MW relation |
+|---|---|---|
+| 1–2.5 | −0.056 / −0.046 / −0.044 | −0.146 / −0.101 / −0.070 |
+| 2.5–4 | −0.083 / −0.026 / +0.006 | −0.168 / −0.065 / −0.014 |
+| 4–8 | +0.010 / +0.050 / — | −0.079 / +0.010 / — |
+
+- **log P > 2.6** has too few parallax-dominated stars (13) to be tested.
+
+**Conclusions.**
+- **The LMC relation agrees with the BJ geometric distances within about 5% for log P < 2.6.** At 2.5–4 kpc there is a mild
+  trend: +0.09 ± 0.03 from log P < 2.3 to 2.45–2.6, in the same sense as the parallax-free bulge test (longer periods
+  relatively farther), and of similar size (4–10%).
+- **The MW relation puts short-period Miras 7–17% too close relative to BJ.** This agrees with the bulge test (MW relation,
+  log P < 2.3: peak 6.98–7.24 against 7.95).
+- **So the BJ test supports the LMC relation over the MW relation** (within the BJ caveats). This bears on the Decision (user)
+  of earlier today to adopt the MW relation; raised with the user.
+- **The 5–8% bias that the near/far symmetry needs** (N-body) is for log P ≳ 2.45–2.6+, which BJ can only probe up to 2.6.
+  Below 2.6 BJ allows up to about 5–9% of relative trend, so it neither confirms nor excludes the bias at the longest periods.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9730,6 +9783,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_near_far_symmetry_vR_vphi_dispersions_by_period.png` | Mira near/far: m = 2 of v_R and of v_φ − ⟨v_φ⟩_{m=0}, far/near σ_R and σ_φ per ring, by period. `scripts/test_mira_near_far_symmetry_other_fields.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_vphi_near_far_asymmetry_vs_solar_radius_R0.png` | Mira v_R m = 2 near/far against the R0 used in the transformation (v☉ fixed, or scaled with R0), by period. `scripts/test_mira_near_far_vs_R0.py` (2026-12-03) |
 | `gaia_dr4_lpv/nbody_vR_near_far_asymmetry_from_mira_distance_errors.png` | N-body truth smeared with the Mira distance errors (unbiased, and + 3 / 5 / 8% bias), with plane masks: v_R m = 2 near/far. `scripts/test_nbody_near_far_from_mira_distance_errors.py` (2026-12-03) |
+| `gaia_dr4_lpv/mira_pl_distance_vs_bailer_jones_edr3_by_period.png` | Mira PL distances (MW and LMC relations) / Bailer-Jones (2021) EDR3 geometric and photogeometric distances by period: predicted-poe > 5 and > 10 selections, and the biased observed-poe selection. `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py compare` (2026-12-03) |
 
 ## Next steps
 
@@ -9813,6 +9867,8 @@ about ±0.15 (long periods ±0.25), so it cannot remove the asymmetry.
 Near/far (2026-12-03): the asymmetry is also in v_φ m = 2 (long periods 1.47×) and in the dispersions. It depends strongly on R0
 (Sgr A*-consistent: 2.93 at 7.8 → 1.80 at 8.122 → 1.55 at 8.275 kpc). In the N-body, unbiased Mira errors give only 1.05–1.18, and the
 long periods' 2.40 needs about an 8% distance overestimate.
+Bailer-Jones EDR3 geometric distances (predicted-poe selection): the LMC relation agrees within about 5% for log P < 2.6, with a mild
++0.09 ± 0.03 trend at 2.5–4 kpc. The MW relation is 7–17% too close at short periods. log P > 2.6 cannot be tested (13 stars).
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
