@@ -19,6 +19,8 @@ data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv) at the same distances, and th
 Writes data/gaia_dr4_mira_6d_mira_lc_vlos_v0_<stamp>.csv and
   figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps.png
   figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png
+Bar outline on every map (illustration): the Sormani+22 bar of the pipeline's MW potential (mock/sormani22_potential, bar_frac =
+S = 1), the baryonic surface-density isophote (|z| < 2 kpc) reaching 5.0 kpc along the major axis, rotated to 27 deg.
 Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for the face-on maps and --pix-butterfly
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
 Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
@@ -177,7 +179,38 @@ def face_map(df, q, e, stat, nmin=10):
     return mp
 
 
+BAR_HALF_LENGTH = 5.0   # bar outline: the isophote that reaches this far along the major axis (Wegg et al. 2015: 5.0 kpc)
+_BAR = {}
+
+
+def sormani22_bar_outline():
+    """Baryonic surface density (|z| < 2 kpc) of the Sormani+22 model (the pipeline's Milky Way trial potential,
+    mock/sormani22_potential, at bar_frac = S = 1) on a MW-frame grid with the bar's major axis at BAR_DEG and its near end
+    at y > 0, and the isophote level through x' = BAR_HALF_LENGTH on the major axis. Cached. (A contour of the relative
+    excess Sigma_full / Sigma_axi - 1 was tried first: it must vanish at the centre and pinches into two lobes.)"""
+    if not _BAR:
+        import agama
+        from common import MOCK_DIR
+        agama.setUnits(mass=1, length=1, velocity=1)
+        d = MOCK_DIR / "sormani22_potential"
+        full = agama.Potential(file=str(d / "MW_baryon_full.ini"))
+        g = np.linspace(-9, 9, 181)
+        zg = np.linspace(-2, 2, 41)
+        X, Y, Z = np.meshgrid(g, g, zg, indexing="ij")
+        a = np.radians(BAR_DEG)
+        xb, yb = X * np.cos(a) - Y * np.sin(a), X * np.sin(a) + Y * np.cos(a)     # model frame: bar along +x'
+        pts = np.column_stack([xb.ravel(), yb.ravel(), Z.ravel()])
+        sf = full.density(pts).reshape(X.shape).sum(axis=2)
+        lev = full.density(np.column_stack([np.full_like(zg, BAR_HALF_LENGTH), np.zeros_like(zg), zg])).sum()
+        _BAR.update(g=g, sigma=sf, level=lev)
+        dz = zg[1] - zg[0]
+        print(f"bar outline: Sormani+22 isophote through x' = {BAR_HALF_LENGTH} kpc, Sigma(|z| < 2 kpc) = {lev * dz:.3e} Msun/kpc^2")
+    return _BAR["g"], _BAR["sigma"], _BAR["level"]
+
+
 def decorate(ax, lim):
+    g, sig, lev = sormani22_bar_outline()
+    ax.contour(g, g, sig.T, levels=[lev], colors="k", linewidths=1.6)
     ax.plot(-R0_KPC, 0, marker="*", ms=12, color=ACCENT, mec="k", mew=0.5, ls="none")
     ax.plot(0, 0, marker="+", ms=12, color="k", mew=1.5, ls="none")
     a = np.radians(BAR_DEG)
@@ -245,10 +278,10 @@ def main():
     im = ax.pcolormesh(e, e, np.ma.masked_equal(h.T, 0), cmap=CMAP_SEQ, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=f"stars per {pix:g} × {pix:g} kpc")
     cx = 0.5 * (e[1:] + e[:-1])
-    ax.contour(cx, cx, (h.T >= nmin).astype(float), levels=[0.5], colors="k", linewidths=0.9)
+    ax.contour(cx, cx, (h.T >= nmin).astype(float), levels=[0.5], colors=INK_2, linewidths=1.0, linestyles=":")
     decorate(ax, 12)
     ax.set_title(f"(a) Miras with a reliable mira_lc V0 and full 6D, |z| < 1 kpc: {len(sz):,}\n"
-                 f"black outline: pixels with ≥ {nmin} stars, used in (b)–(f) ({int(np.sum(h >= nmin))} pixels, "
+                 f"dotted outline: pixels with ≥ {nmin} stars, used in (b)–(f) ({int(np.sum(h >= nmin))} pixels, "
                  f"{100 * h[h >= nmin].sum() / h.sum():.1f}% of the stars)", loc="left")
     panels = [(axs[0, 1], "vR", "median", CMAP_DIV, (-60, 60), r"median $v_R$ (km/s)", "(b) median $v_R$"),
               (axs[0, 2], "vphi", "median", CMAP_VPHI, (0, 260), r"median $v_\phi$ (km/s)", r"(c) median $v_\phi$ (positive = with rotation)"),
@@ -264,8 +297,10 @@ def main():
         ax.set_title(f"{title}, {pix:g} kpc pixels with ≥ {nmin} stars", loc="left")
     fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: ZS23 O-rich W_KJK "
              "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
-             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.", fontsize=8, color=INK_2)
-    fig.tight_layout(rect=(0, 0.012, 1, 1))
+             f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.\n"
+             f"Solid black contour (for illustration): the bar of the pipeline's Milky Way potential (Sormani+22, bar_frac = S = 1), the baryonic surface-density "
+             f"isophote (|z| < 2 kpc) reaching {BAR_HALF_LENGTH:g} kpc along the major axis (minor-axis radius 2.12 kpc, axis ratio 0.42), rotated to {BAR_DEG:g}°.", fontsize=8, color=INK_2)
+    fig.tight_layout(rect=(0, 0.025, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps")
 
     # ---------------- figure 2: the v_R butterfly ----------------
@@ -303,7 +338,8 @@ def main():
     ax.legend(fontsize=8)
     ax.set_ylim(0, None)
     fig.text(0.01, 0.003, f"Mean v_R in {pixb:g} kpc pixels with ≥ {nmin} stars (grey: fewer). Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
-             f"Dashed: bar major axis at {BAR_DEG:g}°.", fontsize=8, color=INK_2)
+             f"Dashed: bar major axis at {BAR_DEG:g}°. Solid black contour (for illustration): Sormani+22 bar isophote reaching {BAR_HALF_LENGTH:g} kpc "
+             "along the major axis.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv")
 

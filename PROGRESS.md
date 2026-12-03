@@ -8864,6 +8864,15 @@ Mira and draw the kinematic maps?"
   Galactic centre. Velocity statistics need **≥ 5 stars** per pixel (was 10): 1,000 pixels, 96.2% of the |z| < 1 stars.
 - The pixel size and threshold are now options (`--pix`, `--pix-butterfly`, `--nmin`). No number changed.
 
+**Bar outline added to every map, for illustration** (user: "Draw a bar contour to the kinematic map for demonstration purpose").
+- **What it is:** the bar of the pipeline's own Milky Way trial potential (Sormani+22, `mock/sormani22_potential/MW_baryon_full.ini`,
+  bar_frac = S = 1). It is the baryonic surface-density isophote (|z| < 2 kpc) that reaches **5.0 kpc** along the major
+  axis, the long-bar half-length of Wegg et al. (2015). Σ = 2.0 × 10⁸ M☉/kpc², minor-axis radius 2.12 kpc, axis ratio 0.42;
+  rotated to 27°, near end at y > 0 (function `sormani22_bar_outline`).
+- **Tried first:** the contour where the surface density is 30% above its azimuthal average (half-length 4.9 kpc, half-width
+  1.0 kpc). The relative excess must vanish at the centre, so that contour pinches into two lobes; dropped.
+- **Other change:** the ≥ 5-star footprint on the density panel is now drawn dotted, to tell it from the bar outline.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
