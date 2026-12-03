@@ -22,7 +22,8 @@ Writes data/gaia_dr4_mira_6d_mira_lc_vlos_v0_<stamp>.csv and
 Every map: the bar's major axis at 27 deg (near end at y > 0) as a bold dashed line, 5 kpc either side of the centre.
 Maps: square pixels centred on the Galactic centre, --pix (kpc, default 0.5) for the face-on maps and --pix-butterfly
 (default 0.4) for the mean v_R butterfly maps; velocity statistics in pixels with >= --nmin (default 5) stars.
-Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
+--relation lmc (default; Sanders 2023 LMC = ZS23) | mw (Sanders 2023 Milky Way relation; outputs get the suffix _sanders2023_mw_relation).
+Run: python scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py [--vlos <snapshot csv>] [--relation mw] [--pix 0.5] [--pix-butterfly 0.4] [--nmin 5]
 """
 import argparse
 from pathlib import Path
@@ -76,7 +77,22 @@ def dr4_dominant_period(ids):
                          "amp_g_dom": np.where(has, am[rr, i], np.nan)})
 
 
-def build(vlos_file):
+# O-rich Mira W_{Ks,J-Ks} relations of Sanders (2023, MNRAS 523, 2369): a + b (log P - 2.3) below log P 2.6, a + 0.3 b + c (log P - 2.6) above
+RELATIONS = {"lmc": dict(a=-7.53, b=-4.05, c=-6.99, label="Sanders (2023) LMC = ZS23 O-rich W_KJK", suffix=""),
+             "mw": dict(a=-7.40, b=-4.52, c=-7.06, label="Sanders (2023) Milky Way O-rich W_KJK", suffix="_sanders2023_mw_relation")}
+
+
+def m_kjk(logp, relation="lmc"):
+    """Absolute W_{Ks,J-Ks}. "lmc" keeps the code's original long-branch constant (-8.75, i.e. m_kjk_zs23) so existing outputs
+    are unchanged; "mw" uses a + 0.3 b exactly."""
+    if relation == "lmc":
+        return m_kjk_zs23(logp)
+    r = RELATIONS[relation]
+    lp = np.asarray(logp, float)
+    return np.where(lp <= 2.6, r["a"] + r["b"] * (lp - 2.3), r["a"] + 0.3 * r["b"] + r["c"] * (lp - 2.6))
+
+
+def build(vlos_file, relation="lmc"):
     v = pd.read_csv(vlos_file)
     if "v0" in v.columns and "V0" not in v.columns:          # release v1 (2026-12-03) column names
         v = v.rename(columns={"v0": "V0", "e_v0": "e_V0", "chem_dr3": "C_or_O"})
@@ -111,7 +127,8 @@ def build(vlos_file):
     s["logp"] = np.log10(s["period"])
     q = s["ph_qual"].fillna("XXX").astype(str)
     s["jk_ok"] = q.str[0].isin(list("ABC")) & q.str[2].isin(list("ABC")) & np.isfinite(s["j_m"]) & np.isfinite(s["ks_m"])
-    s["dm"] = np.where(s["jk_ok"], s["ks_m"] - 0.473 * (s["j_m"] - s["ks_m"]) - m_kjk_zs23(s["logp"]), np.nan)
+    s["dm"] = np.where(s["jk_ok"], s["ks_m"] - 0.473 * (s["j_m"] - s["ks_m"]) - m_kjk(s["logp"], relation), np.nan)
+    print(f"  distance relation: {RELATIONS[relation]['label']}")
     s["d_kpc"] = 10 ** (s["dm"] / 5 - 2)
     print(f"  period from DR4 dominant: {(s['period_used_src'] == 'dr4_dominant').sum():,}; from the snapshot: "
           f"{dict(s.loc[s['period_used_src'] != 'dr4_dominant', 'period_used_src'].value_counts())}")
@@ -220,10 +237,13 @@ def main():
     ap.add_argument("--pix", type=float, default=0.5, help="face-on map pixel size (kpc); 0.75 was tried and washes out the bar signal")
     ap.add_argument("--pix-butterfly", type=float, default=0.4, help="pixel size (kpc) of the mean v_R butterfly maps")
     ap.add_argument("--nmin", type=int, default=5, help="minimum stars per pixel in the velocity maps; was 10")
+    ap.add_argument("--relation", choices=list(RELATIONS), default="lmc",
+                    help="PL relation for the distances: lmc (Sanders 2023 LMC = ZS23, default) or mw (Sanders 2023 Milky Way)")
     a = ap.parse_args()
     stamp = a.vlos.stem.replace("dr4_mira_vlos_", "")
-    s = build(a.vlos)
-    out = DATA_DIR / f"gaia_dr4_mira_6d_mira_lc_vlos_{stamp}.csv"
+    rel = RELATIONS[a.relation]
+    s = build(a.vlos, a.relation)
+    out = DATA_DIR / f"gaia_dr4_mira_6d_mira_lc_vlos_{stamp}{rel['suffix']}.csv"
     s.to_csv(out, index=False)
     print(f"wrote {out}")
     near = s[s["d_kpc"] < 30]
@@ -292,13 +312,13 @@ def main():
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=lab, extend="both" if cmap is CMAP_SIG else "neither")
         decorate(ax, 12)
         ax.set_title(f"{title}, {pix:g} kpc pixels with ≥ {nmin} stars", loc="left")
-    fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: ZS23 O-rich W_KJK "
+    fig.text(0.01, 0.003, f"mira_lc DR4 epoch-RVS line-of-sight velocities ({a.vlos.name}; reliable, not LMC, not GC). Distances: {rel['label']} "
              "with the DR4 dominant period and 2MASS J, Ks. DR4 proper motions. Frame: R0 8.122 kpc, v_sun (12.9, 245.6, 7.78) km/s. "
              f"Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. Grey: pixels with < {nmin} stars.\n"
              "(c): per star, v_phi minus the m = 0 term of an m = 0, 2, 4 Fourier fit to v_phi(phi) in its 0.5 kpc ring (|z| < 1 kpc); positive v_phi = with rotation.",
              fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.025, 1, 1))
-    savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps{rel['suffix']}")
 
     # ---------------- figure 2: the v_R butterfly ----------------
     fig, axs = plt.subplots(2, 2, figsize=(15.5, 14.0))
@@ -337,7 +357,7 @@ def main():
     fig.text(0.01, 0.003, f"Mean v_R in {pixb:g} kpc pixels with ≥ {nmin} stars (grey: fewer). Gaia RVs: radial_velocity_single (valid) minus the maser offset. "
              f"Dashed: bar major axis at {BAR_DEG:g}° (5 kpc either side of the centre).", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.012, 1, 1))
-    savefig(fig, "gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv")
+    savefig(fig, f"gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv{rel['suffix']}")
 
 
 if __name__ == "__main__":

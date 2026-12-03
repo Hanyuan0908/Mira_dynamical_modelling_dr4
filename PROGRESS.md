@@ -38,6 +38,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_lalpv_final_distances_and_6d.csv` | `scripts/dr4_lalpv_distance_error_model_for_pipeline.py final` | 257,593 field DR4 LA-LPVs: tier, d_final (adopted), d_zhang24, PMs, RV, has_6d (196,114), x..vz, R (2026-12-02) |
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
+| `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` | as the v1 table, distances from the Sanders (2023) Milky Way relation (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
 | `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |
@@ -9122,6 +9123,39 @@ m_σ+ 1.42; disc Miras with EDR3 parallaxes, bulge and |b| < 3° excluded).
   DR4 parallaxes, with the Sanders LMC / MW relations as priors. Validate on the bulge peak and near/far symmetry.
   Deliverable: a per-star distance and σ_DM(P) for the pipeline. Estimated 30–60 min of compute.
 
+## 2026-12-03 — Mira kinematic maps with the Sanders (2023) Milky Way PL relation
+
+**User:** "If we use his MW relation, can we see what's the kinematic map looks like?"
+
+**Run.**
+- `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw`: Sanders (2023) main-table O-rich W_{Ks,J−Ks},
+  a −7.40, b −4.52, c −7.06. Same stars and velocities (mira_lc release v1) and same maps.
+- The default (`--relation lmc`) is unchanged.
+- **Figures:**
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png`;
+  - `figures/gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation.png`.
+- **Table:** `data/gaia_dr4_mira_6d_mira_lc_vlos_v1_sanders2023_mw_relation.csv`.
+
+**Numbers.**
+- **Distances:** median d_MW / d_LMC = 0.979. 6D 48,859; |z| < 1 kpc 39,631 (LMC relation: 39,050).
+- **v_R m = 2 at R 1–4 kpc** (near / far, km/s):
+
+| sample | MW relation | LMC relation |
+|---|---|---|
+| all | **22.8 ± 1.1 at −19°; 18.1 at −27° / 32.2 at −12°; far/near 1.78** | 22.3; 15.8 / 34.9; 2.21 |
+| log P < 2.45 | 19.8 at −19°; **19.9 / 19.3 (0.97)** | 14.5 / 25.4 (1.75) |
+| log P ≥ 2.45 | 25.2 at −20°; 17.5 / 41.6 (2.38) | 16.9 / 43.1 (2.55) |
+
+- **Rings 0–1 … 5–6 kpc:** 17.9, 25.8, 22.6, 18.9, 10.4, 6.1 km/s; nodes −2, −15, −21, −26, −10, −10°.
+- **v_φ m = 0:** 78.1 / 132.7 / 172.3 / 193.8 / 211.6 / 221.1 km/s at R 1.25 / 2.25 / 3.25 / 4.25 / 6.25 / 8.25.
+- **|m = 2| of v_φ:** 17.7 / 23.2 / 19.4 / 4.2 / 2.0 / 6.5.
+
+**Reading.**
+- The maps look like the LMC-relation maps, with a stronger near-side lobe of the butterfly.
+- The short-period Miras become near/far symmetric.
+- The asymmetry that remains comes from the long periods (log P ≥ 2.45: far 2.4× near), where the two relations agree
+  (§ previous entry).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9231,6 +9265,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv.png` | Mean v_R butterfly: Miras with V0, the same Miras with Gaia's DR4 RVs, DR4 LA-LPV Tier 1; m = 2 amplitude and node per ring. Same script (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_zs23_distance_bias_by_period_parallax_bulge_and_near_far_vR_quadrupole.png` | Mira ZS23 distances: vs the DR3 catalogue's luminosity_distance; DR4 parallax and bulge-peak bias by period; near/far v_R m = 2 after rescaling per period. `scripts/test_dr4_mira_distance_bias_and_near_far_asymmetry.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_pl_relation_sanders2023_lmc_vs_mw_parallax_bulge_and_near_far_test.png` | Sanders (2023) LMC vs MW O-rich Mira W_KJK relations: the relations, their difference, scatter σ(P); DR4 parallax and bulge-peak tests by period; near/far v_R m = 2. `scripts/compare_mira_pl_relations_sanders2023_lmc_vs_mw.py` (2026-12-03) |
+| `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation.png` (and `..._vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation.png`) | The Mira kinematic maps and v_R butterfly with distances from the Sanders (2023) Milky Way PL relation. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --relation mw` (2026-12-03) |
 
 ## Next steps
 
@@ -9294,6 +9329,7 @@ log P 2.3–2.6, 0.93 at 2.6–2.7, 0.85 above). Rescaling per period cuts far/n
 Our relation is exactly Sanders (2023)'s LMC O-rich W_KJK relation. His MW relation is better at log P 2.3–2.5 but 5–10%
 too close below 2.3. Both are too far above 2.6 (7–17%). Proposed: a W_KJK relation fitted to DR4 parallaxes for this sample,
 giving per-star distances and σ_DM(P) for the pipeline (about 30–60 min).
+With the MW relation the v_R butterfly far/near ratio is 1.78 (LMC: 2.21), short periods 0.97, long periods still 2.38.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
