@@ -9392,6 +9392,37 @@ those with a bad RV flag. And add galactic cartesian and cylindrical coordinate 
   - the `dr4_mira_mira_lc_vlos_vR_butterfly_vs_gaia_rv_and_lalpv_sanders2023_mw_relation*.png` counterparts.
 - **Table for the maps:** `data/gaia_dr4_mira_6d_mira_lc_vlos_v2_sanders2023_mw_relation.csv`.
 
+## 2026-12-03 — Would a few-km/s RV zero-point shift remove the near/far asymmetry? No
+
+**User:** "Say, if we shift RV of Mira up or down ~3 km/s, will this asymmetry goes away?"
+
+**Inputs.**
+- **Script:** `scripts/test_mira_rv_zero_point_shift_near_far.py`, final catalogue, Galactic 6D sample (49,371).
+- **Method:** v_los = v0 + Δv for Δv = −5 … +5 km/s; velocities recomputed with the positions unchanged; v_R m = 2 at
+  R 1–4 kpc, |z| < 1 kpc.
+- **Figure:** `figures/gaia_dr4_lpv/mira_vR_quadrupole_near_far_vs_rv_zero_point_shift.png`.
+
+**Near / far amplitude (km/s) and far/near:**
+
+| Δv (km/s) | all periods | log P < 2.45 | log P ≥ 2.45 |
+|---|---|---|---|
+| −5 | 20.2 / 31.5 (1.56) | 21.7 / 18.6 (0.86) | 19.9 / 40.9 (2.06) |
+| −3 | 19.3 / 31.8 (1.65) | 20.9 / 18.9 (0.90) | 18.8 / 41.1 (2.19) |
+| 0 | 17.9 / 32.1 (1.80) | 19.7 / 19.3 (0.98) | 17.3 / 41.4 (2.40) |
+| +3 | 16.5 / 32.5 (1.96) | 18.7 / 19.8 (1.06) | 15.7 / 41.8 (2.66) |
+| +5 | 15.7 / 32.7 (2.09) | 18.0 / 20.1 (1.12) | 14.7 / 42.0 (2.85) |
+
+- **Both sides together:** 23.5 → 22.6 → 21.9 km/s for Δv −5 → 0 → +5; node −21° → −18°.
+
+**Conclusion: a global shift cannot remove the asymmetry.**
+- ±3 km/s changes the near side by ∓1.4 km/s and the far side by ±0.4 km/s, so far/near moves by about ±0.15 (all) and ±0.25
+  (long periods).
+- A global offset adds a nearly uniform velocity along x toward the bulge. That is an m = 1 term, which leaks only weakly into
+  a one-sided m = 2 fit.
+- Even −5 km/s, beyond any plausible zero-point error, leaves long periods at 2.06. The release's zero point is tied to masers
+  within ±0.2 km/s per period bin.
+- Short periods stay symmetric for any shift in this range (0.86–1.12).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9506,6 +9537,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_vR_quadrupole_near_far_asymmetry_vs_height_sanders2023_mw_relation.png` | Mira v_R butterfly near vs far side against height: \|z\| distributions, m = 2 amplitude per \|z\| bin and side, \|z\|-matched comparisons (MW relation). `scripts/test_mira_near_far_asymmetry_vs_height.py` (2026-12-03) |
 | `gaia_dr4_lpv/mira_vR_butterfly_by_period_bin_near_far_sanders2023_mw_relation.png` | Mira mean v_R maps in five log P bins and the near/far m = 2 amplitudes per bin (MW relation). `scripts/plot_mira_vR_butterfly_by_period_bin.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_mira_lc_vlos_face_on_kinematic_maps_sanders2023_mw_relation_logp_le_2.6.png` (and `_zmax3`; butterfly versions likewise) | Mira kinematic maps with log P ≤ 2.6 only (MW relation), \|z\| < 1 and < 3. `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py --logp-max 2.6 [--zmax 3]` (2026-12-03) |
+| `gaia_dr4_lpv/mira_vR_quadrupole_near_far_vs_rv_zero_point_shift.png` | Mira v_R m = 2 near / far against a global RV shift of −5 … +5 km/s, all and by period. `scripts/test_mira_rv_zero_point_shift_near_far.py` (2026-12-03) |
 
 ## Next steps
 
@@ -9582,7 +9614,8 @@ grows with period (15 → 50 km/s); the near side stays at 16–21 km/s.
 Without log P > 2.6: 40,948 Miras with 6D (|z| < 3: 40,515; R < 6 & |z| < 3: 28,499). far/near is 1.61; 2.45–2.6 is still 2.28.
 **FINAL Mira catalogue (release v2):** `data/gaia_dr4_mira_final_catalogue_v2_6d_sanders2023_mw_relation.csv`. 52,665 reliable stars;
 Galactic 6D sample 49,371 (|z| < 3: 48,792; log P ≤ 2.6: 41,563). Cartesian and cylindrical columns; distance errors from σ(P).
-v_R m = 2 is 22.6 ± 1.1 km/s at −19°, far/near 1.79 (log P ≤ 2.6: 1.59).
+v_R m = 2 is 22.6 ± 1.1 km/s at −19°, far/near 1.79 (log P ≤ 2.6: 1.59). A global RV shift of ±3 km/s changes far/near by only
+about ±0.15 (long periods ±0.25), so it cannot remove the asymmetry.
 **DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
 and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
