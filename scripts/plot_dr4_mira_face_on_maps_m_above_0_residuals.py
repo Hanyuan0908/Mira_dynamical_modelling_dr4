@@ -5,16 +5,21 @@ matplotlib's coolwarm colour map.
 
 Data: the adopted final catalogue (data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv; LMC W = Ks - 0.686 (J - Ks)
 relation), in_galactic_6d_sample, |z| < 1 kpc (the same 40,075 stars as the original figure).
-(c) per star, v_phi minus the m = 0 term of an m = 0, 2, 4 least-squares fit to v_phi(phi) in its 0.5 kpc ring
-    (dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.vphi_m0, unchanged); pixel value = median.
-(d), (e) a dispersion is not a per-star quantity, so in each 0.5 kpc ring the stars are split into 24 azimuthal sectors (15 deg);
-    the robust sigma (1.4826 MAD) of each sector with >= 15 stars is fitted with sigma(phi) = a0 + a2 cos 2phi + b2 sin 2phi +
-    a4 cos 4phi + b4 sin 4phi (weights n / sigma^2; >= 8 sectors needed), and a0 = sigma_{m=0}(R). Pixel value = robust sigma of
-    the pixel minus the mean a0 of its stars' rings.
+m = 0 level, the same for (c), (d), (e): each 0.5 kpc ring is split into 24 azimuthal sectors (15 deg; >= 15 stars each,
+    >= 8 sectors per ring); the m = 0 level is the UNWEIGHTED mean over the sectors of the sector median (c) or the sector robust
+    sigma (d, e), i.e. the azimuthal average with equal weight per azimuth. With all 24 sectors this equals the m = 0 term of any
+    equal-weight Fourier fit (checked: test_mira_sigma_phi_m0_estimator.py); where the ring is only partly covered (R > ~6 kpc)
+    it is the mean over the covered sectors.
+    Revised the same night: the first version weighted the sectors by n / sigma^2 (d, e) or fitted the stars individually (c,
+    vphi_m0), which pulls the level towards the dense near side; with the far side hotter (an m = 1) the level came out low by
+    up to 8-11 km/s (sigma_phi) and 8 km/s (v_phi at R 2.25), and the residual maps were red almost everywhere.
+(c) per star, v_phi minus the ring's level; pixel value = median.
+(d), (e) pixel value = robust sigma of the pixel minus the mean level of its stars' rings.
     Finite-sample correction: 1.4826 MAD is biased low for few stars (Gaussian Monte Carlo, printed at run time), and the map
     keeps pixels with >= 5 stars. Uncorrected, sparse pixels would show a negative residual that tracks star counts, not m > 0
     structure, so pixel and sector sigmas are both multiplied by the Monte Carlo factor c(n) = sigma / E[1.4826 MAD_n].
-    The m = 2 amplitude and the angle of its maximum per ring are printed (bar major axis at phi = -27 deg).
+    Printed per ring: the level, and |m = 1|, |m = 2| with the angles of their maxima from an unweighted m = 0-4 fit to the
+    sectors (rings with all 24 sectors; bar major axis at phi = -27 deg, far side phi = 0).
 Colours: coolwarm for (b)-(f); empty pixels muted grey #8a8984 (coolwarm's centre #dddcdc has L* 88.0, the usual grey #c9c8c3
 80.6, too close); (a) keeps the blue log-density scale.
 Figure: figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_m_above_0_residuals_vphi_sigmaR_sigmaphi_coolwarm_lmc_wesenheit0686_relation.png
@@ -27,7 +32,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
 from common import CMAP_SEQ, INK_2, INK_MUTED, DATA_DIR, set_style, savefig
-from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import vphi_m0, face_map, decorate, robust_sd, BAR_DEG
+from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import face_map, decorate, robust_sd, BAR_DEG
 
 CAT = DATA_DIR / "gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv"
 PIX, NMIN, ZMAX, DR, NSEC, NSEC_MIN = 0.5, 5, 1.0, 0.5, 24, 15
@@ -46,8 +51,9 @@ def mad_correction(nmax=400, ndraw=6000, seed=3):
     return c
 
 
-def sigma_m0(df, q, cfac, rmax=12.0):
-    """Per ring: a0 (m = 0 term), |m=2| and the angle of the m = 2 maximum of the sector robust sigma; per-star a0."""
+def ring_m0(df, q, cfac, stat, rmax=12.0):
+    """Per ring: the m = 0 level (unweighted mean over sectors of the sector median or corrected robust sigma), and |m=1|, |m=2|
+    with the angles of their maxima from an unweighted m = 0-4 fit (24 sectors only); per-star level of its ring."""
     R, phi, v = df["R"].to_numpy(), df["phi"].to_numpy(), df[q].to_numpy()
     edges = np.arange(0, rmax + 1e-9, DR)
     sec = np.linspace(-np.pi, np.pi, NSEC + 1)
@@ -56,24 +62,24 @@ def sigma_m0(df, q, cfac, rmax=12.0):
     for lo, hi in zip(edges[:-1], edges[1:]):
         m = (R >= lo) & (R < hi) & np.isfinite(v)
         ph, vv = [], []
-        ns = []
         for s0, s1 in zip(sec[:-1], sec[1:]):
             k = m & (phi >= s0) & (phi < s1)
-            if k.sum() >= NSEC_MIN:
-                n = int(k.sum())
+            n = int(k.sum())
+            if n >= NSEC_MIN:
                 ph.append(0.5 * (s0 + s1))
-                vv.append(robust_sd(v[k]) * cfac[min(n, len(cfac) - 1)])
-                ns.append(n)
+                vv.append(np.median(v[k]) if stat == "median" else robust_sd(v[k]) * cfac[min(n, len(cfac) - 1)])
         if len(ph) < 8:
             continue
-        ph, vv, ns = np.array(ph), np.array(vv), np.array(ns)
-        X = np.column_stack([np.ones(len(ph)), np.cos(2 * ph), np.sin(2 * ph), np.cos(4 * ph), np.sin(4 * ph)])
-        w = np.sqrt(ns) / vv
-        c = np.linalg.lstsq(X * w[:, None], vv * w, rcond=None)[0]
-        a0s[m] = c[0]
-        ang = np.degrees(0.5 * np.arctan2(c[2], c[1]))           # phi of the m = 2 maximum, in (-90, 90]
-        allsig = robust_sd(v[m]) * cfac[min(int(m.sum()), len(cfac) - 1)]
-        rows.append((0.5 * (lo + hi), c[0], allsig, np.hypot(c[1], c[2]), ang, len(ph), int(m.sum())))
+        ph, vv = np.array(ph), np.array(vv)
+        a0 = vv.mean()
+        a0s[m] = a0
+        a1 = p1 = a2 = p2 = np.nan
+        if len(ph) == NSEC:
+            X = np.column_stack([np.ones(len(ph))] + [f(mm * ph) for mm in (1, 2, 3, 4) for f in (np.cos, np.sin)])
+            c = np.linalg.lstsq(X, vv, rcond=None)[0]
+            a1, p1 = np.hypot(c[1], c[2]), np.degrees(np.arctan2(c[2], c[1]))
+            a2, p2 = np.hypot(c[3], c[4]), np.degrees(0.5 * np.arctan2(c[4], c[3]))
+        rows.append((0.5 * (lo + hi), a0, a1, p1, a2, p2, len(ph), int(m.sum())))
     return a0s, np.array(rows)
 
 
@@ -99,24 +105,35 @@ def main():
     cfac = mad_correction()
     print("finite-sample factor c(n) = sigma / E[1.4826 MAD_n] (Gaussian): " +
           ", ".join(f"n {n}: {cfac[n]:.3f}" for n in [5, 7, 10, 15, 20, 30, 50, 100, 200]))
-    a0v, rows_v = vphi_m0(sz)
-    sz["dvphi"] = sz["vphi"] - a0v
     k = int(np.ceil(12 / PIX))
     e = (np.arange(-k, k + 2) - 0.5) * PIX
     res = {}
-    for q, lab in [("vR", "sigma_R"), ("vphi", "sigma_phi")]:
-        a0, rows = sigma_m0(sz, q, cfac)
-        rmap, raw, nmap = sigma_residual_map(sz, q, a0, e, cfac)
-        res[q] = (rmap, rows)
-        print(f"\n{lab}: ring m = 0 term a0 vs the ring's plain robust sigma, |m=2| and angle of its maximum (bar axis -27 deg) [sectors, N]:")
+    for q, lab, stat in [("vphi", "v_phi", "median"), ("vR", "sigma_R", "sigma"), ("vphi", "sigma_phi", "sigma")]:
+        a0, rows = ring_m0(sz, q, cfac, stat)
+        if stat == "median":
+            sz["dvphi"] = sz["vphi"] - a0
+            rmap, nmap = face_map(sz, "dvphi", e, "median", nmin=NMIN), None
+        else:
+            rmap, raw, nmap = sigma_residual_map(sz, q, a0, e, cfac)
+            res[q] = rmap
+        print(f"\n{lab}: ring m = 0 level (equal weight per sector); |m=1| at angle, |m=2| at angle (bar axis -27, far side 0) [sectors, N]:")
         for r in rows:
-            if r[0] < 8.5:
-                print(f"  R {r[0]:5.2f}: a0 {r[1]:6.1f}  ring sigma {r[2]:6.1f}  |m=2| {r[3]:5.1f}  max at {r[4]:+6.1f} deg  [{int(r[5])}, {int(r[6])}]")
+            if r[0] < 6.5:
+                print(f"  R {r[0]:5.2f}: level {r[1]:6.1f}  |m=1| {r[2]:5.1f} at {r[3]:+5.0f}  |m=2| {r[4]:5.1f} at {r[5]:+4.0f}  [{int(r[6])}, {int(r[7])}]")
         f = np.isfinite(rmap)
-        sparse, dense = f & (nmap < 10), f & (nmap >= 30)
         print(f"  map: {int(f.sum())} pixels; residual percentiles 2/16/50/84/98: {np.percentile(rmap[f], [2, 16, 50, 84, 98]).round(1)}")
-        print(f"  median residual, pixels with 5-9 stars: corrected {np.median(rmap[sparse]):+.1f} (uncorrected {np.median(raw[sparse]):+.1f}) "
-              f"[{int(sparse.sum())} pixels]; >= 30 stars: corrected {np.median(rmap[dense]):+.1f} (uncorrected {np.median(raw[dense]):+.1f}) [{int(dense.sum())}]")
+        if nmap is not None:
+            sparse, dense = f & (nmap < 10), f & (nmap >= 30)
+            print(f"  median residual, pixels with 5-9 stars: corrected {np.median(rmap[sparse]):+.1f} (uncorrected {np.median(raw[sparse]):+.1f}) "
+                  f"[{int(sparse.sum())}]; >= 30 stars: corrected {np.median(rmap[dense]):+.1f} (uncorrected {np.median(raw[dense]):+.1f}) [{int(dense.sum())}]")
+        cx = 0.5 * (e[1:] + e[:-1])
+        X, Y = np.meshgrid(cx, cx, indexing="ij")
+        RR = np.hypot(X, Y)
+        dpar = np.abs(((np.degrees(np.arctan2(Y, X)) + 27 + 90) % 180) - 90)
+        for lo, hi in [(1, 3), (3, 5)]:
+            r_ = f & (RR >= lo) & (RR < hi)
+            print(f"  R {lo}-{hi} median residual: near {np.median(rmap[r_ & (X < 0)]):+.1f}, far {np.median(rmap[r_ & (X > 0)]):+.1f}; "
+                  f"<= 30 deg from the bar axis {np.median(rmap[r_ & (dpar < 30)]):+.1f}, 60-90 deg {np.median(rmap[r_ & (dpar > 60)]):+.1f}")
     f = np.isfinite(face_map(sz, "dvphi", e, "median", nmin=NMIN))
     print(f"\nv_phi residual map: {int(f.sum())} pixels")
 
@@ -135,8 +152,8 @@ def main():
     maps = [(axs[0, 1], face_map(sz, "vR", e, "median", nmin=NMIN), (-60, 60), r"median $v_R$ (km/s)", r"(b) median $v_R$"),
             (axs[0, 2], face_map(sz, "dvphi", e, "median", nmin=NMIN), (-50, 50),
              r"median $v_\phi - \langle v_\phi\rangle_{m=0}(R)$ (km/s)", r"(c) $v_\phi - \langle v_\phi\rangle_{m=0}(R)$ (m > 0 part)"),
-            (axs[1, 0], res["vR"][0], (-30, 30), r"$\sigma_R - \sigma_{R,m=0}(R)$ (km/s)", r"(d) $\sigma_R - \sigma_{R,m=0}(R)$ (m > 0 part)"),
-            (axs[1, 1], res["vphi"][0], (-30, 30), r"$\sigma_\phi - \sigma_{\phi,m=0}(R)$ (km/s)",
+            (axs[1, 0], res["vR"], (-30, 30), r"$\sigma_R - \sigma_{R,m=0}(R)$ (km/s)", r"(d) $\sigma_R - \sigma_{R,m=0}(R)$ (m > 0 part)"),
+            (axs[1, 1], res["vphi"], (-30, 30), r"$\sigma_\phi - \sigma_{\phi,m=0}(R)$ (km/s)",
              r"(e) $\sigma_\phi - \sigma_{\phi,m=0}(R)$ (m > 0 part)"),
             (axs[1, 2], face_map(sz, "vz", e, "median", nmin=NMIN), (-30, 30), r"median $v_z$ (km/s)", r"(f) median $v_z$")]
     for ax, mp, (lo, hi), lab, title in maps:
@@ -147,9 +164,9 @@ def main():
         ax.set_title(f"{title}, {PIX:g} kpc pixels with ≥ {NMIN} stars", loc="left")
     fig.text(0.01, 0.003, f"{CAT.name} (in_galactic_6d_sample; distances from the LMC W = Ks − 0.686 (J − Ks) relation). Frame: R0 8.122 kpc, "
              f"v_sun (12.9, 245.6, 7.78) km/s. Dashed: bar major axis at {BAR_DEG:g}° (near end at y > 0). Sun: star; Galactic centre: plus. "
-             f"Dark grey: pixels with < {NMIN} stars.\n(c): per star, v_phi minus the m = 0 term of an m = 0, 2, 4 Fourier fit to v_phi(phi) "
-             f"in its 0.5 kpc ring. (d), (e): robust σ (1.4826 × MAD, corrected for the pixel's star count) minus the m = 0 term of an "
-             f"m = 0, 2, 4 Fourier fit to the robust σ of {NSEC} azimuthal sectors in each 0.5 kpc ring.", fontsize=8, color=INK_2)
+             f"Dark grey: pixels with < {NMIN} stars.\nm = 0 level of (c)–(e): per 0.5 kpc ring, the equal-weight mean over {NSEC} azimuthal sectors of the sector "
+             f"median v_phi (c) or robust σ (d, e). (c): per star, v_phi minus its ring's level. (d), (e): pixel robust σ (1.4826 × MAD, corrected for "
+             f"the pixel's star count) minus the level.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.025, 1, 1))
     savefig(fig, "gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_m_above_0_residuals_vphi_sigmaR_sigmaphi_coolwarm_lmc_wesenheit0686_relation")
 
