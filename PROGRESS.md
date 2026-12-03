@@ -39,7 +39,7 @@ figures, and the key numbers.
 | `data/dr4_lalpv_pipeline_distance_error_model.json` | same | adopted relation and the pipeline distance-error mixture (as measured / corrected) per tier (2026-12-02) |
 | `data/dr4_lalpv_final_relation_distance_error_fits_and_injection.csv` | same | every mixture fit per PL-distance slice: data and injections (2026-12-02) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
-| `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
+| `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |\n| `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
 
 Small numeric results (tracked): `results/au18_ground_truth.json` (pattern speed, resonances, bar),
@@ -8877,6 +8877,61 @@ Mira and draw the kinematic maps?"
 - The bar outline is removed (the function too).
 - The bar major axis (27°, ±5 kpc) is now a bold dashed line (lw 2.4, dashes 6:3) on every map.
 
+## 2026-12-03 — The DR4 Mira-candidate catalogue (ΔG ≥ 0.3) and its overlap with the Mira sample in use
+
+**User:** "Can you give me the catalogue of the Mira candidate in Gaia DR4 LPV, those large amplitude LPV we selected before.
+How many are there, and how much they overlap with the Mira sample we using now."
+
+**Inputs.**
+- **Script:** `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py`.
+- **Catalogue:** `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv`, 112,625 rows, 41 columns:
+  - DR4 and DR3 ids; position; region; dominant period and ΔG; DR4 chemical_type;
+  - 2MASS; ΔW and the Gaia–2MASS class (O / C / C_extreme); ZS23 O-rich distance and x, y, z, R;
+  - DR4 parallax, proper motion, RUWE; Gaia RV and its valid flag;
+  - membership flags: field O-rich table, DR3 Mira catalogue, mira_lc V0 snapshot, reliable V0, our 6D table; mira_lc V0
+    and e_V0.
+- **Selection:** as before (2026-12-02 entries): DR4 LPVs with a G model and ΔG ≥ 0.3, where ΔG is the dominant-fundamental
+  semi-amplitude.
+
+**How many.**
+- **All:** 112,625. Field 108,944; LMC 3,073; SMC 531; MC outskirts 77.
+- **Field:**
+  - 2MASS J, Ks A–C: 101,294.
+  - Gaia–2MASS O 69,080 (= the field O-rich table), C 7,483, extreme C 24,731.
+  - DR4 chemical_type: O 77,022, C 2,954, unclassified 28,968.
+  - DR4 proper motion: 108,943; valid Gaia DR4 RV: 34,897.
+- **DR3 counterpart** (via the 2MASS cross-match): 111,909 of 112,625.
+
+**Overlap with the Mira samples in use** (mira_lc's sample is O-rich DR3-catalogue Miras):
+
+| sample | N | in DR4 ΔG ≥ 0.3 |
+|---|---|---|
+| DR3 Mira catalogue | 55,074 | 53,500 (97.1%) |
+| mira_lc V0 snapshot, all processed | 54,892 | 52,661 (95.9%) |
+| mira_lc V0 reliable | 48,570 | 46,559 (95.9%) |
+| **our 6D Mira table** | **45,997** | **44,124 (95.9%)** |
+
+- **DR3 Miras missing from the DR4 list (1,574):** in DR4 but no G model 1,132; ΔG < 0.2 176; ΔG 0.2–0.3 159; not matched to
+  a DR4 LPV 107.
+- **Our 6D Miras outside the list (1,873):** ΔG < 0.3 884; no DR4 G model 989.
+- **The plane labels:** of the 44,124 6D Miras in the list, 1,448 are Gaia–2MASS "C" but only 19 are DR4 chemical_type C. This
+  is the known failure of the split in the plane.
+
+**The other way: how much of the DR4 list the sample uses** (field, 108,944):
+- 53,235 are in the DR3 Mira catalogue; 52,142 in mira_lc V0; 46,117 reliable; **44,103 in our 6D table (40.5%)**.
+- Field Gaia–2MASS O (69,080): 46,769 in the DR3 catalogue (67.7%); 42,655 in our 6D table (61.7%).
+- Field DR4 chemical_type O (77,022): 45,385 in the DR3 catalogue (58.9%); 39,267 in our 6D table (51.0%).
+
+**Not in the DR3 Mira catalogue: 55,709 field candidates.**
+- Gaia–2MASS class: extreme C 22,945, C 4,750, O 22,311; no 2MASS A–C 5,703.
+- DR4 chemical_type: O 31,637, C 2,940, unclassified 21,132.
+- **69% lie at |b| < 3°** (38,665): 3–10°: 14,124; ≥ 10°: 2,920.
+- Lower amplitudes: ΔG percentiles 16/50/84 are 0.40 / 0.77 / 1.15, against 0.84 / 1.07 / 1.23 for those in the DR3 catalogue.
+- Median log P 2.54, against 2.48.
+- 55,006 of them have a DR3 counterpart.
+- These O-rich new candidates are the pool a mira_lc RV extension would have to cover. *Not tested:* how many have DR4
+  epoch RVS spectra.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -9039,6 +9094,8 @@ LMC Miras: O-rich period–colour J−Ks = 1.161 + 0.632 (log P − 2.3), scatte
 butterfly is back: m = 2 is 22.5 ± 1.1 km/s at −20°, against 11.9 at −43° with Gaia's RVs for the same stars. But the
 far side is 2.2× the near side (2.6× at log P ≥ 2.45). *Hypothesis, untested:* long-period ZS23 distances are biased
 high. Next: test by period.
+**DR4 Mira-candidate catalogue (ΔG ≥ 0.3, 2026-12-03):** 112,625 stars (field 108,944). It contains 95.9% of our 6D Miras
+and 97.1% of the DR3 Mira catalogue. 55,709 field candidates are not in the DR3 catalogue (69% at |b| < 3°; 31,637 DR4 O).
 
 **Where OSARG stands (T1).** Old box: `results/bar_strength_prior_effect.csv`. Wide box: 2026-11-25 (night) entry.
 
