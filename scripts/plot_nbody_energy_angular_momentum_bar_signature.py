@@ -13,8 +13,11 @@ Overlays: the circular-orbit curve E_c(L_z) from the snapshot itself (azimuthal 
 for particles with |z| < 0.2 kpc in 0.25 kpc rings), with the ILR, CR and OLR radii of results/nbody_ground_truth.json marked on it,
 and the line of constant Jacobi energy through corotation, E_J = E - Omega_b L_z (slope Omega_b = 26.02 km/s/kpc).
 Figure: figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png
-Run: python scripts/plot_nbody_energy_angular_momentum_bar_signature.py
+--whole-galaxy-only (user, 2026-12-04: "Draw for the whole galaxy, not only the solar neighbourhood"): the top row alone, as two panels
+  -> figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png
+Run: python scripts/plot_nbody_energy_angular_momentum_bar_signature.py [--whole-galaxy-only]
 """
+import argparse
 import json
 
 import h5py
@@ -46,6 +49,9 @@ def binned(L, E, v, eL, eE, stat):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--whole-galaxy-only", action="store_true")
+    a = ap.parse_args()
     with h5py.File(STARS, "r") as f:
         x, y, z = (f[k][:].astype(float) for k in ("x", "y", "z"))
         vx, vy, vz = (f[k][:].astype(float) for k in ("vx", "vy", "vz"))
@@ -115,7 +121,11 @@ def main():
               f"(chance for Gaussian noise: 0.27%); > 5 SE: {int(np.sum(zz > 5))} of {int(g_.sum())}")
 
     set_style()
-    fig, axs = plt.subplots(2, 2, figsize=(15.5, 12.5))
+    if a.whole_galaxy_only:
+        rows = rows[:1]
+        fig, axs = plt.subplots(1, 2, figsize=(15.5, 6.6), squeeze=False)
+    else:
+        fig, axs = plt.subplots(2, 2, figsize=(15.5, 12.5))
     for r, (lab, _) in enumerate(rows):
         n, mv = maps[lab]
         ax = axs[r, 0]
@@ -144,7 +154,7 @@ def main():
              f"Ω_b = {om:.2f} km/s/kpc; ILR / CR / OLR radii {res['ILR']:.2f} / {res['CR']:.2f} / {res['OLR']:.2f} kpc "
              f"(results/nbody_ground_truth.json), placed on the snapshot's circular-orbit curve. Sun at x = −{R0_KPC} kpc.", fontsize=8, color=INK_2)
     fig.tight_layout(rect=(0, 0.015, 1, 1))
-    savefig(fig, "nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood")
+    savefig(fig, "nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy" + ("" if a.whole_galaxy_only else "_and_solar_neighbourhood"))
 
 
 if __name__ == "__main__":
