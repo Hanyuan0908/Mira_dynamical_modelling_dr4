@@ -10438,8 +10438,11 @@ signal?
 - **The S = 1 bar at Ω_b 36 fades beyond ~2 kpc** (≈ 8 and ≈ 14 km/s at 3.2 kpc). S 1.274 carries the imprint to
   ~3.5 kpc.
 - **⟨v_φ⟩ m = 0 (the tracers' rotation) is the same for every S**, so the preference comes from the m = 2 imprint.
-- **Beyond ~5 kpc** the data's ⟨v_R⟩ m = 2 falls to ~5 km/s, below the long bar's ~10. That is the default grid's
-  4–6 kpc preference for a shorter bar.
+- ~~**Beyond ~5 kpc** the data's ⟨v_R⟩ m = 2 falls to ~5 km/s, below the long bar's ~10. That is the default grid's
+  4–6 kpc preference for a shorter bar.~~ **CORRECTED (2026-12-04, catch-up check).** The figure showed rings to
+  7.75 kpc, but only R < 6 is in the χ². Within the fitted range the statement rests on ONE ring (5.51 kpc): data
+  5.9 ± 1.3 km/s against 10.3 (S 1.274) and 7.0 (S 1). The attribution of the default grid's 4–6 kpc −32.4 ± 8.0 to
+  this is WITHDRAWN: that band was not split by field, and on geo20 the same band is −0.3 ± 4.3. Hypothesis, untested.
 - **At the S22 setting** ⟨v_R⟩ still prefers S ≈ 1.3–1.4, but ⟨v_φ⟩ prefers ≈ 0.9.
 
 **Hypotheses, untested:**
@@ -10450,6 +10453,41 @@ signal?
    log P > 2.6.
 3. S stretches the whole Sormani+22 model bar, so "27% longer" is not a dynamical bar length comparable to the
    3.5–4 kpc literature values. Bar-attached spiral arms could extend the real imprint (Hilmi+20, Vislosky+24).
+
+
+## 2026-12-04 (morning) — Catch-up check of today's two DR4 figures: units, unfitted rings and labels corrected
+
+**User (after compaction):** re-read everything and check the figures just made for earlier mistakes and for a style
+different from the previous plots.
+
+**`figures/dr4_mira_bar_length_signal.png`** (`bar_length_signal_dr4.py`):
+- **Units:** the χ²(S) row was in raw Δχ²; the earlier scan figure
+  (`figures/extreme_bar_strength_test_osarg_and_mock.png`) is in Δχ² / T1. It is now Δχ² / T1, with each grid's T1
+  from `results/chi2_jitter_per_grid_dr4_mira_lmcw_s22.csv`: default 23.95, geo20 |z| < 2 10.33.
+- **Unfitted rings:** the profile panels drew rings to 7.75 kpc, which are not in the χ². R > 6 kpc is now shaded and
+  labelled.
+- **Layout:** the panel titles overlapped and are now two lines; the legends no longer cover the R < 1 kpc data.
+- **Reproducibility:** the four profile libraries were not saved. They were recomputed with `--profiles-only` and are
+  identical to the first run (e.g. S 1.274, ⟨v_R⟩ m = 2 at 3.22 kpc: 18.1 km/s both times). They are saved in
+  `results/bar_length_signal_dr4_mira_profiles.npz`; `--plot-only` redraws from the csv and npz.
+- **The numbers behind the profile panels** (geo20, fast-mode setting; amplitudes in km/s):
+
+  | R [kpc] | data ⟨v_R⟩ m2 | S 0.8 | S 1.0 | S 1.274 | S 1.6 | data ⟨v_φ⟩ m2 | S 0.8 | S 1.0 | S 1.274 | S 1.6 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 2.25 | 24.0 ± 2.9 | 18.1 | 20.3 | 22.8 | 24.1 | 20.7 ± 2.9 | 13.5 | 14.7 | 16.2 | 17.8 |
+  | 2.69 | 26.5 ± 2.5 | 14.4 | 17.7 | 20.5 | 22.6 | 19.0 ± 2.3 | 10.8 | 11.5 | 15.3 | 15.8 |
+  | 3.22 | 23.5 ± 2.2 | 11.5 | 14.2 | 18.1 | 20.2 | 14.9 ± 1.9 | 6.5 | 8.2 | 11.6 | 11.9 |
+  | 3.85 | 16.9 ± 1.8 | 9.3 | 11.3 | 15.5 | 18.3 | 6.8 ± 1.7 | 3.3 | 4.9 | 7.2 | 9.3 |
+  | 4.61 | 11.4 ± 1.6 | 7.4 | 8.9 | 10.8 | 15.1 | 4.0 ± 1.3 | 2.3 | 5.5 | 6.1 | 7.3 |
+  | 5.51 | 5.9 ± 1.3 | 6.5 | 7.0 | 10.3 | 13.9 | 4.9 ± 1.2 | 3.1 | 5.0 | 6.3 | 4.8 |
+
+  The previous entry's claims about 2–3.9 kpc stand. Its "beyond ~5 kpc" sentence is corrected there.
+
+**`figures/bimodality_spatial_origin_dr4_mira_lmcw_s22.png`** (`plot_bimodality_spatial_origin.py`):
+- **Title:** it showed the internal case code and now reads "Gaia DR4 Miras (LMC W-0.686 distances) in Sormani+22".
+- **Colour bar:** "blue: the data prefer the first point" was ambiguous. It now reads: Δχ² per block =
+  χ²(first-named point) − χ²(second-named point); blue means the data prefer the first-named point (the second mode).
+- Redrawn from the saved results; no number changed.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

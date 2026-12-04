@@ -22,7 +22,8 @@ from common import RESULTS_DIR, set_style, savefig, INK, INK_2, INK_MUTED
 
 CMAP = LinearSegmentedColormap.from_list("div", ["#1f5fbf", "#9ec5f4", "#f2f1ee", "#f4a582", "#b2182b"])
 TITLES = {"h24mock": "Steady-state mock in Hunter+24 (truth 32.5, 25, 1, 1)", "osarg_h24": "OSARG data in Hunter+24",
-          "osarg_s22": "OSARG data in Sormani+22"}
+          "osarg_s22": "OSARG data in Sormani+22",
+          "dr4_mira_lmcw_s22": "Gaia DR4 Miras (LMC W-0.686 distances) in Sormani+22"}
 PAIR_LABEL = {"low-main": "low mode − main mode", "second-main": "second mode − main mode",
               "second-peak": "second peak (Ω_b 37.6) − main peak (Ω_b 30.0)",
               "main-peak": "strong-bar ridge (Ω_b 34.5) − main peak (Ω_b 30.0)",
@@ -100,7 +101,8 @@ def main():
             ax.legend(frameon=False, fontsize=8, loc="lower right")
     sm = plt.cm.ScalarMappable(norm=TwoSlopeNorm(0, -vmax, vmax), cmap=CMAP)
     cb = fig.colorbar(sm, ax=axes[:, len(pairs) - 1].ravel().tolist(), shrink=0.5, pad=0.02)
-    cb.set_label("Δχ² per block (blue: the data prefer the first point)", fontsize=8)
+    cb.set_label("Δχ² per block = χ²(first-named point) − χ²(second-named point)\n"
+                 "blue: the data prefer the first-named point (e.g. the second mode); red: the second-named", fontsize=8)
     fig.suptitle(f"{TITLES.get(args.case, args.case)}: which blocks prefer which mode (12 replicate runs per point)\n"
                  f"{sec} mode: {pt(sec)};  main mode: {pt('main')}"
                  + (f";  posterior main peak: {pt('peak')}" if "peak" in P else "")
