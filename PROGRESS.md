@@ -10810,6 +10810,62 @@ has run since 11:25.
 - The added structure is alternating red/blue bands **above** the corotation E_J line (L_z ≈ 1,500–2,700, upper envelope). Below the line,
   in the bulk of the bar region, ⟨v_R⟩ stays ≈ 0.
 
+## 2026-12-04 — Why ⟨v_R⟩ of the inner bar population is ~0 in the E–L_z plane, and what distance errors and strong distance weights do
+
+**User:**
+- "Why the inner low energy part are still so phase mixed. Won't we expect some radial velocity feature as the inner galaxy show the
+  quadrupole vR feature and we have a distance error and selection effect that could cause some non-phase mixed vR signature at the inner
+  disk?"
+- Then: "Apply a stronger distance weights to further check."
+
+**Inputs.**
+- **Script:** `scripts/test_nbody_energy_angular_momentum_vR_cancellation_and_distance_errors.py [--power p]`.
+- **Model:** N-body t = 7, 2M star particles. E from the AGAMA expansion `mock/nbody_potential/Nbody_full.ini` (against pot_sim: median
+  −255, robust sd 612 (km/s)²), so that Φ can be evaluated at observed positions.
+- **Weights:** (d² + 1 kpc²)^−p.
+- **Error case:** distance modulus scattered by 0.27 mag (the Mira catalogue median dm_err), everything recomputed from (l, b, μ, v_los).
+- **Figures:** `figures/nbody_t7_energy_vs_angular_momentum_weighted_mean_vR_true_vs_mira_distance_errors{,_weight_power2,_weight_power4}.png`
+  (p = 1, 2, 4; true phase space top, errors bottom).
+
+**1. The inner population is not phase mixed; it cancels.**
+- **Population:** 0 < L_z < 804, E_J < E_J(CR): 810,264 particles.
+- **Bar-frame quadrant means** (bar axis −26.8°): +11.32, −9.27, +8.91, −10.75 km/s (± 0.34), the quadrupole.
+- **All four quadrants share the same (E, L_z):** unweighted mean +0.03 ± 0.17.
+- *Theory (not tested):* a steady bar is symmetric under reflection about its major axis plus time reversal, which keeps E and L_z and
+  flips v_R.
+
+**2. Weighting towards the Sun barely breaks the cancellation.**
+- The near side holds one positive and one negative quadrant.
+- **Weighted mean v_R:** p = 1: +0.37 ± 0.18; p = 2: +1.02 ± 0.33; p = 4: +0.58 ± 3.12.
+- **Stronger weights move to the inner orbits' outer ends**, not to the bar:
+
+| p | weighted median R | N_eff | weighted mean v_R |
+|---|---|---|---|
+| 0 | 1.31 kpc | 809,992 | +0.05 |
+| 1 | 1.43 kpc | 653,458 | +0.39 |
+| 2 | 1.98 kpc | 171,595 | +1.07 |
+| 4 | 5.18 kpc | 640 | +0.93 |
+
+- There, in the dominant quadrant, v_R ≈ 0: unweighted +9.4, +10.8, +8.9, +4.8, +0.1, −0.9 km/s at R 0–1 … 5–6 kpc. At p = 4, 98.7% of all
+  the weight is within 2 kpc of the Sun.
+- **E–L_z bins below the CR E_J line, inside L_z(CR):** > 3 SE in 2.52 / 2.37 / 0.89% of bins (p = 1 / 2 / 4; chance 0.27%), median |⟨v_R⟩|
+  2.6–3.0 km/s.
+
+**3. Distance errors do make a coherent v_R signature, but above the corotation E_J line, not in the low-energy part.**
+- **Inner population, error case:** weighted mean −0.40 ± 0.18 (p = 1), +0.26 ± 0.31 (p = 2), +1.01 ± 2.74 (p = 4).
+- **Well above the line** (E_J > E_J(CR) + 0.15 × 10⁵), nearly empty in the true phase space (128 and 647 particles):
+
+| region (error case, p = 1) | particles | weighted mean v_R | truly inner bar population | d_obs > d | seen beyond GC | true → observed median R |
+|---|---|---|---|---|---|---|
+| L_z < 300 | 16,423 | −28.2 ± 2.8 | 57% | 82% | 82% | 0.45 → 1.75 kpc |
+| 300 < L_z < 1500 | 26,046 | +40.2 ± 2.2 | 76% | 84% | 88% | 0.92 → 2.60 kpc |
+
+- **Persistence:** the L_z < 300 block survives stronger weights (−29.4 ± 4.0 at p = 2, −32.3 ± 9.6 at p = 4). The other block becomes noise
+  (+11.6 ± 22.9, −45.5 ± 59.5), being mostly far-side stars.
+- *Hypothesis, untested:* the overestimated distance inflates the proper-motion velocity, which is dominated by the solar reflex, so the
+  stars gain a large spurious E; the sign of the spurious v_R depends on the side of the Sun–GC line.
+- **Implication for the Miras (12% errors):** a coherent v_R pattern at low L_z and high E in their E–L_z plane is expected as an artefact.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10950,6 +11006,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png` | N-body t = 7 E–L_z plane: density and mean v_R, whole galaxy and 3 kpc around the Sun, with circular orbits, ILR/CR/OLR and the corotation E_J line. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png` | The same, whole galaxy only (two panels). `--whole-galaxy-only` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png` | N-body E–L_z, whole galaxy, weighted by 1/(d² + 1 kpc²) to favour nearby stars: density and weighted mean v_R. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py --weight inverse_square` (2026-12-04) |
+| `nbody_t7_energy_vs_angular_momentum_weighted_mean_vR_true_vs_mira_distance_errors{,_weight_power2,_weight_power4}.png` | N-body E–L_z, weights (d² + 1)^−p (p = 1, 2, 4): weighted density and ⟨v_R⟩, true phase space vs Mira-like distance errors (σ_DM 0.27). `scripts/test_nbody_energy_angular_momentum_vR_cancellation_and_distance_errors.py` (2026-12-04) |
 
 ## Next steps
 
