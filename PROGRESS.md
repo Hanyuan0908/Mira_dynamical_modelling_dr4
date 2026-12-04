@@ -10223,6 +10223,55 @@ background to reference too." Also: "Are they the T-AGB stars?"
   consistent with it but cannot show it: a 200 pc sample has no stars near the RGB tip. The direct test would be an infrared CMD
   (Miras above the RGB tip in Ks); not done.
 
+
+## 2026-12-04 (night) — DR4 Miras, preliminary 384-point posteriors at T1, and the overnight refinement to 832 points (RUNNING)
+
+**Run** `gaia_dr4_mira_lmcw0686_sormani22`: LMC W-0.686 catalogue, 41,107 stars, Sormani+22, the OSARG 384-point design.
+- Search 23:04 → 00:59: 1.91 h, not the 1.4 h estimated. The laptop's load average was 46–58 on 15 cores from the
+  other sessions' DR4 extraction jobs.
+- Re-scores, emulators, T1, posteriors and corners done at 01:54.
+- The preliminary outputs are kept as `results/<run>/prelim384_*`, `results/chi2_jitter_per_grid_dr4_mira_lmcw_s22_prelim384.csv`,
+  `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22_prelim384/` and
+  `figures/gaia_dr4_mira_lmcw0686_sormani22_prelim384_pattern_speed_posterior_by_grid.png`.
+
+**Preliminary posteriors at T1** (384 points):
+
+| grid | T1 | Ω_b | width | φ_b | S | bar_frac | best χ²/N |
+|---|---|---|---|---|---|---|---|
+| DR4 Miras, default | 23.5 | 34.14 (27.98–37.12) | 26.8% | 23.5 | 1.16 (0.96–1.35) | 0.93 (0.63–1.17) | 1.53 |
+| DR4 Miras, geo20 \|z\| < 2 | 8.1 | 36.14 (34.76–37.29) | 7.0% | 22.3 | 1.29 (1.19–1.40) | 1.06 (0.94–1.17) | 1.65 |
+| OSARG (S22), default | 32.1 | 32.09 (26.91–39.30) | 38.6% | 23.5 | 1.03 (0.79–1.24) | 1.05 (0.71–1.35) | |
+| OSARG (S22), geo20 | 11.6 | 30.53 (28.10–36.07) | 26.1% | 21.9 | 1.05 (0.88–1.24) | 1.08 (0.80–1.34) | |
+
+- **Default grid: bimodal.**
+  - A fast mode at Ω_b ≈ 36 (bar_frac ≈ 1.05, S ≈ 1.3–1.5).
+  - A slow mode at Ω_b ≈ 28: 41% of the chain has Ω_b < 32, with median bar_frac 0.67 and S 1.04. 13% of the chain
+    lies below bar_frac 0.6, against the box's 0.5 edge.
+- **geo20:** the fast mode, with a small slow bump (6.7% at Ω_b < 32, bar_frac ≈ 0.59).
+
+**Convergence and edge check** (`evaluate_posterior_convergence.py`, 3 subsets of 75% per grid;
+`results/<run>/prelim384_posterior_convergence.csv`). Decision rules fixed and tested on OSARG beforehand.
+- **Default grid: converged.** Subset shifts are ≤ 0.21 half-widths and widths ×0.93–1.09, with 13 design points in
+  its 68% box.
+- **geo20: NOT converged.** No design point lies in its 68% box. Subset refits move Ω_b by −0.82 / −0.46 / −0.15
+  half-widths (width ×3.19 / ×1.01 / ×0.99), and bar_frac's width by up to ×2.09. The 7%-wide geo20 Ω_b is therefore
+  not yet trustworthy.
+- **Edges:** S at its upper edge 1.5 (7% default, 11% geo20 within 5%) → extend. φ_b at 20° (7–10%) is reported
+  only (the user's decision).
+- **The rule missed one edge:** the default slow mode at the bar_frac 0.5 edge (3.9% within 5%; p16 at 0.205 of the
+  box). The percentile part of the rule does not catch a second mode at an edge; seen in the corner plot.
+
+**Refinement** (the run's own design, `results/<run>/design.csv`, built with `make_sobol_design.py --append`; the shared
+OSARG design file untouched):
+- 64 points in an S slab 1.5–1.8 at the existing density (only S was at its edge; the wide box's 990 points would
+  mostly fill regions no posterior reaches, ≈ 5 h at this load);
+- 128 points inside the posterior: Ω 31–41, φ 20–26, S 1.0–1.8, f 0.7–1.4 (≈ 6× the core density);
+- 256 points in a bar_frac slab 0.25–0.5 over the full Ω, φ and S 0.5–1.8, so the extended box has no empty corner.
+- **Total:** 832 points; box Ω 15–45, φ 20–30, S 0.5–1.8, bar_frac 0.25–1.5.
+- **Chain** (`run_dr4_mira_refine.sh`): the 386 finished points are skipped; T1 is re-measured if the best point
+  moved; then posteriors, corners and the convergence check again. Expected ≈ 06:00. The first refinement start
+  (192 points) was stopped after 2 points to add the bar_frac slab.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
