@@ -10588,6 +10588,11 @@ to 25% of the posterior.
 
 ## 2026-12-04 (late morning) — How long is the bar in the best-fit DR4 Mira library (log P ≤ 2.6)? R_half 4.9 kpc in the stacked orbits, 4.4 kpc in the potential
 
+> **CORRECTED (2026-12-04, next entry):** R_half (A2/A0 at half its peak) is NOT the bar length. For the published
+> Sormani+22 bar it gives 3.83 kpc, while the bar's own density reaches ~5 kpc: it falls below 50% of the disc at
+> 4.85 kpc, and the major/minor contrast is still 1.40 at 5 kpc. A2/A0 is diluted by the disc, which rises steeply
+> through R 2–4 kpc. The R_half values below compare models on one scale; they are not literature-comparable bar lengths.
+
 **User:** show the surface density of the integrated Mira library at the best-fit potential; the bar should not be 5.5 kpc
 long in that stacked view, right?
 
@@ -10672,6 +10677,50 @@ snapshots, so the stacked library keeps the observed sample's footprint (previou
 - re-scoring of the 832 points with 2 workers (~2 h);
 - posteriors at T1, corners and the 3-subset convergence check.
 
+
+## 2026-12-04 (midday) — Why the published Sormani+22 bar has A2/A0 < 0.2 by R ≈ 3.5 kpc although its long bar reaches ~5 kpc
+
+**User:** Sormani+22 comes from Portail+17, which builds on the Wegg et al. bar with a ~5 kpc half-length; why does
+A2/A0 of Sormani+22 fall below 0.2 around 3.6 kpc in my figure?
+
+**Test:** `sormani22_bar_length_components.py` evaluates each analytic component of AGAMA's `example_mw_bar_potential.py`
+(the Sormani+22 fit to Portail+17) separately, without the CylSpline. Σ = ∫ρ dz over |z| < 3. Outputs:
+`figures/sormani22_bar_length_by_component.png`, `results/sormani22_bar_length_by_component.json`.
+
+- **The analytic total reproduces the CylSpline measurement:** A2/A0 peaks at 0.336 (R 2.55), falls below 0.2 at
+  3.50 kpc, R_half 3.83 kpc (CylSpline: 3.83).
+- **Components, azimuthal mean Σ [M☉ pc⁻²]:**
+
+  | R [kpc] | X-bar | long bar 1 | long bar 2 | disc |
+  |---|---|---|---|---|
+  | 2 | 201 | 98 | 0 | 80 |
+  | 3 | 39 | 30 | 50 | 139 |
+  | 3.5 | 17 | 0.3 | 46 | 152 |
+  | 4 | 7 | 0 | 32 | 156 |
+  | 4.5 | 3 | 0 | 18 | 153 |
+  | 5 | 1 | 0 | 9 | 144 |
+
+  - Long bar 1 is cut sharply at 3.19 kpc (cut-off strength 16.7).
+  - Long bar 2 is cut inside 2.2 kpc and carries the bar outwards.
+  - The disc has an inner cut-off radius of 4.69 kpc, so it rises from 80 to 156 M☉ pc⁻² between R 2 and 4 kpc, exactly
+    where the inner bar parts fade.
+- **Along the bar axes:**
+
+  | x [kpc] | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 |
+  |---|---|---|---|---|---|---|---|
+  | bar's own major-axis Σ | 629 | 252 | 177 | 107 | 58 | 29 | 14 |
+  | total major/minor contrast | 4.73 | 2.50 | 2.09 | 1.69 | 1.40 | 1.21 | 1.11 |
+
+  The bar falls below 50% of the disc at 4.85 kpc and below 10% at 6.1 kpc; the major/minor contrast falls below 1.25 at
+  5.4 kpc.
+- **So the model bar does extend to ~5 kpc, consistent with the 5 kpc long bar.** A2/A0 of the total Σ measures where
+  the bar dominates the surface density. The thin long bar (long bar 2) carries only 6–20% of the disc's azimuthal
+  surface density at 4–5 kpc, so A2/A0 drops ~1.3 kpc before the bar ends.
+- **Consequence for the previous entry:** R_half (3.83 published, 4.36 best fit, 4.91 stacked library) is a diluted
+  measure, not a bar length (corrected there). The ordering between models stands on that one scale.
+- **Reference note (to verify):** the ~5 kpc half-length is, as I recall, the long bar of Wegg, Gerhard & Portail
+  (2015); Wegg & Gerhard (2013) mapped the inner bulge/bar.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10743,6 +10792,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `sormani22_bar_length_by_component.png` | Published Sormani+22 analytic components: azimuthal Σ(R), major/minor-axis Σ, A2/A0 of bar only vs total (the disc dilutes A2; the bar reaches ~5 kpc) (2026-12-04) |
 | `dr4_mira_best_fit_library_surface_density_and_bar_length.png` | DR4 Miras (log P ≤ 2.6), best-fit idx 553: stacked library surface density and its non-axisymmetric part, the trial potential's baryons, A2/A0 and m = 2 phase profiles with R_half, R_phase and corotation (2026-12-04) |
 | `dr4_mira_bar_length_signal.png` | DR4 Miras: χ²(S) at fixed Ω_b, φ_b, bar_frac (fast and S22 settings) by field, and the geo20 Fourier profiles (⟨v_R⟩ m=2, ⟨v_φ⟩ m=0, m=2) of the data against models with S 0.8–1.6 (2026-12-04) |
 | `extreme_bar_strength_test_osarg_and_mock.png` | χ²/T1 and the library ⟨v_R⟩ quadrupole against bar_frac 0–4 with everything else fixed, OSARG (Sormani+22) and the steady-state mock (2026-11-26) |
