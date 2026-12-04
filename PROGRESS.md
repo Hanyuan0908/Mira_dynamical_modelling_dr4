@@ -10582,6 +10582,54 @@ The full sample on the 0.3 kpc |z| < 2 grid is being re-scored now for the like-
 - By the decision rules this calls for a box extension in S (> 1.8) and more points inside the linear grid's
   posterior. Not run (user to decide).
 
+
+## 2026-12-04 (late morning) — How long is the bar in the best-fit DR4 Mira library (log P ≤ 2.6)? R_half 4.9 kpc in the stacked orbits, 4.4 kpc in the potential
+
+**User:** show the surface density of the integrated Mira library at the best-fit potential; the bar should not be 5.5 kpc
+long in that stacked view, right?
+
+**Test:** `plot_library_density_best_fit_dr4.py` → `figures/dr4_mira_best_fit_library_surface_density_and_bar_length.png`,
+`results/dr4_mira_best_fit_bar_length.json`.
+- **Point:** best evaluated idx 553 (Ω_b 36.24, φ_b 22.1°, S 1.227, bar_frac 1.138). It is the best point on the
+  0.3 kpc grid and 0.17 T1 from the best on geo20.
+- **Library:** the 34,990 log P ≤ 2.6 stars, stacked over the pipeline's snapshots (t 0.30–1.0 Gyr, 15 per star, the
+  float32 grid). Equal weights, no selection weights. |z| < 3.
+- **Model:** the trial potential's baryons at the same point, Σ = ∫ρ dz over |z| < 3. Also computed at the published
+  bar (S = f = 1) and at the posterior median S 1.37 (f 0.96).
+- **Bar length** from the m = 2 profile beyond the A2 peak:
+  - R_half: where A2/A0 falls to half its peak;
+  - R_phase: where the phase leaves the bar axis by > 10°. Library only; the model's phase is 0 by construction.
+- **Errors:** 100 bootstraps over stars.
+
+**Results:**
+
+| | A2/A0 peak (R) | R_half [kpc] | R_phase [kpc] |
+|---|---|---|---|
+| library, stacked orbits (idx 553) | 0.27 (2.9) | **4.91** (4.72–5.03) | 6.12 (6.12–6.38) |
+| model baryons, best fit (S 1.227, f 1.138) | 0.42 (2.1) | **4.36** | — |
+| model baryons, published Sormani+22 (S = f = 1) | 0.34 (2.6) | **3.83** | — |
+| model baryons, posterior median S 1.37 (f 0.96) | 0.37 (2.1) | **4.77** | — |
+
+- **Corotation** of the best-fit potential is at 6.40 kpc (azimuthally averaged midplane Ω_c = Ω_b), so the model's
+  R_half / R_CR = 0.68.
+- **The stacked library's bar is longer than the potential's:** 4.9 against 4.4 kpc by the same criterion. In the
+  non-axisymmetric map, the bar-aligned overdensity lobes reach |x| ≈ 5–5.5 kpc.
+- **Beyond ~5.5 kpc the stacked density is not a clean bar signal.** Median azimuth travelled relative to the bar
+  over the library snapshots, by mean R:
+
+  | mean R [kpc] | 0–2 | 2–3 | 3–4 | 4–5 | 5–6 | 6–7 | 7–8 |
+  |---|---|---|---|---|---|---|---|
+  | median travel [deg] | 613 | 1359 | 968 | 522 | 163 | **34** | 172 |
+  | share < 90° | | | | | 43% | **94%** | |
+
+  The 6–7 kpc band holds 7,180 stars.
+  - Near corotation, the stars keep the observed sample's footprint: an excess on the Sun's side, y < 0, with the
+    Sun at (−7.52, −3.06) in this frame.
+  - That footprint turns the m = 2 phase beyond 6 kpc and makes A2 rise again beyond 6.7 kpc. R_phase (6.1 kpc) is
+    therefore not a bar length.
+- **Hypothesis, untested:** the tracer bar (4.9 kpc) extends beyond the mass bar (4.4 kpc) because orbits between
+  the bar end and corotation are still elongated along the bar.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10653,6 +10701,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_best_fit_library_surface_density_and_bar_length.png` | DR4 Miras (log P ≤ 2.6), best-fit idx 553: stacked library surface density and its non-axisymmetric part, the trial potential's baryons, A2/A0 and m = 2 phase profiles with R_half, R_phase and corotation (2026-12-04) |
 | `dr4_mira_bar_length_signal.png` | DR4 Miras: χ²(S) at fixed Ω_b, φ_b, bar_frac (fast and S22 settings) by field, and the geo20 Fourier profiles (⟨v_R⟩ m=2, ⟨v_φ⟩ m=0, m=2) of the data against models with S 0.8–1.6 (2026-12-04) |
 | `extreme_bar_strength_test_osarg_and_mock.png` | χ²/T1 and the library ⟨v_R⟩ quadrupole against bar_frac 0–4 with everything else fixed, OSARG (Sormani+22) and the steady-state mock (2026-11-26) |
 | `bimodality_spatial_origin_osarg_s22.png` | OSARG in Sormani+22: Δχ² per (R, \|z\|) block and per field, second peak (Ω_b 37.6) and strong-bar ridge (34.5) against the posterior main peak (30.0), three grids (2026-11-25) |
