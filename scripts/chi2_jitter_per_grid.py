@@ -53,6 +53,8 @@ def main():
                     help="score only these grids (e.g. _r0.3_z2); rows are appended to the existing csv")
     ap.add_argument("--keep", default=None, metavar="NPY", help="boolean star mask over the mock (path from the repo root)")
     ap.add_argument("--keep-tag", default=None)
+    ap.add_argument("--best-idx", type=int, default=None,
+                    help="design point to perturb (default: the best of the run's logLs_<B>_sfratio column)")
     args = ap.parse_args()
     if bool(args.keep) != bool(args.keep_tag):
         raise SystemExit("--keep and --keep-tag go together")
@@ -60,7 +62,8 @@ def main():
     meta = json.load(open(RESULTS_DIR / c["run"] / "run_meta.json"))
     design, _ = load_design(meta["galaxy"], meta.get("design_csv") and ROOT / meta["design_csv"])
     ev = pd.read_csv(RESULTS_DIR / c["run"] / "evals.csv").set_index("idx")
-    best = design.set_index("idx").loc[int(ev[f"logLs_{B}_sfratio"].idxmax())]
+    best = design.set_index("idx").loc[args.best_idx if args.best_idx is not None else int(ev[f"logLs_{B}_sfratio"].idxmax())]
+    print(f"jitter point: idx {int(best.name)}", flush=True)
     sigma_dm = float(meta["sigma_DM"])
     mock = MOCK_DIR / c["mock"]
     dat = data_lbdR(mock)

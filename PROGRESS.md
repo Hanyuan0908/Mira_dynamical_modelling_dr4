@@ -10721,6 +10721,37 @@ A2/A0 of Sormani+22 fall below 0.2 around 3.6 kpc in my figure?
 - **Reference note (to verify):** the ~5 kpc half-length is, as I recall, the long bar of Wegg, Gerhard & Portail
   (2015); Wegg & Gerhard (2013) mapped the inner bulge/bar.
 
+
+## 2026-12-04 (midday) — DR4 Mira libraries in the Hunter+24 family, in parallel (RUNNING); symmetrised T1 for Sormani+22
+
+**User:** build the library with the Hunter+24 potential in parallel; do we get the same result?
+
+**Run** `gaia_dr4_mira_lmcw0686_hunter24` (`run_dr4_mira_hunter24.sh`, started 11:59):
+- **Same as the Sormani+22 DR4 run except the family** (galaxy `mw`, `build_mw_potential.py`): the same 832-point
+  design and box (`results/gaia_dr4_mira_lmcw0686_sormani22/design.csv` + `design_box.json`), the same mock (all
+  41,107 stars integrated), 50 Myr, sfratio K = 10, scheme B.
+- **Family check:** `MW_baryon_axi.ini` is exactly axisymmetric (density max/min over azimuth 1.0000 at R 2, 3, 4 kpc;
+  the full file 2.37 / 2.92 / 2.08). Sormani+22 is the same (1.0000; full 3.68 / 3.98 / 2.35).
+  `potential_family.check_family` cannot test the MW families (it looks for `baryon_axi.ini`), so this was done
+  directly.
+- **Search:** 2 workers × 4 threads under the memory gate; the watchdog pattern is `hunter24|dr4_mira_lmcw_h24`.
+- **Then, as for Sormani+22:** log P ≤ 2.6, plain library, geo20 and 0.3 kpc with one |z| < 2 layer. Re-score, T1 at
+  the sub-sample's best geo20 point (41 jitter integrations; new `--best-idx` option in `chi2_jitter_per_grid.py`),
+  posteriors, corners, convergence.
+- **Then the symmetrised library** (`rescore_symmetrized.py --best-idx`), started once the Sormani+22 symmetrised run has
+  finished.
+- New case `dr4_mira_lmcw_h24` in `scan_omega_at_fixed_bar.py`.
+
+**Sormani+22 symmetrised T1** (log P ≤ 2.6, the 41 jitter trajectories at idx 553 scored with the symmetrised library):
+
+| grid | T1 plain | T1 symmetrised | χ² at idx 553, plain → symmetrised |
+|---|---|---|---|
+| geo20 \|z\| < 2 | 10.91 | **6.02** | 533.0 → 533.0 |
+| 0.3 kpc \|z\| < 2 | 10.41 | **7.05** | 484.5 → 503.0 |
+
+The χ² jitter under tiny parameter perturbations falls by 35–45% with the symmetrised library. Its 832-point re-score
+has run since 11:25.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

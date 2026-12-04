@@ -117,6 +117,8 @@ def main():
     ap.add_argument("--merge", action="store_true")
     ap.add_argument("--jitter", default=None, metavar="CASE")
     ap.add_argument("--check", type=int, default=None, metavar="IDX")
+    ap.add_argument("--best-idx", type=int, default=None, help="--jitter: the point chi2_jitter_per_grid.py perturbed, if it "
+                    "was given --best-idx (default: the best of the run's logLs_<B>_sfratio column, as that script)")
     args = ap.parse_args()
     if bool(args.keep) != bool(args.keep_tag):
         raise SystemExit("--keep and --keep-tag go together")
@@ -193,8 +195,11 @@ def main():
 
     if args.jitter:
         c = CASES[args.jitter]
-        ev = pd.read_csv(RESULTS_DIR / c["run"] / "evals.csv").set_index("idx")
-        best = design.set_index("idx").loc[int(ev[f"logLs_{B}_sfratio"].idxmax())]      # as chi2_jitter_per_grid.py
+        if args.best_idx is not None:
+            best = design.set_index("idx").loc[args.best_idx]
+        else:
+            ev = pd.read_csv(RESULTS_DIR / c["run"] / "evals.csv").set_index("idx")
+            best = design.set_index("idx").loc[int(ev[f"logLs_{B}_sfratio"].idxmax())]  # as chi2_jitter_per_grid.py
         tdir = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / f"jitter_traj_{args.jitter}"
         rng = np.random.default_rng(2123)
         rows = []
