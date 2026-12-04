@@ -10558,9 +10558,12 @@ the library and from the kinematic-map target.
 |---|---|---|---|---|---|---|---|
 | all 41,107, geo20 \|z\| < 2 | 10.3 | 1.64 | 35.20 (27.50–36.78) | 26.4% | 1.28 (1.12–1.45) | 1.02 (0.56–1.17) | 0.34 |
 | log P ≤ 2.6, geo20 \|z\| < 2 | 10.9 | 1.56 | 34.45 (27.81–36.38) | 24.9% | 1.37 (1.17–1.61) | 0.96 (0.55–1.15) | 0.29 |
+| all 41,107, 0.3 kpc \|z\| < 2 (added 11:12) | 13.2 | 1.63 | 34.65 (26.77–36.78) | 28.9% | 1.24 (1.06–1.44) | 0.96 (0.51–1.17) | 0.39 |
 | log P ≤ 2.6, 0.3 kpc \|z\| < 2 | 10.4 | 1.43 | 34.91 (28.46–36.60) | 23.3% | 1.35 (1.16–1.56) | 0.99 (0.62–1.15) | 0.25 |
 
-The full sample on the 0.3 kpc |z| < 2 grid is being re-scored now for the like-for-like comparison.
+The full-sample 0.3 kpc |z| < 2 row (run_dr4_mira_grids.sh, GRID_SPECS "0.3,2,2,none", 4 workers) completes the like-for-like
+comparison: without the log P > 2.6 stars the Ω_b interval narrows from 28.9% to 23.3%, and the slow mode drops from 39%
+to 25% of the posterior.
 
 - **Figures:** `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6/{06_0.3kpc_rings_one_layer_z2,07_geometric_20_rings_one_layer_z2}.png`
   and `figures/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_pattern_speed_posterior_by_grid.png`.
@@ -10629,6 +10632,45 @@ long in that stacked view, right?
     therefore not a bar length.
 - **Hypothesis, untested:** the tracer bar (4.9 kpc) extends beyond the mass bar (4.4 kpc) because orbits between
   the bar end and corotation are still elongated along the bar.
+
+
+## 2026-12-04 (late morning) — Four-fold symmetrised library for the likelihood and the emulator (log P ≤ 2.6, RUNNING)
+
+**User:** apply the symmetry to the library when evaluating log L and the emulator (the four-fold symmetry of the
+Schwarzschild modelling in Zhang et al. 2026). No new integration, no new saved data.
+
+**Why:** in the best-fit library the stars near corotation drift only ~34° relative to the bar over the library
+snapshots, so the stacked library keeps the observed sample's footprint (previous entry).
+
+**Method** (`rescore_symmetrized.py`):
+- **Images:** every saved sample gets three bar-frame images:
+  - R_π: (−x, −y, z, −vx, −vy, vz);
+  - M_y with time reversal: (x, −y, z, −vx, vy, −vz);
+  - M_x with time reversal: (−x, y, z, vx, −vy, −vz).
+- **Why they are valid:** the potential is symmetric in x and y (Sormani+22 is triaxial about x), and the
+  rotating-frame equations of motion are invariant under these maps. Checked by hand; the map is the same for
+  rotating-frame and inertial velocity components, and L_z keeps its sign.
+- **One orbit per star:** a star's four images form one symmetrised orbit (60 samples), with τ = mean S over all four,
+  as for symmetrised orbits in a Schwarzschild model.
+- **Unchanged:** observation from the Sun with K = 10 distance draws, sfratio, data at 27° with the 300-bootstrap
+  covariance rotated to the trial φ_b, scheme B. The data are not symmetrised.
+- **Efficiency:** the grid-independent part is done once per point, and both grids are fitted from it.
+- **Outputs:** per-point χ² only (`~/mira_dr4_runs/<run>/sym4_logp_le_2p6_<idx>.npz`, ~1 kB each); results go to their
+  own directory, `results/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_sym4/`.
+
+**Check at idx 553** (`--check 553`):
+- **Plain mode reproduces the saved χ² exactly:** 533.0 (geo20) and 484.5 (0.3 kpc).
+- **Symmetrised:** 533.0 and 503.1.
+  - The equal geo20 value is a coincidence at the 0.01 level (533.037 vs 533.023). With distance-draw seed 12: plain
+    528.8 / 491.0, symmetrised 532.5 / 498.0.
+  - The coefficients do change (median |Δ| 2.5 and 1.7).
+  - The symmetrised χ² scatters less between seeds.
+- **Cost:** peak memory 5.0 GB per process (plain 2.0 GB); 18 s per point (plain 4 s).
+
+**Chain** (`run_dr4_mira_sym4.sh`, under the memory gate and watchdog):
+- T1 from the 41 jitter trajectories, scored the same way;
+- re-scoring of the 832 points with 2 workers (~2 h);
+- posteriors at T1, corners and the 3-subset convergence check.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
