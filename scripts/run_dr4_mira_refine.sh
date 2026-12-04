@@ -43,7 +43,7 @@ OMP_NUM_THREADS=8 "$PY" -W ignore chi2_jitter_per_grid.py --case "$CASE" --n 40 
 grep -E "^grid (default|_geo20_z2_dz2) " "$LOGS/T1_refined.log"
 OMP_NUM_THREADS=8 "$PY" -W ignore compare_grid_strategies.py --run "$RUN" --case "$CASE" > "$LOGS/posteriors_refined.log" 2>&1 \
   || { echo "FAILED posteriors"; exit 1; }
-"$PY" -W ignore plot_corner_by_grid.py --run "$RUN" --label "Gaia DR4 Miras (LMC W 0.686), Sormani+22, 576 points, T1" > "$LOGS/corners.log" 2>&1
+"$PY" -W ignore plot_corner_by_grid.py --run "$RUN" --label "Gaia DR4 Miras (LMC W 0.686), Sormani+22, 832 points, T1" > "$LOGS/corners.log" 2>&1
 OMP_NUM_THREADS=4 "$PY" -W ignore evaluate_posterior_convergence.py --run "$RUN" --case "$CASE" > "$LOGS/convergence_refined.log" 2>&1
 tail -12 "$LOGS/convergence_refined.log"
 echo "ALL DONE $(date '+%F %T'); size: $(du -sh $MIRA_DR4_RUNS/$RUN | cut -f1)"

@@ -10272,6 +10272,50 @@ OSARG design file untouched):
   moved; then posteriors, corners and the convergence check again. Expected ≈ 06:00. The first refinement start
   (192 points) was stopped after 2 points to add the bar_frac slab.
 
+
+## 2026-12-04 (early morning) — DR4 Miras on 832 points: converged, no box edges; BIMODAL in Ω_b (fast/strong vs slow/weak bar), the fast bar preferred
+
+**Refinement finished 04:52** (`run_dr4_mira_refine.sh`).
+- Search 02:00 → 03:55 (446 new points).
+- Re-scores, emulators, then T1 re-measured because the best point moved from idx 209 to idx 553 (a new core point).
+- Posteriors, corner plots and the convergence check.
+- **Disk:** 17 GB for 832 points, plus 0.8 GB of T1 trajectories; the laptop has 386 GB free.
+
+**Convergence and edge check** (`evaluate_posterior_convergence.py` → `results/gaia_dr4_mira_lmcw0686_sormani22/posterior_convergence.csv`):
+**no trigger fired.**
+- **default:** subset shifts ≤ 0.18 half-widths, widths ×1.01–1.07; 50 design points in the 68% box; LOO rms 0.49.
+- **geo20:** shifts ≤ 0.27 (S) and ≤ 0.09 (Ω_b), widths ×0.87–1.06; 25 points in the 68% box; LOO rms 0.47.
+- **No parameter at an edge.** bar_frac 0.01/0.02 (default) and 0.00/0.01 (geo20) at the edges; S 0.00/0.02. φ_b has
+  6% within 5% of 20° but its 16th percentile is 21.2°.
+- So the overnight plan stops here.
+
+**Posteriors at T1** (832 points; figures `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/{01_current_default_0.3kpc_rings_3_layers,07_geometric_20_rings_one_layer_z2}.png`):
+
+| grid | T1 | Ω_b | width | φ_b | S | bar_frac | best χ²/N |
+|---|---|---|---|---|---|---|---|
+| default | 24.0 | 31.99 (26.24–36.81) | 33.0% | 23.6 (21.3–26.7) | 1.17 (0.96–1.39) | 0.86 (0.46–1.16) | 1.49 |
+| geo20 \|z\| < 2 | 10.3 | 35.20 (27.50–36.78) | 26.4% | 23.2 (21.2–25.5) | 1.28 (1.12–1.45) | 1.02 (0.56–1.17) | 1.64 |
+
+- **Two modes in both grids**, joined along the Ω_b–bar_frac ridge already seen with OSARG:
+  - **fast/strong:** Ω_b ≈ 36.0, bar_frac ≈ 1.07–1.10, S ≈ 1.26–1.33. It holds the best evaluated point (idx 553: Ω_b
+    36.24, φ_b 22.1, S 1.227, bar_frac 1.138; χ²/N 1.49 default, 1.64 geo20).
+  - **slow/weak:** Ω_b < 32, bar_frac ≈ 0.57, S ≈ 1.1–1.16. It holds 50% (default) and 34% (geo20) of the
+    posterior.
+- **The data prefer the fast mode.** The best evaluated slow-mode point (Ω 24–31, bar_frac < 0.8) is worse by
+  Δχ² = 81.1 = 3.38 T1 on the default grid (idx 762: Ω 26.0, bar_frac 0.42) and 47.5 = 4.60 T1 on geo20 (idx 35:
+  Ω 29.7, bar_frac 0.69). The slow mode's posterior mass comes from its larger volume in (bar_frac, S, φ_b), not from
+  a better fit.
+- **The preliminary geo20 result (36.14, 7% wide) was an artefact of the sparse design.** No design point lay in
+  its 68% box, and the slow mode was cut by bar_frac 0.5. WITHDRAWN as a result; the 384-point numbers stay only as the
+  record of the preliminary step.
+- **Against OSARG (S22, T1):** default 32.09 (26.91–39.30), 38.6%; geo20 30.53 (28.10–36.07), 26.1%. The DR4 Miras put
+  more weight on the fast mode, with S 1.17–1.28 against OSARG's 1.03–1.05.
+- **Caveats:**
+  - σ_DM is a single 12.3% (the per-star errors are period-dependent, 10–19%);
+  - the log P > 2.6 Miras (6,117) are included, though their near/far v_R is still asymmetric;
+  - φ_b is limited to 20–30° (user's decision).
+  - Each can be tested by re-scoring the saved libraries (no new integration).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10341,6 +10385,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `rotation_curves_nbody_mocks_vs_milky_way.png` | the 12 N-body snapshots' azimuthally averaged rotation curves against the Milky Way models: v_c, shape normalised at 5 kpc, (Ω − κ/2)/Ω_b with each ILR (2026-11-25) |
 | `resonances_vs_pattern_speed_constraint_simulations_and_milky_way.png` | ILR/CR and ILR radius against the Ω_b posterior width for the 12 N-body, 13 Auriga and the Milky Way runs (2026-11-25) |
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
+| `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `extreme_bar_strength_test_osarg_and_mock.png` | χ²/T1 and the library ⟨v_R⟩ quadrupole against bar_frac 0–4 with everything else fixed, OSARG (Sormani+22) and the steady-state mock (2026-11-26) |
 | `bimodality_spatial_origin_osarg_s22.png` | OSARG in Sormani+22: Δχ² per (R, \|z\|) block and per field, second peak (Ω_b 37.6) and strong-bar ridge (34.5) against the posterior main peak (30.0), three grids (2026-11-25) |
 | `bimodality_spatial_origin_h24mock.png` | steady-state mock in Hunter+24: Δχ² per (R, \|z\|) block and per field between the false low-Ω_b mode, the main mode and the truth, three grids (2026-11-25) |
