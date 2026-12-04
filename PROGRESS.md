@@ -10639,7 +10639,7 @@ long in that stacked view, right?
   the bar end and corotation are still elongated along the bar.
 
 
-## 2026-12-04 (late morning) — Four-fold symmetrised library for the likelihood and the emulator (log P ≤ 2.6, RUNNING)
+## 2026-12-04 (late morning) — Four-fold symmetrised library for the likelihood and the emulator (log P ≤ 2.6; results in the 15:35 entry)
 
 **User:** apply the symmetry to the library when evaluating log L and the emulator (the four-fold symmetry of the
 Schwarzschild modelling in Zhang et al. 2026). No new integration, no new saved data.
@@ -10865,6 +10865,42 @@ has run since 11:25.
 - *Hypothesis, untested:* the overestimated distance inflates the proper-motion velocity, which is dominated by the solar reflex, so the
   stars gain a large spurious E; the sign of the spurious v_R depends on the side of the Sun–GC line.
 - **Implication for the Miras (12% errors):** a coherent v_R pattern at low L_z and high E in their E–L_z plane is expected as an artefact.
+
+
+## 2026-12-04 (15:35) — Symmetrised library, Sormani+22, log P ≤ 2.6: Ω_b ≈ 34.9 on both grids, converged; still bimodal
+
+`run_dr4_mira_sym4.sh` finished at 15:35 (re-score 11:25 → 15:26, 2 workers; peak RSS 5.6 GB each).
+- **Results:** `results/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_sym4/`.
+- **Figures:** `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_sym4/{06_0.3kpc_rings_one_layer_z2,07_geometric_20_rings_one_layer_z2}.png`
+  and `figures/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_sym4_pattern_speed_posterior_by_grid.png`.
+
+| library, grid | T1 | best χ²/N | Ω_b | width | S | bar_frac | share Ω_b < 32 | slow/weak best point |
+|---|---|---|---|---|---|---|---|---|
+| plain, geo20 | 10.91 | 1.562 | 34.45 (27.81–36.38) | 24.9% | 1.37 (1.17–1.61) | 0.96 (0.55–1.15) | 0.29 | +1.84 T1 |
+| **symmetrised, geo20** | **6.02** | 1.557 | **34.92 (27.96–36.25)** | 23.8% | 1.38 (1.21–1.54) | 1.00 (0.55–1.12) | 0.29 | +4.16 T1 (idx 35: Ω 29.7, f 0.69) |
+| plain, 0.3 kpc | 10.41 | 1.425 | 34.91 (28.46–36.60) | 23.3% | 1.35 (1.16–1.56) | 0.99 (0.62–1.15) | 0.25 | +3.75 T1 |
+| **symmetrised, 0.3 kpc** | **7.05** | 1.456 | **34.97 (27.75–36.23)** | 24.3% | 1.34 (1.15–1.51) | 0.99 (0.55–1.12) | 0.30 | +5.23 T1 (idx 581: Ω 25.7, f 0.44) |
+
+- **Best points:** idx 548 (Ω 35.2, S 1.42, bar_frac 1.10) on geo20 and idx 459 (Ω 35.6, S 1.31, bar_frac 1.09) on the
+  0.3 kpc grid.
+- **Best χ² per 2.5 km/s/kpc bin of Ω_b,** in T1 above the best, Ω 15 → 45:
+  - geo20: 113.0 68.4 21.1 10.0 5.3 **4.2** 6.6 1.6 **0.0** 9.6 20.2 42.6;
+  - 0.3 kpc: 99.5 57.5 18.5 9.5 5.2 **5.3** 7.2 1.5 **0.0** 8.3 17.0 36.7.
+
+  The ridge at 30–32.5 that separates the two basins is back (6.6 / 7.2 T1).
+- **Convergence** (3 subsets of 75%):
+  - geo20: Ω_b shifts ≤ 0.04 half-widths, widths ×0.99–1.12; 0.3 kpc: ≤ 0.06, ×0.94–1.03.
+  - No S edge any more (5% / 3% of the chain within 0.05 of S = 1.8, below the rule). φ_b at 20° is reported only
+    (6.5%).
+- **What changed:**
+  - **T1:** smaller by 35–45%.
+  - **Basin gap:** the slow/weak basin is now 4.2–5.2 T1 behind (plain 1.8–3.8), in units of the new, smaller T1.
+  - **S:** no longer at the box edge.
+- **What did not change:**
+  - Ω_b's median and width (34.9, ~24%);
+  - the slow mode's share (0.29–0.30): both basins sharpen together, and the slow one keeps its larger volume in
+    (bar_frac, S).
+- **So the symmetrisation removes the footprint noise but not the bimodality.**
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
