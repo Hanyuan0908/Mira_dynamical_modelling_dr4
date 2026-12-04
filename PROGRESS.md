@@ -10316,6 +10316,44 @@ OSARG design file untouched):
   - φ_b is limited to 20–30° (user's decision).
   - Each can be tested by re-scoring the saved libraries (no new integration).
 
+
+## 2026-12-04 (morning) — DR4 Miras: the bimodality is in the evaluated χ²; with the published bar (S = bar_frac = 1) Ω_b ≈ 31–32
+
+**User:** try the other grids; is the Ω_b / bar-strength bimodality an emulator issue, and which radii produce each mode;
+what is Ω_b with a prior of bar strength and length = 1?
+
+**The bimodality is in the evaluated χ², not only the emulator.** Best evaluated χ² per 2.5 km/s/kpc bin of Ω_b (15 →
+45), in T1 above the overall best (from the 832-point run's posterior log):
+- **default:** 44.6, 27.7, 9.5, 7.2, **3.4**, 4.4, 6.3, 4.8, **0.0**, 3.2, 7.5, 17.3;
+- **geo20:** 84.6, 48.4, 16.7, 11.6, 5.8, **4.6**, 7.5, 3.9, **0.0**, 3.7, 14.7, 36.4.
+
+The main basin is at 35–37.5, with a second local minimum 3.4–4.6 T1 higher at 25–30, separated by a ridge at 30–32.5.
+
+**Bar priors** (`bar_prior_effect_dr4.py` → `results/bar_prior_effect_dr4_mira.csv`; importance weights on the T1 chain,
+and the bar FIXED by sampling the emulator conditioned on S = bar_frac = 1):
+
+| prior | default Ω_b | width | geo20 Ω_b | width | geo20: share with Ω_b < 32 |
+|---|---|---|---|---|---|
+| none | 31.99 (26.24–36.81) | 33.0% | 35.20 (27.50–36.78) | 26.4% | 0.34 |
+| bar_frac N(1, 0.1) | 35.50 (31.14–37.29) | 17.3% | 35.87 (34.56–36.92) | 6.6% | 0.05 |
+| S N(1, 0.1) | 29.87 (26.35–36.29) | 33.3% | 29.48 (27.32–36.27) | 30.4% | 0.71 |
+| both N(1, 0.1) (ESS 0.15 / 0.08) | 32.26 (29.47–36.91) | 23.1% | 32.36 (29.77–36.80) | 21.7% | 0.45 |
+| both N(1, 0.05) (ESS 0.03 / 0.01) | 32.06 (29.55–35.64) | 19.0% | 31.37 (30.02–32.86) | 9.0% | 0.66 |
+| **FIXED S = bar_frac = 1** | **32.31 (30.16–36.26)** | **18.9%** | **31.22 (29.97–32.67)** | **8.6%** | 0.71 |
+
+- **With the published Sormani+22 bar, Ω_b ≈ 31–32 km/s/kpc.** On geo20, 31.22 (29.97–32.67). The conditional sampling
+  and the N(1, 0.05) weighting agree (31.22 vs 31.37).
+- **The bar length selects the mode.** Fixing bar_frac alone gives the fast mode with a longer bar (S 1.24–1.35; Ω_b
+  35.5–35.9). Fixing S alone gives the slow mode with a weak bar (bar_frac 0.74–0.80; Ω_b 29.5–29.9).
+
+**Running:**
+- `bimodality_spatial_origin.py --case dr4_mira_lmcw_s22 --split 32 --second low`. Its emulator maxima are separate
+  interior maxima: main Ω 36.35, φ 22.3, S 1.274, f 1.120 (log L −0.96); second Ω 25.71, φ 22.9, S 1.217, f 0.436
+  (−1.64). 12 replicates each are being integrated.
+- `run_dr4_mira_grids.sh`, the other 8 grids. The first pass lost the five linear grids to an empty-array bug under
+  set -u (fixed with `${SCHARG[@]+...}`); a second pass for those five is queued. The `_r0.3_z2` grid is skipped: here
+  it is identical to the default (N 680, χ² 1015.3 in both).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
