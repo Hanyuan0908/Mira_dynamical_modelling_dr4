@@ -54,6 +54,8 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--case", required=True)
     ap.add_argument("--truth", type=float, nargs=4, default=None, metavar=("OMEGA", "PHI", "S", "F"))
+    ap.add_argument("--suffix", default="", help="column suffix of a star sub-sample, e.g. _logp_le_2p6 (rescore "
+                    "--keep-tag); the T1 file is then chi2_jitter_per_grid_<case>.csv with --case <case>_<tag>")
     args = ap.parse_args()
     set_style()
     ge.use_run(args.run)
@@ -70,19 +72,19 @@ def main():
     edges = np.arange(15, 45.01, 2.5) if spans else np.linspace(om.min(), om.max(), 13)
     hbins = np.arange(15, 45.01, 1.0) if spans else np.linspace(om.min(), om.max(), 31)
     for label, tag, desc in GRIDS:
-        col = f"chi2_{B}_sfratio{tag}"
+        col = f"chi2_{B}_sfratio{tag}{args.suffix}"
         if col not in tr:
             print(f"missing column {col}")
             continue
         chi2 = tr[col].values
-        nd = int(tr[f"ndata_{B}_sfratio{tag}"].mode().iloc[0])
+        nd = int(tr[f"ndata_{B}_sfratio{tag}{args.suffix}"].mode().iloc[0])
         j = jit[jit.grid == label]
         x0, x = j.chi2.iloc[0], j.chi2.values[1:]
         s2 = float(np.std(x - x0, ddof=1))                 # T1 (the variable keeps its old name)
         post = posterior(u, -(chi2 - chi2.min()) / (2 * s2))
         chains[label] = post
         q = np.percentile(post, [16, 50, 84], axis=0)
-        pj = RESULTS_DIR / args.run / f"emulator_results_logLs_{B}_sfratio{tag}.json"
+        pj = RESULTS_DIR / args.run / f"emulator_results_logLs_{B}_sfratio{tag}{args.suffix}.json"
         pipe = json.load(open(pj)) if pj.exists() else None
         prof = [(chi2[(om >= a) & (om < b)].min() - chi2.min()) / s2 if ((om >= a) & (om < b)).any() else np.nan
                 for a, b in zip(edges[:-1], edges[1:])]

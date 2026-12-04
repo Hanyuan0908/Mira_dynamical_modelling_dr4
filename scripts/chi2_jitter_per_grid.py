@@ -13,6 +13,9 @@ inside 6 kpc, the run's data covariance).
   sigma_1  std of chi2 - chi2(the point itself);   sigma_2  std of the chi2 difference between two perturbed runs.
 
 Usage: python chi2_jitter_per_grid.py --case osarg_s22 [--n 40] [--only-tags _r0.3_z2]
+       [--keep MASK.npy --keep-tag TAG]   a star sub-sample (as rescore_empirical_selection.py --keep): the same rows are
+       dropped from the data and from every jitter trajectory (no new integration; the point is still the full run's
+       best evaluated point) -> results/chi2_jitter_per_grid_<case>_<TAG>.csv
 Output: results/chi2_jitter_per_grid_<case>.csv (one row per run and grid) and a printed summary
 """
 import argparse
@@ -48,7 +51,11 @@ def main():
                     "already in the csv); rows are appended")
     ap.add_argument("--only-tags", nargs="+", default=None, metavar="TAG",
                     help="score only these grids (e.g. _r0.3_z2); rows are appended to the existing csv")
+    ap.add_argument("--keep", default=None, metavar="NPY", help="boolean star mask over the mock (path from the repo root)")
+    ap.add_argument("--keep-tag", default=None)
     args = ap.parse_args()
+    if bool(args.keep) != bool(args.keep_tag):
+        raise SystemExit("--keep and --keep-tag go together")
     c = CASES[args.case]
     meta = json.load(open(RESULTS_DIR / c["run"] / "run_meta.json"))
     design, _ = load_design(meta["galaxy"], meta.get("design_csv") and ROOT / meta["design_csv"])
@@ -59,6 +66,12 @@ def main():
     dat = data_lbdR(mock)
     with h5py.File(mock, "r") as f:
         w = np.column_stack([f[k][:].astype(np.float64) for k in ("x", "y", "z", "vx", "vy", "vz")])
+    keep = None
+    if args.keep:
+        keep = np.load(ROOT / args.keep)
+        if len(keep) != len(w):
+            raise SystemExit(f"--keep has {len(keep)} entries for {len(w)} mock stars")
+        print(f"keeping {int(keep.sum()):,} of {len(keep):,} stars ({args.keep})", flush=True)
     tdir = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / f"jitter_traj_{args.case}"
     tdir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(2123)
@@ -77,8 +90,11 @@ def main():
             np.save(path, np.ascontiguousarray(traj[:, ::2]))
             print(f"integrated run {r} ({time.time() - t0:.0f} s)", flush=True)
         runs.append((r, float(q.phi_b_deg), path))
+    if keep is not None:                       # after the integrations, which use every star
+        w = w[keep]
+        dat = tuple(np.asarray(a)[keep] for a in dat)
     boot = np.random.default_rng(fs.SEED).multinomial(len(w), np.full(len(w), 1 / len(w)), size=fs.N_BOOT).astype(float)
-    out = RESULTS_DIR / f"chi2_jitter_per_grid_{args.case}.csv"
+    out = RESULTS_DIR / (f"chi2_jitter_per_grid_{args.case}" + (f"_{args.keep_tag}" if keep is not None else "") + ".csv")
     append = (args.only_schemes or args.only_tags) and out.exists()
     rows = pd.read_csv(out).to_dict("records") if append else []
     for g in (x for x in GRIDS if (x[3] is not None or not args.only_schemes)):
@@ -89,7 +105,7 @@ def main():
         cd0 = cd0.reshape(fs.NB, 6, fs.NK)
         t0 = time.time()
         for r, phi, path in runs:
-            traj = np.load(path)
+            traj = np.load(path) if keep is None else np.ascontiguousarray(np.load(path)[keep])
             cl, _ = library_fit_empirical(traj, phi, sigma_dm, dat, ok)
             cl = (cl.reshape(fs.NB, -1) @ fs.rotation(BAR_ANGLE_DEG - phi).T).reshape(fs.NB, 6, fs.NK)
             valid = ok & np.all(np.isfinite(cd0), axis=(1, 2)) & np.all(np.isfinite(cl), axis=(1, 2))

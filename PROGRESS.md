@@ -10283,8 +10283,8 @@ OSARG design file untouched):
 
 **Convergence and edge check** (`evaluate_posterior_convergence.py` → `results/gaia_dr4_mira_lmcw0686_sormani22/posterior_convergence.csv`):
 **no trigger fired.**
-- **default:** subset shifts ≤ 0.18 half-widths, widths ×1.01–1.07; 50 design points in the 68% box; LOO rms 0.49.
-- **geo20:** shifts ≤ 0.27 (S) and ≤ 0.09 (Ω_b), widths ×0.87–1.06; 25 points in the 68% box; LOO rms 0.47.
+- **default:** subset shifts ≤ 0.18 half-widths, widths ×1.01–1.07; 50 design points in the 68% box; ~~LOO rms 0.49~~ (CORRECTED 2026-12-04: this is the leave-one-out rms of the √(2N)-tempered `test1_gp_emulator.py` fit, not of the T1 emulator the posterior uses).
+- **geo20:** shifts ≤ 0.27 (S) and ≤ 0.09 (Ω_b), widths ×0.87–1.06; 25 points in the 68% box; ~~LOO rms 0.47~~ (CORRECTED: √(2N)-tempered emulator, as above; the T1 value is to be measured with `emulator_loo_at_T1.py`).
 - **No parameter at an edge.** bar_frac 0.01/0.02 (default) and 0.00/0.01 (geo20) at the edges; S 0.00/0.02. φ_b has
   6% within 5% of 20° but its 16th percentile is 21.2°.
 - So the overnight plan stops here.
@@ -10488,6 +10488,99 @@ different from the previous plots.
 - **Colour bar:** "blue: the data prefer the first point" was ambiguous. It now reads: Δχ² per block =
   χ²(first-named point) − χ²(second-named point); blue means the data prefer the first-named point (the second mode).
 - Redrawn from the saved results; no number changed.
+
+
+## 2026-12-04 (late morning) — Corner plots labelled √(2N): the posteriors are at T1, but a √(2N) emulator step was still in the chain (removed)
+
+**User:** the corner plots still say √(2N); we use T1 (or T2). Did I confuse the pipeline or only the annotation?
+
+**The posteriors are at T1.**
+- `compare_grid_strategies.py:80-83` fits the emulator on y = −(χ² − χ²_min)/(2·T1).
+- Every DR4 number quoted so far comes from that path, as do the corner plots in
+  `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` (headed "… T1", with T1 10.3 / 24.0).
+
+**The √(2N) figures came from `test1_gp_emulator.py`.** It was still a step of `run_dr4_mira_sormani22.sh`,
+`run_dr4_mira_refine.sh` and `run_dr4_mira_grids.sh`. It fits the same design on logLs = −χ²/(2√(2N)) and saved
+`figures/gaia_dr4_mira_lmcw0686_sormani22_emulator_{corner,slices,loo}_logLs_*.png`. Those labels were correct, but
+these are not our posteriors, and they differ:
+
+| grid | N | T1 | √(2N) | Ω_b at T1 (reported) | Ω_b at √(2N) (those figures) |
+|---|---|---|---|---|---|
+| default | 680 | 24.0 | 36.9 | 31.99 (26.24–36.81) | 30.71 (25.73–36.27) |
+| geo20 \|z\| < 2 | 340 | 10.3 | 26.1 | 35.20 (27.50–36.78) | 31.06 (25.59–36.59) |
+
+**Fixes:**
+- **Removed:** the step is gone from `run_dr4_mira_grids.sh`.
+- **Moved:** the 15 DR4 √(2N) figures (never committed) are out of the repo, in
+  `~/mira_dr4_runs/removed_sqrt2N_emulator_figures/`.
+- **Mislabel withdrawn:** the convergence entry's "LOO rms 0.49 / 0.47" came from the √(2N) emulator. They are
+  struck through above, and `evaluate_posterior_convergence.py` now labels that column. `emulator_loo_at_T1.py`
+  (written now) measures the T1 emulator's leave-one-out error; it was stopped for memory and is queued.
+- **Left as they are:** `grid_strategies.csv` keeps the labelled `pipe_Om` (√(2N)) comparison column. The 324 older
+  √(2N) emulator figures of the OSARG and mock runs, from before the T1 decision, are untouched (user to decide).
+
+**Also:**
+- **First grid pass died at its posterior step**, from a line-38 "syntax error". The cause: I edited
+  `run_dr4_mira_grids.sh` while bash was executing it. Its three named-scheme grids (geo32, ilr01, geo20 two layers)
+  were re-scored and merged. Rule: never edit a chain script while it runs.
+- **Memory (user: "You used too much memory", "Kill some program", "Remember to have a memory guard").**
+  - Two re-score chains (6 + 6 workers) plus the LOO job ran beside other sessions' jobs, and swap reached 45.4 of
+    48 GB. One DR4 re-score worker holds ~1.25 GB (top MEM).
+  - I killed the second grid pass and the LOO job; swap use fell by 7.7 GB. The partly re-scored `_r0.5_z2` (278 of
+    832 points) resumes later; 5 stale locks were removed.
+  - New `scripts/memory_guard.sh`: a watchdog that pauses (SIGSTOP) my astro312 python jobs below 20% free memory or
+    at critical kernel pressure, and resumes them above 35%; plus `wait_for_memory` before workers start, now in
+    `run_dr4_mira_grids.sh`.
+  - Rule: one re-score chain of ≤ 6 workers at a time.
+
+
+## 2026-12-04 (late morning) — DR4 Miras without the log P > 2.6 stars (data AND library): Ω_b ≈ 34.5–34.9, the slow mode weaker but still present
+
+**User:** re-score the geometric grid with one |z| layer and a linear-grid version, with the log P > 2.6 Miras removed from
+the library and from the kinematic-map target.
+
+**Set-up** (`run_dr4_mira_logp_cut.sh`; no new integration):
+- **Mask:** `results/dr4_mira_masks/gaia_dr4_mira_lmcw0686_observed_R8__logp_le_2p6.npy`, keeping 34,990 of 41,107 stars.
+  The 6,117 dropped stars are 10.7% of those at R 0–2 kpc, 13.7% at 2–4, 19.1% at 4–6 and 18.6% at 6–8.
+- **What is dropped:** `rescore_empirical_selection.py --keep` removes the same rows from the data (Fourier fit and
+  bootstrap covariance, the sfratio target) and from every trajectory. Results are in
+  `results/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6/`.
+- **σ_DM** kept at the run's 0.2664, so only the stars change. The kept stars' median DM_err is 0.2610.
+- **T1:** the 41 jitter trajectories at idx 553 re-scored on the sub-sample (`chi2_jitter_per_grid.py --keep`, new
+  option); output `results/chi2_jitter_per_grid_dr4_mira_lmcw_s22_logp_le_2p6.csv`. idx 553 is still the best point
+  on the linear grid, and on geo20 it is 0.17 T1 from the best (idx 209: Ω 35.93, φ 20.0, S 1.238, f 1.029).
+- **Posteriors:** `compare_grid_strategies.py --suffix _logp_le_2p6` (new option). Convergence check with 3 subsets of
+  75% (`evaluate_posterior_convergence.py --suffix`).
+
+**Results at T1:**
+
+| sample, grid | T1 | best χ²/N | Ω_b | width | S | bar_frac | share Ω_b < 32 |
+|---|---|---|---|---|---|---|---|
+| all 41,107, geo20 \|z\| < 2 | 10.3 | 1.64 | 35.20 (27.50–36.78) | 26.4% | 1.28 (1.12–1.45) | 1.02 (0.56–1.17) | 0.34 |
+| log P ≤ 2.6, geo20 \|z\| < 2 | 10.9 | 1.56 | 34.45 (27.81–36.38) | 24.9% | 1.37 (1.17–1.61) | 0.96 (0.55–1.15) | 0.29 |
+| log P ≤ 2.6, 0.3 kpc \|z\| < 2 | 10.4 | 1.43 | 34.91 (28.46–36.60) | 23.3% | 1.35 (1.16–1.56) | 0.99 (0.62–1.15) | 0.25 |
+
+The full sample on the 0.3 kpc |z| < 2 grid is being re-scored now for the like-for-like comparison.
+
+- **Figures:** `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6/{06_0.3kpc_rings_one_layer_z2,07_geometric_20_rings_one_layer_z2}.png`
+  and `figures/gaia_dr4_mira_lmcw0686_sormani22_logp_le_2p6_pattern_speed_posterior_by_grid.png`.
+- **The fit improves** without the long periods: χ²/N 1.64 → 1.56 on geo20.
+- **The fast mode still dominates.** The slow mode keeps 25–29% of the posterior, against 34% for the full sample
+  on geo20.
+- **The best slow/weak evaluated point** (Ω < 32, bar_frac < 0.8) is now closer:
+  - geo20: +1.84 T1 (idx 528: Ω 31.59, bar_frac 0.75, S 1.56), against +4.60 T1 for the full sample;
+  - linear grid: +3.75 T1.
+- **Best χ² per 2.5 km/s/kpc bin of Ω_b,** in T1 above the best (geo20): 59.3 35.2 11.8 7.8 4.2 3.3 1.8 1.0 **0.0**
+  3.3 11.5 24.5. The ridge at 30–32.5 that separated the modes in the full sample (7.5 T1) is gone; χ² now falls
+  steadily to the minimum at 35–37.5.
+- **S moves up** (1.28 → 1.37) and reaches the box's upper edge.
+
+**Convergence:**
+- geo20: subset shifts ≤ 0.14 half-widths, widths ×0.95–1.12.
+- linear grid: shifts ≤ 0.10, but Ω_b's width is ×0.72 in one subset → NOT CONVERGED by the rule.
+- **EDGE on S (high)** on both grids: 9.3% (geo20) and 6.4% (linear) of the chain lie within 0.05 of S = 1.8.
+- By the decision rules this calls for a box extension in S (> 1.8) and more points inside the linear grid's
+  posterior. Not run (user to decide).
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

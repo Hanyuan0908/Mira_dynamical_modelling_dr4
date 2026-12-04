@@ -7,7 +7,8 @@ For each grid (default: the default grid and geo20 |z| < 2), from the files comp
   2. CONVERGENCE: the posterior refitted (same emulator and sampler, compare_grid_strategies.posterior) on random 75%
      subsets of the design points, against the full posterior: the shift of each parameter's median in units of the
      full 16-84% half-width, and the ratio of the 16-84% widths.
-  3. EMULATOR: the leave-one-out rms of the tempered log-likelihood (grid_strategies.csv) and the number of design points
+  3. EMULATOR: the leave-one-out rms of the sqrt(2N)-TEMPERED log-likelihood from test1_gp_emulator.py
+     (grid_strategies.csv, loo_rms_tempered; NOT the T1-tempered emulator the posterior uses) and the number of design points
      inside the full posterior's 16-84% box (all four parameters at once).
 Decision rules (fixed before looking at the DR4 result, PROGRESS 2026-12-03):
   EDGE (calibrated on OSARG, whose old box truncated bar_frac at 1.5 -- the wide box put 25% above it): the 16th or
@@ -50,6 +51,7 @@ def main():
     ap.add_argument("--grids", nargs="+", default=["default", "_geo20_z2_dz2"])
     ap.add_argument("--n-sub", type=int, default=3)
     ap.add_argument("--frac", type=float, default=0.75)
+    ap.add_argument("--suffix", default="", help="column suffix of a star sub-sample (as compare_grid_strategies.py)")
     args = ap.parse_args()
     ge.use_run(args.run)
     ev = pd.read_csv(RESULTS_DIR / args.run / "evals.csv")
@@ -61,7 +63,7 @@ def main():
     rows, verdicts = [], []
     for g in args.grids:
         tag = "" if g == "default" else g
-        col = f"chi2_{B}_sfratio{tag}"
+        col = f"chi2_{B}_sfratio{tag}{args.suffix}"
         if col not in tr or g not in chains.files:
             print(f"{g}: no column or chain, skipped"); continue
         j = jit[jit.grid == g]
@@ -100,7 +102,7 @@ def main():
                     verdicts.append((g, "NOT CONVERGED", p, f"subset {s}", (round(sh, 2), round(wr, 2))))
             print(f"  {g}: subset {s}: " + ", ".join(f"{p} shift {r[f'sub{s}_{p}_shift']:+.2f} width x{r[f'sub{s}_{p}_width_ratio']:.2f}" for p in PAR), flush=True)
         rows.append(r)
-        print(f"{g}: T1 {t1:.2f}, {r['n_points']} points, LOO rms {r['loo_rms_tempered']:.2f}, {r['points_in_68pc_box']} points in the 68% box | "
+        print(f"{g}: T1 {t1:.2f}, {r['n_points']} points, LOO rms of the sqrt(2N)-tempered pipeline emulator (not T1) {r['loo_rms_tempered']:.2f}, {r['points_in_68pc_box']} points in the 68% box | "
               + " | ".join(f"{p} {med_f[k]:.3g}±{hw_f[k]:.2g} edges {r[f'{p}_frac_at_low_edge']:.2f}/{r[f'{p}_frac_at_high_edge']:.2f}" for k, p in enumerate(PAR)), flush=True)
     pd.DataFrame(rows).to_csv(RESULTS_DIR / args.run / "posterior_convergence.csv", index=False)
     print("\nVERDICT:" if verdicts else "\nVERDICT: no edge or convergence trigger fired")

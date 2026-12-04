@@ -6,6 +6,7 @@
 # the default grid's |z| 2-3 layer has no usable block).
 set -u
 cd "$(dirname "$0")"
+source ./memory_guard.sh      # wait_for_memory: no workers start below 35% free memory (user, 2026-12-04: memory guard)
 PY=${PYTHON:-$HOME/miniforge3/envs/astro312/bin/python}
 export MIRA_DR4_RUNS=${MIRA_DR4_RUNS:-$HOME/mira_dr4_runs}
 RUN=gaia_dr4_mira_lmcw0686_sormani22; CASE=dr4_mira_lmcw_s22; RS_WORKERS=${RS_WORKERS:-6}
@@ -14,6 +15,8 @@ LOGS=$MIRA_DR4_RUNS/$RUN/logs
 # ring_width z_max layer_width scheme(none = linear rings)
 # GRID_SPECS overrides the list (2026-12-04: the first pass lost the five linear grids to an empty-array bug under set -u,
 # fixed with ${SCHARG[@]+...}; the second pass runs only those five).
+# 2026-12-04: the first pass died at its posterior step (line 38 "syntax error"), because this file was edited while
+# bash was executing it; its three named-scheme grids were re-scored and merged. NEVER edit this file while it runs.
 SPECS=${GRID_SPECS:-"0.5,2,1,none 0.5,2,2,none 1.0,2,2,none 0.5,3,3,none 0.3,2,2,none 0.3,2,2,geo32 0.3,2,2,ilr01 0.3,2,1,geo20"}
 for spec in $SPECS; do
   spec=${spec//,/ }
@@ -22,6 +25,7 @@ for spec in $SPECS; do
   TAG=$("$PY" -c "import test1_nbody_qmc_focused_fourier_stars as fs; print(fs.set_grid($RW, $ZM, $LW, None if '$SCH' == 'none' else '$SCH'))")
   echo "=== grid $TAG (rings $RW, |z| < $ZM, layers $LW, scheme $SCH): $(date '+%T') ==="
   pids=""; w=0
+  wait_for_memory 35
   while [ "$w" -lt "$RS_WORKERS" ]; do
     OMP_NUM_THREADS=1 "$PY" -W ignore rescore_empirical_selection.py --run "$RUN" --estimator ratio --n-draw 10 --cadence-step 1 \
       --ring-width "$RW" --z-max "$ZM" --layer-width "$LW" ${SCHARG[@]+"${SCHARG[@]}"} --stride "$RS_WORKERS" --offset "$w" > "$LOGS/rescore_grid${TAG}_w$w.log" 2>&1 &
@@ -30,8 +34,8 @@ for spec in $SPECS; do
   for p in $pids; do wait "$p"; done
   "$PY" -W ignore rescore_empirical_selection.py --run "$RUN" --estimator ratio --n-draw 10 --cadence-step 1 \
     --ring-width "$RW" --z-max "$ZM" --layer-width "$LW" ${SCHARG[@]+"${SCHARG[@]}"} --merge | tail -1
-  OMP_NUM_THREADS=3 "$PY" -W ignore test1_gp_emulator.py --run "$RUN" --column "logLs_${B}_sfratio${TAG}" --loo-top 32 \
-    > "$LOGS/emulator_grid${TAG}.log" 2>&1 && echo "emulator OK $TAG" || echo "emulator FAILED $TAG"
+  # (2026-12-04, user: the posteriors are at T1, not sqrt(2N)) the sqrt(2N)-tempered test1_gp_emulator.py step is no
+  # longer run: it made only sqrt(2N) diagnostic figures; the T1 posteriors below never used it.
 done
 echo "=== posteriors at T1, all grids $(date '+%T') ==="
 OMP_NUM_THREADS=6 "$PY" -W ignore compare_grid_strategies.py --run "$RUN" --case "$CASE" > "$LOGS/posteriors_allgrids.log" 2>&1 || echo "FAILED posteriors"
