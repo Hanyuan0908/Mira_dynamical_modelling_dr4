@@ -10972,6 +10972,35 @@ cell. So the χ² uses only the kinematics and never asks whether the potential 
   density that its weak bar cannot hold. A stationarity term in the likelihood (stacked vs t = 0 bar-aligned m = 2,
   bootstrap errors) would test and penalise this. It needs no new integration. Proposed, not run (user to decide).
 
+
+## 2026-12-05 (00:59) — Hunter+24, symmetrised library, log P ≤ 2.6: Ω_b ≈ 26.6, the slow/weak mode dominates; geo20 not converged
+
+`run_dr4_mira_hunter24.sh` finished at 00:59.
+- **Run:** symmetrised re-score 22:16 → ~00:45, 2 workers; the memory guard paused it twice for a few minutes at
+  critical pressure.
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_logp_le_2p6_sym4/`,
+  `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_hunter24_logp_le_2p6_sym4/`.
+
+| Hunter+24, library, grid | T1 | best χ² (χ²/N) | Ω_b | width | S | bar_frac | share Ω_b < 32 | best evaluated point |
+|---|---|---|---|---|---|---|---|---|
+| plain, geo20 | 12.73 | 478.0 (1.406) | 25.49 (22.87–32.73) | 38.7% | 1.20 | 0.58 (0.34–1.07) | 0.79 | idx 175: Ω 31.8, f 0.93 |
+| **symmetrised, geo20** | **5.76** | 476.7 (1.402) | **26.58 (24.24–30.65)** | 24.1% | 1.19 | 0.64 (0.45–0.92) | 0.88 | **idx 68: Ω 25.8, φ 26.2, S 1.16, f 0.57** |
+| plain, 0.3 kpc | 13.99 | 449.8 (1.323) | 25.06 (22.75–31.97) | 36.8% | 1.17 | 0.56 (0.33–1.00) | 0.84 | idx 460: Ω 33.8, f 1.08 |
+| **symmetrised, 0.3 kpc** | **8.98** | 436.0 (1.282) | **26.56 (23.84–32.11)** | 31.1% | 1.16 | 0.67 (0.42–1.02) | 0.83 | idx 531: Ω 33.85, φ 22.9, S 1.07, f 1.12 |
+
+- **Best χ² per 2.5 km/s/kpc bin of Ω_b** (symmetrised geo20, T1 above the best): 81.3 30.4 3.9 0.9 **0.0** 3.3 0.6
+  0.5 5.8 9.1 27.6 52.4. The minimum is at 25–27.5, but 30–35 is within 0.6 T1.
+- **Convergence:**
+  - geo20 is NOT CONVERGED: in one subset bar_frac shifts by 0.30 half-widths and the width is ×0.92, and only 6
+    design points lie in the 68% box. More points would be needed at Ω 24–31, bar_frac 0.45–0.9.
+  - 0.3 kpc: shifts ≤ 0.14, widths ×0.84–1.01.
+- **Stationarity of the new best points** (as `stacked_orbit_bar_by_mode.py`; bar-aligned A2/A0, 1–4 kpc):
+  - idx 68 (Ω 25.8, f 0.57): observed 0.257, stacked 0.174 (**68% kept**), potential baryons 0.123;
+  - idx 531 (Ω 33.8, f 1.12): observed 0.271, stacked 0.220 (**81% kept**), potential baryons 0.231.
+
+  The geo20 best point of the symmetrised Hunter+24 likelihood is again one whose orbits lose a third of the Miras'
+  bar.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
