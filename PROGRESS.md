@@ -10752,6 +10752,35 @@ A2/A0 of Sormani+22 fall below 0.2 around 3.6 kpc in my figure?
 The χ² jitter under tiny parameter perturbations falls by 35–45% with the symmetrised library. Its 832-point re-score
 has run since 11:25.
 
+## 2026-12-04 — Bar signatures in the energy–angular momentum plane of the N-body
+
+**User:** "To check the bar signature, can you make a E-Lz plot of a N-body simulation, one for density and another coloured by vR?"
+
+**Inputs.**
+- **Script:** `scripts/plot_nbody_energy_angular_momentum_bar_signature.py`.
+- **Figure:** `figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png`.
+- **Data:** the fiducial snapshot t = 7 (6.84 Gyr), all 2,000,000 star particles. E = v²/2 + pot_sim (the simulation's own potential);
+  L_z = R v_φ, positive along rotation.
+- **Rows:** whole galaxy, and the 54,516 particles within 3 kpc of the Sun's position. **Columns:** density, mean v_R (bins with ≥ 20 particles).
+- **Overlays:** the circular-orbit curve from the snapshot's own midplane potential and forces. Its v_c(R_CR) = 223.7 km/s matches
+  Ω_b R_CR = 223.6, a consistency check. ILR / CR / OLR (3.40 / 8.60 / 14.74 kpc) are marked on it, plus the constant-Jacobi-energy line
+  E_J = E − Ω_b L_z through CR (Ω_b 26.02).
+
+**Results.**
+- **Density, whole galaxy: the inner galaxy is bounded by the corotation Jacobi energy.**
+  - For 0 < L_z < L_z(ILR) = 806 kpc km/s, 810,102 of 818,310 particles (99.0%) have E_J < E_J(CR).
+  - Counts per 0.05 × 10⁵ km²/s² band of E_J − E_J(CR), from −0.30 to +0.30: 48,694, 52,147, 55,448, 59,382, 52,950, 22,281 | 6,277,
+    1,429, 352, 99, 37, 10.
+  - The upper edge of the distribution in (a) follows the slope-Ω_b line.
+  - *Interpretation (standard theory, not tested here):* E_J is conserved in a steadily rotating bar, so stars below the corotation value
+    stay inside corotation.
+- **Mean v_R:**
+  - *Whole galaxy:* about zero, as expected when the quadrants cancel. Particle-weighted rms 5.6 km/s; median per-bin standard error
+    5.7 km/s; 2.87% of 3,451 bins exceed 3 SE (chance 0.27%), 14 exceed 5 SE. The coloured speckles lie along the sparse upper edge.
+  - *3 kpc local volume:* rms 6.8 km/s; 1.33% of 452 bins exceed 3 SE, none exceeds 5 SE. No clear v_R ridge at this binning.
+- **Open (not done):** E_J instead of E on the y-axis (bar-related features would then run horizontally); v_R in one quadrant of the bar
+  rather than all azimuths.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10889,6 +10918,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv_same_stars_lmc_wesenheit0686_relation_zmax3.png` | Mira v_R butterfly: our RV (all; Gaia-RV subset) vs Gaia DR4 RV (same stars), m = 2 per ring. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py` (2026-12-03) |
 | `gaia_dr4_lpv/dr4_mira_vR_butterfly_our_rv_vs_gaia_dr4_rv_two_panel_lmc_wesenheit0686_relation_zmax3.png` | Two panels, titles only: "Our Mira RV" vs "Gaia DR4 Mira RV", mean v_R, \|z\| < 3. `scripts/plot_dr4_mira_vR_butterfly_mira_lc_rv_vs_gaia_dr4_rv.py --simple` (2026-12-03) |
 | `gaia_dr4_lpv/mira_location_in_gaia_colour_absolute_magnitude_diagram_with_nearby_stars.png` | Demonstration: Miras (\|b\| > 10°, dereddened, coloured by log P) in the Gaia M_G vs BP−RP diagram over 44,355 random stars within 200 pc. `scripts/plot_mira_location_in_gaia_cmd.py` (2026-12-03) |
+| `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png` | N-body t = 7 E–L_z plane: density and mean v_R, whole galaxy and 3 kpc around the Sun, with circular orbits, ILR/CR/OLR and the corotation E_J line. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py` (2026-12-04) |
 
 ## Next steps
 
