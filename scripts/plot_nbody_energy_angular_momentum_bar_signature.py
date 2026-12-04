@@ -15,7 +15,12 @@ and the line of constant Jacobi energy through corotation, E_J = E - Omega_b L_z
 Figure: figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png
 --whole-galaxy-only (user, 2026-12-04: "Draw for the whole galaxy, not only the solar neighbourhood"): the top row alone, as two panels
   -> figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png
-Run: python scripts/plot_nbody_energy_angular_momentum_bar_signature.py [--whole-galaxy-only]
+--weight inverse_square (user, 2026-12-04: "add a weight according to the heliocentric distances that favours the closer stars, for both
+  density and vR map"): every particle weighted by w = 1 / (d^2 + d_soft^2) (d heliocentric, d_soft = 1 kpc), normalised to mean 1;
+  density = weight sum, v_R = weighted mean, standard error with N_eff = W^2 / sum w^2; whole galaxy, two panels ->
+  figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png
+The bar orientation relative to the Sun (Milky Way geometry: 27 deg, near end at l > 0) is measured from the particles and printed.
+Run: python scripts/plot_nbody_energy_angular_momentum_bar_signature.py [--whole-galaxy-only] [--weight inverse_square --d-soft 1]
 """
 import argparse
 import json
@@ -35,22 +40,34 @@ CMAP_V = mpl.colormaps["coolwarm"].copy()
 CMAP_V.set_bad((0, 0, 0, 0))
 
 
-def binned(L, E, v, eL, eE, stat):
+def binned(L, E, v, w, eL, eE):
+    """Per (L_z, E) bin: particle count n, weight sum W, weighted mean of v (bins with n >= NMIN) and its standard error
+    (weighted sd / sqrt(N_eff), N_eff = W^2 / sum w^2)."""
     iL, iE = np.digitize(L, eL) - 1, np.digitize(E, eE) - 1
     ok = (iL >= 0) & (iL < len(eL) - 1) & (iE >= 0) & (iE < len(eE) - 1)
     idx = iL[ok] * (len(eE) - 1) + iE[ok]
-    n = np.bincount(idx, minlength=(len(eL) - 1) * (len(eE) - 1)).reshape(len(eL) - 1, len(eE) - 1).astype(float)
-    if stat == "count":
-        return n, n
-    s = np.bincount(idx, weights=v[ok], minlength=n.size).reshape(n.shape)
+    shape = (len(eL) - 1, len(eE) - 1)
+
+    def bc(a):
+        return np.bincount(idx, weights=a, minlength=shape[0] * shape[1]).reshape(shape)
+    n = bc(np.ones(ok.sum()))
+    W, W2 = bc(w[ok]), bc(w[ok] ** 2)
+    if v is None:
+        return n, W, None, None
+    S1, S2 = bc(w[ok] * v[ok]), bc(w[ok] * v[ok] ** 2)
     with np.errstate(invalid="ignore", divide="ignore"):
-        m = np.where(n >= NMIN, s / n, np.nan)
-    return m, n
+        m = np.where(n >= NMIN, S1 / W, np.nan)
+        sd = np.sqrt(np.maximum(S2 / W - m ** 2, 0))
+        se = sd / np.sqrt(W ** 2 / W2)
+    return n, W, m, se
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--whole-galaxy-only", action="store_true")
+    ap.add_argument("--weight", choices=["none", "inverse_square"], default="none",
+                    help="inverse_square: w = 1 / (d^2 + d_soft^2), d = heliocentric distance (favours nearby stars, as a survey does)")
+    ap.add_argument("--d-soft", type=float, default=1.0, help="softening of the inverse-square weight (kpc)")
     a = ap.parse_args()
     with h5py.File(STARS, "r") as f:
         x, y, z = (f[k][:].astype(float) for k in ("x", "y", "z"))
@@ -99,29 +116,45 @@ def main():
     eL = np.linspace(-1000, 4500, 221)
     eE = np.linspace(np.percentile(E, 0.05), np.percentile(E, 99.8), 201)
     dsun = np.sqrt((x + R0_KPC) ** 2 + y ** 2 + (z - Z_SUN_KPC) ** 2)
+    # bar orientation relative to the Sun, measured from the particles (m = 2 phase of the surface density, R 1-4 kpc, |z| < 1)
+    kb = (R > 1) & (R < 4) & (np.abs(z) < 1)
+    ph = np.arctan2(y[kb], x[kb])
+    bar_phi = 0.5 * np.degrees(np.arctan2(np.sum(np.sin(2 * ph)), np.sum(np.cos(2 * ph))))
+    near_end_y = np.median(y[kb & (x < 0) & (np.abs(((np.degrees(np.arctan2(y, x)) - bar_phi + 90) % 180) - 90) < 15)])
+    print(f"bar axis from the particles (R 1-4 kpc): phi = {bar_phi:+.1f} deg (mod 180), i.e. {abs(bar_phi):.1f} deg from the Sun-GC line; "
+          f"near (x < 0) end at median y {near_end_y:+.2f} kpc (> 0 means l > 0, as in the Milky Way); Sun at x = -{R0_KPC}, R_CR {res['CR']:.2f} kpc, "
+          f"R0 / R_CR {R0_KPC / res['CR']:.2f}; bar half-length {5.0:.1f} kpc (file attribute)")
+    if a.weight == "inverse_square":
+        wt = 1.0 / (dsun ** 2 + a.d_soft ** 2)
+        wt /= wt.mean()
+        wlab = f"weighted by 1 / (d² + {a.d_soft:g} kpc²), d = heliocentric distance"
+        dq = np.percentile(dsun, [10, 50, 90])
+        wsum = np.array([wt[(dsun >= lo) & (dsun < hi)].sum() / wt.sum() for lo, hi in [(0, 2), (2, 5), (5, 8), (8, 12), (12, 40)]])
+        print(f"weights: 1/(d^2 + {a.d_soft:g}^2), normalised to mean 1; particle d 10/50/90% {dq.round(1)} kpc; weight share at d 0-2/2-5/5-8/8-12/>12 kpc: "
+              f"{(100 * wsum).round(1).tolist()}% (particle share {[round(100 * np.mean((dsun >= lo) & (dsun < hi)), 1) for lo, hi in [(0, 2), (2, 5), (5, 8), (8, 12), (12, 40)]]}%)")
+        print(f"  weighted fraction of 0 < L_z < L_z(ILR) below E_J(CR): {100 * wt[inner & (dEJ < 0)].sum() / wt[inner].sum():.2f}%")
+    else:
+        wt = np.ones(len(x))
+        wlab = "unweighted"
     loc = dsun < D_LOCAL
     print(f"within {D_LOCAL:g} kpc of the Sun: {int(loc.sum()):,} particles")
     rows = [("whole galaxy", np.ones(len(x), bool)), (f"within {D_LOCAL:g} kpc of the Sun", loc)]
     maps = {}
     for lab, sel in rows:
-        n, _ = binned(L[sel], E[sel], None, eL, eE, "count")
-        mv, nn = binned(L[sel], E[sel], vR[sel], eL, eE, "mean")
-        maps[lab] = (n, mv)
+        nn, W, mv, se = binned(L[sel], E[sel], vR[sel], wt[sel], eL, eE)
+        maps[lab] = (W, mv)
         f_ = np.isfinite(mv)
-        w = nn[f_]
-        print(f"  {lab}: mean v_R over bins with >= {NMIN}: bins {int(f_.sum())}; percentiles 2/16/50/84/98 "
-              f"{np.percentile(mv[f_], [2, 16, 50, 84, 98]).round(1)} km/s; particle-weighted rms {np.sqrt(np.sum(w * mv[f_] ** 2) / w.sum()):.1f}; "
+        w = W[f_]
+        print(f"  {lab} ({wlab}): mean v_R over bins with >= {NMIN} particles: bins {int(f_.sum())}; percentiles 2/16/50/84/98 "
+              f"{np.percentile(mv[f_], [2, 16, 50, 84, 98]).round(1)} km/s; weight-weighted rms {np.sqrt(np.sum(w * mv[f_] ** 2) / w.sum()):.1f}; "
               f"bins with |<v_R>| > 10 km/s: {100 * np.mean(np.abs(mv[f_]) > 10):.1f}%")
-        # significance per bin: |<v_R>| against its own standard error (sd within the bin / sqrt N)
-        m2_, _ = binned(L[sel], E[sel], vR[sel] ** 2, eL, eE, "mean")
-        se = np.sqrt(np.maximum(m2_ - mv ** 2, 0) / np.maximum(nn, 1))
         g_ = f_ & (se > 0)
         zz = np.abs(mv[g_]) / se[g_]
         print(f"    per-bin significance: median standard error {np.median(se[g_]):.1f} km/s; bins with |<v_R>| > 3 SE: {100 * np.mean(zz > 3):.2f}% "
               f"(chance for Gaussian noise: 0.27%); > 5 SE: {int(np.sum(zz > 5))} of {int(g_.sum())}")
 
     set_style()
-    if a.whole_galaxy_only:
+    if a.whole_galaxy_only or a.weight != "none":
         rows = rows[:1]
         fig, axs = plt.subplots(1, 2, figsize=(15.5, 6.6), squeeze=False)
     else:
@@ -129,15 +162,16 @@ def main():
     for r, (lab, _) in enumerate(rows):
         n, mv = maps[lab]
         ax = axs[r, 0]
-        im = ax.pcolormesh(eL, eE / 1e5, np.ma.masked_equal(n.T, 0), cmap=CMAP_SEQ, norm=LogNorm(vmin=1, vmax=n.max()), rasterized=True)
-        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label="particles per bin")
-        ax.set_title(f"({'a' if r == 0 else 'c'}) density, {lab}", loc="left")
+        vmin = 1 if a.weight == "none" else np.percentile(n[n > 0], 1)
+        im = ax.pcolormesh(eL, eE / 1e5, np.ma.masked_less_equal(n.T, 0), cmap=CMAP_SEQ, norm=LogNorm(vmin=vmin, vmax=n.max()), rasterized=True)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label="particles per bin" if a.weight == "none" else "weighted particles per bin")
+        ax.set_title(f"({'a' if r == 0 else 'c'}) density, {lab}" + ("" if a.weight == "none" else ", weighted to favour nearby stars"), loc="left")
         ax = axs[r, 1]
         ax.set_facecolor(INK_MUTED)
         lim = 40 if r == 0 else 60
         im = ax.pcolormesh(eL, eE / 1e5, mv.T, cmap=CMAP_V, vmin=-lim, vmax=lim, rasterized=True)
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label=r"mean $v_R$ (km/s)")
-        ax.set_title(f"({'b' if r == 0 else 'd'}) mean " + r"$v_R$" + f", {lab} (bins with ≥ {NMIN} particles)", loc="left")
+        ax.set_title(f"({'b' if r == 0 else 'd'}) " + ("mean" if a.weight == "none" else "weighted mean") + " " + r"$v_R$" + f", {lab} (bins with ≥ {NMIN} particles)", loc="left")
         for ax in axs[r]:
             ax.plot(Lc, Ec / 1e5, color=INK, lw=1.2, label="circular orbits")
             ll = np.array([eL[0], eL[-1]])
@@ -152,9 +186,13 @@ def main():
         axs[r, 0].legend(fontsize=8, loc="lower right")
     fig.text(0.01, 0.003, f"N-body t = 7 ({t_gyr:.2f} Gyr), {len(x):,} star particles; E from the simulation's own potential. "
              f"Ω_b = {om:.2f} km/s/kpc; ILR / CR / OLR radii {res['ILR']:.2f} / {res['CR']:.2f} / {res['OLR']:.2f} kpc "
-             f"(results/nbody_ground_truth.json), placed on the snapshot's circular-orbit curve. Sun at x = −{R0_KPC} kpc.", fontsize=8, color=INK_2)
-    fig.tight_layout(rect=(0, 0.015, 1, 1))
-    savefig(fig, "nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy" + ("" if a.whole_galaxy_only else "_and_solar_neighbourhood"))
+             f"(results/nbody_ground_truth.json),\nplaced on the snapshot's circular-orbit curve. Sun at x = −{R0_KPC} kpc; bar at {abs(bar_phi):.0f}° to the Sun–GC line, near end at l > 0 "
+             f"(Milky Way geometry). {wlab[0].upper() + wlab[1:]}.", fontsize=8, color=INK_2)
+    fig.tight_layout(rect=(0, 0.03 if len(rows) == 1 else 0.015, 1, 1))
+    if a.weight == "none":
+        savefig(fig, "nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy" + ("" if a.whole_galaxy_only else "_and_solar_neighbourhood"))
+    else:
+        savefig(fig, f"nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft{a.d_soft:g}kpc")
 
 
 if __name__ == "__main__":

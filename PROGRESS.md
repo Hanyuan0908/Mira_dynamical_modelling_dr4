@@ -10783,6 +10783,33 @@ has run since 11:25.
 - **Whole galaxy only (user: "Draw for the whole galaxy, not only the solar neighbourhood"):** `--whole-galaxy-only` →
   `figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png`. Same numbers as the whole-galaxy row above.
 
+## 2026-12-04 — N-body E–L_z plane weighted towards nearby stars; the bar's placement relative to the Sun
+
+**User:** "What if you add a weight according to the heliocentric distances that favours the closer stars? For both density and vR map";
+"Place the bar similar as to the MW vs Sun."
+
+**Inputs.**
+- **Script:** `scripts/plot_nbody_energy_angular_momentum_bar_signature.py --weight inverse_square --d-soft 1`.
+- **Figure:** `figures/nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png`.
+
+**Bar placement**, measured from the particles (m = 2 phase of the surface density, R 1–4 kpc):
+- The axis is at φ = −26.8°, 26.8° from the Sun–GC line. The near end (x < 0) is at median y = +0.86 kpc, i.e. at l > 0. This is already
+  the Milky Way geometry (the frame was built so).
+- **Difference from the MW:** the Sun is just inside corotation (R0/R_CR = 8.12/8.60 = 0.94). Literature pattern speeds of ≈ 35–41 km/s/kpc put
+  the MW's corotation at ≈ 5.5–7 kpc, with the Sun outside it.
+- **Not done:** a rescaled snapshot with a MW-like R0/R_CR; it would also shorten the bar, e.g. to 3.8 kpc for CR at 6.5 kpc.
+
+**Weight:** w = 1/(d² + 1 kpc²), normalised to mean 1. Weight share against particle share at d 0–2 / 2–5 / 5–8 / 8–12 / > 12 kpc:
+20.1 / 24.4 / 27.4 / 23.6 / 4.5% against 1.2 / 6.7 / 28.0 / 42.0 / 22.1%.
+
+**Results** (unweighted values in brackets):
+- **Density:** the corotation Jacobi-energy edge is unchanged. 98.53% of the weight at 0 < L_z < L_z(ILR) lies below E_J(CR) (99.0%).
+- **Weighted mean v_R:**
+  - rms 7.7 km/s (5.6); bin 2–98% range −44.9 to +42.9 (−26.5 to +25.6);
+  - bins > 3 SE 3.01% (2.87%), > 5 SE 24 (14) of 3,451.
+- The added structure is alternating red/blue bands **above** the corotation E_J line (L_z ≈ 1,500–2,700, upper envelope). Below the line,
+  in the bulk of the bar region, ⟨v_R⟩ stays ≈ 0.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10922,6 +10949,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/mira_location_in_gaia_colour_absolute_magnitude_diagram_with_nearby_stars.png` | Demonstration: Miras (\|b\| > 10°, dereddened, coloured by log P) in the Gaia M_G vs BP−RP diagram over 44,355 random stars within 200 pc. `scripts/plot_mira_location_in_gaia_cmd.py` (2026-12-03) |
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_and_solar_neighbourhood.png` | N-body t = 7 E–L_z plane: density and mean v_R, whole galaxy and 3 kpc around the Sun, with circular orbits, ILR/CR/OLR and the corotation E_J line. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png` | The same, whole galaxy only (two panels). `--whole-galaxy-only` (2026-12-04) |
+| `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png` | N-body E–L_z, whole galaxy, weighted by 1/(d² + 1 kpc²) to favour nearby stars: density and weighted mean v_R. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py --weight inverse_square` (2026-12-04) |
 
 ## Next steps
 
