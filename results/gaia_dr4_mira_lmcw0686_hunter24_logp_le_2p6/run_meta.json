@@ -1,0 +1,40 @@
+{
+  "run": "gaia_dr4_mira_lmcw0686_hunter24",
+  "mock": "gaia_dr4_mira_lmcw0686_observed_R8.hdf5",
+  "galaxy": "mw",
+  "omega_truth": null,
+  "omega_scale": 1.0,
+  "variants": [
+    "observed",
+    "asis"
+  ],
+  "sigma_DM": 0.2663909805273802,
+  "accuracy": 1e-05,
+  "design": "results/gaia_dr4_mira_lmcw0686_sormani22/design.csv",
+  "n_points": 832,
+  "design_csv": "results/gaia_dr4_mira_lmcw0686_sormani22/design.csv",
+  "box": {
+    "Omega_abs": [
+      15.0,
+      45.0
+    ],
+    "phi_b_deg": [
+      20.0,
+      30.0
+    ],
+    "lnS": [
+      -0.6931471805599453,
+      0.5877866649021191
+    ],
+    "lnf": [
+      -1.3862943611198906,
+      0.4054651081081644
+    ]
+  },
+  "cadence_step": 2,
+  "snapshot_dt_myr": 50.0,
+  "parent_run": "gaia_dr4_mira_lmcw0686_hunter24",
+  "keep_mask": "results/dr4_mira_masks/gaia_dr4_mira_lmcw0686_observed_R8__logp_le_2p6.npy",
+  "n_keep": 34990,
+  "n_mock": 41107
+}

@@ -10902,6 +10902,39 @@ has run since 11:25.
     (bar_frac, S).
 - **So the symmetrisation removes the footprint noise but not the bimodality.**
 
+
+## 2026-12-04 (22:03) — Hunter+24 vs Sormani+22, DR4 Miras log P ≤ 2.6, plain library: NOT the same result
+
+**Run:** `run_dr4_mira_hunter24.sh`.
+- **Search:** 832/832 points, 11:59 → 21:20 (9.35 h; it shared the CPU with the Sormani+22 symmetrised run and was paused
+  by the memory guard).
+- **Restarts:** the chain stopped twice on my best-point one-liner (a missing `]`, then one `)` too many). It was fixed
+  and the exact line tested through bash.
+- **T1 at idx 175** (the sub-sample's best on geo20): 12.73 (geo20), 13.99 (0.3 kpc).
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_logp_le_2p6/`, figures
+  `figures/corner_plots_by_grid/gaia_dr4_mira_lmcw0686_hunter24_logp_le_2p6/{06_0.3kpc_rings_one_layer_z2,07_geometric_20_rings_one_layer_z2}.png`.
+
+| family, grid | T1 | best χ² (χ²/N) | Ω_b | width | S | bar_frac | share Ω_b < 32 | best evaluated point |
+|---|---|---|---|---|---|---|---|---|
+| Sormani+22, geo20 | 10.91 | 531.2 (1.562) | 34.45 (27.81–36.38) | 24.9% | 1.37 | 0.96 (0.55–1.15) | 0.29 | idx 209: Ω 35.93, φ 20.0, S 1.24, f 1.03 |
+| **Hunter+24, geo20** | 12.73 | **478.0 (1.406)** | **25.49 (22.87–32.73)** | 38.7% | 1.20 | 0.58 (0.34–1.07) | **0.79** | idx 175: Ω 31.84, φ 21.8, S 1.29, f 0.93 |
+| Sormani+22, 0.3 kpc | 10.41 | 484.5 (1.425) | 34.91 (28.46–36.60) | 23.3% | 1.35 | 0.99 (0.62–1.15) | 0.25 | idx 553: Ω 36.24, φ 22.1, S 1.23, f 1.14 |
+| **Hunter+24, 0.3 kpc** | 13.99 | **449.8 (1.323)** | **25.06 (22.75–31.97)** | 36.8% | 1.17 | 0.56 (0.33–1.00) | **0.84** | idx 460: Ω 33.78, φ 25.4, S 1.09, f 1.08 |
+
+- **Hunter+24 fits the same data better.** The data vector and covariance are identical (same stars, same grid), so the
+  χ² compare directly: Δχ² = −53.2 (geo20) and −34.7 (0.3 kpc) in favour of Hunter+24, i.e. 4.2–4.9 and 2.5–3.3 T1.
+- **The same Ω_b–bar_frac ridge, weighted differently.**
+  - Hunter+24's best evaluated points sit at Ω_b 31.8–33.8 with bar_frac ≈ 1. The fast region (Ω 34–38) is 2.4–3.5 T1
+    worse.
+  - Its χ² is nearly flat from Ω 20 to 35. Best per 2.5 km/s/kpc bin, geo20, in T1: 38.6 12.9 2.3 1.3 1.8 2.5 **0.0** 0.7
+    4.0 4.9 14.0 28.0.
+  - So the posterior mass (79–84%) goes to the large-volume slow/weak mode: Ω_b ≈ 23–25, bar_frac ≈ 0.3–0.5, close to
+    the box's lower edge of 0.25.
+  - Sormani+22 puts its minimum at 35–37.5, with the slow basin 1.8–3.8 T1 higher.
+- **Convergence (Hunter+24):** no trigger fired (0.3 kpc: subset shifts ≤ 0.13 half-widths, widths ×0.96–1.13).
+- **Symmetrised Hunter+24 (running):** T1 5.76 (geo20) and 8.98 (0.3 kpc) at idx 175; re-score started 22:16, expected
+  ~02:00.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
