@@ -10354,6 +10354,51 @@ and the bar FIXED by sampling the emulator conditioned on S = bar_frac = 1):
   set -u (fixed with `${SCHARG[@]+...}`); a second pass for those five is queued. The `_r0.3_z2` grid is skipped: here
   it is identical to the default (N 680, χ² 1015.3 in both).
 
+
+## 2026-12-04 (morning) — DR4 Miras: where the two Ω_b modes come from (direct replicates): the fast mode wins via ⟨v_φ⟩ at 2–3.5 kpc
+
+**Test:** `bimodality_spatial_origin.py --case dr4_mira_lmcw_s22 --split 32 --second low --n-rep 12` →
+`results/bimodality_origin_dr4_mira_lmcw_s22.{json,npz}`; figure `figures/bimodality_spatial_origin_dr4_mira_lmcw_s22.png`
+(`plot_bimodality_spatial_origin.py`).
+- **The points:** the emulator maxima in each window, both interior (separate maxima):
+  - fast: Ω_b 36.35, φ_b 22.3, S 1.274, bar_frac 1.120;
+  - slow: Ω_b 25.71, φ_b 22.9, S 1.217, bar_frac 0.436.
+- **The comparison:** 12 replicate integrations at each point (the point plus 11 tiny perturbations), scored as the
+  pipeline. Δ = χ²(slow) − χ²(fast) over the blocks valid in every run; positive means the data prefer the fast
+  mode.
+
+| grid | Δχ² (slow − fast) | in T1 |
+|---|---|---|
+| default | +76.1 ± 10.0 | +3.18 |
+| geo20 \|z\| < 2 | +70.7 ± 4.7 | +6.84 |
+| geo20, \|z\| 0–1 and 1–2 | +56.6 ± 6.6 | +3.49 |
+
+- **The fast mode is the better fit on every grid** (7–15 standard errors), consistent with the evaluated-χ² basins
+  (3.4 / 4.6 T1).
+- **By radius** (default |z| 0–1 / 1–2; geo20 |z| < 2):
+
+  | R [kpc] | default \|z\| 0–1 | default \|z\| 1–2 | geo20 \|z\| < 2 |
+  |---|---|---|---|
+  | 0–1 | −0.3 ± 0.8 | −2.4 ± 1.4 | −5.5 ± 1.4 |
+  | 1–2 | +4.1 ± 1.2 | +2.8 ± 1.6 | +3.3 ± 1.3 |
+  | 2–3 | +37.8 ± 2.4 | +2.1 ± 2.2 | +28.1 ± 1.8 |
+  | 3–4 | +20.0 ± 1.8 | +10.5 ± 5.1 | +23.3 ± 2.7 |
+  | 4–6 | −4.3 ± 5.9 | +5.6 ± 5.4 | +21.3 ± 2.9 |
+
+  The midplane at 2–3.5 kpc carries the fast mode. The slow mode is helped only by the inner kpc (−5.5 ± 1.4, geo20),
+  a narrow midplane ring at ~3.9–4.2 kpc (default) and ~1.5–1.7 kpc (two-layer grid).
+- **By field** (default / geo20 / two-layer):
+  - ⟨v_φ⟩ m0,2,4: +71.9 / +61.8 / +60.7 (fast);
+  - ⟨v_R⟩ m2,4: −17.3 / +13.8 / −3.9;
+  - σ_R² m2,4: +18.8 / +13.1 / +9.8;
+  - σ_φ² m2,4: +2.7 / −18.0 / −10.0.
+
+  So ⟨v_φ⟩ decides for the fast bar; the slow mode's support is the ⟨v_R⟩ quadrupole (default grid) and the σ_φ²
+  quadrupole (geo20).
+- **Compared with OSARG in Sormani+22** (2026-11-25), the field roles are reversed. There, ⟨v_R⟩ m2,4 at 3–5 kpc favoured
+  the fast/strong bar and ⟨v_φ⟩ and R 1–2 kpc the slower main peak. Hypothesis, untested: the different tracer
+  (age and kinematics) or the distance systematics of the two samples.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10424,6 +10469,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `resonances_vs_pattern_speed_constraint_simulations_and_milky_way.png` | ILR/CR and ILR radius against the Ω_b posterior width for the 12 N-body, 13 Auriga and the Milky Way runs (2026-11-25) |
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
+| `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
 | `extreme_bar_strength_test_osarg_and_mock.png` | χ²/T1 and the library ⟨v_R⟩ quadrupole against bar_frac 0–4 with everything else fixed, OSARG (Sormani+22) and the steady-state mock (2026-11-26) |
 | `bimodality_spatial_origin_osarg_s22.png` | OSARG in Sormani+22: Δχ² per (R, \|z\|) block and per field, second peak (Ω_b 37.6) and strong-bar ridge (34.5) against the posterior main peak (30.0), three grids (2026-11-25) |
 | `bimodality_spatial_origin_h24mock.png` | steady-state mock in Hunter+24: Δχ² per (R, \|z\|) block and per field between the false low-Ω_b mode, the main mode and the truth, three grids (2026-11-25) |
