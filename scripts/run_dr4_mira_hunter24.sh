@@ -61,7 +61,8 @@ for spec in "0.3 2 2 geo20" "0.3 2 2 none"; do
     --ring-width "$RW" --z-max "$ZM" --layer-width "$LW" ${SCHARG[@]+"${SCHARG[@]}"} --keep "$MASK" --keep-tag "$TAGK" --merge | tail -1
 done
 cp ../results/$RUN/design_box.json ../results/${RUN}_${TAGK}/
-BEST=$("$PY" -c "import pandas as pd; e = pd.read_csv('../results/${RUN}_${TAGK}/evals.csv'); print(int(e.loc[e['chi2_${B}_sfratio_geo20_z2_dz2_${TAGK}'].idxmin(), 'idx')))")
+BEST=$("$PY" -c "import pandas as pd; e = pd.read_csv('../results/${RUN}_${TAGK}/evals.csv'); print(int(e.loc[e['chi2_${B}_sfratio_geo20_z2_dz2_${TAGK}'].idxmin(), 'idx'])))")
+[ -n "$BEST" ] || { echo "FAILED to find the best point"; exit 1; }
 echo "best point of the $TAGK sub-sample on geo20: idx $BEST"
 
 echo "=== T1, plain (41 jitter integrations at idx $BEST) $(date '+%T') ==="
