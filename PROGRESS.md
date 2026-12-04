@@ -10399,6 +10399,58 @@ and the bar FIXED by sampling the emulator conditioned on S = bar_frac = 1):
   the fast/strong bar and ⟨v_φ⟩ and R 1–2 kpc the slower main peak. Hypothesis, untested: the different tracer
   (age and kinematics) or the distance systematics of the two samples.
 
+
+## 2026-12-04 (morning) — DR4 Miras: why a longer bar than Sormani+22? The bar's m = 2 velocity imprint reaches R ≈ 3.5 kpc in the data
+
+**User:** we favour a bar longer than Sormani+22, against the literature trend for shorter bars; why, and what is the
+signal?
+
+**Test:** `bar_length_signal_dr4.py --n-rep 8` → `results/bar_length_signal_dr4_mira.{csv,json}`,
+`figures/dr4_mira_bar_length_signal.png`. S stretches the Sormani+22 bar in length; S = 1 is the published bar.
+
+**1. S scan** at fixed (Ω_b, φ_b, bar_frac):
+- **FAST** (36.35, 22.3, 1.12): χ² default / geo20 =
+  - S 0.8: 1370 / 849;
+  - S 1.0: 1143 / 677;
+  - **S 1.274: 1025 / 529** (minimum);
+  - S 1.6: 1101 / 592.
+- **S22** (31.22, 23.1, 1.0): χ² =
+  - S 0.9: 1136 / 628;
+  - **S 1.0: 1132 / 628** (minimum);
+  - S 1.274: 1365 / 807;
+  - S 1.6: 1372 / 800.
+- **The preferred S depends on Ω_b:** long (≈ 1.27) at the fast pattern speed, ≈ 0.9–1.0 at 31.
+- The fast and long solution is the better of the two: by 107 in χ² on the default grid (4.5 T1) and 99 on geo20 (9.6 T1).
+- So the long bar is part of the fast-bar solution (S and Ω_b rise together, like bar_frac and Ω_b), not an independent
+  measurement.
+
+**2. Replicates at FAST,** Δχ² = χ²(S 1.0) − χ²(S 1.274), 8 runs each; positive means the longer bar is preferred:
+- **default: +119.5 ± 10.0.**
+  - By R: 0–1 −0.5 ± 1.8, 1–2 +22.8 ± 2.2, 2–3 +66.9 ± 3.0, 3–4 +62.8 ± 2.7, 4–6 −32.4 ± 8.0.
+  - By field: ⟨v_φ⟩ m0,2,4 +113.7 ± 5.6, ⟨v_R⟩ m2,4 −3.2 ± 4.3, σ_R² −9.9 ± 6.2, σ_φ² +18.9 ± 3.0.
+- **geo20: +131.1 ± 8.2.**
+  - By R: +4.1 ± 1.3, +17.1 ± 1.7, +45.2 ± 2.1, +64.9 ± 3.5, −0.3 ± 4.3.
+  - By field: ⟨v_φ⟩ +97.1 ± 3.7, ⟨v_R⟩ +13.4 ± 2.5, σ_R² +8.0 ± 3.8, σ_φ² +12.5 ± 2.6.
+
+**3. The signal** (geo20 Fourier profiles, figure bottom row):
+- **The data's bar imprint extends to R ≈ 3–3.5 kpc.** ⟨v_φ⟩ m = 2 is 15–21 km/s out to 3.2 kpc; ⟨v_R⟩ m = 2 is
+  23–27 km/s at 2.7–3.2 kpc and 17 km/s at 3.9 kpc.
+- **The S = 1 bar at Ω_b 36 fades beyond ~2 kpc** (≈ 8 and ≈ 14 km/s at 3.2 kpc). S 1.274 carries the imprint to
+  ~3.5 kpc.
+- **⟨v_φ⟩ m = 0 (the tracers' rotation) is the same for every S**, so the preference comes from the m = 2 imprint.
+- **Beyond ~5 kpc** the data's ⟨v_R⟩ m = 2 falls to ~5 km/s, below the long bar's ~10. That is the default grid's
+  4–6 kpc preference for a shorter bar.
+- **At the S22 setting** ⟨v_R⟩ still prefers S ≈ 1.3–1.4, but ⟨v_φ⟩ prefers ≈ 0.9.
+
+**Hypotheses, untested:**
+1. A slower pattern speed (corotation further out) extends the bar's kinematic imprint for a fixed bar length, so a
+   faster pattern needs a longer bar. This would explain the S–Ω_b correlation.
+2. Under-modelled distance smearing (a single σ_DM of 12.3% against per-star errors up to ~19% at long periods)
+   pushes the observed imprint outward. Test: re-score S 1.0 vs 1.274 with larger or per-star σ, or without
+   log P > 2.6.
+3. S stretches the whole Sormani+22 model bar, so "27% longer" is not a dynamical bar length comparable to the
+   3.5–4 kpc literature values. Bar-attached spiral arms could extend the real imprint (Hilmi+20, Vislosky+24).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -10470,6 +10522,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_bar_length_signal.png` | DR4 Miras: χ²(S) at fixed Ω_b, φ_b, bar_frac (fast and S22 settings) by field, and the geo20 Fourier profiles (⟨v_R⟩ m=2, ⟨v_φ⟩ m=0, m=2) of the data against models with S 0.8–1.6 (2026-12-04) |
 | `extreme_bar_strength_test_osarg_and_mock.png` | χ²/T1 and the library ⟨v_R⟩ quadrupole against bar_frac 0–4 with everything else fixed, OSARG (Sormani+22) and the steady-state mock (2026-11-26) |
 | `bimodality_spatial_origin_osarg_s22.png` | OSARG in Sormani+22: Δχ² per (R, \|z\|) block and per field, second peak (Ω_b 37.6) and strong-bar ridge (34.5) against the posterior main peak (30.0), three grids (2026-11-25) |
 | `bimodality_spatial_origin_h24mock.png` | steady-state mock in Hunter+24: Δχ² per (R, \|z\|) block and per field between the false low-Ω_b mode, the main mode and the truth, three grids (2026-11-25) |
