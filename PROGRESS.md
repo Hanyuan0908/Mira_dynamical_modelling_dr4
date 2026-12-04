@@ -10935,6 +10935,43 @@ has run since 11:25.
 - **Symmetrised Hunter+24 (running):** T1 5.76 (geo20) and 8.98 (0.3 kpc) at idx 175; re-score started 22:16, expected
   ~02:00.
 
+
+## 2026-12-04 (night) — Is the slow/weak-bar mode physical? The Miras' own orbits cannot hold their bar in it
+
+**User:** the bimodality keeps appearing and Hunter+24 prefers a slow pattern with a ridiculously weak bar; is that
+physical? Do the stacked Mira orbits support a weak bar?
+
+**Why the likelihood allows it:** the sfratio weights reshape the library to the observed (l, b, d) distribution cell by
+cell. So the χ² uses only the kinematics and never asks whether the potential holds the Miras' spatial bar.
+
+**Test** (`stacked_orbit_bar_by_mode.py` → `figures/dr4_mira_stacked_orbit_bar_strength_by_mode.png`,
+`results/dr4_mira_stacked_orbit_bar_strength_by_mode.json`):
+- **The steady-state density check:** the library orbits start at the observed Miras (t = 0, in the trial bar frame),
+  so in a steady state the stacked orbits (t 0.30–1.0 Gyr) must keep the same bar.
+- **Measure:** bar-aligned A2/A0 = Σcos 2φ / N in 0.25 kpc rings, positions four-fold symmetrised, |z| < 3,
+  log P ≤ 2.6.
+
+| point (geo20 χ² above best) | Ω_b | bar_frac | observed Miras, t = 0 | stacked orbits | stacked / t = 0 | potential's baryons |
+|---|---|---|---|---|---|---|
+| Sormani+22 fast, idx 209 (0) | 35.9 | 1.03 | 0.281 | 0.235 | **0.84** | 0.322 |
+| Sormani+22 slow, idx 762 (+4.2 T1) | 26.0 | 0.42 | 0.263 | 0.163 | **0.62** | 0.125 |
+| Hunter+24 best, idx 175 (0) | 31.8 | 0.93 | 0.275 | 0.215 | **0.78** | 0.208 |
+| Hunter+24 fast, idx 515 (+3.5 T1) | 34.2 | 0.97 | 0.279 | 0.212 | **0.76** | 0.214 |
+| Hunter+24 slow, idx 821 (+1.4 T1) | 22.7 | 0.27 | 0.259 | 0.143 | **0.55** | 0.060 |
+
+(The A2/A0 values are means over the 1–4 kpc rings.)
+
+- **The slow/weak modes cannot hold the Miras' bar.** Their orbits lose 38–45% of the observed bar-aligned m = 2,
+  against 16–24% for the strong-bar points. In the maps the bar lobes fade.
+- **In the Hunter+24 slow mode the tracers' bar would be ~4× the potential's own** (0.26 observed vs 0.06).
+- **The observed m = 2 is the bar, not a line-of-sight artefact.** Its unsymmetrised t = 0 phase, in the frame of idx
+  209 (φ_b 20°), is +7° to +17° at R 0.6–3.4 kpc and +21–24° at 4–5 kpc; the Sun–GC line would be at −20°.
+- **No point keeps 100%.** Even the best loses 16–22%. Hypothesis, untested: selection structure in the t = 0
+  positions, and the remaining mismatch of the potential.
+- **Hypothesis, untested:** the slow mode fits the kinematics only because the selection weights put back the
+  density that its weak bar cannot hold. A stationarity term in the likelihood (stacked vs t = 0 bar-aligned m = 2,
+  bootstrap errors) would test and penalise this. It needs no new integration. Proposed, not run (user to decide).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11006,6 +11043,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_stacked_orbit_bar_strength_by_mode.png` | DR4 Miras (log P ≤ 2.6): bar-aligned A2/A0 of the observed Miras (t = 0) vs their stacked orbits, and of each potential's baryons, for the fast and slow modes of Sormani+22 and Hunter+24; symmetrised residual maps (2026-12-04) |
 | `sormani22_bar_length_by_component.png` | Published Sormani+22 analytic components: azimuthal Σ(R), major/minor-axis Σ, A2/A0 of bar only vs total (the disc dilutes A2; the bar reaches ~5 kpc) (2026-12-04) |
 | `dr4_mira_best_fit_library_surface_density_and_bar_length.png` | DR4 Miras (log P ≤ 2.6), best-fit idx 553: stacked library surface density and its non-axisymmetric part, the trial potential's baryons, A2/A0 and m = 2 phase profiles with R_half, R_phase and corotation (2026-12-04) |
 | `dr4_mira_bar_length_signal.png` | DR4 Miras: χ²(S) at fixed Ω_b, φ_b, bar_frac (fast and S22 settings) by field, and the geo20 Fourier profiles (⟨v_R⟩ m=2, ⟨v_φ⟩ m=0, m=2) of the data against models with S 0.8–1.6 (2026-12-04) |
