@@ -11427,8 +11427,15 @@ With the plain-library χ² and τ 0.1:
 **Options** (not run; user decision):
 - (a) A dense pass only where it matters: the best point of each mode and family, or ~50 posterior draws per family;
   about 30–60 s each.
-- (b) The full 832-point searches again with `--freq-snap 1001`: comparable to the original searches, roughly 4 h for
-  Sormani+22 and 5–9 h for Hunter+24.
+- (b) The full 832-point searches again with `--freq-snap 1001`: comparable to the original searches, roughly 4 h per
+  family when run alone. ~~5–9 h for Hunter+24~~ WITHDRAWN (see below).
+
+**Correction (user asked why Hunter+24 would cost more):** it does not. Same 8,000 DR4 Miras, 1 Gyr, 4 threads, idle
+laptop: Sormani+22 4.4 s, Hunter+24 4.2 s (≈21–23 s for all 41,107); potential build 0.02–0.03 s; 200,000 force calls
+0.02 s in both. Both are the same triaxial CylSpline plus spherical halo. The Sormani+22 search logs give a median of
+24 s per point over 446 points. The Hunter+24 search's 9.35 h came from running it beside the Sormani+22 symmetrised
+re-score, with 4 threads per worker instead of 5, and through memory-guard pauses. Its own per-point logs were
+overwritten by the two chain restarts (workers skipping finished points rewrite the log).
 - Either way, add r_peri (and R_peri, eccentricity) to `COLS` first.
 
 **Standing rule from now on:** every new library search passes `--freq-snap 1001`.
