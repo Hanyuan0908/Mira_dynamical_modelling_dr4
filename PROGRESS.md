@@ -11559,7 +11559,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 ### Current status and next steps (2026-12-05, night) — DR4 Mira bar modelling
 
 The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `test2-10pct-selection-and-bar-angle`.
-`main` has not been updated since 2026-11-01 (merge: user decision).
+`main` was fast-forwarded to this branch on 2026-12-05 (user decision; 191 commits); every commit is now pushed to both.
 
 **Data and set-up:**
 - **Data:** Gaia DR4 Miras, LMC W-0.686 distances (decision, user, 2026-12-03 evening); 41,107 stars at R < 8.
