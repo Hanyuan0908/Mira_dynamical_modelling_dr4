@@ -74,18 +74,20 @@ def corner_plot(ch, title, name):
     import matplotlib.pyplot as plt
     names = [r"$|\Omega_b|$ [km s$^{-1}$ kpc$^{-1}$]", r"$\phi_b$ [deg]", r"$S$ (bar length)", "bar_frac (bar amplitude)"]
     box = [(15, 45), (20, 30), (0.5, 1.8), (0.25, 1.5)]
-    fig = corner.corner(ch, labels=names, range=box, color=BLUE_RAMP[5], quantiles=[0.16, 0.5, 0.84], show_titles=True,
-                        title_fmt=".2f", bins=30, smooth=1.0, plot_datapoints=False, fill_contours=True, levels=(0.393, 0.865),
-                        title_kwargs=dict(fontsize=10), label_kwargs=dict(fontsize=11))
-    fig.suptitle(title, fontsize=11, x=0.55, y=0.98, ha="left")
+    fig = plt.figure(figsize=(11, 11))
+    corner.corner(ch, fig=fig, labels=names, range=box, color=BLUE_RAMP[5], quantiles=[0.16, 0.5, 0.84], show_titles=True,
+                  title_fmt=".2f", bins=30, smooth=1.0, plot_datapoints=False, fill_contours=True, levels=(0.393, 0.865),
+                  title_kwargs=dict(fontsize=10), label_kwargs=dict(fontsize=11))
+    fig.text(0.56, 0.975, title, fontsize=11, ha="left", va="top", color=INK, linespacing=1.5)
     savefig(fig, name)
     plt.close(fig)
 
 
-def posterior(ratio="sel"):
+def posterior(ratio="sel", corners_only=False):
     import test1_gp_emulator as ge
     from compare_grid_strategies import posterior as post
     import matplotlib.pyplot as plt
+    set_style()                                  # the project style for the corner plots too
     design = pd.read_csv(RESULTS_DIR / "gaia_dr4_mira_lmcw0686_sormani22" / "design.csv")
     res, chains = [], {}
     for fam, f in FAM.items():
@@ -104,11 +106,13 @@ def posterior(ratio="sel"):
             u = ge.to_unit(tr)
             jit = pd.read_csv(RESULTS_DIR / f"chi2_jitter_per_grid_{f['case']}{sfx}.csv")
             for g, glab in GRIDS:
+                if corners_only and lib != "symmetrised":
+                    continue
                 j = jit[jit.grid == g]
                 T1 = float(np.std(j.chi2.values[1:] - j.chi2.values[0], ddof=1))
                 chi2 = tr[f"chi2_{B}_sfratio{g}{sfx}"].values
                 y0 = -(chi2 - chi2.min()) / (2 * T1)
-                for tau in (None,) + TAUS:
+                for tau in ((0.1,) if corners_only else (None,) + TAUS):
                     y = y0 if tau is None else y0 - 0.5 * (np.log(tr[f"r_{ratio}"].values) / tau) ** 2
                     ch = post(u, y)
                     lab = "chi2 only" if tau is None else f"+ stationarity ({'selection-weighted' if ratio == 'sel' else 'no selection model'}), tau {tau:g}"
@@ -126,9 +130,13 @@ def posterior(ratio="sel"):
                           f"{100 * (q[2,0] - q[0,0]) / q[1,0]:4.1f}% | phi {q[1,1]:.1f} | S {q[1,2]:.2f} | f {q[1,3]:.2f} ({q[0,3]:.2f}-{q[2,3]:.2f}) "
                           f"| <32: {r['share_Omega_below_32']:.2f}, f<0.7: {r['share_barfrac_below_0p7']:.2f}", flush=True)
                     if lib == "symmetrised" and tau == 0.1:
-                        corner_plot(ch, f"Gaia DR4 Miras, log P ≤ 2.6, {f['label']}\nsymmetrised library + stationarity reward "
-                                        f"({'selection-weighted' if ratio == 'sel' else 'no selection model'}, τ 0.1)\n{dict(GRIDS)[g]}, T1 {T1:.1f}",
+                        np.save(RESULTS_DIR / f"stationarity_reward_dr4{'' if ratio == 'sel' else '_noselection'}_chain_{fam}{g}.npy", ch)
+                        corner_plot(ch, f"Gaia DR4 Miras, log P ≤ 2.6, {f['label']}\nsymmetrised library\n+ stationarity reward "
+                                        f"({'selection-weighted' if ratio == 'sel' else 'no selection model'}, τ 0.1)\n{dict(GRIDS)[g]}, T1 {T1:.1f}\n"
+                                        f"PROVISIONAL (mock validation pending)",
                                     f"dr4_mira_stationarity_reward{'' if ratio == 'sel' else '_noselection'}_corner_{fam}{g}")
+    if corners_only:
+        return
     pd.DataFrame(res).to_csv(RESULTS_DIR / f"stationarity_reward_dr4{'' if ratio == 'sel' else '_noselection'}_posteriors.csv", index=False)
     set_style()
     fig, ax = plt.subplots(2, 2, figsize=(14, 8), layout="constrained", sharex=True)
@@ -156,6 +164,7 @@ def main():
     ap.add_argument("--posterior", action="store_true")
     ap.add_argument("--stride", type=int, default=1)
     ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--corners-only", action="store_true", help="only the symmetrised + tau 0.1 posteriors: corner plots and chains")
     ap.add_argument("--ratio", default="sel", choices=["sel", "plain"],
                     help="sel: library weighted by the fitted separable selection; plain: no selection model (each observed "
                          "star against its own orbit, both observed with the same distance errors)")
@@ -163,7 +172,7 @@ def main():
     if args.measure:
         measure(args.family, args.stride, args.offset)
     if args.posterior:
-        posterior(args.ratio)
+        posterior(args.ratio, args.corners_only)
 
 
 if __name__ == "__main__":

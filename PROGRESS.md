@@ -11357,6 +11357,55 @@ the same separable (nside 32) weights. No new integration. Output: `results/sele
 The excess spreads strong and weak points further apart than the ratio. Its use as the reward (and its τ) still has to
 be tested on the mocks. Proposed, not run.
 
+
+## 2026-12-05 (late night) — PROVISIONAL: stationarity reward WITHOUT a selection model on the DR4 Miras; the families move together (Ω_b ≈ 32–35.5, bar_frac ≈ 1.05)
+
+**User:** the idea is right (the kinematics accept a ridiculously slow, weak bar that cannot hold the Miras' observed bar),
+but involving a fitted selection function overcomplicates it; do it without relying much on the selection function.
+
+**Statistic** ("plain", `stationarity_reward_dr4.py --ratio plain`):
+- **What is compared:** each observed Mira against its own stacked orbit; both sides are observed with the same distance
+  errors. One star per orbit, no selection model.
+- **Why the selection mostly drops out:** the same stars define both sides, so it acts only through where along its orbit
+  a star is seen. Hypothesis, untested: the four-fold fold cancels this to first order for a smooth distance selection.
+- **Reward:** −½ [ln(A_lib / A_Miras) / τ]², bar-aligned A2, 1–4 kpc.
+- **Ratios:** already measured (`a_plain` in `~/mira_dr4_runs/<run>/stationarity_logp_le_2p6_*.npz`).
+
+**Outputs:**
+- `results/stationarity_reward_dr4_noselection_posteriors.csv`, chains `results/stationarity_reward_dr4_noselection_chain_*.npy`;
+- `figures/dr4_mira_stationarity_reward_omega_b_noselection.png`;
+- `figures/dr4_mira_stationarity_reward_noselection_corner_{s22,h24}_{geo20_z2_dz2,r0.3_z2_dz2}.png`.
+
+**Posteriors, symmetrised χ²:**
+
+| family, grid | variant | Ω_b | width | bar_frac | S | share Ω < 32 | share bar_frac < 0.7 |
+|---|---|---|---|---|---|---|---|
+| Sormani+22, geo20 | χ² only | 34.92 (27.96–36.25) | 23.8% | 1.00 (0.55–1.12) | 1.38 | 0.29 | 0.24 |
+| Sormani+22, geo20 | **+ reward τ 0.1** | **35.50 (34.27–36.38)** | **6.0%** | **1.06 (0.95–1.14)** | 1.40 | 0.04 | 0.02 |
+| Sormani+22, geo20 | + reward τ 0.2 | 35.26 (31.54–36.34) | 13.6% | 1.03 (0.73–1.13) | 1.40 | 0.17 | 0.14 |
+| Sormani+22, 0.3 kpc | **+ reward τ 0.1** | **35.55 (34.32–36.50)** | **6.1%** | **1.06 (0.95–1.14)** | 1.36 | 0.05 | 0.02 |
+| Hunter+24, geo20 | χ² only | 26.58 (24.24–30.65) | 24.1% | 0.64 (0.45–0.92) | 1.19 | 0.88 | 0.61 |
+| Hunter+24, geo20 | **+ reward τ 0.1** | **32.15 (27.41–34.00)** | 20.5% | **1.04 (0.76–1.23)** | 1.14 | 0.47 | 0.11 |
+| Hunter+24, geo20 | + reward τ 0.2 | 27.35 (25.04–32.39) | 26.9% | 0.72 (0.52–1.06) | 1.17 | 0.81 | 0.46 |
+| Hunter+24, 0.3 kpc | **+ reward τ 0.1** | **32.86 (28.17–34.79)** | 20.1% | **1.10 (0.85–1.29)** | 1.14 | 0.36 | 0.06 |
+
+With the plain-library χ² and τ 0.1:
+- Sormani+22: 35.38 (33.62–36.75) and 35.53 (33.87–36.85);
+- Hunter+24: 33.19 (30.86–35.14) and 33.16 (30.44–34.98), bar_frac 1.13.
+
+- **The weak-bar solutions are removed in both families at τ 0.1** (share bar_frac < 0.7: 0.02–0.11).
+- **Sormani+22 becomes unimodal:** Ω_b 35.5 ± 1.0.
+- **Hunter+24 moves to its strong-bar mode** (Ω_b ≈ 32–33, bar_frac ≈ 1.05–1.13). A small slow bump at ~27 remains in the
+  symmetrised χ².
+- **The families now overlap at 33–35 km/s/kpc** (Sormani+22 34.3–36.4; Hunter+24 30.4–35.1 with the plain χ²). Before
+  the reward they were 35 vs 26.6.
+- **Stronger than the selection-weighted version** (Sormani+22 τ 0.1: 12% wide). That is expected: the selection weights
+  absorb ~60% of the bar signal (null test).
+- **Caveat:**
+  - On the Hunter+24 mock the plain reward at τ 0.1 overshot bar_frac (1.27–1.29 vs truth 1), while Ω_b stayed inside 68%.
+  - τ 0.2 was unbiased there. So DR4's bar_frac ≈ 1.05–1.13 at τ 0.1 may be biased high.
+  - Validation on t = 7 and Au18 (heliocentric selection) is needed before adoption.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11428,6 +11477,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_stationarity_reward_omega_b_noselection.png` | PROVISIONAL: DR4 Miras Ω_b posteriors with the stationarity reward WITHOUT a selection model (τ 0.1, 0.2), both families and grids (2026-12-05) |
 | `dr4_mira_stationarity_reward_omega_b.png` | PROVISIONAL: DR4 Miras (log P ≤ 2.6) Ω_b posteriors without and with the selection-weighted stationarity reward (τ 0.1, 0.2), plain and symmetrised χ², Sormani+22 and Hunter+24, two grids (2026-12-05) |
 | `stationarity_reward_test_h24mock.png` | Hunter+24 steady-state mock: stationarity ratio unweighted vs weighted by the separable heliocentric selection, and the Ω_b / bar_frac posteriors with both rewards (τ 0.1, 0.2) (2026-12-05) |
 | `bar_alignment_reward_mock_test.png` | Hunter+24 steady-state mock: bar-strength ratios (library/potential; observed library/observed tracers) at every design point, and Ω_b, bar_frac, S posteriors with the potential and stationarity rewards (τ 0.1, 0.2) (2026-12-05) |
@@ -11543,7 +11593,10 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 
 **Open — the density/stationarity term** (user, 2026-12-05: right idea, but do not lean on a fitted selection function):
 - A fitted selection fakes the bar: sfratio ~90%, separable ~60% (null test, 2026-12-05 night).
-- **Now testing a selection-free version:** each observed star against its own stacked orbit, both observed with the same
+- **Selection-free version, run on DR4 (provisional; entry "late night"):** at τ 0.1 the weak-bar solutions vanish in both
+  families. Sormani+22 Ω_b 35.5 (34.3–36.4); Hunter+24 32.2–33.2 (27–35), bar_frac ≈ 1.05–1.13. The families now overlap
+  at 33–35. Mock check of τ 0.1 (bar_frac overshoot on the Hunter+24 mock) pending on t = 7 / Au18.
+- **Selection-free version, as defined:** each observed star against its own stacked orbit, both observed with the same
   distance errors, no selection model ("plain" ratio). The same stars enter both sides, so the selection only acts
   through where along its orbit a star is seen. Hypothesis, untested: the four-fold fold cancels that to first order for
   a smooth distance selection.
