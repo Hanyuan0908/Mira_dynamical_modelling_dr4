@@ -11143,6 +11143,53 @@ worker):
   - adding ⟨v_z⟩ moments would constrain W☉;
   - wider U☉, V☉ and bar_frac boxes.
 
+
+## 2026-12-05 (evening) — Bar-alignment reward, tested on the Hunter+24 steady-state mock: aligning with the POTENTIAL's bar fails; STATIONARITY (τ 0.2) works
+
+**User:** reward the symmetrised library's bar strength for being aligned with the potential's, to kill the unphysical
+weak bars; test it on the mock first.
+
+**Test** (`bar_alignment_reward_mock.py`; the steady-state OSARG-like mock in Hunter+24, truth Ω_b 32.5, φ_b 25, S 1,
+bar_frac 1; 384 libraries):
+- **Outputs:** `results/bar_alignment_reward_mock{,_posteriors}.csv`, `figures/bar_alignment_reward_mock_test.png`.
+- **Measure:** bar-aligned A2/A0, positions four-fold symmetrised, 1–4 kpc mean.
+- **Rewards,** added to the T1 log-likelihood before the emulator:
+  - (A) **potential:** −½ [ln(A_lib / A_pot) / τ]²;
+  - (B) **stationarity:** −½ [ln(A_lib,observed / A_tracers,observed) / τ]², the library observed with the mock's σ_DM.
+
+**The ratios** (6 design points near the truth vs the 118 with bar_frac < 0.7):
+
+| | near the truth | weak bars |
+|---|---|---|
+| (A) A_lib / A_pot | 0.72 (0.68–0.73) | 0.86 |
+| (B) A_lib,obs / A_tracers,obs | 0.65 (0.51–0.75) | 0.44 |
+
+(A) is set mostly by Ω_b, not by bar_frac (figure, top left): slow patterns > 1, fast < 1.
+
+**Posteriors at T1:**
+
+| grid | variant | Ω_b | truth in 68%? | bar_frac | truth in 68%? | share bar_frac < 0.7 |
+|---|---|---|---|---|---|---|
+| default | χ² only | 31.43 (23.53–36.14) | yes | 0.81 (0.59–1.16) | yes | 0.34 |
+| default | + potential, τ 0.1 | 24.72 (22.80–27.29) | **no** | 0.69 (0.56–0.95) | **no** | 0.53 |
+| default | + potential, τ 0.2 | 26.43 (23.10–33.01) | yes | 0.73 (0.57–1.00) | yes | 0.44 |
+| default | + stationarity, τ 0.1 | 33.65 (31.97–35.43) | yes | 1.29 (1.11–1.43) | **no** | 0.00 |
+| default | + stationarity, τ 0.2 | 33.25 (26.45–36.05) | yes | 1.10 (0.82–1.36) | yes | 0.08 |
+| geo20 | χ² only | 33.37 (28.68–36.03) | yes | 0.87 (0.63–1.17) | yes | 0.26 |
+| geo20 | + potential, τ 0.1 | 25.50 (23.69–30.74) | **no** | 0.66 (0.54–0.87) | **no** | 0.58 |
+| geo20 | + potential, τ 0.2 | 32.02 (24.96–34.36) | yes | 0.75 (0.57–0.99) | **no** | 0.41 |
+| geo20 | + stationarity, τ 0.1 | 33.72 (32.46–35.22) | yes | 1.27 (1.11–1.42) | **no** | 0.00 |
+| **geo20** | **+ stationarity, τ 0.2** | **33.77 (32.16–35.73)** | **yes** | **1.10 (0.89–1.33)** | **yes** | **0.02** |
+
+- **(A) does the opposite of what was intended:** it rewards slow patterns and weak bars, and pushes the truth out of
+  the 68% interval at τ 0.1. The tracers' bar relative to the mass bar depends on Ω_b (the resonances), not on bar_frac.
+- **(B) at τ 0.2 removes the weak tail** (geo20 0.26 → 0.02) and keeps the truth inside 68% in Ω_b and bar_frac.
+  Ω_b's width shrinks from 22% to 11% on geo20.
+- **(B) at τ 0.1 overshoots** (bar_frac 1.27–1.29). Even at the truth the observed ratio is ~0.65, not 1. Hypothesis,
+  untested: the mock's selection footprint, elongated along the line of sight, inflates the observed tracers' bar.
+- **One mock only.** Before DR4 the τ 0.2 stationarity reward should be checked on other mocks (t = 7, Auriga) with
+  their own selection.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11214,6 +11261,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `bar_alignment_reward_mock_test.png` | Hunter+24 steady-state mock: bar-strength ratios (library/potential; observed library/observed tracers) at every design point, and Ω_b, bar_frac, S posteriors with the potential and stationarity rewards (τ 0.1, 0.2) (2026-12-05) |
 | `solar_frame_feasibility_t7_corner_geo20_z2_dz2.png` | t = 7 mock, 8 free parameters (bar + R0, U☉, V☉, W☉), 512 libraries, geo20 |z| < 2 at T1 28.1; truths in orange (2026-12-05) |
 | `dr4_mira_stacked_orbit_bar_strength_by_mode.png` | DR4 Miras (log P ≤ 2.6): bar-aligned A2/A0 of the observed Miras (t = 0) vs their stacked orbits, and of each potential's baryons, for the fast and slow modes of Sormani+22 and Hunter+24; symmetrised residual maps (2026-12-04) |
 | `sormani22_bar_length_by_component.png` | Published Sormani+22 analytic components: azimuthal Σ(R), major/minor-axis Σ, A2/A0 of bar only vs total (the disc dilutes A2; the bar reaches ~5 kpc) (2026-12-04) |
