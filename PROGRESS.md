@@ -11506,7 +11506,58 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 ## Next steps
 
-### Current status and next steps (2026-11-26)
+### Current status and next steps (2026-12-05, night) — DR4 Mira bar modelling
+
+The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `test2-10pct-selection-and-bar-angle`.
+`main` has not been updated since 2026-11-01 (merge: user decision).
+
+**Data and set-up:**
+- **Data:** Gaia DR4 Miras, LMC W-0.686 distances (decision, user, 2026-12-03 evening); 41,107 stars at R < 8.
+- **Adopted sample for modelling:** log P ≤ 2.6, 34,990 stars, mask `results/dr4_mira_masks/..._logp_le_2p6.npy` (user,
+  2026-12-04).
+- **Pipeline:** scheme B, sfratio K = 10, 50 Myr, T1 per grid (never √(2N); the √(2N) emulator step was removed from the
+  chains on 2026-12-04).
+- **Grids in use:** geo20 and 0.3 kpc rings, each with one |z| < 2 layer.
+- **Libraries:** 832-point design (box Ω 15–45, φ 20–30, S 0.5–1.8, bar_frac 0.25–1.5) in both families:
+  - Sormani+22: `~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_sormani22`;
+  - Hunter+24: `.../gaia_dr4_mira_lmcw0686_hunter24`.
+- **Four-fold symmetrised library** (`rescore_symmetrized.py`, user, 2026-12-04): lowers T1 by 35–45%.
+
+**Current results** (log P ≤ 2.6, symmetrised library, T1):
+
+| family, grid | Ω_b | bar_frac | S | slow share (Ω < 32) |
+|---|---|---|---|---|
+| Sormani+22, geo20 | 34.92 (27.96–36.25) | 1.00 | 1.38 | 0.29 |
+| Sormani+22, 0.3 kpc | 34.97 (27.75–36.23) | 0.99 | 1.34 | 0.30 |
+| Hunter+24, geo20 | 26.58 (24.24–30.65) | 0.64 | 1.19 | 0.88 |
+| Hunter+24, 0.3 kpc | 26.56 (23.84–32.11) | 0.67 | 1.16 | 0.83 |
+
+**What we know:**
+- **Bimodal in both families** along an Ω_b–bar_frac ridge.
+  - Sormani+22 prefers the fast, strong bar.
+  - Hunter+24 fits better (χ² lower by 35–55) but puts most of its posterior in a slow, weak-bar mode.
+- **The weak-bar modes are unphysical by the stationarity test:** the Miras' orbits in those potentials keep only
+  65–74% of the observed bar, against 86–94% for the strong-bar points (smearing matched; 2026-12-05 table).
+- **Bar length:** the R_half of A2/A0 is not a bar length; the Sormani+22 bar reaches ~5 kpc in density (2026-12-04,
+  midday).
+
+**Open — the density/stationarity term** (user, 2026-12-05: right idea, but do not lean on a fitted selection function):
+- A fitted selection fakes the bar: sfratio ~90%, separable ~60% (null test, 2026-12-05 night).
+- **Now testing a selection-free version:** each observed star against its own stacked orbit, both observed with the same
+  distance errors, no selection model ("plain" ratio). The same stars enter both sides, so the selection only acts
+  through where along its orbit a star is seen. Hypothesis, untested: the four-fold fold cancels that to first order for
+  a smooth distance selection.
+- DR4 posteriors with it are running (`stationarity_reward_dr4.py --ratio plain`).
+- On the Hunter+24 mock it worked at τ 0.2 (truth inside, weak share 0.26 → 0.02) and overshot at τ 0.1.
+- **Mock validation on t = 7 and Au18 is pending:** their libraries and G < 16 mocks are on the portable drive.
+
+**Other open items:**
+- **Solar frame free (t = 7, 8 parameters):** R0 recovered to ±0.13 kpc; U☉ and V☉ weak; W☉ needs v_z moments. Next:
+  a V☉/R0 prior (Sgr A*), v_z moments, a likelihood in the observed frame.
+- **Not converged:** Hunter+24 symmetrised geo20 (bar_frac subset shift 0.30).
+- **The 1–2 kpc rings** lose 20–40% of the bar in every model (selection structure, or a too-weak inner bar? untested).
+
+### Current status and next steps (2026-11-26; superseded by the entry above for the DR4 modelling — its DR4 data notes still stand)
 
 **Adopted set-up.**
 - **Family:** Sormani+22 (`sormani22`, spherical halo; user decision 2026-11-24, briefly reverted to Hunter+24

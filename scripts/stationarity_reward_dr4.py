@@ -82,7 +82,7 @@ def corner_plot(ch, title, name):
     plt.close(fig)
 
 
-def posterior():
+def posterior(ratio="sel"):
     import test1_gp_emulator as ge
     from compare_grid_strategies import posterior as post
     import matplotlib.pyplot as plt
@@ -109,9 +109,9 @@ def posterior():
                 chi2 = tr[f"chi2_{B}_sfratio{g}{sfx}"].values
                 y0 = -(chi2 - chi2.min()) / (2 * T1)
                 for tau in (None,) + TAUS:
-                    y = y0 if tau is None else y0 - 0.5 * (np.log(tr.r_sel.values) / tau) ** 2
+                    y = y0 if tau is None else y0 - 0.5 * (np.log(tr[f"r_{ratio}"].values) / tau) ** 2
                     ch = post(u, y)
-                    lab = "chi2 only" if tau is None else f"+ stationarity (selection-weighted), tau {tau:g}"
+                    lab = "chi2 only" if tau is None else f"+ stationarity ({'selection-weighted' if ratio == 'sel' else 'no selection model'}), tau {tau:g}"
                     chains[(fam, lib, g, lab)] = ch
                     q = np.percentile(ch, [16, 50, 84], axis=0)
                     r = dict(family=f["label"], library=lib, grid=g, T1=T1, variant=lab, share_Omega_below_32=float(np.mean(ch[:, 0] < 32)),
@@ -127,12 +127,13 @@ def posterior():
                           f"| <32: {r['share_Omega_below_32']:.2f}, f<0.7: {r['share_barfrac_below_0p7']:.2f}", flush=True)
                     if lib == "symmetrised" and tau == 0.1:
                         corner_plot(ch, f"Gaia DR4 Miras, log P ≤ 2.6, {f['label']}\nsymmetrised library + stationarity reward "
-                                        f"(selection-weighted, τ 0.1)\n{dict(GRIDS)[g]}, T1 {T1:.1f}",
-                                    f"dr4_mira_stationarity_reward_corner_{fam}{g}")
-    pd.DataFrame(res).to_csv(RESULTS_DIR / "stationarity_reward_dr4_posteriors.csv", index=False)
+                                        f"({'selection-weighted' if ratio == 'sel' else 'no selection model'}, τ 0.1)\n{dict(GRIDS)[g]}, T1 {T1:.1f}",
+                                    f"dr4_mira_stationarity_reward{'' if ratio == 'sel' else '_noselection'}_corner_{fam}{g}")
+    pd.DataFrame(res).to_csv(RESULTS_DIR / f"stationarity_reward_dr4{'' if ratio == 'sel' else '_noselection'}_posteriors.csv", index=False)
     set_style()
     fig, ax = plt.subplots(2, 2, figsize=(14, 8), layout="constrained", sharex=True)
-    cols = {"chi2 only": INK, "+ stationarity (selection-weighted), tau 0.1": ACCENT, "+ stationarity (selection-weighted), tau 0.2": BLUE_RAMP[4]}
+    wl = 'selection-weighted' if ratio == 'sel' else 'no selection model'
+    cols = {"chi2 only": INK, f"+ stationarity ({wl}), tau 0.1": ACCENT, f"+ stationarity ({wl}), tau 0.2": BLUE_RAMP[4]}
     for r_, fam in enumerate(FAM):
         for c_, (g, glab) in enumerate(GRIDS):
             a = ax[r_, c_]
@@ -143,9 +144,9 @@ def posterior():
             a.set(title=f"{FAM[fam]['label']}, {glab}", xlabel="|Ω_b| [km/s/kpc]", yticks=[])
             if r_ == 0 and c_ == 0:
                 a.legend(frameon=False, fontsize=7.5, loc="upper left")
-    fig.suptitle("Gaia DR4 Miras (log P ≤ 2.6): pattern-speed posteriors without and with the selection-weighted stationarity "
-                 "reward (PROVISIONAL: mock validation on t = 7 / Au18 pending)", fontsize=11, x=0.01, ha="left")
-    savefig(fig, "dr4_mira_stationarity_reward_omega_b")
+    fig.suptitle(f"Gaia DR4 Miras (log P ≤ 2.6): pattern-speed posteriors without and with the stationarity reward ({wl}; "
+                 "PROVISIONAL: mock validation on t = 7 / Au18 pending)", fontsize=11, x=0.01, ha="left")
+    savefig(fig, "dr4_mira_stationarity_reward_omega_b" + ("" if ratio == "sel" else "_noselection"))
 
 
 def main():
@@ -155,11 +156,14 @@ def main():
     ap.add_argument("--posterior", action="store_true")
     ap.add_argument("--stride", type=int, default=1)
     ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--ratio", default="sel", choices=["sel", "plain"],
+                    help="sel: library weighted by the fitted separable selection; plain: no selection model (each observed "
+                         "star against its own orbit, both observed with the same distance errors)")
     args = ap.parse_args()
     if args.measure:
         measure(args.family, args.stride, args.offset)
     if args.posterior:
-        posterior()
+        posterior(args.ratio)
 
 
 if __name__ == "__main__":
