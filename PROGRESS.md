@@ -11008,7 +11008,7 @@ cell. So the χ² uses only the kinematics and never asks whether the potential 
   bar.
 
 
-## 2026-12-05 (morning) — Can the method also measure R0 and the solar velocity? 8-parameter feasibility test on t = 7 (RUNNING)
+## 2026-12-05 (morning) — Can the method also measure R0 and the solar velocity? 8-parameter feasibility test on t = 7 (results in the 17:44 entry)
 
 **User:** in parallel, try to constrain the solar radius R0 and the solar/LSR velocity as four extra free parameters on
 the t = 7 mock, with a small preliminary design (~500 libraries), using AGAMA's frame conversion.
@@ -11104,6 +11104,45 @@ worker):
   - Sormani+22 fast has a potential bar stronger than the tracers' (0.82).
   - In the weak modes the tracers' bar is 1.5–2.8× the potential's, yet still short of the observed one.
 
+
+## 2026-12-05 (17:44) — Solar frame free on t = 7: R0 recovered to ±0.13 kpc; U☉ and V☉ weakly constrained; W☉ not at all
+
+**Run:** 512/512 points at 16:54 (8.6 h); T1 from 41 runs at idx 13, all 8 parameters perturbed; 8-D emulator plus emcee
+(48 × 4000).
+- **Outputs:** `results/solar_frame_feasibility_t7/{evals.csv,chi2_jitter.csv,chain_*.npy,posterior_summary.json}`,
+  `figures/solar_frame_feasibility_t7_corner_geo20_z2_dz2.png` (and `_default_grid.png`, not used: its N_data changes
+  with the frame, 663/680).
+- **T1 (geo20 |z| < 2) = 28.1:** larger than with the frame fixed, because the tiny frame perturbations also move the
+  data vector.
+
+**geo20 posterior at T1** (truth in brackets; "prior" = the 68% width of the uniform box):
+
+| parameter | posterior | 68% width / prior's | truth inside 68%? |
+|---|---|---|---|
+| Ω_b | 24.98 (24.00–26.08) | 2.1 / 8.2 | yes (at the edge) [26.02] |
+| φ_b | 25.6 (21.5–29.5) | 8.0 / 16.3 | yes [27] |
+| S | 0.86 (0.73–1.08) | | yes [1] |
+| bar_frac | 1.45 (1.00–1.85); 8% of the chain within 5% of the 2.0 edge | 0.85 / 1.05 | yes (at the edge) [1] |
+| **R0** | **8.04 (7.91–8.17) kpc** | **0.27 / 0.68** | yes [8.122] |
+| U☉ | 19.8 (10.8–26.6); 7% at the 30 edge | 15.8 / 20.4 | yes [12.9] |
+| V☉ | 234.2 (225.2–245.7); 6% at the 220 edge | 20.5 / 27.2 | yes (at the edge) [245.6] |
+| W☉ | 9.6 (3.4–16.1) | 12.7 / 13.6 | prior-dominated [7.78] |
+
+- **R0 is measured:** 1.6%, 2.6× narrower than the prior, no edge.
+- **V☉/R0** = 29.2 (28.1–30.5) km/s/kpc; truth 30.24.
+- **U☉ and V☉ are only weakly constrained** (1.3× the prior) and run into the box edges.
+- **W☉ is unconstrained,** as expected: the scheme-B moments contain no v_z.
+- **Correlations:** corr(R0, V☉) = +0.28, corr(S, bar_frac) = −0.77; the others are |r| ≤ 0.17.
+- **Ω_b with the frame free** is 8% wide, with the truth at the 84th percentile.
+- **The best evaluated point (idx 13) beats the truth by 79 in χ²,** with the frame shifted to lower R0 and V☉ and
+  higher U☉. Hypothesis, untested: the frame absorbs part of the model–data mismatch.
+- **Not yet done:** subset convergence and emulator leave-one-out (8-D, 512 points); a likelihood that does not
+  move the data vector.
+- **Possible next steps (not run):**
+  - a prior on V☉/R0 from the proper motion of Sgr A* would break the R0–V☉ correlation;
+  - adding ⟨v_z⟩ moments would constrain W☉;
+  - wider U☉, V☉ and bar_frac boxes.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11175,6 +11214,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `solar_frame_feasibility_t7_corner_geo20_z2_dz2.png` | t = 7 mock, 8 free parameters (bar + R0, U☉, V☉, W☉), 512 libraries, geo20 |z| < 2 at T1 28.1; truths in orange (2026-12-05) |
 | `dr4_mira_stacked_orbit_bar_strength_by_mode.png` | DR4 Miras (log P ≤ 2.6): bar-aligned A2/A0 of the observed Miras (t = 0) vs their stacked orbits, and of each potential's baryons, for the fast and slow modes of Sormani+22 and Hunter+24; symmetrised residual maps (2026-12-04) |
 | `sormani22_bar_length_by_component.png` | Published Sormani+22 analytic components: azimuthal Σ(R), major/minor-axis Σ, A2/A0 of bar only vs total (the disc dilutes A2; the bar reaches ~5 kpc) (2026-12-04) |
 | `dr4_mira_best_fit_library_surface_density_and_bar_length.png` | DR4 Miras (log P ≤ 2.6), best-fit idx 553: stacked library surface density and its non-axisymmetric part, the trial potential's baryons, A2/A0 and m = 2 phase profiles with R_half, R_phase and corotation (2026-12-04) |
