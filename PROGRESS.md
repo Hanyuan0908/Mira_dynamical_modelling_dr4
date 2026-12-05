@@ -10938,6 +10938,12 @@ has run since 11:25.
 
 ## 2026-12-04 (night) — Is the slow/weak-bar mode physical? The Miras' own orbits cannot hold their bar in it
 
+> **CORRECTED (2026-12-05):** the "stacked" column below compared UNSMEARED orbits with the observed Miras, whose 12%
+> distance errors smear the bulge along the line of sight (≈20–25° from the bar axis) and add bar-aligned m = 2. Observed
+> the same way (`selection.observed_library`, K = 3), the orbits keep 86–94% of the bar at the strong-bar points (not
+> 76–84%) and 65–74% in the weak modes (not 55–68%). The ordering and the conclusion stand; the numbers are in the
+> 2026-12-05 table entry.
+
 **User:** the bimodality keeps appearing and Hunter+24 prefers a slow pattern with a ridiculously weak bar; is that
 physical? Do the stacked Mira orbits support a weak bar?
 
@@ -11055,6 +11061,48 @@ worker):
   distance-error inflation). The T1 posterior will show whether the truth lies inside it.
 - **The per-bin χ² minima over each solar parameter are too noisy to read** with 478 points in 8-D; they are not a
   posterior.
+
+
+## 2026-12-05 — Table: bar strength of the observed Miras, their stacked orbits and each potential (smearing matched)
+
+**User:** tabulate the comparison of the stacked orbits' bar strength with the potential's.
+
+**Method:** `results/dr4_mira_stacked_orbit_vs_potential_bar_strength.csv`, built with the functions of
+`stacked_orbit_bar_by_mode.py`.
+- **Measure:** bar-aligned A2/A0 = Σcos 2φ / N, positions four-fold symmetrised, |z| < 3, log P ≤ 2.6.
+- **"orbits, observed":** the stacked orbits (t 0.30–1.0 Gyr) observed from the Sun with the run's σ_DM (K = 3), as the
+  pipeline does, so they compare like for like with the observed Miras.
+- **"potential":** Σ of the trial potential's baryons.
+
+**Mean of the 1–4 kpc rings:**
+
+| family, point | Ω_b | bar_frac | observed Miras | orbits, unsmeared | orbits, observed | potential | kept (observed orbits / Miras) | orbits / potential |
+|---|---|---|---|---|---|---|---|---|
+| Sormani+22 fast, best (209) | 35.9 | 1.03 | 0.281 | 0.235 | 0.264 | 0.322 | **0.94** | 0.82 |
+| Sormani+22 slow/weak (762) | 26.0 | 0.42 | 0.263 | 0.163 | 0.187 | 0.125 | **0.71** | 1.50 |
+| Hunter+24 best, plain geo20 (175) | 31.8 | 0.93 | 0.275 | 0.215 | 0.240 | 0.208 | **0.87** | 1.15 |
+| Hunter+24 best, symmetrised 0.3 kpc (531) | 33.9 | 1.12 | 0.271 | 0.220 | 0.238 | 0.231 | **0.88** | 1.03 |
+| Hunter+24 fast (515) | 34.2 | 0.97 | 0.279 | 0.212 | 0.241 | 0.214 | **0.86** | 1.12 |
+| Hunter+24 best, symmetrised geo20 (68) | 25.8 | 0.57 | 0.257 | 0.174 | 0.191 | 0.123 | **0.74** | 1.55 |
+| Hunter+24 slow/weak (821) | 22.7 | 0.27 | 0.259 | 0.143 | 0.168 | 0.060 | **0.65** | 2.80 |
+
+**Bar kept (observed orbits / observed Miras), by radius:**
+
+| point | 1–2 kpc | 2–3 kpc | 3–4 kpc |
+|---|---|---|---|
+| Sormani+22 fast (209) | 0.82 | 0.95 | 1.07 |
+| Hunter+24 strong-bar (175 / 531 / 515) | 0.71 / 0.74 / 0.71 | 0.88 / 0.90 / 0.88 | 1.08 / 1.03 / 1.04 |
+| Sormani+22 slow (762) | 0.69 | 0.75 | 0.69 |
+| Hunter+24 weak (68 / 821) | 0.65 / 0.60 | 0.79 / 0.68 | 0.80 / 0.68 |
+
+- **The strong-bar potentials hold the Miras' bar:** fully at 3–4 kpc (103–108%), 88–95% at 2–3 kpc.
+- **The weak-bar modes cannot:** 65–80% at every radius.
+- **Every model loses some bar at 1–2 kpc** (60–82%). Hypothesis, untested: residual selection structure in the inner
+  observed positions, or an inner bar in the potentials that is too weak.
+- **Tracer bar vs mass bar:**
+  - For the strong-bar Hunter+24 points the orbits' bar is about the potential's (1.03–1.15).
+  - Sormani+22 fast has a potential bar stronger than the tracers' (0.82).
+  - In the weak modes the tracers' bar is 1.5–2.8× the potential's, yet still short of the observed one.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
