@@ -11290,6 +11290,32 @@ changes little in either family.
   penalty of only ~1 in log L at τ 0.1. Its fast mode is at Ω_b ≈ 33.
 - **The two families still disagree.**
 
+
+## 2026-12-05 (night) — What is ρ_true in the reward's selection fit? One-pass vs self-consistent orbit weights
+
+**User:** in ρ_obs = S ρ_true, what is ρ_true?
+
+**Answer:** in the IPF fit, ρ_true is the observed library with one star per orbit (base weight 1/τ0, the orbit's time
+fraction at R < 8 kpc). The final weights are S / τ_i with τ_i = ⟨S⟩ along the orbit.
+- **The inconsistency:** the orbits start at selected stars, so the consistent intrinsic density is
+  ρ_true = Σ_i ρ_i / τ_i, which depends on S. The one-pass fit uses base weights that differ from those it is
+  applied with.
+- **The fix:** iterate to the fixed point. Fit S against the library with orbit weights 1/τ_i, recompute τ_i, repeat.
+
+**Check** (`stationarity_weights_selfconsistency_check.py` → `results/stationarity_weights_selfconsistency_check.csv`):
+- **Convergence:** within 3–5 iterations. The orbit weights 1/τ_i span 0.3–7 (5–95%), yet the bar ratio barely moves.
+
+| point | one-pass | self-consistent |
+|---|---|---|
+| H24 mock, near the truth (idx 47 / 71 / 112) | 0.913 / 0.796 / 0.781 | 0.932 / 0.845 / 0.805 |
+| H24 mock, weak (idx 28 / 43 / 67) | 0.705 / 0.692 / 0.717 | 0.728 / 0.743 / 0.754 |
+| DR4 S22 best 553 / fast 209 / slow 762 | 1.006 / 0.985 / 0.836 | 0.990 / 0.974 / 0.849 |
+| DR4 H24 best 175 / fast 531 / slow 68 / slow 821 | 0.954 / 0.969 / 0.868 / 0.795 | 0.949 / 0.962 / 0.877 / 0.811 |
+
+- **The changes are +0.02 to +0.05 in the mock and ≤ 0.02 in DR4,** and the gap between strong and weak points is kept.
+- **So the provisional DR4 posteriors stand.** The self-consistent version should be the default from now on (≈5× the
+  ratio cost, still about a second per point).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
