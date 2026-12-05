@@ -11440,6 +11440,42 @@ overwritten by the two chain restarts (workers skipping finished points rewrite 
 
 **Standing rule from now on:** every new library search passes `--freq-snap 1001`.
 
+
+## 2026-12-06 (overnight, started 23:56) — DR4 Miras, Hunter+24, bar AND solar frame free (8 parameters), with orbital frequencies / apo / peri / z_max per orbit (RUNNING)
+
+**User:** redo the integration overnight with Hunter+24 only. Record the orbital frequencies, r_apo, r_peri and z_max
+(for the bar's dynamical length later), and expand the grid with R0 and UVW to constrain them all simultaneously.
+
+**Run** `gaia_dr4_mira_lmcw0686_hunter24_frame8` (`dr4_h24_bar_and_frame_search.py`, chain `run_dr4_h24_bar_and_frame.sh`):
+- **Parameters:** Ω_b 15–45, φ_b 20–30, S 0.5–1.8, bar_frac 0.25–1.5 (the DR4 box), plus R0 7.6–8.6 kpc and
+  (U, V, W)☉ 0–25, 225–265, 0–15 km/s. These are the Sun's total Galactocentric velocity (AGAMA galcen_v_sun, V including
+  the circular speed); z☉ fixed at 20.8 pc. 1024 scrambled Sobol points (seed 6101), `results/<run>/design.csv`.
+- **Per point:**
+  - convert the DR4 observables in the trial frame (`observe.FRAME`);
+  - fit the log P ≤ 2.6 data (34,990 stars) on geo20 and 0.3 kpc rings with one |z| < 2 layer;
+  - integrate ALL 41,107 stars by the dense pass (1001 snapshots), saving the 50 Myr trajectory (21 snapshots, bitwise the
+    pipeline's) and `freq_NNNN.npz`;
+  - plain sfratio K = 10 library from the trial Sun; scheme B χ² on both grids.
+- **`freq_NNNN.npz`:** 20 columns per orbit — bar-frame Ω_x, Ω_y, Ω_z, Ω_R; the four `_withv` versions and Ω_φ; r_apo,
+  R_apo, R_apo_mean, n_apo, x_max, y_max, z_max, R_ini, and the NEW **r_peri, R_peri, R_peri_mean**
+  (`integrate_orbit_frequencies.COLS`).
+- **Frequency precision improved** (`integrate_orbit_frequencies._peak`). The 1 Gyr baseline alone gives 1 cycle/Gyr FFT
+  bins, which quantised every frequency (check point: Ω_x 7.99, Ω_R 14.99; 6–12%, too coarse for Ω_R/Ω_x = 2 ± 0.2).
+  - Now: a Hann window plus a log-parabola through the peak bin and its neighbours.
+  - Test on 200 sinusoids at 2–40 cycles/Gyr: median error 0.010, 95% 0.016, max 0.06 cycles/Gyr (bin 1.0); unchanged with
+    a 40% harmonic.
+  - On the real point only 3.8% of Ω_x sit within 0.02 of a bin centre, as uniform frequencies would give. The χ² is
+    unchanged (486.84).
+  - **Units:** cycles per Gyr.
+  - **Compatibility:** frequency files from before 2026-12-05 used the unrefined estimator.
+- **Check point** (Ω 33, φ 23, S 1.2, f 1, frame at the default): 43 s and 2.1 GB per point with 4 threads; N_data 340 on
+  both grids; medians r_apo 4.57, r_peri 1.02, z_max 1.03 kpc; 21% of orbits with Ω_R/Ω_x in 2 ± 0.2.
+- **Chain:** 3 workers × 4 threads under the memory gate and watchdog, ~5 h; then T1 (41 runs at the best geo20 point,
+  all 8 parameters perturbed), the 8-D emulator posteriors and corner plots
+  (`figures/dr4_mira_hunter24_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`).
+- **Logs append (>>)**, so restarts no longer overwrite timings. Disk ~25 GB.
+- **Caveat** (as on t = 7): the data vector moves with the trial frame; the merge prints N_data per grid.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11638,6 +11674,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - On the Hunter+24 mock it worked at τ 0.2 (truth inside, weak share 0.26 → 0.02) and overshot at τ 0.1.
 - **Mock validation on t = 7 and Au18 is pending:** their libraries and G < 16 mocks are on the portable drive.
 
+- **RUNNING overnight (2026-12-06):** Hunter+24, bar + solar frame (8 parameters, 1024 points), with frequencies / apo /
+  peri / z_max per orbit (entry "overnight").
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).

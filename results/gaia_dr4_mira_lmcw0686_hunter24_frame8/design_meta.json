@@ -1,0 +1,78 @@
+{
+ "box": {
+  "Omega_abs": [
+   15.0,
+   45.0
+  ],
+  "phi_b_deg": [
+   20.0,
+   30.0
+  ],
+  "lnS": [
+   -0.6931471805599453,
+   0.5877866649021191
+  ],
+  "lnf": [
+   -1.3862943611198906,
+   0.4054651081081644
+  ],
+  "R0": [
+   7.6,
+   8.6
+  ],
+  "U_sun": [
+   0.0,
+   25.0
+  ],
+  "V_sun": [
+   225.0,
+   265.0
+  ],
+  "W_sun": [
+   0.0,
+   15.0
+  ]
+ },
+ "n": 1024,
+ "seed": 6101,
+ "z_sun": 0.0208,
+ "mock": "gaia_dr4_mira_lmcw0686_observed_R8.hdf5",
+ "galaxy": "mw",
+ "keep_mask": "results/dr4_mira_masks/gaia_dr4_mira_lmcw0686_observed_R8__logp_le_2p6.npy",
+ "grids": [
+  [
+   0.3,
+   2.0,
+   2.0,
+   "geo20"
+  ],
+  [
+   0.3,
+   2.0,
+   2.0,
+   null
+  ]
+ ],
+ "freq_cols": [
+  "Omega_x",
+  "Omega_y",
+  "Omega_z",
+  "Omega_R",
+  "Omega_x_withv",
+  "Omega_y_withv",
+  "Omega_z_withv",
+  "Omega_R_withv",
+  "Omega_phi_withv",
+  "r_apo",
+  "R_apo",
+  "R_apo_mean",
+  "n_apo",
+  "x_max",
+  "y_max",
+  "z_max",
+  "R_ini",
+  "r_peri",
+  "R_peri",
+  "R_peri_mean"
+ ]
+}

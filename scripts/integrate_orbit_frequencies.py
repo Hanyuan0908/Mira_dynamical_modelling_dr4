@@ -68,7 +68,8 @@ OUT_DIR = RESULTS_DIR / "bar_dynamics"
 
 COLS = ["Omega_x", "Omega_y", "Omega_z", "Omega_R",
         "Omega_x_withv", "Omega_y_withv", "Omega_z_withv", "Omega_R_withv", "Omega_phi_withv",
-        "r_apo", "R_apo", "R_apo_mean", "n_apo", "x_max", "y_max", "z_max", "R_ini"]
+        "r_apo", "R_apo", "R_apo_mean", "n_apo", "x_max", "y_max", "z_max", "R_ini",
+        "r_peri", "R_peri", "R_peri_mean"]      # pericentres appended 2026-12-05 (user); older files keep columns 0-16
 
 # r_apo / R_apo are the largest 3D and cylindrical radii reached; R_apo_mean averages the radii of
 # the individual apocentre passages (find_peaks on R(t), as in OSARGs x1_orbits_obs.py), which is
@@ -77,14 +78,24 @@ COLS = ["Omega_x", "Omega_y", "Omega_z", "Omega_R",
 
 
 def _peak(t, y):
-    """Highest peak of the FFT periodogram (OSARGs `extract_orbital_period`, n_peaks = 1)."""
+    """Highest peak of the FFT periodogram (OSARGs `extract_orbital_period`, n_peaks = 1), refined below the bin width by a
+    parabola through the log power of the peak bin and its two neighbours of the Hann-windowed periodogram (2026-12-05: the 1 Gyr baseline alone gives
+    1 cycle/Gyr bins, 6-12% on the bar-frame frequencies -- too coarse for Omega_R / Omega_x = 2 +- 0.2)."""
     n = len(t)
     f = np.fft.fftfreq(n, t[1] - t[0])
-    p = (1.0 / n) * abs(np.fft.fft(y)) ** 2
+    p = (1.0 / n) * abs(np.fft.fft((y - np.mean(y)) * np.hanning(n))) ** 2    # Hann window: Gaussian-like peak
     m = f > 0
     f, p = f[m], p[m]
     pk, _ = find_peaks(p)
-    return float(f[pk][np.argmax(p[pk])]) if len(pk) else np.nan
+    if not len(pk):
+        return np.nan
+    j = int(pk[np.argmax(p[pk])])
+    if 0 < j < len(p) - 1 and np.all(p[j - 1:j + 2] > 0):
+        a_, b_, c_ = np.log(p[j - 1:j + 2])
+        den = a_ - 2 * b_ + c_
+        if den < 0:
+            return float(f[j] + 0.5 * (a_ - c_) / den * (f[1] - f[0]))
+    return float(f[j])
 
 
 def frequencies(tr, t):
@@ -109,6 +120,11 @@ def frequencies(tr, t):
     out[:, 14] = np.abs(y).max(axis=1)
     out[:, 15] = np.abs(z).max(axis=1)
     out[:, 16] = R[:, 0]
+    out[:, 17] = np.sqrt(x ** 2 + y ** 2 + z ** 2).min(axis=1)
+    out[:, 18] = R.min(axis=1)
+    for i in range(len(tr)):
+        pe, _ = find_peaks(-R[i])
+        out[i, 19] = R[i][pe].mean() if len(pe) else R[i].min()
     return out
 
 
