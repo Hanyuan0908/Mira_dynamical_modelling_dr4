@@ -11240,6 +11240,56 @@ Default grid, selection-weighted τ 0.1: Ω_b 34.07 (30.90–37.37), bar_frac 1.
 
   As recorded, these are on the portable drive, which is not mounted.
 
+
+## 2026-12-05 (night) — PROVISIONAL: selection-weighted stationarity reward applied to the DR4 Miras (log P ≤ 2.6)
+
+**User:** the drive is not here; apply the reward to the real data and show the results and posteriors.
+
+**Caveat:** the mock validation on t = 7 and Au18 is still pending. The only test so far is the Hunter+24 steady-state
+mock, where τ 0.1 worked.
+
+**Run:** `stationarity_reward_dr4.py`.
+- **Ratios:** measured at all 832 points of both families, 0.8 s and 0.4 GB per point →
+  `results/stationarity_reward_dr4_{s22,h24}.csv`.
+- **Posteriors:** 24 of them, for 2 families × plain/symmetrised χ² × 2 grids × (none, τ 0.1, τ 0.2) →
+  `results/stationarity_reward_dr4_posteriors.csv`.
+- **Figures:** `figures/dr4_mira_stationarity_reward_omega_b.png` and
+  `figures/dr4_mira_stationarity_reward_corner_{s22,h24}_{geo20_z2_dz2,r0.3_z2_dz2}.png` (symmetrised χ² + τ 0.1).
+
+**Ratios** (selection-weighted library bar / Miras' bar, 1–4 kpc):
+
+| | all points (median, range) | bar_frac < 0.6 | bar_frac 0.9–1.2 |
+|---|---|---|---|
+| Sormani+22 | 0.84 (0.55–1.15) | 0.74 | 0.96 |
+| Hunter+24 | 0.83 (0.54–1.12) | 0.73 | 0.94 |
+
+- **The strong-bar best points:** 0.95–1.02 (reward ≈ 0). Sormani+22 idx 553 1.01, 209 0.98, 548 1.02; Hunter+24 idx 175
+  0.95, 531 0.97, 515 0.95.
+- **The slow/weak points:** Sormani+22 idx 762 0.84 (reward −1.6); Hunter+24 idx 68 0.87 (−1.0), idx 821 0.79 (−2.6).
+
+**Posteriors, symmetrised χ²** (the plain χ² is similar):
+
+| family, grid | variant | Ω_b | width | bar_frac | share Ω < 32 |
+|---|---|---|---|---|---|
+| Sormani+22, geo20 | χ² only | 34.92 (27.96–36.25) | 23.8% | 1.00 (0.55–1.12) | 0.29 |
+| Sormani+22, geo20 | **+ reward τ 0.1** | **35.29 (32.01–36.32)** | **12.2%** | **1.04 (0.78–1.13)** | **0.16** |
+| Sormani+22, 0.3 kpc | χ² only | 34.97 (27.75–36.23) | 24.3% | 0.99 (0.55–1.12) | 0.30 |
+| Sormani+22, 0.3 kpc | **+ reward τ 0.1** | **35.34 (32.36–36.34)** | **11.3%** | **1.04 (0.83–1.14)** | **0.15** |
+| Hunter+24, geo20 | χ² only | 26.58 (24.24–30.65) | 24.1% | 0.64 (0.45–0.92) | 0.88 |
+| Hunter+24, geo20 | **+ reward τ 0.1** | **27.39 (25.23–32.19)** | 25.4% | **0.73 (0.54–1.04)** | 0.83 |
+| Hunter+24, 0.3 kpc | χ² only | 26.56 (23.84–32.11) | 31.1% | 0.67 (0.42–1.02) | 0.83 |
+| Hunter+24, 0.3 kpc | **+ reward τ 0.1** | **28.62 (25.34–33.46)** | 28.4% | **0.85 (0.57–1.15)** | 0.69 |
+
+Plain χ² + τ 0.1, Hunter+24: geo20 30.59 (24.06–34.07), bar_frac 0.90; 0.3 kpc 28.31 (23.90–33.88), bar_frac 0.84. τ 0.2
+changes little in either family.
+
+- **Sormani+22:** the reward halves the Ω_b interval (to 11–12%), keeps the fast, strong bar (Ω_b ≈ 35.3, bar_frac
+  ≈ 1.04) and halves the slow share (0.29 → 0.15).
+- **Hunter+24:** the reward moves the posterior toward stronger bars (bar_frac 0.64 → 0.73–0.90) and faster patterns
+  (26.6 → 27.4–30.6), but it stays bimodal. Its slow mode at Ω_b ≈ 26–27 has bar_frac ≈ 0.6 and a ratio ≈ 0.87, a
+  penalty of only ~1 in log L at τ 0.1. Its fast mode is at Ω_b ≈ 33.
+- **The two families still disagree.**
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11311,6 +11361,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_stationarity_reward_omega_b.png` | PROVISIONAL: DR4 Miras (log P ≤ 2.6) Ω_b posteriors without and with the selection-weighted stationarity reward (τ 0.1, 0.2), plain and symmetrised χ², Sormani+22 and Hunter+24, two grids (2026-12-05) |
 | `stationarity_reward_test_h24mock.png` | Hunter+24 steady-state mock: stationarity ratio unweighted vs weighted by the separable heliocentric selection, and the Ω_b / bar_frac posteriors with both rewards (τ 0.1, 0.2) (2026-12-05) |
 | `bar_alignment_reward_mock_test.png` | Hunter+24 steady-state mock: bar-strength ratios (library/potential; observed library/observed tracers) at every design point, and Ω_b, bar_frac, S posteriors with the potential and stationarity rewards (τ 0.1, 0.2) (2026-12-05) |
 | `solar_frame_feasibility_t7_corner_geo20_z2_dz2.png` | t = 7 mock, 8 free parameters (bar + R0, U☉, V☉, W☉), 512 libraries, geo20 |z| < 2 at T1 28.1; truths in orange (2026-12-05) |
