@@ -11001,6 +11001,46 @@ cell. So the χ² uses only the kinematics and never asks whether the potential 
   The geo20 best point of the symmetrised Hunter+24 likelihood is again one whose orbits lose a third of the Miras'
   bar.
 
+
+## 2026-12-05 (morning) — Can the method also measure R0 and the solar velocity? 8-parameter feasibility test on t = 7 (RUNNING)
+
+**User:** in parallel, try to constrain the solar radius R0 and the solar/LSR velocity as four extra free parameters on
+the t = 7 mock, with a small preliminary design (~500 libraries), using AGAMA's frame conversion.
+
+**The AGAMA functions** (`Agama-master/py/pygama.py`):
+- `getGalactocentricFromGalactic(l, b, dist, pml, pmb, vlos, galcen_distance=8.122, galcen_v_sun=(12.9, 245.6, 7.78), z_sun=0.0208)`
+  and the inverse `getGalacticFromGalactocentric`.
+- Units: kpc, km/s; proper motions in km/s/kpc. The observer is at x = −√(R0² − z☉²), z = z☉.
+- `observe.py` already wraps them with the module-level `observe.FRAME`, read at call time. Setting it per point makes
+  both the data conversion and the library's observation (distance draws, sfratio selection) use the trial Sun.
+
+**Set-up** (`solar_frame_feasibility_t7.py`, chain `run_solar_frame_feasibility_t7.sh`):
+- **Parameters (8):** |Ω_b|, φ_b, S, bar_frac in the focused t = 7 box (20–32, 15–39°, 0.6–1.65, 0.45–2.0), plus R0
+  7.5–8.5 kpc, U☉ 0–30, V☉ 220–260, W☉ 0–20 km/s (truth off-centre). z☉ is fixed at 20.8 pc.
+- **Truth:** 26.02, 27°, 1, 1 | 8.122 kpc, (12.9, 245.6, 7.78) km/s.
+- **Design:** 512 scrambled Sobol points (seed 5101), `results/solar_frame_feasibility_t7/design.csv`.
+- **Mock and family:** `nbody_mock_selection_sigmaDM0.271_N50k.hdf5` (50,218 stars, 12.5%); family `nbody`
+  (`check_family` 1.5e-16).
+- **Per point:**
+  - convert the observables with the trial frame;
+  - fit the data at 27° with 300 bootstraps on the default grid and geo20 |z| < 2;
+  - integrate 1 Gyr, keeping 50 Myr; trajectories saved, 25 MB each;
+  - plain sfratio library with K = 10, scheme B.
+- **Then:** T1 from 41 runs at the best geo20 point, all 8 parameters perturbed (Ω 0.25, φ 0.15, ln S / ln f 0.007,
+  R0 0.005 kpc, U/V/W 0.1 km/s); an 8-D emulator (the pipeline's form) and emcee with 48 walkers × 4000.
+- **Caveat:** the data vector itself changes with the trial frame (the same stars move between rings), so χ² across
+  points compares slightly different data vectors. This is a feasibility test, not yet a likelihood in observable space.
+
+**Checks:**
+- **Frame round trip:** the true frame reproduces the stored Galactocentric coordinates to 1.8e-15 kpc and
+  1.1e-13 km/s.
+- **χ² at the truth:** 1809.2 (default) and 1198.7 (geo20).
+- **With the true bar but R0 8.4 and V☉ 235:** 1995.6 / 1433.8 (Δχ² +186 / +235), so the likelihood responds to the
+  frame.
+- **Cost:** integrating the 50,218 orbits in the t = 7 family takes 138 s with 4 threads (the data fits take 5.8 s;
+  building the potential 0.1 s); ~150 s per point; 2.5 GB per worker.
+- **Run:** 3 workers × 5 threads, started 08:16, ~5.5 h for 512 points, under the memory gate and watchdog.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
