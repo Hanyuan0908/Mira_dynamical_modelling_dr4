@@ -11190,6 +11190,56 @@ bar_frac 1; 384 libraries):
 - **One mock only.** Before DR4 the τ 0.2 stationarity reward should be checked on other mocks (t = 7, Auriga) with
   their own selection.
 
+
+## 2026-12-05 (evening) — Stationarity reward with the survey selection forward-modelled (separable S_sky S_dist S_R): Hunter+24 mock; t = 7 / Au18 wait for the drive
+
+**User:** test the stationarity reward on the t = 7 and Au18 mocks. Concern: the data's distance selection puts
+features into the sample's spatial distribution that propagate into the reward. How is that accounted for?
+
+**The concern is real:**
+- a distance-limited sphere around the Sun has an m = 2 part along the Sun–GC line (20–30° from the bar), which projects
+  onto the bar-aligned A2;
+- phase mixing erases it in the stacked orbits, so the ratio is below 1 even at the truth.
+- **Forward model:** weight each observed library sample by a separable heliocentric selection S_sky(l, b) S_dist(d) S_R(R)
+  fitted to the data's margins (`selection.empirical_tables`, the pipeline's 'ipf'), normalised per orbit as in the
+  likelihood. It reproduces the footprint and the distance/R completeness, but not a Galactocentric bar.
+
+**Test:** `stationarity_reward_test.py --case h24mock` → `results/stationarity_reward_h24mock{,_posteriors}.csv`,
+`figures/stationarity_reward_test_h24mock.png`.
+- This mock's "selection" is a density match to OSARG in Galactocentric x, y, z, not heliocentric, so it is a hard case
+  for the forward model.
+
+**Ratios** (median near the truth vs bar_frac < 0.7):
+
+| variant | near the truth | weak bars |
+|---|---|---|
+| unweighted | 0.65 | 0.44 |
+| **selection-weighted** | **0.84** | 0.72 |
+
+**Posteriors (geo20; the default grid is similar):**
+
+| variant | Ω_b | truth in 68%? | bar_frac | truth in 68%? | share < 0.7 |
+|---|---|---|---|---|---|
+| χ² only | 33.37 (28.68–36.03) | yes | 0.87 (0.63–1.17) | yes | 0.26 |
+| stationarity, τ 0.1 | 33.72 (32.46–35.22) | yes | 1.27 (1.11–1.42) | **no** | 0.00 |
+| stationarity, τ 0.2 | 33.77 (32.16–35.73) | yes | 1.10 (0.89–1.33) | yes | 0.02 |
+| **selection-weighted, τ 0.1** | **34.11 (32.44–36.26)** | **yes** | **1.10 (0.87–1.32)** | **yes** | **0.03** |
+| selection-weighted, τ 0.2 | 33.65 (30.84–36.15) | yes | 0.97 (0.70–1.23) | yes | 0.16 |
+
+Default grid, selection-weighted τ 0.1: Ω_b 34.07 (30.90–37.37), bar_frac 1.10 (0.84–1.36), weak 0.06.
+
+- **The selection forward model moves the truth's ratio from 0.65 to 0.84,** so the τ 0.1 reward no longer overshoots
+  (bar_frac 1.10 instead of 1.27).
+- **It still removes the weak tail** (0.26 → 0.03) and keeps the truth inside.
+- **The weighting also narrows the gap between truth and weak bars** (0.84 vs 0.72), so it needs the tighter τ.
+- **Expectation for t = 7 and Au18,** whose selection is separable heliocentric like the forward model: the truth's ratio
+  should come closer to 1. Not tested yet.
+- **Needed for them** (the G < 16 runs; tables and T1 are local):
+  - `runs/test2_{t7,au18}_sf_12p5pct_g16_axifix/traj_*.npy`;
+  - `mock/{nbody,au18}_mock_selection_g16_sigmaDM0.271_N36k.hdf5`.
+
+  As recorded, these are on the portable drive, which is not mounted.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11261,6 +11311,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `stationarity_reward_test_h24mock.png` | Hunter+24 steady-state mock: stationarity ratio unweighted vs weighted by the separable heliocentric selection, and the Ω_b / bar_frac posteriors with both rewards (τ 0.1, 0.2) (2026-12-05) |
 | `bar_alignment_reward_mock_test.png` | Hunter+24 steady-state mock: bar-strength ratios (library/potential; observed library/observed tracers) at every design point, and Ω_b, bar_frac, S posteriors with the potential and stationarity rewards (τ 0.1, 0.2) (2026-12-05) |
 | `solar_frame_feasibility_t7_corner_geo20_z2_dz2.png` | t = 7 mock, 8 free parameters (bar + R0, U☉, V☉, W☉), 512 libraries, geo20 |z| < 2 at T1 28.1; truths in orange (2026-12-05) |
 | `dr4_mira_stacked_orbit_bar_strength_by_mode.png` | DR4 Miras (log P ≤ 2.6): bar-aligned A2/A0 of the observed Miras (t = 0) vs their stacked orbits, and of each potential's baryons, for the fast and slow modes of Sormani+22 and Hunter+24; symmetrised residual maps (2026-12-04) |
