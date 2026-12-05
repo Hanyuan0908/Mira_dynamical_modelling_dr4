@@ -1,0 +1,10 @@
+excess = (A_lib - A_fake) / (A_data - A_fake), with A_fake the bar-destroyed library under the same separable (nside 32) weights
+DR4 S22  idx 553 best           Om  36.2 f 1.14: A_data 0.274, A_lib 0.271, A_fake 0.177 | ratio 0.99, excess 0.98
+DR4 S22  idx 762 slow/weak      Om  26.0 f 0.42: A_data 0.263, A_lib 0.224, A_fake 0.154 | ratio 0.85, excess 0.64
+DR4 H24  idx 175 best           Om  31.8 f 0.93: A_data 0.275, A_lib 0.261, A_fake 0.180 | ratio 0.95, excess 0.85
+DR4 H24  idx  68 slow sym-best  Om  25.8 f 0.57: A_data 0.257, A_lib 0.225, A_fake 0.147 | ratio 0.88, excess 0.71
+DR4 H24  idx 821 slow/weak      Om  22.7 f 0.27: A_data 0.259, A_lib 0.210, A_fake 0.150 | ratio 0.81, excess 0.55
+H24 mock idx  47 near truth     Om  31.6 f 1.12: A_data 0.236, A_lib 0.220, A_fake 0.142 | ratio 0.93, excess 0.83
+H24 mock idx 112 near truth     Om  32.4 f 0.93: A_data 0.206, A_lib 0.166, A_fake 0.102 | ratio 0.81, excess 0.62
+H24 mock idx  43 weak           Om  27.3 f 0.54: A_data 0.245, A_lib 0.182, A_fake 0.154 | ratio 0.74, excess 0.31
+H24 mock idx  67 weak           Om  29.2 f 0.58: A_data 0.239, A_lib 0.181, A_fake 0.147 | ratio 0.75, excess 0.36

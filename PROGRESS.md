@@ -11316,6 +11316,47 @@ fraction at R < 8 kpc). The final weights are S / τ_i with τ_i = ⟨S⟩ along
 - **So the provisional DR4 posteriors stand.** The self-consistent version should be the default from now on (≈5× the
   ratio cost, still about a second per point).
 
+
+## 2026-12-05 (night) — Null test: how much of the Miras' bar can the selection weights FAKE? sfratio ~90%, separable ~60%
+
+**User:** the separable S is like S_ratio = ρ_obs / ρ_lib; if S can be arbitrary it fits the observed density and
+stationarity holds by construction. Is that still a valid constraint?
+
+**Test** (`selection_null_test_bar.py` → `results/selection_null_test_bar.csv`):
+- Destroy the library's bar by rotating every stacked sample to a random azimuth (exactly axisymmetric).
+- Observe it with K = 2 distance draws.
+- Weight it with each selection model fitted to the barred data, and measure the bar-aligned A2 relative to the data's.
+
+| point | real library: none / sfratio / separable nside 32 / 16 / 8 | bar destroyed: none / sfratio / separable 32 / 16 / 8 |
+|---|---|---|
+| DR4 S22 idx 553 | 0.97 / 0.98 / 0.99 / 0.99 / 0.98 | 0.28 / **0.89** / **0.65** / 0.63 / 0.61 |
+| DR4 H24 idx 175 | 0.87 / 0.98 / 0.95 / 0.94 / 0.93 | 0.27 / **0.90** / **0.66** / 0.64 / 0.62 |
+| H24 mock idx 47 | 0.75 / 0.93 / 0.93 / 0.92 / 0.90 | 0.14 / **0.88** / **0.60** / 0.59 / 0.55 |
+
+- **sfratio** (the χ² weights) fakes 88–90% of the bar from a bar-less library. As a density constraint it is empty,
+  which is the user's point.
+- **The separable fit** fakes 55–66%, almost independent of the sky resolution (nside 32 → 8: 0.65 → 0.61).
+  - Distance smearing alone (unweighted, bar destroyed) gives 0.14–0.28.
+  - The rest comes from the separable selection. Hypothesis, untested: mostly the distance factor, since a coarser sky
+    grid barely helps.
+- **So the reward is not vacuous, but only the remaining ~35–40% of the range constrains.** The plain ratio
+  A_lib / A_data ignores this floor.
+
+**Floor-subtracted statistic:** excess = (A_lib − A_fake) / (A_data − A_fake), with A_fake the bar-destroyed library under
+the same separable (nside 32) weights. No new integration. Output: `results/selection_null_test_excess_points.txt`.
+
+| point | ratio | excess |
+|---|---|---|
+| DR4 S22 best 553 | 0.99 | **0.98** |
+| DR4 S22 slow 762 | 0.85 | **0.64** |
+| DR4 H24 best 175 | 0.95 | **0.85** |
+| DR4 H24 slow 68 / 821 | 0.88 / 0.81 | **0.71 / 0.55** |
+| H24 mock near the truth 47 / 112 | 0.93 / 0.81 | **0.83 / 0.62** |
+| H24 mock weak 43 / 67 | 0.74 / 0.75 | **0.31 / 0.36** |
+
+The excess spreads strong and weak points further apart than the ratio. Its use as the reward (and its τ) still has to
+be tested on the mocks. Proposed, not run.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
