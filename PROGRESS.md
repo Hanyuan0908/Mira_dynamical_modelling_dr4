@@ -11041,6 +11041,21 @@ the t = 7 mock, with a small preliminary design (~500 libraries), using AGAMA's 
   building the potential 0.1 s); ~150 s per point; 2.5 GB per worker.
 - **Run:** 3 workers × 5 threads, started 08:16, ~5.5 h for 512 points, under the memory gate and watchdog.
 
+**Interim at 16:16** (478 of 512 points; T1 not yet measured; the search is slower than estimated, ~3 min per point per
+worker):
+- **The default grid's N_data changes with the frame:** 663 terms at 326 points, 680 at 152 (one block enters or leaves
+  validity). Its χ² is therefore not comparable across points, and the default-grid result of this test will not be used.
+- **geo20 |z| < 2 keeps N_data = 340 at all 478 points;** its data errors barely move (median 36.54 vs 36.35 between
+  the true frame and idx 13's).
+- **On geo20 the best evaluated point beats the truth:**
+  - idx 13: R0 7.857, U☉ 23.8, V☉ 235.3, W☉ 9.9; Ω 26.75, φ 26.5, S 0.86, bar_frac 1.41; χ² 1119.3;
+  - the truth (true frame and bar): χ² 1198.7, so Δχ² = −79 with the same 340 terms.
+  - The best point is off by −0.27 kpc in R0, +11 km/s in U☉ and −10 km/s in V☉, with a stronger bar.
+- **Hypothesis, untested:** the frame parameters absorb part of the model–data mismatch (trial family vs the N-body;
+  distance-error inflation). The T1 posterior will show whether the truth lies inside it.
+- **The per-bin χ² minima over each solar parameter are too noisy to read** with 478 points in 8-D; they are not a
+  posterior.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
