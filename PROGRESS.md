@@ -11406,6 +11406,33 @@ With the plain-library χ² and τ 0.1:
   - τ 0.2 was unbiased there. So DR4's bar_frac ≈ 1.05–1.13 at τ 0.1 may be biased high.
   - Validation on t = 7 and Au18 (heliocentric selection) is needed before adoption.
 
+
+## 2026-12-05 (late night) — GAP: the DR4 libraries were built WITHOUT orbital frequencies / apocentres
+
+**User:** were the orbital frequencies, r_apo, r_peri etc. recorded for each orbit of these libraries, as asked before?
+
+**No.**
+- **Which runs:** `gaia_dr4_mira_lmcw0686_sormani22` and `gaia_dr4_mira_lmcw0686_hunter24` (832 points each), and
+  `solar_frame_feasibility_t7` (512).
+- **Why:** they were integrated without `test2b_qmc_distance_error_run.py --freq-snap 1001`. The chains
+  `run_osarg_sormani22_local.sh`, `run_dr4_mira_*.sh` and `solar_frame_feasibility_t7.py` never pass it.
+- **Checked:** no `freq_*.npz` in `~/mira_dr4_runs/<run>/`, and no frequency or apocentre arrays in the `fourier_*.npz`.
+- **The option** has existed since 2026-11-06 (used for `test2_t7_sf_12p5pct_freq`, 2026-11-07, where it changed no
+  fitted number: 8e-15).
+- **What it stores:** 17 columns per star — Ω_x, Ω_y, Ω_z, Ω_R (bar frame), the four "_withv" versions and Ω_φ, r_apo,
+  R_apo, R_apo_mean, n_apo, x_max, y_max, z_max, R_ini. **It has no r_peri.**
+- **Can it be recovered?** Not from the saved 50 Myr trajectories (21 snapshots), which are too coarse for frequencies
+  or peri/apocentres. It needs a dense pass (1001 snapshots).
+
+**Options** (not run; user decision):
+- (a) A dense pass only where it matters: the best point of each mode and family, or ~50 posterior draws per family;
+  about 30–60 s each.
+- (b) The full 832-point searches again with `--freq-snap 1001`: comparable to the original searches, roughly 4 h for
+  Sormani+22 and 5–9 h for Hunter+24.
+- Either way, add r_peri (and R_peri, eccentricity) to `COLS` first.
+
+**Standing rule from now on:** every new library search passes `--freq-snap 1001`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11605,6 +11632,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Mock validation on t = 7 and Au18 is pending:** their libraries and G < 16 mocks are on the portable drive.
 
 **Other open items:**
+- **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
+  selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
 - **Solar frame free (t = 7, 8 parameters):** R0 recovered to ±0.13 kpc; U☉ and V☉ weak; W☉ needs v_z moments. Next:
   a V☉/R0 prior (Sgr A*), v_z moments, a likelihood in the observed frame.
 - **Not converged:** Hunter+24 symmetrised geo20 (bar_frac subset shift 0.30).
