@@ -11600,6 +11600,37 @@ orbits, x1 by the Ω_x/Ω_R ratio (Portail et al. 2015; Zhang et al. 2024).
 - **The term:** the stationarity term is provisional (τ untested on t = 7 / Au18).
 - **Emulator:** 8-D, 1024 points.
 
+
+## 2026-12-06 (morning) — The x1 orbits by eye: a clean bar body with an edge at 4.2–5.2 kpc, plus a separate tail family that sets p99.5 at some points; tolerance 0.1 changes little
+
+**User:** show the apocentre distribution of the x1 orbits; what if the Ω_R/Ω_x tolerance is 0.1; show the stacked density
+of all x1 orbits for verification.
+
+**Figure:** `plot_x1_orbits_dr4_frame8.py` → `figures/dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density.png`.
+- **Points:** idx 192 (best with the term), 423 and 506 (good fits with a long p99.5), 221 (best kinematics-only).
+- **Panels:** R_apo histograms for tolerance 0.2 and 0.1; stacked face-on density (t 0.30–1.0 Gyr, bar frame) of all x1
+  orbits for both tolerances; the R_apo > 6 kpc orbits alone.
+
+| point | Ω_b, S, bar_frac | n_x1 tol 0.2 / 0.1 | p95 (0.2) | p99.5 tol 0.2 / 0.1 | edge of the main body | x1 orbits at R_apo > 6 kpc |
+|---|---|---|---|---|---|---|
+| 192 | 31.5, 0.90, 1.25 | 5192 / 4975 | 3.79 | 4.15 / 4.15 | ~4.2 kpc (sharp) | 1 |
+| 423 | 34.6, 1.16, 1.18 | 4964 / 4660 | 4.43 | 6.12 / 5.88 | ~5.0 kpc, then a group at 5.4–6.5 | 35 (clumped at x ≈ ±6, y ≈ 0: the bar ends near corotation, 6.6 kpc) |
+| 506 | 29.7, 1.65, 0.83 | 5953 / 5212 | 4.81 | 6.83 / 6.84 | ~5.2 kpc, gap (4 orbits at 5.3–6), then a group at 6.3–7 | 79 (an elliptical ring, 6.8 × 4.7 kpc) |
+| 221 | 24.7, 1.15, 0.58 | 7348 / 5724 | 3.78 | 4.71 / 4.86 | ~4.3 kpc, scattered tail | 5 (a round ring at ~6 kpc) |
+
+- **The stacked x1 density is a clean bar elongated along x at every point.** Its extent matches the main-body edge.
+- **p99.5 falls on the main body only where the tail is tiny** (idx 192: 4.15 kpc). Where a separate tail family exists,
+  p99.5 lands on it (423: 6.12; 506: 6.83).
+- **The tail orbits are rounder** than the outer bar body: y_max/x_max median 0.72–0.96 against 0.64–0.67 for the outer
+  bar orbits. But the full ranges overlap (main body 10–90%: 0.35–0.93), so an elongation cut does not separate them
+  cleanly.
+- **Tolerance 0.1 instead of 0.2** keeps 78–96% of the x1 orbits and moves p99.5 by −0.24 to +0.15 kpc. It does not
+  remove the tail families (506: 6.84).
+- **So the posterior L_dyn ≈ 6.1 kpc (with the term) is partly a tail-family number.** The main-body edges at the
+  good-fit points are 4.2–5.2 kpc.
+- **Choices for the user** (not decided): keep p99.5 as defined; take the main-body edge (e.g. p99.5 below the first
+  significant R_apo gap); use p95/p99; or add a per-orbit shape or libration criterion.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11671,6 +11702,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density.png` | DR4 Miras, Hunter+24 fit: x1-orbit R_apo distributions (tolerance 0.2 / 0.1) and stacked face-on densities at four design points, incl. the R_apo > 6 kpc tail (2026-12-06) |
 | `dr4_mira_hunter24_bar_dynamical_length.png` | DR4 Miras, Hunter+24, bar + frame free: dynamical bar length (p99.5 of x1 R_apo) at the design points vs Ω_b and S, vs fit quality, and its posterior with/without the stationarity term (2026-12-06) |
 | `dr4_mira_hunter24_bar_and_solar_frame_corner_geo20_z2_dz2.png` | DR4 Miras, Hunter+24, bar + R0 + (U, V, W)☉ free (8 parameters, 1024 libraries), geo20 at T1 10.4 (2026-12-06) |
 | `dr4_mira_stationarity_reward_omega_b_noselection.png` | PROVISIONAL: DR4 Miras Ω_b posteriors with the stationarity reward WITHOUT a selection model (τ 0.1, 0.2), both families and grids (2026-12-05) |
