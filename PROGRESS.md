@@ -12448,6 +12448,55 @@ Mean (peak − track) [km/s] (Iphicles vs CR at R ≤ 8.5; Beret vs OLR):
 - **Proposed quantitative version (not run):** the contrast or asymmetry excess inside each pocket as a function of Ω_b. Pockets
   take ~2 min per Ω_b and model; e.g. 6 values × 2 models ≈ 25 min.
 
+
+## 2026-12-06 (night) — Model vs data v_R asymmetry by backward integration (Dehnen 2000): in the model a pocket shows in density only as its EDGE; Hunter+24 reproduces Hercules and the inward low-L_z excess, not the Sirius/Horn inward excess; Sormani+22 is chaotic
+
+**User:**
+- Why is the CR pocket big in the test particles but not seen in the contrast map?
+- Make a v_R-asymmetry plot for the model too, to match the background.
+- The contrast map is too chaotic to read.
+
+**Method** (`resonance_backward_integration_gaia_dr4.py`):
+- **Grid:** a regular velocity grid at the Sun (5 km/s; standard frame), integrated BACKWARD 7 Gyr in the rotating frame
+  (constant Ω_b).
+- **Potential:** the fitted family split into Φ_axi + A(t) · bar_frac [Φ_full(x/S) − Φ_axi(x/S)]. A = 1 for the last 5 Gyr,
+  grown 0 → 1 over 2 Gyr before that (Dehnen 2000 eq. 4, via AGAMA's time-dependent `scale`). Check: at t = 0 it equals the
+  fitted trial potential (max |ΔF| / |F| = 0.0).
+- **DF at the end point** (J_φ flipped to prograde-positive): a cold QuasiIsothermal disc (R_d 2.6, H 0.3 kpc, σ_R 35 km/s at R0)
+  plus the Dillamore et al. halo (DoublePowerLaw J0 500, slopes 1 / 4, coefJr 0.2, coefJz 2.5), with equal masses.
+- **Chaos:** backward 7 Gyr then forward 7 Gyr, 32% (Hunter+24) and 69% (Sormani+22) of 300 orbits miss their start by > 1 km/s
+  (medians 0.025 and 76 km/s). So f is coarse-grained: averaged over 4 × 4 sub-pixel velocities per pixel. 4.5 min per model.
+- **Compared on the same footing:** the fractional asymmetry [n(v_R) − n(−v_R)] / [n(v_R) + n(−v_R)], for the data (Dillamore
+  volume; d < 300 pc) and the model.
+- **Outputs:** `figures/gaia_dr4_local_velocity_asymmetry_data_vs_backward_integration_model.png`,
+  `results/resonance_backward_integration_gaia_dr4.txt` (npz kept locally).
+
+**Results (Hunter+24, Ω_b 32.15, constant; by eye):**
+- **Data:** the fractional asymmetry is much clearer than the positive-only map. Hercules (outward, v_R 50–200, L_z/R0
+  130–200); the inward low-L_z excess at v_R ≈ −200 to −100, L_z/R0 0–80 ("Iphicles"); the inward excess at L_z/R0 200–270
+  (Sirius / Horn).
+- **Model:**
+  - outward excess in the Hercules region (inside the CR pocket), as in the data;
+  - an inward (v_R < 0) excess band at low L_z along the lower-left edge of the CR pocket, the same sign as Iphicles;
+  - BUT outward excess also at L_z/R0 200–280, where the data are inward (Sirius / Horn). Dillamore et al.'s simulation also
+    misses these and points to spiral arms.
+  - A horizontal artefact at L_z ≈ 0 (orbits through the centre).
+- **The model's own density contrast shows each pocket only as a thin ring at its BOUNDARY** (the CR pocket edge and the OLR
+  arcs); the interior is smooth. This supports the hypothesis that a trapped region is not an overdensity: its density is the
+  libration-averaged DF, and a contrast filter picks out only its edges. In the data those edges overlap with the arches and
+  other fine structure, which is why the data contrast map is hard to read.
+- **Sormani+22:** still too noisy to judge after coarse-graining, because most orbits are chaotic in its longer bar (S 1.40).
+  It needs a forward test-particle run or much finer coarse-graining.
+
+**Caveats:**
+- Constant Ω_b. A decelerating bar changes the strength and sign pattern of the asymmetries (Chiba et al. 2021; Dillamore et al.
+  2025).
+- The model is a point at the Sun; the data are a volume (L_z/R0 limits the blurring).
+- The DF and its disc / halo mix set the amplitude, not the locations.
+
+**Next (proposed):** the decelerating-bar version (rotation table and length ∝ 1/Ω_b as Dillamore; ~5 min per model); a forward
+run for Sormani+22.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12522,6 +12571,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_local_velocity_asymmetry_data_vs_backward_integration_model.png` | Gaia DR4 fractional v_R asymmetry (Dillamore volume; 300 pc) vs a backward-integration model of our fitted bars (asymmetry and density contrast), with trapping regions (2026-12-06) |
 | `gaia_dr4_local_velocity_space_density_contrast_with_trapping_regions.png` | Gaia DR4 local velocity space as density contrast (Dillamore volume and d < 300 pc) and v_R asymmetry, with the trapping regions (2026-12-06) |
 | `gaia_dr4_disc_moving_groups_300pc_with_trapping_regions.png` | Gaia DR4 disc moving groups within 300 pc (2 km/s bins): log density, small-scale contrast and Poisson-z asymmetry, with the trapping regions (2026-12-06) |
 | `gaia_dr4_local_velocity_space_with_resonance_trapping_regions.png` | Gaia DR4 antisymmetric local velocity space with the CR / 4:1 / OLR / 1:1 trapping regions of our fitted bars (Dillamore+25 method; constant Ω_b; standard frame) (2026-12-06) |

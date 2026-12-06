@@ -1,0 +1,3 @@
+hunter24: 18,759 pixels x 16 sub-pixel orbits backward 7 Gyr in 4.5 min
+sormani22: 18,759 pixels x 16 sub-pixel orbits backward 7 Gyr in 4.4 min
+saved figures/gaia_dr4_local_velocity_asymmetry_data_vs_backward_integration_model.png
