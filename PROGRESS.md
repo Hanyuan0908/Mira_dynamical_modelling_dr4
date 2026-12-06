@@ -12218,6 +12218,14 @@ fixed); Sormani+22 35.5 (34.3–36.4).
 
 ## 2026-12-06 (night) — First look at the local bar-resonance features in Gaia DR4: the low-L_z inward OLR stream ("Beret") lies on our Hunter+24 track at Ω_b = 32.4 (within 0.5 km/s); corotation ("Iphicles") points to 34.7–36.5 before the known offset correction
 
+> **SUPERSEDED (user, same night: "remake these figures with the standard choice … don't trust our results for the solar radius and
+> velocity yet").**
+> - This entry used each model's own frame: Hunter+24 from our 8-parameter fit (R0 7.87, V☉ 237.5); Sormani+22 at the project
+>   default (R0 8.122).
+> - The headline "the Beret lies on our Hunter+24 OLR track at 32.4 (within 0.5 km/s)" depended on that untrusted frame. In the
+>   standard frame the OLR stream points to 30.3 (Hunter+24) / 31.9 (Sormani+22). See the next entry.
+> - The figures with these names were remade in the standard frame; the numbers below are for the old frames.
+
 **User:** test our pattern speeds against the resonance features near the Sun: the disc in (L_z, J_R); the halo as Dillamore
 et al. (2025) Fig. 4 / Fig. 6.
 
@@ -12298,6 +12306,50 @@ Mean (peak − track) [km/s]; Iphicles vs CR at R ≤ 8.5 (as Dillamore), Beret 
 - Separatrices from the barred potential (4 Gyr grid).
 - The disc ridges quantified in (L_z, J_R).
 - A decelerating-bar variant.
+
+
+## 2026-12-06 (night) — Decision (user): the standard solar frame for comparisons. Resonance check redone: the low-L_z streams bracket our Hunter+24 Ω_b (OLR 30.3, CR 33.4 naive; fit 32.15)
+
+**Decision (user):** remake the figures with the standard solar frame; our R0 / solar-velocity constraints are not trusted yet
+(memory `feedback-standard-solar-frame`).
+- **Adopted:** R0 = 8.178 kpc (GRAVITY 2019); solar motion relative to the LSR (U, W) = (11.1, 7.25) km/s (Schönrich, Binney &
+  Dehnen 2010); total v_φ☉ = 247.4 km/s from the Sgr A* proper motion (Reid & Brunthaler 2004); z☉ 20.8 pc. This is the frame of
+  Dillamore et al. (2025) and Hunter et al. (2024).
+- **Both models use it.** The bars come from the frame-FIXED fits (symmetrised, stationarity τ 0.1, geo20): Hunter+24 Ω_b 32.15
+  (27.41–34.00), Sormani+22 35.50 (34.27–36.38).
+
+**Rerun:** `resonance_check_gaia_dr4.py --extract --plot`, `resonance_check_stream_peaks_gaia_dr4.py`.
+- Same figure names, now in the standard frame.
+- Results: `results/resonance_check_gaia_dr4.json`, `results/resonance_check_stream_peaks_gaia_dr4.{json,txt}`.
+- Samples: 30,809,203 (local volume), 287,978 (0 < L_z < 500), 28,628,000 (disc).
+
+**Stream peaks** (same recipe; the data are the same for both models now):
+
+| R [kpc] | 6.25 | 6.75 | 7.25 | 7.75 | 8.25 | 8.75 | 9.25 | 9.75 |
+|---|---|---|---|---|---|---|---|---|
+| Iphicles v_R | −193 ± 23 | −190 ± 6 | −174 ± 8 | −160 ± 3 | −144 ± 9 | −117 ± 7 | −87 ± 19 | −81 ± 9 |
+| Beret v_R | −340 ± 21 | −319 ± 6 | −309 ± 11 | −296 ± 3 | −285 ± 2 | −273 ± 4 | −261 ± 8 | −241 ± 20 |
+
+Mean (peak − track) [km/s] (Iphicles vs CR at R ≤ 8.5; Beret vs OLR):
+
+| Ω_b | 26 | 29 | 32.15 | 35.5 | 38 | zero crossing |
+|---|---|---|---|---|---|---|
+| Hunter+24: Iphicles − CR | +59.6 | +36.4 | **+11.0** | −18.7 | −45.0 | 33.4 |
+| Hunter+24: Beret − OLR | +20.2 | +5.8 | **−8.8** | −24.0 | −35.2 | 30.3 |
+| Sormani+22: Iphicles − CR | +79.2 | +57.5 | +33.1 | **+4.3** | −20.3 | 35.9 |
+| Sormani+22: Beret − OLR | +21.1 | +10.5 | −0.8 | **−13.0** | −22.2 | 31.9 |
+
+- **Hunter+24:** the two streams bracket our Ω_b. The OLR stream wants ~30.3, the CR stream ~33.4 (an upper-side estimate:
+  Dillamore et al. find the axisymmetric tracks at larger |v_R| than the peaks), and the fit is 32.15. The CR track at 32.15 runs
+  through the Iphicles peaks from R 7.25 to 9.25.
+- **Sormani+22:** CR wants 35.9 (its fit 35.5) but OLR wants 31.9. The two resonances disagree by 4 km/s/kpc, against 3.1 in
+  Hunter+24.
+- **The frame matters at the ~2 km/s/kpc level:** the OLR crossing moved 32.5 → 30.3 (Hunter+24) when R0 went 7.87 → 8.178 and
+  v_φ☉ 237.5 → 247.4.
+- **For comparison:** Dillamore et al. (2025) fitted the same two streams (DR3, Hunter+24 baryons, NFW halo with free v_c and
+  M20, offsets) and found 31.9 (+1.8/−1.9).
+- **Caveats** as before: no offset correction, separatrices, deceleration or GC mask; the tracks depend on the potential beyond
+  the Mira-fitted region.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

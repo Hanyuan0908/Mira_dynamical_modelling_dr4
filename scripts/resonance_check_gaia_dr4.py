@@ -5,9 +5,13 @@ and Fig. 6 (R, v_R)).
 
 Data: gaia_dr4_rv_sample_query.py (DR4 RV + (parallax - tentative_parallax_bias)/error > 5), further cut here to
 astrometry_origin = all_source_astrometry and RUWE < 1.4; distance 1 / parallax_corrected.
-Models (each in its own fitted potential and solar frame; z_sun 20.8 pc):
-  Hunter+24 fit  Omega_b 32.38, phi_b 23.4, R0 7.87, (U, V, W)_sun (9.85, 237.46, 6.86)  [8-parameter run + stationarity tau 0.1]
-  Sormani+22 fit Omega_b 35.50, phi_b 23.5, R0 8.122, (12.9, 245.6, 7.78)               [frame fixed + stationarity tau 0.1]
+Solar frame: the STANDARD one, the same for both models (user, 2026-12-06: "remake these figures with the standard choice ... don't
+trust our results for the solar radius and velocity yet"): R0 = 8.178 kpc (GRAVITY 2019), solar motion relative to the LSR
+(U, W) = (11.1, 7.25) km/s (Schoenrich, Binney & Dehnen 2010) and total v_phi_sun = 247.4 km/s from the proper motion of Sgr A*
+(Reid & Brunthaler 2004) -- exactly the frame of Dillamore et al. (2025) and Hunter et al. (2024); z_sun 20.8 pc (Bennett & Bovy 2019;
+Dillamore puts the Sun in the plane). (Until 2026-12-06 evening each model used its own fitted / default frame.)
+Models (frame-FIXED fits, symmetrised library, stationarity term tau 0.1, geometric 20 rings):
+  Hunter+24  Omega_b 32.15 (27.41-34.00)        Sormani+22  Omega_b 35.50 (34.27-36.38)
 Resonances (as Dillamore et al. 2025 for their dashed lines): the EXACT resonant orbits of the azimuthally averaged potential
 (bar_frac = 0 member of the family = fixed + axisymmetrised baryons), i.e. r = -(Omega_phi - Omega_b) / Omega_R = l/m with
 AGAMA ActionFinder frequencies: CR r = 0, OLR 1/2, 4:1 OLR 1/4, 1:1 r = 1, ILR -1/2. Separatrices (trapping widths) are NOT computed.
@@ -39,10 +43,9 @@ from common import RESULTS_DIR, set_style, savefig, INK, INK_2, ACCENT, BLUE_RAM
 
 DIR = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / "gaia_dr4_rv_plx5"
 Z_SUN = 0.0208
-MODELS = {"hunter24": dict(label="Hunter+24 fit (bar + solar frame free, stationarity τ 0.1)", galaxy="mw", Omega=32.38, phi_b=23.44,
-                           R0=7.87, vsun=(9.85, 237.46, 6.86)),
-          "sormani22": dict(label="Sormani+22 fit (frame fixed, stationarity τ 0.1)", galaxy="sormani22", Omega=35.50, phi_b=23.46,
-                            R0=8.122, vsun=(12.9, 245.6, 7.78))}
+STANDARD_FRAME = dict(R0=8.178, vsun=(11.1, 247.4, 7.25))       # GRAVITY 2019; Schoenrich+10 (U, W); Sgr A* proper motion (v_phi)
+MODELS = {"hunter24": dict(label="Hunter+24 fit (frame fixed, stationarity τ 0.1)", galaxy="mw", Omega=32.15, **STANDARD_FRAME),
+          "sormani22": dict(label="Sormani+22 fit (frame fixed, stationarity τ 0.1)", galaxy="sormani22", Omega=35.50, **STANDARD_FRAME)}
 RES = [("CR", 0.0, ACCENT), ("OLR", 0.5, BLUE_RAMP[5]), ("4:1 OLR", 0.25, BLUE_RAMP[3]), ("1:1", 1.0, "#2a9d5c"), ("ILR", -0.5, INK_2)]
 COLS = ["ra", "dec", "parallax", "tentative_parallax_bias", "parallax_error", "pmra", "pmdec", "radial_velocity", "ruwe", "astrometry_origin", "mh"]
 
@@ -149,7 +152,7 @@ def plot():
         for a, t in zip(ax, ("density", "antisymmetric part (as Dillamore et al. 2025, Fig. 4)", "significance of the asymmetry")):
             a.set(xlabel="v_R [km/s]", ylabel="L_z / R0 [km/s]", title=t, xlim=(-420, 420), ylim=(-250, 420))
         fig.suptitle(f"Gaia DR4 (RV, (ϖ − bias)/σ > 10, RUWE < 1.4), |R − R0| < 1 kpc, |φ − φ☉| < π/12, |z| < 2 kpc: {len(H):,} stars. "
-                     f"{mo['label']}: Ω_b = {Om:g} km/s/kpc, R0 = {R0} kpc; dashed: exact resonant orbits in the azimuthally averaged potential",
+                     f"{mo['label']}: Ω_b = {Om:g} km/s/kpc; standard solar frame (R0 {R0} kpc, v☉ (11.1, 247.4, 7.25)); dashed: exact resonant orbits, azimuthally averaged potential",
                      fontsize=10.5, x=0.01, ha="left")
         savefig(fig, f"gaia_dr4_bar_resonances_local_velocity_space_{k}")
         plt.close(fig)

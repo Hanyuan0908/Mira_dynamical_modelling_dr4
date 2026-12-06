@@ -27,7 +27,7 @@ from common import RESULTS_DIR, set_style, savefig, INK, INK_2, ACCENT, BLUE_RAM
 
 R_EDGES = np.arange(6.0, 10.01, 0.5)
 VG = np.arange(-450, 0.1, 1.0)
-OMEGAS = (26, 29, 32.38, 35.5, 38)
+OMEGAS = (26, 29, 32.15, 35.5, 38)
 
 
 def kde_antisym(v, grid, h=10.0):
@@ -107,7 +107,7 @@ def main():
             a.plot(Rg, t["CR"], "-", color=col, lw=lw, label=f"Ω_b = {Om}: CR / OLR tracks" + (" (our fit)" if float(Om) == mo["Omega"] else ""))
             a.plot(Rg, t["OLR"], "--", color=col, lw=lw)
         a.set(xlabel="R [kpc]", ylabel="v_R [km/s]", xlim=(5.5, 10.5), ylim=(-380, -20),
-              title=f"{mo['label']}\nsolid: CR, dashed: OLR; planar resonant orbits at L_z = 250, azimuthally averaged potential")
+              title=f"{mo['label']}, standard solar frame (R0 {R0} kpc)\nsolid: CR, dashed: OLR; planar resonant orbits at L_z = 250, azimuthally averaged potential")
         a.legend(frameon=False, fontsize=7.5, loc="lower right")
         print(k, "R:", res["R"], "\n  Iphicles:", np.round(res["iphicles"], 1), "+-", np.round(res["iphicles_err"], 1),
               "\n  Beret:", np.round(res["beret"], 1), "+-", np.round(res["beret_err"], 1), flush=True)
