@@ -57,6 +57,10 @@ def main():
     keep = np.load(fr.MASK)
     L = per_point(keep)
     ev = pd.read_csv(fr.OUT / "evals.csv").merge(pd.read_csv(fr.OUT / "stationarity_ratio.csv"), on="idx").merge(L, on="idx")
+    old = fr.OUT / "dynamical_length_by_point.csv"
+    if old.exists():  # keep columns added by later checks (e.g. L995_cut7/8/9 of the r_apo-cut test)
+        prev = pd.read_csv(old)
+        ev = ev.merge(prev[["idx"] + [k for k in prev.columns if k not in ev.columns]], on="idx")
     ev.to_csv(fr.OUT / "dynamical_length_by_point.csv", index=False)
     jit = pd.read_csv(fr.OUT / "chi2_jitter.csv")
     u = fr.to_unit(ev)
@@ -105,13 +109,13 @@ def main():
     a.set(xlabel="|Ω_b| [km/s/kpc]", ylabel="L_dyn = p99.5 of R_apo of x1 orbits [kpc]", title="L_dyn at the 1024 design points")
     a = ax[1]
     a.scatter(ev["L995_tol0.2"], (y.max() - y), s=8, color=BLUE_RAMP[4])
-    a.set(xlabel="L_dyn [kpc]", ylabel="ln L_best − ln L (0.3 kpc grid, with the term)", yscale="log", title="how well each design point fits")
+    a.set(xlabel="L_dyn [kpc]", ylabel="ln L_best − ln L (0.3 kpc rings, kinematics + stationarity τ 0.1)", yscale="log", title="how well each design point fits")
     a = ax[2]
     cols = {("_geo20_z2_dz2", "kinematics + stationarity (tau 0.1)"): ACCENT, ("_r0.3_z2_dz2", "kinematics + stationarity (tau 0.1)"): "#E8A33D",
             ("_geo20_z2_dz2", "kinematics only"): INK, ("_r0.3_z2_dz2", "kinematics only"): INK_2}
     for k, v in draws.items():
         a.hist(v, bins=np.linspace(2, 7, 51), histtype="step", density=True, color=cols[k], lw=1.8 if "stationarity" in k[1] else 1.2,
-               ls="-" if "geo20" in k[0] else "--", label=f"{k[1]} ({'geo20' if 'geo20' in k[0] else '0.3 kpc'})")
+               ls="-" if "geo20" in k[0] else "--", label=f"{k[1].replace('tau', 'τ')}, {'geometric 20 rings' if 'geo20' in k[0] else '0.3 kpc rings'}")
     a.set(xlabel="L_dyn [kpc]", ylabel="posterior density", yticks=[], title="posterior of the dynamical bar length")
     a.legend(frameon=False, fontsize=7.5)
     fig.suptitle("Gaia DR4 Miras (log P ≤ 2.6), Hunter+24, bar + solar frame free: dynamical bar length = p99.5 of the apocentres of x1 "

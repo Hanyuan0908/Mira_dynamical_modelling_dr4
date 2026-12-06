@@ -11585,14 +11585,20 @@ orbits, x1 by the Ω_x/Ω_R ratio (Portail et al. 2015; Zhang et al. 2024).
 **What it shows:**
 - **L_dyn depends mostly on S and Ω_b.** At the six best points it ranges 4.15–6.83 kpc. The 6–7 kpc x1 orbits there are
   elongated along the bar (x_max > y_max) and have Ω_x ≈ Ω_y; neither filter removes them (idx 506, S 1.65: 6.84 with
-  both). So they are bar-supporting in those potentials, and the width of L_dyn mostly reflects the S–Ω_b posterior.
+  both). ~~So they are bar-supporting in those potentials, and the width of L_dyn mostly reflects the S–Ω_b posterior.~~
+  **WITHDRAWN (2026-12-06 catch-up):** the stacked densities show these 6–7 kpc orbits form a ring around the bar. Ω_x ≈ Ω_y
+  and x_max > y_max also hold for disc and ring loops (Lucey et al. 2023: "Disk stars on regular orbits lie along the
+  Ω_x/Ω_y = 1 resonance line"), so passing them does not make an orbit bar-supporting.
 - **The upper tail is limited by the 7 kpc cut** with the term: 24–27% of the posterior is within 0.5 kpc of it, and
   the 84th percentile grows 6.66 → 6.92 → 7.29 as the cut opens. The median moves less (6.07 → 6.18 → 6.34); the lower
   bound not at all.
-- **Without the cut the ratio criterion also passes orbits to 16–19 kpc** (beyond the bar, near the OLR), so some cut is
+- **Without the cut the ratio criterion also passes orbits to 16–19 kpc** (beyond the bar; ~~near the OLR~~ **WITHDRAWN**: never checked; the OLR is at 10.8–12.8 kpc at
+  those points, so these orbits lie 4–7 kpc beyond it, `x1_removed_ring_geometry_and_resonances.txt`), so some cut is
   needed.
 - **The stationarity term lengthens the bar,** from ≈ 4.7 to ≈ 6 kpc: it moves the posterior from the slow/weak bar to a
-  faster, stronger one with S ≈ 1.2.
+  faster, stronger one with S ≈ 1.2. **CORRECTED (2026-12-06 catch-up):** most of the +1.4 kpc came from the second-peak
+  ring orbits; with them removed the term changes L_dyn by +0.4 kpc (4.51 → 4.91). S is ≈ 1.2 in both posteriors (1.20 vs
+  1.23), so S does not explain it.
 
 **Caveats:**
 - **Selection:** the orbits are the OBSERVED Miras. On the t = 7 mock p99.5 was biased +2.3% by the selection, and over
@@ -11614,7 +11620,7 @@ of all x1 orbits for verification.
 | point | Ω_b, S, bar_frac | n_x1 tol 0.2 / 0.1 | p95 (0.2) | p99.5 tol 0.2 / 0.1 | edge of the main body | x1 orbits at R_apo > 6 kpc |
 |---|---|---|---|---|---|---|
 | 192 | 31.5, 0.90, 1.25 | 5192 / 4975 | 3.79 | 4.15 / 4.15 | ~4.2 kpc (sharp) | 1 |
-| 423 | 34.6, 1.16, 1.18 | 4964 / 4660 | 4.43 | 6.12 / 5.88 | ~5.0 kpc, then a group at 5.4–6.5 | 35 (clumped at x ≈ ±6, y ≈ 0: the bar ends near corotation, 6.6 kpc) |
+| 423 | 34.6, 1.16, 1.18 | 4964 / 4660 | 4.43 | 6.12 / 5.88 | ~5.0 kpc, then a group at 5.4–6.5 | 35 ~~(clumped at x ≈ ±6, y ≈ 0: the bar ends near corotation, 6.6 kpc)~~ **WITHDRAWN**: a display artefact (pixels with one sample drawn white); with the colour floor fixed they form a closed elliptical ring |
 | 506 | 29.7, 1.65, 0.83 | 5953 / 5212 | 4.81 | 6.83 / 6.84 | ~5.2 kpc, gap (4 orbits at 5.3–6), then a group at 6.3–7 | 79 (an elliptical ring, 6.8 × 4.7 kpc) |
 | 221 | 24.7, 1.15, 0.58 | 7348 / 5724 | 3.78 | 4.71 / 4.86 | ~4.3 kpc, scattered tail | 5 (a round ring at ~6 kpc) |
 
@@ -11692,7 +11698,9 @@ Six of the 11 geo20 points have a discontinuity:
 
 **What it shows:**
 - **The removed orbits are a ring, not the bar,** at all six points with a cut: a closed ellipse of about
-  12–14 × 9–10 kpc (semi-axes ≈ 6–7 × 4.5–5 kpc), elongated along the bar, sometimes with clumps at the bar ends.
+  ~~12–14 × 9–10 kpc (semi-axes ≈ 6–7 × 4.5–5 kpc)~~ **CORRECTED** (measured, not by eye: per-point medians x_max
+  5.39–6.75, y_max 4.19–5.45 kpc; `x1_removed_ring_geometry_and_resonances.txt`), elongated along the bar, sometimes with
+  clumps at the bar ends.
   The kept x1 orbits are a clean bar inside the p99.5 circle.
 - **The rule does not depend much on its parameters.** The looser rule changes the posterior median by ≤ 0.02 kpc, the
   stricter one by +0.26, and tolerance 0.1 by +0.03.
@@ -11712,6 +11720,117 @@ Six of the 11 geo20 points have a discontinuity:
   redrawn.
 - **Unchanged:** none of the numbers in the 2026-12-06 "x1 orbits by eye" entry. The tail orbits look more clearly like
   rings in the redrawn figure.
+
+
+## 2026-12-06 (afternoon) — Catch-up check: four claims withdrawn; our "x1" is Zhang et al.'s "bar stars"; the frequency estimator agrees with NAFF, but the 1 Gyr baseline and the missing shape / regularity tests let round and irregular orbits in
+
+**User:**
+- Re-read the transcripts and PROGRESS; check the scripts and figures just made for past mistakes and for style.
+- Then compare our orbit classification and frequency computation with the literature, including Valluri et al.'s
+  tools: "many of your outskirt x1 orbits seem to be fat and round", so the frequency computation is suspect.
+
+**Re-read:** all 271 user messages; PROGRESS (conventions, the pipeline entry, the x1 / dynamical-length entries of
+2026-11-07 / 08, the figure-correction entries of 2026-12-04, everything since); CLAUDE.md and the memory feedback files.
+
+**Withdrawn or corrected,** each marked in place above:
+1. **423's tail** "clumped at x ≈ ±6, y ≈ 0 near corotation" was a display artefact; it is an elliptical ring.
+2. **"So they are bar-supporting in those potentials"** (the 6–7 kpc x1 orbits) is withdrawn: they are a ring around the bar.
+3. **"near the OLR"** is withdrawn: the OLR is at 10.8–12.8 kpc, and the 16–19 kpc orbits lie beyond it.
+4. **The stationarity term's +1.4 kpc** was mostly the ring orbits; it is +0.4 kpc with them removed.
+5. **The ring's size** is now measured: x_max 5.39–6.75, y_max 4.19–5.45 kpc.
+
+`x1_removed_ring_geometry_and_resonances.py` → `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/x1_removed_ring_geometry_and_resonances.txt`:
+
+| design point | R_CR | R_OLR | removed ring: median x_max, y_max | x1 without the 7 kpc cut: p99.5 R_apo |
+|---|---|---|---|---|
+| 192 | 7.26 | 11.78 | — | 16.67 |
+| 293 | 7.96 | 12.78 | 6.06, 5.45 | 18.32 |
+| 423 | 6.60 | 10.84 | 5.76, 4.27 | 16.26 |
+| 112 | 6.92 | 11.30 | 5.39, 4.59 | 16.44 |
+| 506 | 7.70 | 12.40 | 6.75, 4.85 | 18.89 |
+| 287 | 7.48 | 12.08 | 6.59, 4.85 | 18.52 |
+| 504 | 6.48 | 10.70 | 5.60, 4.19 | 16.26 |
+
+**Figure style fixed** (same mistakes as on 2026-12-04):
+- the shorthand "geo20" in legends is now "geometric 20 rings", "tau" is now τ, and "idx" is now "design point";
+- legends were moved off the data ("…second_apocentre_peak_removed": both legends below the panels; the x1 histogram
+  panels: upper right);
+- "1 orbits" is now "1 orbit";
+- the colour-bar label is clearer.
+
+The redrawn figures carry the same numbers. `bar_dynamical_length_dr4_frame8.py` now keeps the columns added by later
+checks when it rewrites `dynamical_length_by_point.csv`.
+
+**Literature** (a reading agent; the key quotes were checked against the LaTeX sources):
+
+| paper | frequencies | ratio cut | what the cut defines | x1 test on top | bar length |
+|---|---|---|---|---|---|
+| Zhang et al. 2024 | "FFT of the time series in R and X coordinates", primary peak; 2 Gyr (sims), 1 Gyr (MW) | Ω_R/Ω_x ∈ 2 ± 0.2, r_apo < 7 kpc (sims); **< 6 kpc for the MW** | **"bar stars"** ("to remove the disc contamination … by coincidence") | Petersen et al. (2021) k-means on 20 apocentres + visual check: 625 of 1997 MW bar stars are x1; ~90% have Ω_X/Ω_Y ≈ 1 ("x1 orbit candidates") | "radius spanned by x1 orbits", R_x1 ~ 3.8 kpc |
+| Lucey et al. 2023 | SuperFreq (NAFF), Cartesian, rotating frame, 1 Gyr at 1 Myr | Ω_y/Ω_z > Ω_x/Ω_z + 0.1 (off the Ω_x = Ω_y line) | "bar stars" | none; their length "excludes x1 orbits which have Ω_y/Ω_x = 1" | **99.5th percentile** of the bar stars' apocentres |
+| Portail, Wegg & Gerhard 2015 | FFT highest peak of real x, z, r; 50 dynamical times | f_r/f_x ∈ 2 ± 0.1 | "bar particles … elongated along the bar major or intermediate axis" | — | — |
+| Valluri et al. 2016 (+ VM98, Valluri+10) | NAFF on x + i v_x etc., rotating frame, ≥ 20 periods ("exclude all orbits … integrated for less than 20 orbital periods") | x1 parents: |Ω_φ/Ω_R − 1/2| < 10⁻³, and thick orbits still pass | — | Ω_x/Ω_y ~ 1 and Ω_y/Ω_z < 0.7, a shape / J_z test; chaos when the drift log Δf > −1.2 | — |
+| Gajda et al. 2016 | DFT + refinement | 85% of particles at the cylindrical 2:1 | — | ω_y/ω_x = 1 ± 0.035 **and** A_y/A_x < 0.15; only 8% are x1 | — |
+| Beraldo e Silva et al. 2023 | NAFF, ≥ 20 periods | ILR to ± 0.0025 / 0.01 | — | notes that chaotic "hot" orbits sit on the ratio | — |
+| Petersen et al. 2021 / 2024 | no frequencies | — | — | k-means apocentre clustering | longest x1; fixed potentials "will overestimate" |
+
+**What follows for us:**
+- **Wrong label.** Our "x1" (ratio + apocentre cut) is Zhang et al.'s "bar stars". Their x1 is a second step.
+- **Hybrid statistic.** Our p99.5 is Lucey et al.'s statistic, but taken on Zhang et al.'s selection, so it matches
+  neither paper's definition.
+- **DISCREPANCY to settle (user).** The paper says real R and X; our pipeline uses the complex `_withv` signals. The
+  2026-11-07 entry and `integrate_orbit_frequencies.py` say "`_withv` is the one Zhang et al. use", based on the OSARG
+  cluster code. It matters (`x1_real_vs_complex_frequencies.py`, 11 best points):
+  - real coordinates select 38% more bar stars (median 7504 vs 5447);
+  - p99.5 is 6.38 vs 5.38 kpc;
+  - with real coordinates the gap rule removes nothing (6.38 vs 4.71 after removal);
+  - with Zhang et al.'s Milky Way cut (r_apo < 6 kpc) the real-coordinate p99.5 is 5.82.
+
+**Is our frequency estimator wrong? No.** `naff_port.py` is a NumPy port of SuperFreq (Laskar's NAFF as in Valluri &
+Merritt 1998). Self-test: lines 1.0, −1.13, 3.0 recovered to 1e-6 in 10 periods.
+- **Set-up** (`x1_frequency_check_against_naff.py`):
+  - design points 192 and 423, 4 classes, up to 120 orbits each;
+  - re-integrated from the same initial conditions for 10 Gyr at 1 Myr;
+  - the first 1 Gyr reproduces the stored tables to 3.8e-6.
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/x1_frequency_check_naff{.csv,_log.txt}`;
+  `figures/dr4_mira_hunter24_x1_frequency_check_ours_vs_naff.png`; `figures/dr4_mira_hunter24_x1_orbit_gallery_by_shape.png`.
+
+| point, class (share of x1) | n | same x1 call, ours vs NAFF, same 1 Gyr | median \|ΔΩ_x\|/Ω_x | still x1 at 10 Gyr (NAFF) | regular (drift < −2) | apocentre alignment ⟨cos 2φ⟩, 10 Gyr | NAFF f_y/f_x within 0.1 of 1 |
+|---|---|---|---|---|---|---|---|
+| 192 fat/round, R_apo > 3, y/x > 0.75 (3.0%) | 120 | 1.00 | 0.21% | 0.94 | 0.79 | 0.63 | 0.99 |
+| 192 elongated, R_apo > 3, y/x < 0.5 (7.0%) | 120 | 1.00 | 0.09% | 0.89 | 0.36 | 0.97 | 0.98 |
+| 192 inner, R_apo < 2.5 (57.7%) | 120 | 0.94 | 0.09% | **0.41** | 0.24 | 0.23 | 0.55 |
+| 192 not x1 | 120 | 0.97 | 0.32% | 0.08 | 0.24 | 0.11 | 0.85 |
+| 423 fat/round (1.1%) | 55 | 0.87 | 0.74% | **0.55** | 0.38 | 0.22 | 0.95 |
+| 423 elongated (7.9%) | 120 | 1.00 | 0.14% | 0.97 | 0.61 | 0.98 | 1.00 |
+| 423 inner (51.5%) | 120 | 0.92 | 0.11% | **0.48** | 0.20 | 0.24 | 0.62 |
+| 423 not x1 | 120 | 0.87 | 0.26% | 0.12 | 0.13 | 0.16 | 0.79 |
+
+**What it shows:**
+- **The estimator is not the problem.** On the same 1 Gyr series, ours and NAFF agree on Ω_x to 0.09–0.74% (median) and
+  make the same x1 call for 87–100% of orbits.
+- **The fat/round outer orbits at the best point (192) are real, regular 2:1 orbits:**
+  - 94% stay at 2:1 over 10 Gyr, with drift ~10⁻³ and f_x = f_y;
+  - they are round loops, and Ω_R/Ω_x = 2 is true for every loop in the rotating frame, round or elongated;
+  - the criterion does not test elongation, so this is a classification problem, not a frequency one.
+- **The weak points are the 1 Gyr baseline and the missing regularity / shape tests:**
+  - about half the inner "x1" (51–58% of all x1) and 45% of 423's round ones leave 2:1 when integrated 10 Gyr;
+  - they are mostly irregular (drift R > −2 for 76–80%);
+  - their apocentres point nowhere in particular (⟨cos 2φ⟩ 0.22–0.24 against 0.97–0.98 for elongated x1);
+  - the literature asks for ≥ 20 periods and a chaos filter.
+- **NAFF over 10 Gyr also misleads for irregular orbits:** its strongest non-zero line is sometimes a slow drift of the
+  guiding radius (ratio ≈ 0.01).
+- **L_dyn:** the irregular inner orbits do not set p99.5; the round outer loops and the ring can.
+
+**Proposed, not run (user to decide):**
+- **(a) Regularity + shape filter at the 11 near-best points.** Re-integrate the log P ≤ 2.6 stars for 10 Gyr in chunks
+  and measure frequencies with our estimator on both halves (drift; cheap, and it agrees with NAFF). Record 20 apocentres
+  per orbit for the Petersen et al. k-means x1 test (Zhang et al.'s second step), then recompute R_x1 and p99.5.
+  Estimate: ~7 min integration plus ~5 min analysis per point with 4 threads, so ~2.2 h for 11 points; memory ~1 GB per
+  chunk.
+- **(b) Settle real vs complex signals.**
+- **(c) Tolerance ±0.1** (Portail, Parul).
+- **(d) Report the length as Zhang et al. do** (the extent of the k-means x1 orbits), or as Lucey et al. (p99.5 of their
+  Cartesian bar stars), rather than the hybrid.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -11784,6 +11903,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_x1_frequency_check_ours_vs_naff.png` | our FFT-peak frequencies vs NAFF (SuperFreq port) on the same orbits re-integrated for 10 Gyr, at design points 192 and 423: frequency ratios, shape vs apocentre alignment, frequency drift (2026-12-06) |
+| `dr4_mira_hunter24_x1_orbit_gallery_by_shape.png` | design point 423: example orbits per class (fat/round, elongated, inner x1, not x1) with both ratios, alignment and drift (2026-12-06) |
 | `dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed.png` | DR4 Miras, Hunter+24 fit: dynamical bar length with the x1 orbits beyond the first R_apo discontinuity removed — per design point before vs after, posterior with/without the stationarity term, sensitivity to the rule (2026-12-06) |
 | `dr4_mira_hunter24_x1_apocentre_histograms_best_points_with_discontinuity_cut.png` | the 11 design points within Δ ln L < 2 (geo20, with the term): x1 R_apo histograms with the removed second peak in orange (2026-12-06) |
 | `dr4_mira_hunter24_x1_orbits_kept_and_removed_second_apocentre_peak.png` | stacked face-on density of kept vs removed x1 orbits at 7 good-fit points: the removed ones form a ring around the bar (2026-12-06) |
@@ -11923,6 +12044,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   unchanged (entry 2026-12-06 morning). Dynamical bar length (p99.5 of x1 R_apo, second apocentre peak removed, user
   decision 2026-12-06): 4.9 (4.4–5.8) kpc with the term, 4.5 (4.0–5.2) without; before the removal 6.1 / 4.7. The removed
   orbits are a ring around the bar; a bimodal case without an empty gap (idx 744) is not cut.
+  2026-12-06 afternoon: our "x1" is Zhang et al.'s "bar stars" (their x1 is a second, k-means step); the frequency
+  estimator agrees with NAFF, but half the inner ones are irregular over 10 Gyr; Zhang et al. used real R, X (we use
+  R + i v_R, x + i v_x: p99.5 5.38 vs 6.38 kpc at the 11 best points) -- user to decide (a)-(d) of that entry.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).

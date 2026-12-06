@@ -115,7 +115,7 @@ def main():
     a = ax[0]
     o = np.argsort(-(y.max() - y))
     sc = a.scatter(ev["L995_all_tol0.2"].values[o], ev["L995_main_v0_tol0.2"].values[o], c=np.log10(y.max() - y + 0.1)[o], s=10, cmap="viridis_r")
-    fig.colorbar(sc, ax=a, label="log10(ln L_best − ln L + 0.1), geo20, with the term")
+    fig.colorbar(sc, ax=a, label="fit quality: log10(ln L_best − ln L + 0.1)\n(geometric 20 rings, kinematics + stationarity τ 0.1)")
     a.plot([1.5, 7], [1.5, 7], color=INK_2, lw=0.8, ls="--")
     a.set(xlabel="p99.5 of R_apo, all x1 orbits [kpc]", ylabel="p99.5 of R_apo, second peak removed [kpc]", xlim=(1.5, 7), ylim=(1.5, 7),
           aspect="equal", title=f"per design point: {has.sum()} of {len(ev)} have a discontinuity")
@@ -127,10 +127,10 @@ def main():
         col = ACCENT if "stationarity" in lab else INK
         a.hist(v, bins=bins, histtype="step", density=True, color=col, lw=1.8 if s == "L995_main_v0_tol0.2" else 1.0,
                ls="-" if g == "_geo20_z2_dz2" else "--", alpha=1 if s == "L995_main_v0_tol0.2" else 0.45,
-               label=f"{'with the term' if 'stationarity' in lab else 'kinematics only'}, {'geo20' if 'geo20' in g else '0.3 kpc'}, "
+               label=f"{'with the stationarity term' if 'stationarity' in lab else 'kinematics only'}, {'geometric 20 rings' if 'geo20' in g else '0.3 kpc rings'}, "
                      f"{'second peak removed' if s == 'L995_main_v0_tol0.2' else 'all x1 (before)'}")
     a.set(xlabel="L_dyn = p99.5 of R_apo of x1 orbits [kpc]", ylabel="posterior density", yticks=[], title="posterior of the dynamical bar length")
-    a.legend(frameon=False, fontsize=7)
+    a.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     a = ax[2]
     rows = [(r["grid"], r["posterior"]) for r in res if "T1" in r]
     for k, s in enumerate(stats):
@@ -139,11 +139,11 @@ def main():
             yy = k + 0.18 * (j - 1.5)
             col = ACCENT if "stationarity" in r["posterior"] else INK
             a.errorbar(q[1], yy, xerr=[[q[1] - q[0]], [q[2] - q[1]]], fmt="o" if "geo20" in r["grid"] else "s", color=col, ms=4, capsize=2,
-                       label=f"{'with the term' if 'stationarity' in r['posterior'] else 'kinematics only'}, {'geo20' if 'geo20' in r['grid'] else '0.3 kpc'}" if k == 0 else None)
+                       label=f"{'with the stationarity term' if 'stationarity' in r['posterior'] else 'kinematics only'}, {'geometric 20 rings' if 'geo20' in r['grid'] else '0.3 kpc rings'}" if k == 0 else None)
     a.set_yticks(range(len(stats)), [labels[s] for s in stats], fontsize=8)
     a.invert_yaxis()
     a.set(xlabel="L_dyn median and 16–84% [kpc]", title="sensitivity to the discontinuity rule and the tolerance")
-    a.legend(frameon=False, fontsize=7, loc="lower right")
+    a.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     fig.suptitle("Gaia DR4 Miras (log P ≤ 2.6), Hunter+24, bar + solar frame free: dynamical bar length with the x1 orbits beyond the first "
                  "discontinuity of the R_apo distribution removed (x1: |Ω_R/Ω_x − 2| ≤ 0.2, r_apo < 7 kpc)", fontsize=10.5, x=0.01, ha="left")
     savefig(fig, "dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed")
@@ -163,11 +163,11 @@ def main():
         a.axvline(p["L995_all_tol0.2"], color=INK_2, ls=":", lw=1.2, label=f"before: p99.5 {p['L995_all_tol0.2']:.2f} kpc")
         a.axvline(p["L995_main_v0_tol0.2"], color=INK, ls="--", lw=1.2)
         a.set(yscale="log", xlim=(0, 7), xlabel="R_apo of x1 orbits [kpc]", ylabel="orbits per 0.1 kpc")
-        a.set_title(f"idx {int(p.idx)}, Δln L {p.dlnL:.2f}: Ω_b {p.Omega_abs:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}", fontsize=9)
-        a.legend(frameon=False, fontsize=7.5)
+        a.set_title(f"design point {int(p.idx)}, Δln L {p.dlnL:.2f}: Ω_b {p.Omega_abs:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}", fontsize=9)
+        a.legend(frameon=False, fontsize=7.5, loc="upper right")
     for a in ax.flat[n:]:
         a.set_visible(False)
-    fig.suptitle(f"The {n} design points within Δ ln L < 2 of the best (geo20, kinematics + stationarity τ 0.1): x1 apocentre distribution, "
+    fig.suptitle(f"The {n} design points within Δ ln L < 2 of the best (geometric 20 rings, kinematics + stationarity τ 0.1): x1 apocentre distribution, "
                  "orbits beyond the first discontinuity removed (orange)", fontsize=11, x=0.01, ha="left")
     savefig(fig, "dr4_mira_hunter24_x1_apocentre_histograms_best_points_with_discontinuity_cut")
 

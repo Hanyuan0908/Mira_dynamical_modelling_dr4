@@ -48,9 +48,9 @@ def main(points):
         a.axvline(L_before, color=INK_2, ls=":", lw=1.3, label=f"before: p99.5 {L_before:.2f} kpc")
         a.axvline(L_after, color=INK, ls="--", lw=1.2)
         a.set(xlabel="R_apo of x1 orbits [kpc]", ylabel="orbits per 0.1 kpc", yscale="log", xlim=(0, 7))
-        a.set_title(f"idx {idx}: Ω_b {p.Omega_abs:.1f}, φ_b {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}, R0 {p.R0:.2f}",
+        a.set_title(f"design point {idx}: Ω_b {p.Omega_abs:.1f}, φ_b {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}, R0 {p.R0:.2f}",
                     fontsize=9, loc="left")
-        a.legend(frameon=False, fontsize=8)
+        a.legend(frameon=False, fontsize=8, loc="upper right")
         for k, (m, t, rad) in enumerate(((kept, "kept x1 orbits", L_after), (gone, "removed x1 orbits (second peak)", None))):
             a = ax[row, k + 1]
             if m.any():

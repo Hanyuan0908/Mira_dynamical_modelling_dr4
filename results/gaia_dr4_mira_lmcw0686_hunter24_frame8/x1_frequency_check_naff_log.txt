@@ -1,0 +1,26 @@
+idx 192: x1 orbits 5192; share fat_round 0.030, elongated 0.070, inner 0.577
+idx 192: re-integrated 480 orbits for 10 Gyr; ours on the first 1 Gyr vs the stored table: max |diff| 3.81e-06
+idx 423: x1 orbits 4964; share fat_round 0.011, elongated 0.079, inner 0.515
+idx 423: re-integrated 415 orbits for 10 Gyr; ours on the first 1 Gyr vs the stored table: max |diff| 2.86e-06
+
+share classified x1 (|Omega_R/Omega_x - 2| <= 0.2) by each method | median |ratio(ours, 1 Gyr) - ratio(NAFF, 10 Gyr)| | median drift log10|df/f| (x, R) | median apocentre alignment <cos 2phi> | NAFF leading |f_y/f_x| median, share within 0.1 of 1
+idx 192 fat_round  n 120 | ours 1 Gyr 1.00, ours 10 Gyr 0.74, NAFF 1 Gyr 1.00, NAFF 10 Gyr 0.94 | 0.006 | -3.16, -3.13 | 0.63 (1 Gyr 0.65) | 1.000, 0.99
+idx 192 elongated  n 120 | ours 1 Gyr 1.00, ours 10 Gyr 0.88, NAFF 1 Gyr 1.00, NAFF 10 Gyr 0.89 | 0.005 | -1.69, -1.73 | 0.97 (1 Gyr 0.99) | 1.000, 0.98
+idx 192 inner      n 120 | ours 1 Gyr 1.00, ours 10 Gyr 0.44, NAFF 1 Gyr 0.94, NAFF 10 Gyr 0.41 | 0.455 | -1.48, -0.65 | 0.23 (1 Gyr 0.56) | 1.022, 0.55
+idx 192 not_x1     n 120 | ours 1 Gyr 0.00, ours 10 Gyr 0.10, NAFF 1 Gyr 0.03, NAFF 10 Gyr 0.08 | 0.240 | -1.45, -1.25 | 0.11 (1 Gyr 0.14) | 1.000, 0.85
+idx 423 fat_round  n  55 | ours 1 Gyr 1.00, ours 10 Gyr 0.36, NAFF 1 Gyr 0.87, NAFF 10 Gyr 0.55 | 0.108 | -1.62, -1.44 | 0.22 (1 Gyr 0.29) | 1.000, 0.95
+idx 423 elongated  n 120 | ours 1 Gyr 1.00, ours 10 Gyr 0.96, NAFF 1 Gyr 1.00, NAFF 10 Gyr 0.97 | 0.003 | -2.19, -2.22 | 0.98 (1 Gyr 0.99) | 1.000, 1.00
+idx 423 inner      n 120 | ours 1 Gyr 1.00, ours 10 Gyr 0.42, NAFF 1 Gyr 0.92, NAFF 10 Gyr 0.48 | 0.311 | -1.41, -0.78 | 0.24 (1 Gyr 0.77) | 1.001, 0.62
+idx 423 not_x1     n 120 | ours 1 Gyr 0.00, ours 10 Gyr 0.07, NAFF 1 Gyr 0.13, NAFF 10 Gyr 0.12 | 0.563 | -1.38, -1.00 | 0.16 (1 Gyr 0.18) | 1.000, 0.79
+saved figures/dr4_mira_hunter24_x1_frequency_check_ours_vs_naff.png
+saved figures/dr4_mira_hunter24_x1_orbit_gallery_by_shape.png
+
+estimator only (same 1 Gyr window): ours vs NAFF | baseline only (same estimator): 1 vs 10 Gyr
+idx 192 fat_round  n 120 | median |ratio ours_1 - NAFF_1| 0.0041, same x1 call 1.00, median |Omega_x ours - NAFF| / Omega_x 0.0021 | NAFF 1 vs 10 Gyr same x1 call 0.94; regular (drift_R < -2) 0.79; x1 at 10 Gyr among regular 0.99, among irregular 0.76
+idx 192 elongated  n 120 | median |ratio ours_1 - NAFF_1| 0.0021, same x1 call 1.00, median |Omega_x ours - NAFF| / Omega_x 0.0009 | NAFF 1 vs 10 Gyr same x1 call 0.89; regular (drift_R < -2) 0.36; x1 at 10 Gyr among regular 0.98, among irregular 0.87
+idx 192 inner      n 120 | median |ratio ours_1 - NAFF_1| 0.0013, same x1 call 0.94, median |Omega_x ours - NAFF| / Omega_x 0.0009 | NAFF 1 vs 10 Gyr same x1 call 0.45; regular (drift_R < -2) 0.24; x1 at 10 Gyr among regular 0.79, among irregular 0.29
+idx 192 not_x1     n 120 | median |ratio ours_1 - NAFF_1| 0.0087, same x1 call 0.97, median |Omega_x ours - NAFF| / Omega_x 0.0032 | NAFF 1 vs 10 Gyr same x1 call 0.91; regular (drift_R < -2) 0.24; x1 at 10 Gyr among regular 0.07, among irregular 0.09
+idx 423 fat_round  n  55 | median |ratio ours_1 - NAFF_1| 0.0187, same x1 call 0.87, median |Omega_x ours - NAFF| / Omega_x 0.0074 | NAFF 1 vs 10 Gyr same x1 call 0.64; regular (drift_R < -2) 0.38; x1 at 10 Gyr among regular 0.90, among irregular 0.32
+idx 423 elongated  n 120 | median |ratio ours_1 - NAFF_1| 0.0025, same x1 call 1.00, median |Omega_x ours - NAFF| / Omega_x 0.0014 | NAFF 1 vs 10 Gyr same x1 call 0.97; regular (drift_R < -2) 0.61; x1 at 10 Gyr among regular 1.00, among irregular 0.94
+idx 423 inner      n 120 | median |ratio ours_1 - NAFF_1| 0.0027, same x1 call 0.92, median |Omega_x ours - NAFF| / Omega_x 0.0011 | NAFF 1 vs 10 Gyr same x1 call 0.48; regular (drift_R < -2) 0.20; x1 at 10 Gyr among regular 0.92, among irregular 0.38
+idx 423 not_x1     n 120 | median |ratio ours_1 - NAFF_1| 0.0110, same x1 call 0.87, median |Omega_x ours - NAFF| / Omega_x 0.0026 | NAFF 1 vs 10 Gyr same x1 call 0.88; regular (drift_R < -2) 0.13; x1 at 10 Gyr among regular 0.19, among irregular 0.11

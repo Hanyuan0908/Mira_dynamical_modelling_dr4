@@ -42,7 +42,7 @@ def main():
         snaps = np.flatnonzero(ssl.times_for_traj(tr) >= ssl.T_MIN_GYR - 1e-9)
         tr = np.asarray(tr[keep][:, snaps, :2], dtype=float)
         sel = {tol: (np.abs(ratio - 2) <= tol) & (g("r_apo") < 7) for tol in (0.2, 0.1)}
-        title = (f"idx {idx} ({lab}): Ω_b {p.Omega_abs:.1f}, φ_b {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}, "
+        title = (f"design point {idx} ({lab}): Ω_b {p.Omega_abs:.1f}, φ_b {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.2f}, bar_frac {np.exp(p.lnf):.2f}, "
                  f"R0 {p.R0:.2f}")
         a = ax[row, 0]
         for tol, col in ((0.2, BLUE_RAMP[4]), (0.1, ACCENT)):
@@ -53,7 +53,7 @@ def main():
             a.axvline(p995, color=col, ls="--", lw=1.2)
         a.set(xlabel="R_apo of x1 orbits [kpc]", ylabel="orbits per 0.1 kpc", yscale="log", xlim=(0, 7))
         a.set_title(title, fontsize=9, loc="left")
-        a.legend(frameon=False, fontsize=8)
+        a.legend(frameon=False, fontsize=8, loc="upper right")
         panels = [(sel[0.2], "all x1 orbits, tol 0.2", np.percentile(Ra[sel[0.2]], 99.5)),
                   (sel[0.1], "all x1 orbits, tol 0.1", np.percentile(Ra[sel[0.1]], 99.5)),
                   (sel[0.2] & (Ra > 6), "x1 orbits with R_apo > 6 kpc only (tol 0.2)", None)]
@@ -68,7 +68,7 @@ def main():
             if rad:
                 a.add_patch(plt.Circle((0, 0), rad, fill=False, color=INK, lw=1.2, ls="--"))
             a.set(xlabel="x [kpc] (bar major axis)", ylabel="y [kpc]", aspect="equal", xlim=(-LIM, LIM), ylim=(-LIM, LIM))
-            a.set_title(f"{t}: {m.sum()} orbits" + (f"; circle = p99.5 {rad:.2f} kpc" if rad else ""), fontsize=9)
+            a.set_title(f"{t}: {m.sum()} orbit{'' if m.sum() == 1 else 's'}" + (f"; circle = p99.5 {rad:.2f} kpc" if rad else ""), fontsize=9)
     fig.suptitle("Gaia DR4 Miras (log P ≤ 2.6), Hunter+24, bar + solar frame free: x1 orbits (|Ω_R/Ω_x − 2| ≤ tol, r_apo < 7 kpc; "
                  "Zhang et al. 2024) — apocentre distribution and stacked density (t 0.30–1.0 Gyr, bar frame)", fontsize=11, x=0.01, ha="left")
     savefig(fig, "dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density")
