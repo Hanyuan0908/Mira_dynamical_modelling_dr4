@@ -1,0 +1,90 @@
+fig6 sample 287,978 stars; star clusters: 2 compact sky overdensities (nside 256, 0.5 deg) + 12 known globular clusters in the volume (1 deg); stars removed: 2,455
+   {'l': 5.8, 'b': -2.39, 'n_pixel': 177, 'neighbour_mean': 9.4, 'n_within_0p5deg': 304, 'R': 5.63, 'vR': 13.6, 'Lz': 223.0, 'dist_kpc': 2.56}
+   {'l': 8.79, 'b': -23.48, 'n_pixel': 110, 'neighbour_mean': 3.1, 'n_within_0p5deg': 143, 'R': 3.9, 'vR': -194.3, 'Lz': 322.0, 'dist_kpc': 4.78}
+   {'name': 'M4 (NGC 6121)', 'l': 350.97, 'b': 15.97, 'n_within_1deg': 837, 'n_new': 837, 'dist_kpc': 1.82, 'R': 6.45, 'vR': -58.4}
+   {'name': 'NGC 6397', 'l': 338.17, 'b': -11.96, 'n_within_1deg': 61, 'n_new': 61, 'dist_kpc': 2.43, 'R': 6.04, 'vR': -48.4}
+   {'name': 'M22 (NGC 6656)', 'l': 9.89, 'b': -7.55, 'n_within_1deg': 621, 'n_new': 621, 'dist_kpc': 4.6, 'R': 3.77, 'vR': 10.4}
+   {'name': 'NGC 6544', 'l': 5.84, 'b': -2.2, 'n_within_1deg': 529, 'n_new': 225, 'dist_kpc': 4.33, 'R': 3.9, 'vR': 13.7}
+   {'name': 'M55 (NGC 6809)', 'l': 8.79, 'b': -23.27, 'n_within_1deg': 215, 'n_new': 72, 'dist_kpc': 4.69, 'R': 3.99, 'vR': -190.7}
+   {'name': 'NGC 6752', 'l': 336.49, 'b': -25.63, 'n_within_1deg': 31, 'n_new': 31, 'dist_kpc': 2.52, 'R': 6.19, 'vR': -4.9}
+   {'name': '47 Tuc (NGC 104)', 'l': 305.89, 'b': -44.89, 'n_within_1deg': 15, 'n_new': 15, 'dist_kpc': 1.4, 'R': 7.65, 'vR': -35.0}
+   {'name': 'M71 (NGC 6838)', 'l': 56.74, 'b': -4.56, 'n_within_1deg': 13, 'n_new': 13, 'dist_kpc': 1.0, 'R': 7.67, 'vR': 73.3}
+   {'name': 'NGC 3201', 'l': 277.23, 'b': 8.64, 'n_within_1deg': 10, 'n_new': 10, 'dist_kpc': 1.43, 'R': 8.12, 'vR': -95.4}
+   {'name': 'NGC 6366', 'l': 18.41, 'b': 16.04, 'n_within_1deg': 32, 'n_new': 32, 'dist_kpc': 3.42, 'R': 5.17, 'vR': -0.5}
+   {'name': 'M12 (NGC 6218)', 'l': 15.72, 'b': 26.31, 'n_within_1deg': 37, 'n_new': 37, 'dist_kpc': 3.3, 'R': 5.39, 'vR': 31.3}
+   {'name': 'M10 (NGC 6254)', 'l': 15.14, 'b': 23.08, 'n_within_1deg': 54, 'n_new': 54, 'dist_kpc': 3.37, 'R': 5.24, 'vR': -28.9}
+hunter24 Omega_b 32.15: CR (l/m = 0)                     apocentre 10.08 kpc
+hunter24 Omega_b 32.15: 4:1 OLR (1/4)                    apocentre 14.00 kpc
+hunter24 Omega_b 32.15: OLR (1/2)                        apocentre 14.00 kpc
+hunter24 Omega_b 32.15: 1:1 (1)                          apocentre 14.00 kpc
+hunter24 Omega_b 32.15: l/m = −1/6 (m = 6)               apocentre  7.28 kpc
+hunter24 Omega_b 32.15: inner 4:1, l/m = −1/4 (m = 4)    apocentre  5.85 kpc
+hunter24 Omega_b 32.15: l/m = −1/3 (m = 6)               apocentre  4.44 kpc
+hunter24 Omega_b 32.15: ILR (−1/2)                       apocentre   nan kpc
+sormani22 Omega_b 35.5: CR (l/m = 0)                     apocentre  9.61 kpc
+sormani22 Omega_b 35.5: 4:1 OLR (1/4)                    apocentre 13.36 kpc
+sormani22 Omega_b 35.5: OLR (1/2)                        apocentre 14.00 kpc
+sormani22 Omega_b 35.5: 1:1 (1)                          apocentre 14.00 kpc
+sormani22 Omega_b 35.5: l/m = −1/6 (m = 6)               apocentre  6.82 kpc
+sormani22 Omega_b 35.5: inner 4:1, l/m = −1/4 (m = 4)    apocentre  5.45 kpc
+sormani22 Omega_b 35.5: l/m = −1/3 (m = 6)               apocentre  4.19 kpc
+sormani22 Omega_b 35.5: ILR (−1/2)                       apocentre   nan kpc
+saved figures/gaia_dr4_halo_chevrons_inner_resonances.png
+hunter24: r of stars at R 4-11 kpc, 1-99%: [-0.3425417009901978, 15.071037219727161]; finite 0.9817
+   stars at R 4-11 with r < -0.45 (near the ILR, -1/2): 201 of 171,310
+   inward-excess peak at r = -0.650: A = +0.778 ± 0.210 (N 9); nearest ILR (−1/2)
+   inward-excess peak at r = -0.570: A = +0.500 ± 0.306 (N 8); nearest ILR (−1/2)
+   inward-excess peak at r = -0.310: A = +0.120 ± 0.012 (N 7,177); nearest l/m = −1/3 (m = 6)
+   inward-excess peak at r = +0.050: A = +0.349 ± 0.017 (N 3,192); nearest CR (l/m = 0)
+   inward-excess peak at r = +0.350: A = +0.117 ± 0.039 (N 664); nearest 4:1 OLR (1/4)
+   inward-excess peak at r = +0.630: A = +0.311 ± 0.050 (N 360); nearest OLR (1/2)
+   inward-excess peak at r = +0.710: A = +0.247 ± 0.058 (N 279); nearest OLR (1/2)
+   inward-excess peak at r = +0.850: A = +0.169 ± 0.074 (N 178); nearest 1:1 (1)
+   inward-excess peak at r = +0.990: A = +0.136 ± 0.075 (N 176); nearest 1:1 (1)
+sormani22: r of stars at R 4-11 kpc, 1-99%: [-0.3151044468737908, 4.118266215406014]; finite 0.9682
+   stars at R 4-11 with r < -0.45 (near the ILR, -1/2): 229 of 167,487
+   inward-excess peak at r = -0.550: A = +0.455 ± 0.269 (N 11); nearest ILR (−1/2)
+   inward-excess peak at r = -0.270: A = +0.093 ± 0.012 (N 6,679); nearest inner 4:1, l/m = −1/4 (m = 4)
+   inward-excess peak at r = +0.070: A = +0.358 ± 0.016 (N 3,580); nearest CR (l/m = 0)
+   inward-excess peak at r = +0.650: A = +0.062 ± 0.064 (N 241); nearest OLR (1/2)
+   inward-excess peak at r = +0.890: A = +0.292 ± 0.075 (N 161); nearest 1:1 (1)
+   inward-excess peak at r = +0.990: A = +0.281 ± 0.072 (N 178); nearest 1:1 (1)
+saved figures/gaia_dr4_halo_chevrons_vR_asymmetry_vs_bar_frequency_ratio.png
+hunter24 inner chevron 1 (tip ~5.3 kpc): band 3,766, mirror 2,891, excess +875 (+10.7 sigma); r of the excess: peak -0.31, 16/50/84% -0.34 / -0.32 / -0.29; nearest to the peak: l/m = −1/3 (m = 6)
+hunter24 inner chevron 2 (tip ~7.3 kpc; weak): band 2,815, mirror 2,278, excess +537 (+7.5 sigma); r of the excess: peak -0.15, 16/50/84% -0.19 / -0.16 / -0.12; nearest to the peak: l/m = −1/6 (m = 6)
+hunter24 chevron on the CR track (tip ~10 kpc): band 7,237, mirror 3,428, excess +3,809 (+36.9 sigma); r of the excess: peak +0.01, 16/50/84% -0.03 / +0.01 / +0.05; nearest to the peak: CR (l/m = 0)
+hunter24 chevron on the OLR track (outer): band 1,596, mirror 1,167, excess +429 (+8.2 sigma); r of the excess: peak +0.63, 16/50/84% +0.59 / +0.66 / +0.86; nearest to the peak: OLR (1/2)
+sormani22 inner chevron 1 (tip ~5.3 kpc): band 3,766, mirror 2,891, excess +875 (+10.7 sigma); r of the excess: peak -0.27, 16/50/84% -0.31 / -0.28 / -0.25; nearest to the peak: inner 4:1, l/m = −1/4 (m = 4)
+sormani22 inner chevron 2 (tip ~7.3 kpc; weak): band 2,814, mirror 2,278, excess +536 (+7.5 sigma); r of the excess: peak -0.11, 16/50/84% -0.16 / -0.12 / -0.09; nearest to the peak: l/m = −1/6 (m = 6)
+sormani22 chevron on the CR track (tip ~10 kpc): band 7,229, mirror 3,414, excess +3,815 (+37.0 sigma); r of the excess: peak +0.03, 16/50/84% -0.01 / +0.03 / +0.07; nearest to the peak: CR (l/m = 0)
+sormani22 chevron on the OLR track (outer): band 1,584, mirror 1,153, excess +431 (+8.2 sigma); r of the excess: peak +1.05, 16/50/84% +0.75 / +1.01 / +1.20; nearest to the peak: 1:1 (1)
+saved figures/gaia_dr4_halo_each_chevron_frequency_ratio_with_bar.png
+KDE peaks at v_R < 0, clusters masked (R: v_R (prominence / max)):
+  R  4.12: -258 (0.04), -102 (0.41), -13 (0.09)
+  R  4.38: -300 (0.03), -226 (0.04), -84 (0.48)
+  R  4.62: -261 (0.05), -212 (0.03), -155 (0.08), -66 (0.56)
+  R  4.88: -346 (0.03), -268 (0.07), -223 (0.02), -166 (0.06), -123 (0.12), -66 (0.35), -34 (0.02)
+  R  5.12: -259 (0.07), -159 (0.02), -36 (0.38)
+  R  5.38: -436 (0.02), -345 (0.03), -242 (0.11), -164 (0.20), -108 (0.12), -78 (0.02), -30 (0.17)
+  R  5.62: -421 (0.03), -343 (0.03), -234 (0.26), -139 (0.02), -111 (0.02), -65 (0.02), -14 (0.21)
+  R  5.88: -399 (0.01), -364 (0.05), -277 (0.02), -199 (0.24), -146 (0.12), -76 (0.03), -45 (0.20)
+  R  6.12: -360 (0.07), -199 (0.25), -133 (0.09), -96 (0.03), -36 (0.17)
+  R  6.38: -418 (0.02), -326 (0.04), -207 (0.23), -121 (0.06), -62 (0.12)
+  R  6.62: -376 (0.02), -324 (0.06), -189 (0.28), -123 (0.07), -62 (0.03), -19 (0.09)
+  R  6.88: -437 (0.02), -379 (0.04), -316 (0.03), -191 (0.33), -87 (0.09), -25 (0.06)
+  R  7.12: -411 (0.04), -353 (0.02), -301 (0.05), -186 (0.28), -61 (0.10)
+  R  7.38: -312 (0.09), -172 (0.41), -76 (0.06)
+  R  7.62: -378 (0.03), -297 (0.06), -162 (0.41), -103 (0.03)
+  R  7.88: -296 (0.05), -156 (0.54), -27 (0.11)
+  R  8.12: -289 (0.11), -148 (0.61), -57 (0.06)
+  R  8.38: -281 (0.15), -115 (0.72)
+  R  8.62: -276 (0.13), -126 (0.75), -29 (0.10)
+  R  8.88: -269 (0.16), -210 (0.07), -104 (0.88)
+  R  9.12: -258 (0.08), -110 (0.81), -71 (0.11)
+  R  9.38: -414 (0.05), -369 (0.06), -263 (0.18), -122 (0.04), -72 (0.75)
+  R  9.62: -405 (0.06), -287 (0.14), -235 (0.27), -79 (0.63)
+  R  9.88: -307 (0.10), -264 (0.16), -80 (0.79)
+  R 10.12: -391 (0.07), -353 (0.05), -277 (0.07), -230 (0.29), -179 (0.10), -103 (0.06), -63 (0.75)
+  R 10.38: -421 (0.18), -377 (0.04), -319 (0.04), -289 (0.11), -230 (0.19), -197 (0.05), -139 (0.61), -47 (0.31)
+  R 10.62: -406 (0.26), -247 (0.47), -161 (0.17), -122 (0.18), -65 (0.63)
+  R 10.88: -380 (0.04), -337 (0.18), -294 (0.05), -227 (0.46), -129 (0.20), -80 (1.00), -13 (0.33)

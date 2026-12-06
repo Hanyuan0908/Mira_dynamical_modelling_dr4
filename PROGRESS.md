@@ -12547,6 +12547,77 @@ run for Sormani+22.
 **Overall:** the local features are consistent with Hunter+24 at Ω_b ≈ 32 to about ±2 km/s/kpc. Caveats: constant bar;
 axisymmetric-track offsets; the frame; no GC mask; the disc stripes measured only along R at fixed azimuth.
 
+
+## 2026-12-06 (late night) — The chevrons inside corotation: NOT the ILR. In Hunter+24 they sit at r = −0.32 and −0.16 (near the m = 6 resonances −1/3, −1/6), in Sormani+22 at −0.28 and −0.12 — identity not established
+
+**User:** "the chevron [plot] seems to have four chevron features. CR, OLR, and another two more inner ones. One maybe is ILR, but
+what's the other one?"
+
+**Script:** `scripts/halo_chevrons_inner_resonances_gaia_dr4.py` (numbers in `results/halo_chevrons_inner_resonances_gaia_dr4.txt`
+and `.json`). Bar harmonics: `results/fitted_bar_potential_fourier_harmonics.txt`.
+
+**Data:** Dillamore et al.'s (R, v_R) sample (0 < L_z < 500, |φ − φ☉| < π/12, |z| < 2 kpc, ϖ/σ > 10, standard frame).
+- **Star clusters now masked:** 2,455 of 287,978 stars, from two kinds of cut:
+  - 2 compact sky overdensities: NGC 6544 and M55;
+  - 12 known globular clusters in the volume, 1° each.
+- **The brightest KDE peak was M4:** 761 stars within 0.5° of it, d 1.82 kpc, R 6.46, v_R −58.7. That was the single bright
+  pixel at (R 6.38, v_R −59) in the earlier (R, v_R) figures. Those earlier figures were made without this mask.
+
+**The four chevrons** (data ridges from the KDE peaks; prominence relative to the maximum):
+
+| chevron | ridge (R kpc, v_R km/s) |
+|---|---|
+| inner 1, tip ~5.3 kpc | (4.1, −102), (4.6, −66), (5.1, −37); prominence 0.27–0.40 |
+| inner 2, tip ~7.3 kpc, weak | (5.4, −164), (6.1, −133), (6.9, −88), (7.1, −61); 0.05–0.13 |
+| on the CR track | (5.6, −234) … (8.1, −148) … (10.1, −63) |
+| on the OLR track | (7.4, −312) … (9.1, −258) … (10.9, −227) |
+
+**Test 1, the inward fraction at fixed frequency ratio** (`figures/gaia_dr4_halo_chevrons_vR_asymmetry_vs_bar_frequency_ratio.png`):
+- Each star gets r = −(Ω_φ − Ω_b)/Ω_R in the azimuthally averaged potential. Dillamore et al. (2023) use r_Ω = −r.
+- A(r) = (N[v_R < 0] − N[v_R > 0]) / N; it is 0 at every r for a steady axisymmetric halo.
+- **CR:** A jumps at r = 0 from ~0.05 to 0.35 ± 0.017 (Hunter+24) and 0.36 ± 0.016 (Sormani+22), a vertical stripe at r 0 to
+  0.13 over R 4.5–10.5.
+- **OLR (Hunter+24):** A changes sign exactly at r = 0.50 (about −0.16 below, +0.1 to +0.3 above).
+- **Inside CR:** weak excess, A 0.03–0.12, over r −0.33 to 0. No stripe comparable to CR.
+
+**Test 2, each chevron separately** (`figures/gaia_dr4_halo_each_chevron_frequency_ratio_with_bar.png`):
+- ΔN(r) = N(band ±15 km/s around the ridge) − N(mirror band at +v_R). r of the excess, 16 / 50 / 84%:
+
+| chevron | inward excess | Hunter+24 (Ω_b 32.15) | Sormani+22 (35.5) |
+|---|---|---|---|
+| inner 1 (tip ~5.3) | +875 (10.7σ) | −0.34 / **−0.32** / −0.29 (−1/3 = −0.333) | −0.31 / **−0.28** / −0.25 (−1/4 = −0.25) |
+| inner 2 (tip ~7.3) | +537 (7.5σ) | −0.19 / **−0.16** / −0.12 (−1/6 = −0.167) | −0.16 / **−0.12** / −0.09 |
+| CR track | +3,809 (36.9σ) | −0.03 / **+0.01** / +0.05 | −0.01 / **+0.03** / +0.07 |
+| OLR track | +429 (8.2σ) | +0.59 / **+0.66** / +0.86; ΔN < 0 just below 0.5 | +0.75 / **+1.01** / +1.20 (on its 1:1, not its OLR) |
+
+**Not the ILR (measured):**
+- No resonant orbit at L_z = 250 with apocentre > 3 kpc has r = −1/2 in either potential: the ILR scan from R = 3 kpc finds none.
+- Only 201 of 171,310 (Hunter+24) and 229 of 167,487 (Sormani+22) stars at R 4–11 have r < −0.45. The 1st percentile of r is
+  −0.34 / −0.32.
+- Hence the inner chevrons, each with hundreds of excess stars at r −0.34 to −0.09, cannot be the ILR.
+
+**What they could be (not established):**
+- **The bar has strong higher harmonics** (in the plane, `results/fitted_bar_potential_fourier_harmonics.txt`):
+  - |Φ_4| / |Φ_2| = 0.29–0.31 at R 3–6 (Hunter+24) and 0.24–0.31 (Sormani+22);
+  - |Φ_6| / |Φ_2| = 0.10–0.12 in both.
+  - So resonances l/m = −1/4 (m = 4) and −1/6, −1/3 (m = 6) are allowed inside CR.
+- **In Hunter+24 the two inner chevrons sit within 0.01–0.02 of −1/3 and −1/6,** both m = 6 terms.
+  - But there is no chevron at −1/4, although m = 4 is 2.5× stronger than m = 6.
+  - In Sormani+22 the same stars give −0.28 and −0.12, which matches neither pair.
+  - The candidates are 0.083 apart, so a random r lands within ±0.015 of one of −1/3, −1/4, −1/6 about 36% of the time, and
+    both chevrons by chance ~13% (rough estimate, my arithmetic).
+- **The test cannot tell a resonance from any other feature at fixed energy.** A phase-mixing chevron (GS/E; Belokurov et al.
+  2023) is also a fixed-E curve, hence a fixed r.
+- **Frequencies come from the azimuthally averaged potential** for orbits that pass through the bar. This is least reliable
+  for inner chevron 1 (apocentre ~5 kpc, low L_z).
+
+**Proposed decisive tests (not run; user to decide):**
+1. A halo model in our fitted bars, full bar vs m = 2 only: backward integration on an (R, v_R) grid at the Sun's azimuth,
+   L_z 50–450, coarse-grained. If the inner chevrons appear only with the m ≥ 4 terms, they are higher-order bar resonances.
+   ~10 min per model per variant (~40 min).
+2. The [Fe/H] split of Belokurov et al. (2023) and Dillamore et al. (2024) (column `mh`; seconds). Chevrons in the metal-rich
+   in-situ halo argue against a merger origin.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12621,6 +12692,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_halo_chevrons_inner_resonances.png` | Gaia DR4 low-L_z (R, v_R) antisymmetric map (star clusters masked), KDE peaks, tracks of the m = 2 resonances and of the bar's higher harmonics (−1/6, −1/4, −1/3) (2026-12-06) |
+| `gaia_dr4_halo_chevrons_vR_asymmetry_vs_bar_frequency_ratio.png` | Gaia DR4 low-L_z inward fraction against each star's frequency ratio r = −(Ω_φ − Ω_b)/Ω_R, map (r, R) and 1-D (2026-12-06) |
+| `gaia_dr4_halo_each_chevron_frequency_ratio_with_bar.png` | the frequency ratios carrying each of the four chevrons' inward excess, both fitted models (2026-12-06) |
 | `gaia_dr4_local_velocity_asymmetry_data_vs_backward_integration_model.png` | Gaia DR4 fractional v_R asymmetry (Dillamore volume; 300 pc) vs a backward-integration model of our fitted bars (asymmetry and density contrast), with trapping regions (2026-12-06) |
 | `gaia_dr4_local_velocity_space_density_contrast_with_trapping_regions.png` | Gaia DR4 local velocity space as density contrast (Dillamore volume and d < 300 pc) and v_R asymmetry, with the trapping regions (2026-12-06) |
 | `gaia_dr4_disc_moving_groups_300pc_with_trapping_regions.png` | Gaia DR4 disc moving groups within 300 pc (2 km/s bins): log density, small-scale contrast and Poisson-z asymmetry, with the trapping regions (2026-12-06) |
@@ -12779,6 +12853,17 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   (weights exp(−ΔlnL)); thresholds move it by ≤ 0.05 kpc. Next: validate the filtered length on t = 7 / Au18 (drive).
   ADOPTED (user, evening): this is the dynamical-length pipeline, with L_dyn = p99 of the x1 R_apo (user, evening):
   L_dyn = 4.13 (3.95–4.29) kpc [p99.5 4.26, p98 4.07].
+- **Local resonance check with Gaia DR4 (2026-12-06 night; standard solar frame):**
+  - **Halo, Hunter+24 at Ω_b 32.15:** the strongest chevron carries its inward excess at r = +0.01 (CR); the OLR is where the
+    asymmetry changes sign. The streams bracket the fit (OLR 30.3, CR 33.4).
+  - **Sormani+22:** its outer chevron sits on its 1:1, not its OLR.
+  - **Inner chevrons:** two (tips ~5.3 and ~7.3 kpc). Not the ILR; identity open (m = 6 / m = 4 harmonics or phase mixing; test
+    proposed).
+  - **Disc:**
+    - the 4:1 OLR line lies on the ⟨v_R⟩ sign change at R 8–10 (both models);
+    - Hercules lies inside the CR pocket;
+    - the backward-integration model (Hunter+24) reproduces Hercules and the inward low-L_z stream, not Sirius / Horn;
+    - Sormani+22 is too chaotic for backward integration.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
