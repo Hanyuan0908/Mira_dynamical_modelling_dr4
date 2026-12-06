@@ -11832,6 +11832,115 @@ Merritt 1998). Self-test: lines 1.0, −1.13, 3.0 recovered to 1e-6 in 10 period
 - **(d) Report the length as Zhang et al. do** (the extent of the k-means x1 orbits), or as Lucey et al. (p99.5 of their
   Cartesian bar stars), rather than the hybrid.
 
+
+## 2026-12-06 (late afternoon) — Decisions (user): complex signals, tolerance ±0.1, regularity + shape filter. x1 length at the posterior-carrying points: 4.26 (3.97–4.34) kpc
+
+**Decision (user):**
+- "stay in the imaginary space": frequencies from R + i v_R and x + i v_x, not the real coordinates of the Zhang et al.
+  (2024) text.
+- Tolerance |Ω_R/Ω_x − 2| ≤ 0.1 ("what I preferred all the time").
+- Apply the regularity and shape filters at the libraries that matter most for the posterior.
+- Keep removing the second R_apo peak at a discontinuity (decision of 2026-12-06 late morning).
+
+**Points:** the 11 design points within Δ ln L < 2 of the best on geometric 20 rings with the stationarity term (τ 0.1).
+They include all 8 such points of the 0.3 kpc grid.
+
+**Scripts and outputs:**
+- `bar_x1_regular_and_shape_filter_dr4_frame8.py`, chain `run_x1_filter_dr4_frame8.sh`: 2 workers × 4 threads under the
+  memory guard, 26 min.
+- Per orbit: `~/mira_dr4_runs/<run>/x1_filter_NNNN.npz`. Summary:
+  `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/x1_filter_summary.csv`.
+- `x1_filter_second_peak_and_shape_stats.py` → `x1_filter_second_peak_and_shape_stats.{csv,txt}`.
+- `plot_x1_filter_dr4_frame8.py` → `figures/dr4_mira_hunter24_x1_regularity_and_shape_filter_stacked_density.png` and
+  `…_lengths_by_point.png`.
+
+**Selection, per orbit.** Every log P ≤ 2.6 star with 1 Gyr r_apo < 7 kpc (25.9–28.3k per point) is re-integrated from
+the run's initial condition in the point's potential and frame for 10 Gyr at 1 Myr.
+1. **Bar candidate** (Zhang et al. 2024's "bar stars"): our estimator on the full 10 Gyr (it agrees with NAFF to
+   0.1–0.7%); |Ω_R/Ω_x − 2| ≤ 0.1 and r_apo(10 Gyr) < 7 kpc.
+2. **Regular** (Valluri et al. 2010, 2016, App. A): Ω_x and Ω_R measured on the two 5 Gyr halves;
+   log₁₀|ΔΩ/Ω| ≤ −1.2 for both.
+3. **x1 shape** (Petersen et al. 2021, App. A / Table 2; Zhang et al. 2024's x1 step):
+   - apocentres of R(t), in consecutive windows of 20;
+   - per window, k = 2 k-means on the apocentres' (x, y);
+   - pass if ⟨φ_bar⟩ (max over the clusters of the mean angular distance of the apocentres from the bar major axis)
+     ≤ π/6, ⟨σ_R⟩ ≤ 0.1 a with a = 2.6 kpc (ASSUMED Milky Way disc scale length) → 0.26 kpc, and ⟨σ_φ⟩ ≤ π/16;
+   - x1 if ≥ 90% of the orbit's windows pass (10 per orbit, median).
+   - Unit test: synthetic x1 apocentres give ⟨φ_bar⟩ 0.008, σ_φ 0.01 (pass); precessing ones 0.9–1.1 (fail); minor-axis
+     ones 1.56 (fail).
+4. **Second R_apo peak removed** (`x1_main_body`, default rule). Then L = p99.5 of the x1 R_apo.
+
+**Per point** (counts: candidates → regular → x1):
+
+| point | Δ ln L | Ω_b, S, bar_frac | candidates → regular → x1 | x1 / regular | x1 p99.5 (after second-peak rule) | x1 max | before: 1 Gyr, tol 0.2, no filter, p99.5 |
+|---|---|---|---|---|---|---|---|
+| 192 | 0.00 | 31.5, 0.90, 1.25 | 3879 → 1971 → 544 | 0.28 | 3.97 | 5.95 (one orbit) | 4.15 |
+| 221 | 0.22 | 24.7, 1.15, 0.58 | 4748 → 2763 → 640 | 0.23 | 4.27 | 4.71 | 4.71 |
+| 293 | 0.57 | 28.7, 1.16, 0.91 | 4127 → 2379 → 734 | 0.31 | 4.34 | 4.51 | 4.78 |
+| 423 | 0.64 | 34.6, 1.16, 1.18 | 3529 → 1980 → 620 | 0.31 | 4.26 | 4.35 | 6.12 |
+| 112 | 1.08 | 33.0, 0.96, 1.47 | 3614 → 1897 → 576 | 0.30 | 4.25 | 4.29 | 5.38 |
+| 506 | 1.24 | 29.7, 1.65, 0.83 | 4275 → 2928 → 771 | 0.26 | 4.58 | 6.95 (two orbits) | 6.83 |
+| 287 | 1.47 | 30.6, 1.57, 0.78 | 3958 → 2726 → 693 | 0.25 | 4.28 | 6.84 (one orbit) | 6.75 |
+| 400 | 1.68 | 32.7, 0.88, 1.15 | 3394 → 1710 → 429 | 0.25 | 3.80 | 3.83 | 3.99 |
+| 744 | 1.82 | 36.0, 1.25, 1.26 | 3619 → 1979 → 598 | 0.30 | 6.13 → **3.76** (gap at 3.8–4.2 kpc; 57 removed) | 6.21 | 6.13 |
+| 994 | 1.84 | 25.1, 1.13, 0.66 | 4554 → 2536 → 626 | 0.25 | 4.18 | 4.44 | 4.58 |
+| 504 | 1.86 | 35.2, 1.07, 1.39 | 4080 → 2296 → 793 | 0.35 | 4.32 | 4.38 | 5.84 |
+
+**Weighted over the 11 points** (weights exp(−Δ ln L); a crude stand-in for the posterior, since only these points have
+the filtered length):
+- **x1 p99.5 after the second-peak rule: 4.26 kpc (16–84%: 3.97–4.34), range 3.76–4.58.**
+- Without the rule: the same median and 16–84%, range to 6.13.
+- x1 max: 4.71 (4.35–5.95). The maximum is set by single orbits and is not robust.
+- Before any filter (1 Gyr, tol 0.2): 4.78 (4.15–6.12).
+- For comparison, Zhang et al. (2024): R_x1 ~ 3.8 kpc (Sormani+22, Ω_b 34.1) and kinematic R_b ≈ 4.0.
+
+**Robustness of the selection** (median over the points):
+
+| variant | n_x1 | x1 p99.5 | median \|Δ p99.5\| vs default |
+|---|---|---|---|
+| default | 626 | 4.27 | — |
+| drift ≤ −2 | 526 | 4.28 | 0.01 |
+| ⟨φ_bar⟩ ≤ π/8 (Petersen et al. 2024) | 626 | 4.27 | 0.00 |
+| ⟨σ_R⟩ ≤ 0.2 / 0.5 kpc | 554 / 726 | 4.28 / 4.26 | 0.01 / 0.00 |
+| all windows pass | 596 | 4.28 | 0.00 |
+| first 20 apocentres only (as Zhang et al. 2024) | 903 | 4.34 | 0.05 |
+| x1 + "other bar" (⟨σ_φ⟩ ≤ π/8) | 994 | 4.61 | 0.29 |
+
+Independent shape statistics, not used in the selection (medians per point):
+
+| | y_max/x_max | apocentre alignment ⟨cos 2φ⟩ |
+|---|---|---|
+| x1 | 0.39–0.49 | 0.97–0.99 |
+| regular candidates rejected by the shape test | 0.64–0.78 | 0.47–0.78 |
+| chaotic candidates | 0.71–0.83 | 0.38–0.59 |
+
+- **A_y/A_x from our FFT amplitudes does not separate the classes** (x1 0.55–0.73, rejected 0.57–0.86). Gajda et al.'s
+  A_y/A_x < 0.15 (their "very elongated" x1) would remove nearly all our x1, so it is not used.
+- **The x1 share of regular candidates is 23–35%.** Zhang et al. (2024) found 625 of 1997 Milky Way bar stars to be x1
+  (31%), without a drift filter.
+
+**What the figures show:**
+- **The x1 stacked density is a clean, elongated bar with an empty centre** (loops), ending at ~4–4.6 kpc.
+- **The rejected regular candidates** are fat, round loops plus the outer ring at 423 and 506.
+- **The chaotic candidates** (35–50% of candidates) are a centrally concentrated, bar-shaped blob.
+
+**Limits:**
+1. **The shape test keeps x1-family loops outside the bar body** if their apocentres sit on the bar axis. At 744: a group
+   of 40 orbits at 4.2–4.7 kpc and a ring of 16 at 5.5–6.2 kpc, beyond an empty gap at 3.8–4.2 kpc. The second-peak rule
+   removes both.
+2. **Frozen potential** (Petersen et al. 2024, §6): "fixed-potential integration finds possible x1 orbits out to 2R_d,
+   while the maximal x1 found in the self-consistent simulation at the same time is 1.3R_d". We use the orbits of observed
+   stars, not a launch grid, which avoids the theoretical-maximum problem. But marginally trapped orbits stay trapped in a
+   frozen potential.
+3. **Chaotic orbits are excluded,** although sticky chaotic orbits can support the bar (Abbott et al. 2017 also drop them).
+4. **The selection function acts on which orbits exist.** On t = 7 it biased the unfiltered p99.5 by +2.3%. The filtered
+   length is not yet validated on a mock with a known bar; t = 7 / Au18 are on the drive.
+5. **a = 2.6 kpc is an assumption,** but σ_R 0.2–0.5 kpc moves p99.5 by ≤ 0.01.
+
+Literature robustness: Petersen et al. (2021) quote false-positive and false-negative rates of ~1% from varying the window
+and visual inspection, with thresholds "largely model-independent". Petersen et al. (2024) quote ~1% contamination with
+⟨θ_bar⟩ ≤ π/8, σ_θ ≤ π/16.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11903,6 +12012,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_x1_regularity_and_shape_filter_stacked_density.png` | design points 192, 423, 506, 744: R_apo of bar candidates / regular / x1 (10 Gyr, tol 0.1, Valluri drift, Petersen apocentre test) and stacked densities of x1, shape-rejected and chaotic orbits (2026-12-06) |
+| `dr4_mira_hunter24_x1_regularity_and_shape_filter_lengths_by_point.png` | x1 p99.5 and max R_apo at the 11 posterior-carrying design points for each filter variant, vs the unfiltered value (2026-12-06) |
 | `dr4_mira_hunter24_x1_frequency_check_ours_vs_naff.png` | our FFT-peak frequencies vs NAFF (SuperFreq port) on the same orbits re-integrated for 10 Gyr, at design points 192 and 423: frequency ratios, shape vs apocentre alignment, frequency drift (2026-12-06) |
 | `dr4_mira_hunter24_x1_orbit_gallery_by_shape.png` | design point 423: example orbits per class (fat/round, elongated, inner x1, not x1) with both ratios, alignment and drift (2026-12-06) |
 | `dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed.png` | DR4 Miras, Hunter+24 fit: dynamical bar length with the x1 orbits beyond the first R_apo discontinuity removed — per design point before vs after, posterior with/without the stationarity term, sensitivity to the rule (2026-12-06) |
@@ -12047,6 +12158,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   2026-12-06 afternoon: our "x1" is Zhang et al.'s "bar stars" (their x1 is a second, k-means step); the frequency
   estimator agrees with NAFF, but half the inner ones are irregular over 10 Gyr; Zhang et al. used real R, X (we use
   R + i v_R, x + i v_x: p99.5 5.38 vs 6.38 kpc at the 11 best points) -- user to decide (a)-(d) of that entry.
+  DECIDED (user, late afternoon): complex signals, tol ±0.1, regularity (Valluri drift ≤ −1.2) + shape (Petersen
+  apocentre k-means) filter, second peak removed: x1 length 4.26 (3.97–4.34) kpc over the 11 posterior-carrying points
+  (weights exp(−ΔlnL)); thresholds move it by ≤ 0.05 kpc. Next: validate the filtered length on t = 7 / Au18 (drive).
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
