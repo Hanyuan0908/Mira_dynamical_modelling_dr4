@@ -11941,6 +11941,39 @@ Literature robustness: Petersen et al. (2021) quote false-positive and false-neg
 and visual inspection, with thresholds "largely model-independent". Petersen et al. (2024) quote ~1% contamination with
 ⟨θ_bar⟩ ≤ π/8, σ_θ ≤ π/16.
 
+
+## 2026-12-06 (evening) — Decision (user): the dynamical bar length is measured with this x1 pipeline; the percentile hardly matters once there is one R_apo peak
+
+**Decision (user):** "these limitations can be tolerated … the selection of x1 orbits looks robust enough. I would agree to
+measure the dynamical length with this pipeline." Switching between 99.5%, 99% and 98% "should not matter much if there is
+only one peak in R_apo; they mainly exclude the higher peaks."
+
+**THE PIPELINE for the dynamical bar length:**
+1. Re-integrate the stars (1 Gyr r_apo < 7 kpc) for 10 Gyr at 1 Myr in the trial potential and frame.
+2. Bar candidates: |Ω_R/Ω_x − 2| ≤ 0.1 from the complex signals R + i v_R and x + i v_x over 10 Gyr, and r_apo < 7 kpc.
+3. Regular: Valluri drift ≤ −1.2 for Ω_x and Ω_R between the 5 Gyr halves.
+4. x1: Petersen et al. (2021) apocentre k-means, with ⟨φ_bar⟩ ≤ π/6, ⟨σ_R⟩ ≤ 0.26 kpc and ⟨σ_φ⟩ ≤ π/16, in ≥ 90% of the
+   20-apocentre windows.
+5. Remove the second R_apo peak at a discontinuity (`x1_main_body`).
+6. L_dyn = p99.5 of the x1 R_apo.
+
+Scripts: `bar_x1_regular_and_shape_filter_dr4_frame8.py`, `x1_filter_second_peak_and_shape_stats.py`.
+
+**Percentile check** (`x1_filter_percentile_check.py` → `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/x1_filter_percentile_check.{csv,txt}`):
+
+| statistic (weights exp(−Δ ln L), 11 points) | value [kpc] |
+|---|---|
+| p99.5 | 4.26 (16–84%: 3.97–4.34) |
+| p99 | 4.13 (3.95–4.29) |
+| p98 | 4.07 (3.92–4.25) |
+| p95 | 4.00 (3.88–4.17) |
+
+- **Per point, p99.5 − p98** has a median of 0.07 kpc. The largest is 0.30 at point 221 (the slow/weak bar, Ω_b 24.7,
+  bar_frac 0.58), whose x1 R_apo distribution thins out gradually.
+- **Adopted value: L_dyn ≈ 4.3 kpc (16–84%: 4.0–4.3).** It is from the 11 posterior-carrying points of the 8-parameter
+  Hunter+24 fit with the stationarity term (τ 0.1).
+- **Open:** validation on t = 7 / Au18 (the drive); a posterior-weighted version beyond the 11 points if needed.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12161,6 +12194,7 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   DECIDED (user, late afternoon): complex signals, tol ±0.1, regularity (Valluri drift ≤ −1.2) + shape (Petersen
   apocentre k-means) filter, second peak removed: x1 length 4.26 (3.97–4.34) kpc over the 11 posterior-carrying points
   (weights exp(−ΔlnL)); thresholds move it by ≤ 0.05 kpc. Next: validate the filtered length on t = 7 / Au18 (drive).
+  ADOPTED (user, evening): this is the dynamical-length pipeline; L_dyn ≈ 4.3 (4.0–4.3) kpc; p99 / p98 give 4.13 / 4.07.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
