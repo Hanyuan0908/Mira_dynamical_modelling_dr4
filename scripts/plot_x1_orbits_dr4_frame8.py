@@ -7,7 +7,8 @@ al. (2024): |Omega_R / Omega_x - 2| <= tol (Omega_*_withv, bar frame), r_apo < 7
   idx 192  best with the stationarity term (geo20)       idx 423, 506  good fits whose p99.5 R_apo lands at 6.1-6.8 kpc
   idx 221  best of the kinematics-only (slow / weak) mode
 Per point, one row: (1) R_apo of the x1 orbits for both tolerances, p99.5 marked; (2) stacked face-on density of all x1 orbits
-(tol 0.2) over the saved snapshots t 0.30-1.0 Gyr, bar frame (bar along x), square pixels, log scale, circle at p99.5;
+(tol 0.2) over the saved snapshots t 0.30-1.0 Gyr, bar frame (bar along x), square pixels, log scale from 0.5 (fixed 2026-12-06:
+the colour scale started at 1 = white, hiding pixels with a single sample), circle at p99.5;
 (3) the same for tol 0.1; (4) only the x1 orbits with R_apo > 6 kpc (tol 0.2) -- are the tail orbits bar orbits?
 Usage: python plot_x1_orbits_dr4_frame8.py  -> figures/dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density.png
 """
@@ -62,7 +63,7 @@ def main():
             H, _, _ = np.histogram2d(xy[:, 0], xy[:, 1], bins=[e, e])
             if H.max() > 0:
                 im = a.imshow(np.ma.masked_equal(H, 0).T, origin="lower", extent=[-LIM, LIM, -LIM, LIM], cmap=CMAP_SEQ_W,
-                              norm=LogNorm(max(1, H.max() / 1e3), H.max()), interpolation="nearest")
+                              norm=LogNorm(0.5, max(H.max(), 2)), interpolation="nearest")
                 fig.colorbar(im, ax=a, shrink=0.8, label="samples per pixel")
             if rad:
                 a.add_patch(plt.Circle((0, 0), rad, fill=False, color=INK, lw=1.2, ls="--"))

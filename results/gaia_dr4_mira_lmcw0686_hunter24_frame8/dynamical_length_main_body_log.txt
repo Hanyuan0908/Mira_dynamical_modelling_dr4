@@ -1,0 +1,28 @@
+design points with a discontinuity (default rule, tol 0.2): 246 of 1024; removed orbits median 33 (range 10-206); cut radius median 3.90 kpc
+_geo20_z2_dz2   kinematics + stationarity (tau 0.1)  all x1 orbits (as before): 6.07 (4.79-6.67) | second peak removed, default rule: 4.91 (4.40-5.79) | second peak removed, looser rule: 4.90 (4.39-5.72) | second peak removed, stricter rule: 5.17 (4.53-6.18) | second peak removed, default rule, tol 0.1: 4.94 (4.42-5.79)
+_geo20_z2_dz2   kinematics only                      all x1 orbits (as before): 4.71 (4.09-6.17) | second peak removed, default rule: 4.51 (4.04-5.17) | second peak removed, looser rule: 4.48 (4.01-5.16) | second peak removed, stricter rule: 4.57 (4.08-5.37) | second peak removed, default rule, tol 0.1: 4.61 (4.09-5.27)
+_geo20_z2_dz2   cross-check, 11 design points within dlnL < 2 (with the term): all x1 median 5.38 (3.99-6.83); second peak removed 4.71 (3.99-6.13); 6 of them have a discontinuity
+   idx  192 dlnL 0.00 Om  31.5 S 0.90 f 1.25: cut inf (removed 0); L995 4.15 -> 4.15
+   idx  221 dlnL 0.22 Om  24.7 S 1.15 f 0.58: cut inf (removed 0); L995 4.71 -> 4.71
+   idx  293 dlnL 0.57 Om  28.7 S 1.16 f 0.91: cut 4.9 (removed 15); L995 4.78 -> 4.71
+   idx  423 dlnL 0.64 Om  34.6 S 1.16 f 1.18: cut 4.9 (removed 130); L995 6.12 -> 4.64
+   idx  112 dlnL 1.08 Om  33.0 S 0.96 f 1.47: cut 4.6 (removed 45); L995 5.38 -> 4.42
+   idx  506 dlnL 1.24 Om  29.7 S 1.65 f 0.83: cut 5.3 (removed 83); L995 6.83 -> 5.12
+   idx  287 dlnL 1.47 Om  30.6 S 1.57 f 0.78: cut 5.1 (removed 105); L995 6.75 -> 4.87
+   idx  400 dlnL 1.68 Om  32.7 S 0.88 f 1.15: cut inf (removed 0); L995 3.99 -> 3.99
+   idx  744 dlnL 1.82 Om  36.0 S 1.25 f 1.26: cut inf (removed 0); L995 6.13 -> 6.13
+   idx  994 dlnL 1.84 Om  25.1 S 1.13 f 0.66: cut inf (removed 0); L995 4.58 -> 4.58
+   idx  504 dlnL 1.86 Om  35.2 S 1.07 f 1.39: cut 4.9 (removed 104); L995 5.84 -> 4.71
+_r0.3_z2_dz2    kinematics + stationarity (tau 0.1)  all x1 orbits (as before): 5.87 (4.70-6.67) | second peak removed, default rule: 4.86 (4.36-5.76) | second peak removed, looser rule: 4.85 (4.36-5.69) | second peak removed, stricter rule: 5.12 (4.49-6.09) | second peak removed, default rule, tol 0.1: 4.89 (4.38-5.76)
+_r0.3_z2_dz2    kinematics only                      all x1 orbits (as before): 4.59 (3.97-5.86) | second peak removed, default rule: 4.42 (3.94-5.17) | second peak removed, looser rule: 4.40 (3.92-5.16) | second peak removed, stricter rule: 4.50 (3.97-5.33) | second peak removed, default rule, tol 0.1: 4.50 (3.95-5.29)
+_r0.3_z2_dz2    cross-check, 8 design points within dlnL < 2 (with the term): all x1 median 5.61 (4.15-6.83); second peak removed 4.71 (4.15-5.12); 6 of them have a discontinuity
+   idx  112 dlnL 0.00 Om  33.0 S 0.96 f 1.47: cut 4.6 (removed 45); L995 5.38 -> 4.42
+   idx  293 dlnL 0.59 Om  28.7 S 1.16 f 0.91: cut 4.9 (removed 15); L995 4.78 -> 4.71
+   idx  506 dlnL 0.82 Om  29.7 S 1.65 f 0.83: cut 5.3 (removed 83); L995 6.83 -> 5.12
+   idx  221 dlnL 1.23 Om  24.7 S 1.15 f 0.58: cut inf (removed 0); L995 4.71 -> 4.71
+   idx  192 dlnL 1.26 Om  31.5 S 0.90 f 1.25: cut inf (removed 0); L995 4.15 -> 4.15
+   idx  504 dlnL 1.39 Om  35.2 S 1.07 f 1.39: cut 4.9 (removed 104); L995 5.84 -> 4.71
+   idx  423 dlnL 1.55 Om  34.6 S 1.16 f 1.18: cut 4.9 (removed 130); L995 6.12 -> 4.64
+   idx  287 dlnL 1.98 Om  30.6 S 1.57 f 0.78: cut 5.1 (removed 105); L995 6.75 -> 4.87
+saved figures/dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed.png
+saved figures/dr4_mira_hunter24_x1_apocentre_histograms_best_points_with_discontinuity_cut.png

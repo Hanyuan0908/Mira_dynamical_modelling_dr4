@@ -11631,6 +11631,88 @@ of all x1 orbits for verification.
 - **Choices for the user** (not decided): keep p99.5 as defined; take the main-body edge (e.g. p99.5 below the first
   significant R_apo gap); use p95/p99; or add a per-orbit shape or libration criterion.
 
+
+## 2026-12-06 (late morning) — Decision (user): drop the second apocentre peak of the x1 orbits. L_dyn ≈ 4.9 (4.4–5.8) kpc with the stationarity term, 4.5 (4.0–5.2) without
+
+**User:** many points show a bimodal x1 R_apo distribution; "a bar should not form with two bimodal radii", so neglect the
+second peak and "remove all the stars in the second peak if there is a discontinuity".
+
+**Decision (user):** L_dyn = p99.5 of R_apo over the x1 orbits inside the first discontinuity of their R_apo distribution.
+
+**Rule** (`x1_main_body.main_body_cut`, fixed before it was applied to the design):
+- Histogram R_apo of the x1 orbits in 0.1 kpc bins.
+- Going outward from the fullest bin, a discontinuity is the first run of ≥ 2 consecutive bins with ≤ 2 orbits each, with
+  ≥ 10 orbits beyond it (a second group, not a thinning tail).
+- Every x1 orbit at or beyond the start of the gap is removed. With no discontinuity, nothing is removed.
+- **Sensitivity variants:** looser (2 bins ≤ 3, ≥ 5 beyond); stricter (3 bins ≤ 1, ≥ 20 beyond); tolerance 0.1.
+
+**Scripts:**
+- `bar_dynamical_length_main_body_dr4_frame8.py` → `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/{dynamical_length_main_body_by_point.csv, dynamical_length_main_body_posterior.json, dynamical_length_main_body_log.txt}`.
+- `plot_x1_orbits_main_body_dr4_frame8.py 112 293 423 506 287 504 744`.
+
+**Figures:**
+- `figures/dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed.png`: per point before vs after, the
+  posterior, and sensitivity.
+- `figures/dr4_mira_hunter24_x1_apocentre_histograms_best_points_with_discontinuity_cut.png`: the 11 points within
+  Δ ln L < 2, geo20, with the term.
+- `figures/dr4_mira_hunter24_x1_orbits_kept_and_removed_second_apocentre_peak.png`: stacked densities of the kept and
+  removed orbits.
+
+**Across the design:** 246 of 1024 points have a discontinuity. They remove a median of 33 orbits (10–206); the median gap
+starts at 3.90 kpc.
+
+**Posterior of L_dyn** [kpc] (GP emulator of the per-point value on the posterior chains):
+
+| posterior | all x1 (before) | second peak removed (default) | looser rule | stricter rule | default, tol 0.1 |
+|---|---|---|---|---|---|
+| geo20, kinematics + stationarity (τ 0.1) | 6.07 (4.79–6.67) | **4.91 (4.40–5.79)** | 4.90 (4.39–5.72) | 5.17 (4.53–6.18) | 4.94 (4.42–5.79) |
+| 0.3 kpc, kinematics + stationarity (τ 0.1) | 5.87 (4.70–6.67) | **4.86 (4.36–5.76)** | 4.85 (4.36–5.69) | 5.12 (4.49–6.09) | 4.89 (4.38–5.76) |
+| geo20, kinematics only | 4.71 (4.09–6.17) | 4.51 (4.04–5.17) | 4.48 (4.01–5.16) | 4.57 (4.08–5.37) | 4.61 (4.09–5.27) |
+| 0.3 kpc, kinematics only | 4.59 (3.97–5.86) | 4.42 (3.94–5.17) | 4.40 (3.92–5.16) | 4.50 (3.97–5.33) | 4.50 (3.95–5.29) |
+
+**Without the emulator:** the design points within Δ ln L < 2 of the best (with the term) give:
+- geo20, 11 points: median 4.71 (3.99–6.13), against 5.38 (3.99–6.83) before;
+- 0.3 kpc, 8 points: 4.71 (4.15–5.12), against 5.61 before.
+
+Six of the 11 geo20 points have a discontinuity:
+
+| idx | Δ ln L (geo20) | Ω_b, S, bar_frac | gap at | removed | p99.5 before → after |
+|---|---|---|---|---|---|
+| 192 | 0.00 | 31.5, 0.90, 1.25 | none | 0 | 4.15 → 4.15 |
+| 221 | 0.22 | 24.7, 1.15, 0.58 | none | 0 | 4.71 → 4.71 |
+| 293 | 0.57 | 28.7, 1.16, 0.91 | 4.9 | 15 | 4.78 → 4.71 |
+| 423 | 0.64 | 34.6, 1.16, 1.18 | 4.9 | 130 | 6.12 → 4.64 |
+| 112 | 1.08 | 33.0, 0.96, 1.47 | 4.6 | 45 | 5.38 → 4.42 |
+| 506 | 1.24 | 29.7, 1.65, 0.83 | 5.3 | 83 | 6.83 → 5.12 |
+| 287 | 1.47 | 30.6, 1.57, 0.78 | 5.1 | 105 | 6.75 → 4.87 |
+| 400 | 1.68 | 32.7, 0.88, 1.15 | none | 0 | 3.99 → 3.99 |
+| 744 | 1.82 | 36.0, 1.25, 1.26 | none | 0 | 6.13 → 6.13 |
+| 994 | 1.84 | 25.1, 1.13, 0.66 | none | 0 | 4.58 → 4.58 |
+| 504 | 1.86 | 35.2, 1.07, 1.39 | 4.9 | 104 | 5.84 → 4.71 |
+
+**What it shows:**
+- **The removed orbits are a ring, not the bar,** at all six points with a cut: a closed ellipse of about
+  12–14 × 9–10 kpc (semi-axes ≈ 6–7 × 4.5–5 kpc), elongated along the bar, sometimes with clumps at the bar ends.
+  The kept x1 orbits are a clean bar inside the p99.5 circle.
+- **The rule does not depend much on its parameters.** The looser rule changes the posterior median by ≤ 0.02 kpc, the
+  stricter one by +0.26, and tolerance 0.1 by +0.03.
+- **Missed by the rule: idx 744.** Its R_apo distribution has a dip at ~4.9–5.1 kpc (≈ 5 orbits per bin) and a second
+  bump at 5.3–6.0 kpc (≈ 20–30 per bin), but the gap never empties to ≤ 2 per bin. So it is not cut, and p99.5 stays at
+  6.13. A dip-based rule (a minimum below some fraction of the second peak) would catch it; not done, the user's decision.
+- **The 84th percentile is still 5.8 kpc** with the term. Partly from points like 744, and partly from the GP smoothing a
+  per-point value that jumps where the rule switches on (emulator caveat). The design-point check is narrower on 0.3 kpc
+  (4.15–5.12).
+- **Without the term L_dyn barely changes** (4.71 → 4.51): the slow/weak-bar points rarely have a second peak.
+
+**Correction (figure display):**
+- **Defect:** the stacked-density panels of `plot_x1_orbits_dr4_frame8.py` used a log colour scale starting at 1 sample
+  per pixel, which the colour map draws white. Pixels with a single sample were invisible, so the R_apo > 6 kpc tail
+  panels under-showed the tail orbits (e.g. idx 293 showed ~10 dots for 15 orbits × 15 snapshots).
+- **Fix:** the scale now starts at 0.5. `figures/dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density.png` was
+  redrawn.
+- **Unchanged:** none of the numbers in the 2026-12-06 "x1 orbits by eye" entry. The tail orbits look more clearly like
+  rings in the redrawn figure.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11702,6 +11784,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_bar_dynamical_length_second_apocentre_peak_removed.png` | DR4 Miras, Hunter+24 fit: dynamical bar length with the x1 orbits beyond the first R_apo discontinuity removed — per design point before vs after, posterior with/without the stationarity term, sensitivity to the rule (2026-12-06) |
+| `dr4_mira_hunter24_x1_apocentre_histograms_best_points_with_discontinuity_cut.png` | the 11 design points within Δ ln L < 2 (geo20, with the term): x1 R_apo histograms with the removed second peak in orange (2026-12-06) |
+| `dr4_mira_hunter24_x1_orbits_kept_and_removed_second_apocentre_peak.png` | stacked face-on density of kept vs removed x1 orbits at 7 good-fit points: the removed ones form a ring around the bar (2026-12-06) |
 | `dr4_mira_hunter24_x1_orbits_apocentres_and_stacked_density.png` | DR4 Miras, Hunter+24 fit: x1-orbit R_apo distributions (tolerance 0.2 / 0.1) and stacked face-on densities at four design points, incl. the R_apo > 6 kpc tail (2026-12-06) |
 | `dr4_mira_hunter24_bar_dynamical_length.png` | DR4 Miras, Hunter+24, bar + frame free: dynamical bar length (p99.5 of x1 R_apo) at the design points vs Ω_b and S, vs fit quality, and its posterior with/without the stationarity term (2026-12-06) |
 | `dr4_mira_hunter24_bar_and_solar_frame_corner_geo20_z2_dz2.png` | DR4 Miras, Hunter+24, bar + R0 + (U, V, W)☉ free (8 parameters, 1024 libraries), geo20 at T1 10.4 (2026-12-06) |
@@ -11835,8 +11920,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Hunter+24, bar + solar frame (8 parameters, 1024 points, 2026-12-06):** V☉/R0 = 30.2 ± 0.7 km/s/kpc; R0 7.92
   (7.69–8.20), at the 7.6 edge; W☉ unconstrained; bar posterior unchanged (still slow/weak). Per-orbit frequencies / apo /
   peri / z_max saved for all 1024 points. With the stationarity term (τ 0.1): Ω_b 32.4 (27.9–34.6), bar_frac 1.04; frame
-  unchanged (entry 2026-12-06 morning). Dynamical bar length (p99.5 of x1 R_apo): 6.1 (4.8–6.7) kpc with the term,
-  4.7 (4.1–6.2) without; the upper tail is limited by the r_apo < 7 kpc cut.
+  unchanged (entry 2026-12-06 morning). Dynamical bar length (p99.5 of x1 R_apo, second apocentre peak removed, user
+  decision 2026-12-06): 4.9 (4.4–5.8) kpc with the term, 4.5 (4.0–5.2) without; before the removal 6.1 / 4.7. The removed
+  orbits are a ring around the bar; a bimodal case without an empty gap (idx 744) is not cut.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
