@@ -11547,6 +11547,59 @@ overwritten by the two chain restarts (workers skipping finished points rewrite 
 - **τ 0.2 is too weak** to remove the slow mode here.
 - **Still provisional:** τ awaits the t = 7 / Au18 mock tests; τ 0.1 overshot bar_frac on the Hunter+24 mock.
 
+
+## 2026-12-06 (morning) — Dynamical bar length from the 8-parameter Hunter+24 fit: L_dyn ≈ 6.1 (4.8–6.7) kpc with the stationarity term, 4.7 (4.1–6.2) without
+
+**User:** the dynamical length of the bar in our fit, defined as 99.5% of the apocentre radius of the bar-supporting x1
+orbits, x1 by the Ω_x/Ω_R ratio (Portail et al. 2015; Zhang et al. 2024).
+
+**Definition used:** as recorded for this project (2026-11-07 entry, `bar_dynamical_length.py`).
+- **x1:** Zhang et al. (2024): |Ω_R/Ω_x − 2| ≤ 0.2 and r_apo < 7 kpc, with the bar-frame frequencies of x + i v_x and
+  R + i v_R.
+- **Length:** L_dyn = p99.5 of R_apo over the x1 orbits (user, 2026-11-08).
+- **Not checked:** Portail et al. (2015)'s exact tolerance, against the paper.
+
+**Computation** (`bar_dynamical_length_dr4_frame8.py`):
+- **Orbits:** the log P ≤ 2.6 Miras, from the per-orbit tables of `gaia_dr4_mira_lmcw0686_hunter24_frame8` (1 Myr dense
+  pass, refined frequencies) → `results/<run>/dynamical_length_by_point.csv`.
+- **Posterior:** L_dyn emulated over the design and evaluated on the posterior chains → `dynamical_length_posterior.json`.
+- **Cut test:** `dynamical_length_cut_sensitivity.txt`.
+- **Figure:** `figures/dr4_mira_hunter24_bar_dynamical_length.png`.
+
+**Posterior of L_dyn** [kpc] (r_apo cut 7 / 8 / 9 kpc):
+
+| posterior | r_apo < 7 | r_apo < 8 | r_apo < 9 | share within 0.5 kpc of the 7 cut |
+|---|---|---|---|---|
+| geo20, kinematics + stationarity (τ 0.1) | **6.07 (4.77–6.66)** | 6.18 (4.76–6.92) | 6.34 (4.75–7.29) | 0.27 |
+| 0.3 kpc, kinematics + stationarity (τ 0.1) | **5.86 (4.68–6.67)** | 5.99 (4.70–6.96) | 6.16 (4.70–7.35) | 0.24 |
+| geo20, kinematics only | 4.71 (4.09–6.17) | 4.69 (4.12–6.35) | 4.71 (4.15–6.64) | 0.10 |
+| 0.3 kpc, kinematics only | 4.58 (3.95–5.87) | 4.59 (4.00–6.08) | 4.62 (4.02–6.45) | 0.06 |
+
+**Other statistics:**
+- With the term (geo20 / 0.3 kpc): p95 of R_apo 4.49 / 4.43; p99.5 of R_apo_mean 5.49 / 5.33; tolerance 0.1 instead
+  of 0.2: 5.91 / 5.75.
+- Kinematics only: p95 3.85 / 3.81.
+- **Cross-check without the emulator:** the design points within Δ ln L < 2 of the best (with the term) give a median
+  of 5.38 (range 3.99–6.83; 11 points, geo20) and 5.61 (4.15–6.83; 8 points, 0.3 kpc).
+
+**What it shows:**
+- **L_dyn depends mostly on S and Ω_b.** At the six best points it ranges 4.15–6.83 kpc. The 6–7 kpc x1 orbits there are
+  elongated along the bar (x_max > y_max) and have Ω_x ≈ Ω_y; neither filter removes them (idx 506, S 1.65: 6.84 with
+  both). So they are bar-supporting in those potentials, and the width of L_dyn mostly reflects the S–Ω_b posterior.
+- **The upper tail is limited by the 7 kpc cut** with the term: 24–27% of the posterior is within 0.5 kpc of it, and
+  the 84th percentile grows 6.66 → 6.92 → 7.29 as the cut opens. The median moves less (6.07 → 6.18 → 6.34); the lower
+  bound not at all.
+- **Without the cut the ratio criterion also passes orbits to 16–19 kpc** (beyond the bar, near the OLR), so some cut is
+  needed.
+- **The stationarity term lengthens the bar,** from ≈ 4.7 to ≈ 6 kpc: it moves the posterior from the slow/weak bar to a
+  faster, stronger one with S ≈ 1.2.
+
+**Caveats:**
+- **Selection:** the orbits are the OBSERVED Miras. On the t = 7 mock p99.5 was biased +2.3% by the selection, and over
+  the 25-galaxy suite p99.5 recovered the truth with mean +13.6% and rms 25% (2026-11-08).
+- **The term:** the stationarity term is provisional (τ untested on t = 7 / Au18).
+- **Emulator:** 8-D, 1024 points.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11618,6 +11671,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_bar_dynamical_length.png` | DR4 Miras, Hunter+24, bar + frame free: dynamical bar length (p99.5 of x1 R_apo) at the design points vs Ω_b and S, vs fit quality, and its posterior with/without the stationarity term (2026-12-06) |
 | `dr4_mira_hunter24_bar_and_solar_frame_corner_geo20_z2_dz2.png` | DR4 Miras, Hunter+24, bar + R0 + (U, V, W)☉ free (8 parameters, 1024 libraries), geo20 at T1 10.4 (2026-12-06) |
 | `dr4_mira_stationarity_reward_omega_b_noselection.png` | PROVISIONAL: DR4 Miras Ω_b posteriors with the stationarity reward WITHOUT a selection model (τ 0.1, 0.2), both families and grids (2026-12-05) |
 | `dr4_mira_stationarity_reward_omega_b.png` | PROVISIONAL: DR4 Miras (log P ≤ 2.6) Ω_b posteriors without and with the selection-weighted stationarity reward (τ 0.1, 0.2), plain and symmetrised χ², Sormani+22 and Hunter+24, two grids (2026-12-05) |
@@ -11749,7 +11803,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Hunter+24, bar + solar frame (8 parameters, 1024 points, 2026-12-06):** V☉/R0 = 30.2 ± 0.7 km/s/kpc; R0 7.92
   (7.69–8.20), at the 7.6 edge; W☉ unconstrained; bar posterior unchanged (still slow/weak). Per-orbit frequencies / apo /
   peri / z_max saved for all 1024 points. With the stationarity term (τ 0.1): Ω_b 32.4 (27.9–34.6), bar_frac 1.04; frame
-  unchanged (entry 2026-12-06 morning).
+  unchanged (entry 2026-12-06 morning). Dynamical bar length (p99.5 of x1 R_apo): 6.1 (4.8–6.7) kpc with the term,
+  4.7 (4.1–6.2) without; the upper tail is limited by the r_apo < 7 kpc cut.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
