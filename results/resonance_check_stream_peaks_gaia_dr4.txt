@@ -1,0 +1,17 @@
+hunter24 R: [np.float64(6.25), np.float64(6.75), np.float64(7.25), np.float64(7.75), np.float64(8.25), np.float64(8.75), np.float64(9.25), np.float64(9.75)] 
+  Iphicles: [-184.6 -183.9 -167.6 -150.1 -117.3 -110.7  -85.9  -57.4] +- [32.3  5.7  3.1  4.   5.   5.9 11.1 11.4] 
+  Beret: [-321.1 -307.6 -300.4 -289.5 -280.  -264.1 -247.  -231.5] +- [ 9.1  7.5  4.   1.7  2.6  2.1  8.2 23.2]
+  Omega_b 26: mean (peak - track) Iphicles vs CR (R <= 8.5) +70.9; Beret vs OLR +30.5 km/s
+  Omega_b 29: mean (peak - track) Iphicles vs CR (R <= 8.5) +47.8; Beret vs OLR +16.1 km/s
+  Omega_b 32.38: mean (peak - track) Iphicles vs CR (R <= 8.5) +20.4; Beret vs OLR +0.5 km/s
+  Omega_b 35.5: mean (peak - track) Iphicles vs CR (R <= 8.5) -7.4; Beret vs OLR -13.7 km/s
+  Omega_b 38: mean (peak - track) Iphicles vs CR (R <= 8.5) -33.7; Beret vs OLR -24.8 km/s
+sormani22 R: [np.float64(6.25), np.float64(6.75), np.float64(7.25), np.float64(7.75), np.float64(8.25), np.float64(8.75), np.float64(9.25), np.float64(9.75)] 
+  Iphicles: [-179.5 -187.9 -172.8 -159.  -132.6 -115.7  -85.2  -83.3] +- [31.8  4.4  5.2  3.3  8.8  9.3 17.7  6.2] 
+  Beret: [-324.9 -316.  -311.4 -297.2 -283.5 -271.1 -254.9 -240.9] +- [17.6 11.8 13.5  3.8  1.6  7.2 12.8 25.1]
+  Omega_b 26: mean (peak - track) Iphicles vs CR (R <= 8.5) +85.0; Beret vs OLR +24.0 km/s
+  Omega_b 29: mean (peak - track) Iphicles vs CR (R <= 8.5) +63.4; Beret vs OLR +13.4 km/s
+  Omega_b 32.38: mean (peak - track) Iphicles vs CR (R <= 8.5) +37.1; Beret vs OLR +1.3 km/s
+  Omega_b 35.5: mean (peak - track) Iphicles vs CR (R <= 8.5) +10.2; Beret vs OLR -10.1 km/s
+  Omega_b 38: mean (peak - track) Iphicles vs CR (R <= 8.5) -14.5; Beret vs OLR -19.3 km/s
+saved figures/gaia_dr4_low_Lz_stream_peaks_vs_resonance_tracks.png

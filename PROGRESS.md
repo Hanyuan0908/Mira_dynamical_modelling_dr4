@@ -12215,6 +12215,90 @@ fixed); Sormani+22 35.5 (34.3–36.4).
   - distance 5/50/95% 0.48 / 1.71 / 6.09 kpc;
   - 4.9% non-single-star astrometry (`astrometry_origin` ≠ all_source_astrometry), to cut later.
 
+
+## 2026-12-06 (night) — First look at the local bar-resonance features in Gaia DR4: the low-L_z inward OLR stream ("Beret") lies on our Hunter+24 track at Ω_b = 32.4 (within 0.5 km/s); corotation ("Iphicles") points to 34.7–36.5 before the known offset correction
+
+**User:** test our pattern speeds against the resonance features near the Sun: the disc in (L_z, J_R); the halo as Dillamore
+et al. (2025) Fig. 4 / Fig. 6.
+
+**Scripts:**
+- `resonance_check_gaia_dr4.py --extract / --plot` → `~/mira_dr4_runs/gaia_dr4_rv_plx5/local_{hunter24,sormani22}.npz`,
+  `results/resonance_check_gaia_dr4.json`, `figures/gaia_dr4_bar_resonances_{local_velocity_space,radial_phase_space,disc_action_space}_{hunter24,sormani22}.png`.
+- `resonance_check_stream_peaks_gaia_dr4.py` → `results/resonance_check_stream_peaks_gaia_dr4.{json,txt}`,
+  `figures/gaia_dr4_low_Lz_stream_peaks_vs_resonance_tracks.png`.
+
+**Data:**
+- 70.37 M downloaded; 60.15 M after astrometry_origin = all_source_astrometry and RUWE < 1.4.
+- Distance = 1 / (ϖ − tentative_parallax_bias).
+- Each model in its own fitted frame and azimuthally averaged potential:
+  - Hunter+24: Ω_b 32.38, R0 7.87, v☉ (9.85, 237.46, 6.86);
+  - Sormani+22: Ω_b 35.5, R0 8.122, v☉ (12.9, 245.6, 7.78).
+- Unit checks: AGAMA ICRS → Galactic agrees with astropy to 1e-6. Circular orbit at R0 (H24): Ω_φ 29.1, κ 40.9, so the Sun is
+  just outside CR (r = 0.08).
+
+**Samples:**
+
+| sample | cuts | Hunter+24 frame | Sormani+22 frame |
+|---|---|---|---|
+| local velocity space (Dillamore Fig. 4) | \|R − R0\| < 1 kpc, \|φ − φ☉\| < π/12, \|z\| < 2 kpc, ϖ/σ > 10 | 30,525,279 | 30,759,992 |
+| low-L_z radial phase space (Fig. 6) | 0 < L_z < 500, same volume and cut | 348,008 | 297,561 |
+| disc action space | d < 1.5 kpc, \|z\| < 1, ϖ/σ > 5 | 28.6 M (3 M used) | same |
+
+No globular-cluster mask (Dillamore masks GCs within 5 kpc); caveat.
+
+**Resonances:** exact resonant orbits of the azimuthally averaged potential (AGAMA frequencies), as Dillamore's dashed lines:
+r = −(Ω_φ − Ω_b)/Ω_R = 0 (CR), 1/4 (4:1 OLR), 1/2 (OLR), 1 (1:1), −1/2 (ILR). No separatrices (trapping widths).
+
+**What the maps show:**
+- **Local (v_R, L_z/R0):**
+  - The antisymmetric excess reproduces the known features: Hercules (outward, v_R 0–170, L_z/R0 100–200); the Hat / Horn /
+    Sirius arcs; and the low-L_z inward stream at (v_R, L_z/R0) ≈ (−150, 50) ("Iphicles"), significant at −log₁₀ p > 10.
+  - The CR curve passes through Iphicles in both models.
+  - Hercules lies just inside (H24) / just above (S22) the exact CR curve.
+- **(R, v_R), 0 < L_z < 500:** the inward chevron (red) follows the CR track over R ≈ 7–10 kpc in both.
+- **(L_z, √J_R):** clear alternating inward/outward stripes.
+  - H24: the CR line (L_z ≈ 1600 at J_R = 0) separates an outward stripe (L_z 1400–1550, Hercules) from an inward one.
+  - S22: its CR line (≈ 1510) sits at the low-L_z edge of the outward stripe.
+  - No quantitative test here yet.
+
+**Quantitative: low-L_z stream peaks** (Dillamore §6.1 recipe: KDE σ 10 km/s of the antisymmetric v_R in 0.5 kpc R bins; their
+region boundaries; 200 bootstraps):
+
+| R [kpc] (H24 frame) | 6.25 | 6.75 | 7.25 | 7.75 | 8.25 | 8.75 | 9.25 | 9.75 |
+|---|---|---|---|---|---|---|---|---|
+| Iphicles v_R | −185 ± 32 | −184 ± 6 | −168 ± 3 | −150 ± 4 | −117 ± 5 | −111 ± 6 | −86 ± 11 | −57 ± 11 |
+| Beret v_R | −321 ± 9 | −308 ± 8 | −300 ± 4 | −290 ± 2 | −280 ± 3 | −264 ± 2 | −247 ± 8 | −232 ± 23 |
+
+Mean (peak − track) [km/s]; Iphicles vs CR at R ≤ 8.5 (as Dillamore), Beret vs OLR at all R:
+
+| Ω_b | 26 | 29 | 32.38 | 35.5 | 38 | naive zero crossing |
+|---|---|---|---|---|---|---|
+| H24: Iphicles − CR | +70.9 | +47.8 | **+20.4** | −7.4 | −33.7 | 34.7 |
+| H24: Beret − OLR | +30.5 | +16.1 | **+0.5** | −13.7 | −24.8 | **32.5** |
+| S22: Iphicles − CR | +85.0 | +63.4 | +37.1 | **+10.2** | −14.5 | 36.5 |
+| S22: Beret − OLR | +24.0 | +13.4 | +1.3 | **−10.1** | −19.3 | 32.7 |
+
+- **The OLR stream (Beret) lies on our Hunter+24 OLR track at Ω_b = 32.38** (mean offset +0.5 km/s, from 6.25 to 9.75 kpc).
+  In the Sormani+22 potential the OLR match also needs ~32.7, not its fitted 35.5.
+- **The CR stream (Iphicles) needs a higher Ω_b in the naive comparison** (34.7 / 36.5). But Dillamore et al. (§6.2) find the
+  exact axisymmetric resonant orbits at slightly LARGER |v_R| than the asymmetry peaks and fit a linear offset per resonance.
+  An offset of that sign makes a naive match OVERestimate Ω_b, so the CR numbers are upper-side estimates.
+- **The Iphicles slope** over 6.75–8.25 kpc is flatter than the H24 CR tracks.
+- **Comparison:** Dillamore et al. (2025), DR3, H24 potential, full fit with free v_c / M20 and offsets: 31.9 (+1.8/−1.9).
+  Our H24 Mira value: 32.4 (27.9–34.6).
+
+**Caveats:**
+- Indicative, not a fit: no offsets, no separatrices, no decelerating bar.
+- Tracks at 6–10 kpc depend on the potential outside our Mira-fitted region (v_c(R0) 229 for H24 vs 239 for S22; Dillamore's v_c
+  prior moved Ω_b from 31.9 to ~37).
+- Frames differ between the models. No GC mask.
+
+**Next (proposed):**
+- Dillamore-style fit of Ω_b with offsets in our potentials.
+- Separatrices from the barred potential (4 Gyr grid).
+- The disc ridges quantified in (L_z, J_R).
+- A decelerating-bar variant.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12286,6 +12370,10 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
+| `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
+| `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_low_Lz_stream_peaks_vs_resonance_tracks.png` | DR4 peaks of the low-L_z inward streams (Iphicles, Beret) per R bin against CR / OLR tracks for Ω_b 26–38 in both fitted potentials (2026-12-06) |
 | `dr4_mira_sormani22_vs_hunter24_degeneracy_diagnostics.png` | DR4 Miras, same design in both families: kinematic and total ln L profiles over Ω_b (all / strong bars), the ridge, the stationarity ratio vs Ω_b at fixed bar_frac, the two axisymmetric v_c, and CR / ILR / 4:1 radii vs Ω_b (2026-12-06) |
 | `dr4_mira_hunter24_x1_regularity_and_shape_filter_stacked_density.png` | design points 192, 423, 506, 744: R_apo of bar candidates / regular / x1 (10 Gyr, tol 0.1, Valluri drift, Petersen apocentre test) and stacked densities of x1, shape-rejected and chaotic orbits (2026-12-06) |
 | `dr4_mira_hunter24_x1_regularity_and_shape_filter_lengths_by_point.png` | x1 p99.5 and max R_apo at the 11 posterior-carrying design points for each filter variant, vs the unfiltered value (2026-12-06) |
