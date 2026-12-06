@@ -12074,6 +12074,78 @@ Sormani+22 reaches only with a fast bar, so Hunter+24 no longer penalises slow b
 - **(b) Component swap:** Sormani+22 with Hunter+24's axisymmetric discs + gas (and the reverse); an Ω_b scan at a
   fixed strong bar (13 values). ~1.5 h.
 
+
+## 2026-12-06 (night) — Verifying Ω_b with local resonance features: which planes the literature uses (disc and halo), and a test plan (proposed, not run)
+
+**User:** verify our pattern speed by predicting resonance features at the Sun (disc) and in the local halo (Dillamore et
+al. 2025). Which plane is standard for the disc in Gaia DR3 work, v_R–v_φ or L_z–J_R? For the halo, the r–v_r chevrons?
+
+**Sources:** a reading agent downloaded the arXiv sources of 35 papers (scratchpad, not in the repo). Key quotes were
+re-checked by me in the LaTeX: Dillamore+25's Ω_b = 31.9 (+1.8/−1.9) and its (v_R, L_z/R0) plane; Chiba+21's Hercules
+sentence; Trick+19's "best identified in action space"; Drimmel+23's Ω_bar = 38.1 (+2.6/−2), R_CR = 5.4 ± 0.5;
+Dillamore+24's chevrons and resonances.
+
+**Disc: not one plane; each has its own job.**
+- **Local v_R–v_φ (200–300 pc)**, for quantitative fits of moving groups.
+  - Dehnen 2000: Hipparcos, backward integration, Hercules = OLR → 51–54 km/s/kpc.
+  - Chiba, Friske & Schönrich 2021: decelerating bar; "reproduces with its corotation resonance the offset and strength of
+    the Hercules stream in the local v_R-v_φ plane and the double-peaked structure of mean v_R in the L_z-φ plane"; 35 km/s/kpc.
+  - Chiba & Schönrich 2021: 35.5 ± 0.8.
+  - Khalil+2024: 37.
+  - Lucchini+2023 and Bernet+2024: DR3 wavelet moving groups. Bernet: matching the local velocity distribution "is not
+    sufficient … it must also capture its larger-scale variations".
+- **(L_z, J_R) or (L_z, √J_R), coloured by ⟨v_R⟩ / inward fraction**, to identify which resonance a feature is, over kpc
+  volumes.
+  - Trick+2019 and +2021: Hat as OLR → 33–36.
+  - Kawata+2021: ~34 or 42, "only a rough fit by eye".
+  - Wheeler+2022: 33.5.
+- **R–v_φ (plain, or coloured by ⟨v_R⟩)**, to trace ridges across radius: Antoja+18, Kawata+18, Fragkoudi+19, Hunt+19,
+  Asano+20.
+- **What breaks the slow/fast-bar degeneracy:** variation with azimuth and radius (⟨v_R⟩ in L_z–φ: Chiba+21, Monari+19b,
+  Bernet+24, Lucchini+23).
+- **Hercules = corotation** gives 33–39 km/s/kpc; Hercules = OLR gives 51–54.
+- **Gaia DR3 (Drimmel+23):** Ω_bar = 38.1 (+2.6/−2) from the ⟨V_φ⟩/R curve (they also call it a lower limit).
+
+**Halo: the chevrons are in (r, v_r), but the Ω_b constraints use the v_r ASYMMETRY.**
+- **Belokurov+2023:** found the chevrons in (v_r, r); GS/E phase mixing; no bar.
+- **Dillamore+2023:** E–L_z ridges; 35–40.
+- **Dillamore+2024:** (r, v_r) and (J_φ, J_r) coloured by ⟨v_r⟩; at 35 km/s/kpc the main prograde chevrons match the
+  corotation and OLR.
+- **Dillamore, Sanders, Belokurov & Zhang 2025**, the quantitative one:
+  - **Data and plane:** local velocity space (v_R, L_z/R0), antisymmetric part, |R − R0| < 1 kpc, |φ − φ☉| < π/12,
+    |z| < 2 kpc; plus (R, v_R) at 0 < L_z < 500.
+  - **Model:** Hunter+24, a bar decelerating at η = 0.003 to 32.5.
+  - **Result:** CR and OLR resonant orbits fitted to the asymmetry tracks give **Ω_b = 31.9 (+1.8/−1.9)**; ≈ 37 ± 3
+    with a uniform v_c prior.
+- **Dillamore & Sanders 2025:** dispersal in (L_z, E) along dE/dL_z = Ω_b; no measurement.
+
+**Our values for comparison:** Hunter+24 with the stationarity term 32.4 (27.9–34.6) (frame free) / 32.2–33.2 (frame
+fixed); Sormani+22 35.5 (34.3–36.4).
+
+**A literature-standard prediction needs:**
+- **Disc:** a Dehnen or quasi-isothermal DF (σ_R ≈ 35–40 km/s); the bar grown smoothly; backward integration (~4 bar
+  rotations, 2 of them growth) or forward test particles (25–50 bar periods); local cuts (ϖ/σ > 5, |z| < 0.5 kpc,
+  d < 0.2–0.3 kpc).
+- **Halo:** a halo DF in the barred potential, either a constant Ω_b for ~8 Gyr or slowing from 80 at η ≈ 0.003 with
+  bar length ∝ 1/Ω_b; data cuts ϖ/σ > 10, D < 15 kpc, |L_z| < 500 (and the [Fe/H] split at −0.7).
+- **Tools:** AGAMA supports a time-dependent bar (`scale` / `rotation` arrays, `example_time_dependent_potential.py`).
+- **Local data:** none suitable on this machine (only a 200 pc random sample); a Gaia DR3 RVS query is needed.
+
+**Caveats:**
+- Our potential is fitted at R < 6 kpc; local features also depend on v_c at R0 and the solar motion (our 8-parameter fit:
+  R0 7.87, V☉ 237.5, V☉/R0 30.1).
+- No spiral arms in the model.
+- Constant vs decelerating Ω_b changes the strength and asymmetry of the features (Chiba+21; Dillamore+24), less their
+  location (inference).
+
+**Proposed tests (not run; user to decide):**
+1. **Disc, local v_R–v_φ:** backward integration (Dehnen 2000) on a 0.5 km/s grid at the Sun, in our two fitted potentials
+   at our Ω_b and at comparison values (e.g. 28, 39, 52). Compare Hercules / Hat / Sirius positions with a Gaia DR3 RVS
+   sample (ϖ/σ > 5, d < 200–300 pc). Minutes per model, plus the query.
+2. **Disc, extended:** forward test particles; (L_z, J_R) and R–v_φ coloured by ⟨v_R⟩. ~1 h per model.
+3. **Halo:** mimic Dillamore+25 (same Hunter+24 family): local (v_R, L_z/R0) antisymmetric map and (R, v_R) tracks.
+   Constant vs slowing bar; several hours per model; DR3 RVS halo query.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
