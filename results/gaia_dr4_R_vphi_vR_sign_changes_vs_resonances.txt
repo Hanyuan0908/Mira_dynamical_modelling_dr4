@@ -1,0 +1,12 @@
+R =  7.00 kpc (1,552,113 stars): <v_R> sign changes at v_phi = 139 (- to +), 249 (+ to -), 298 (- to +), 315 (+ to -)
+      lines: Hunter+24 (32.15) {'CR': 233, 'OLR': 369, '4:1 OLR': 308} | Sormani+22 (35.5) {'CR': 218, 'OLR': 368, '4:1 OLR': 312}
+R =  8.00 kpc (3,435,821 stars): <v_R> sign changes at v_phi = 215 (+ to -), 272 (- to +), 283 (+ to -), 313 (- to +)
+      lines: Hunter+24 (32.15) {'CR': 204, 'OLR': 323, '4:1 OLR': 270} | Sormani+22 (35.5) {'CR': 191, 'OLR': 322, '4:1 OLR': 273}
+R =  8.18 kpc (3,512,791 stars): <v_R> sign changes at v_phi = 208 (+ to -), 230 (- to +), 231 (+ to -), 267 (- to +), 278 (+ to -)
+      lines: Hunter+24 (32.15) {'CR': 199, 'OLR': 316, '4:1 OLR': 264} | Sormani+22 (35.5) {'CR': 187, 'OLR': 315, '4:1 OLR': 267}
+R =  9.00 kpc (1,447,700 stars): <v_R> sign changes at v_phi = 184 (+ to -), 245 (- to +)
+      lines: Hunter+24 (32.15) {'CR': 181, 'OLR': 287, '4:1 OLR': 240} | Sormani+22 (35.5) {'CR': 170, 'OLR': 286, '4:1 OLR': 243}
+R = 10.00 kpc (294,179 stars): <v_R> sign changes at v_phi = 190 (+ to -), 218 (- to +), 275 (+ to -)
+      lines: Hunter+24 (32.15) {'CR': 163, 'OLR': 259, '4:1 OLR': 216} | Sormani+22 (35.5) {'CR': 153, 'OLR': 257, '4:1 OLR': 218}
+R = 11.00 kpc (87,471 stars): <v_R> sign changes at v_phi = 177 (+ to -), 186 (- to +), 217 (+ to -), 219 (- to +)
+      lines: Hunter+24 (32.15) {'CR': 148, 'OLR': 235, '4:1 OLR': 196} | Sormani+22 (35.5) {'CR': 139, 'OLR': 234, '4:1 OLR': 198}

@@ -12497,6 +12497,56 @@ Mean (peak − track) [km/s] (Iphicles vs CR at R ≤ 8.5; Beret vs OLR):
 **Next (proposed):** the decelerating-bar version (rotation table and length ∝ 1/Ω_b as Dillamore; ~5 min per model); a forward
 run for Sormani+22.
 
+
+## 2026-12-06 (night) — Summary of the local-resonance comparison (user's reading checked with numbers)
+
+**User's summary, as stated:**
+- The local resonance features match our pattern speed well.
+- In the R–v_φ map the 4:1 sits where ⟨v_R⟩ changes sign, but CR and OLR are at the wrong place.
+- The Dillamore-style v_R–v_φ plot matches the features except Sirius / Horn.
+- The halo chevrons agree.
+
+**Check of the R–v_φ map** (`results/gaia_dr4_R_vphi_vR_sign_changes_vs_resonances.txt`):
+- Method: ⟨v_R⟩ along v_φ in 0.2 kpc R bins (|φ − φ☉| < π/12, |z| < 0.5, ϖ/σ > 5, standard frame, smoothed); its sign changes
+  against v_φ = L_res / R of the circular-orbit resonances.
+
+| R [kpc] | ⟨v_R⟩ sign changes [km/s] | 4:1 OLR line H24 / S22 | CR line H24 / S22 | OLR line H24 / S22 |
+|---|---|---|---|---|
+| 7.0 | 249 (+→−), 298 (−→+) | 308 / 312 | 233 / 218 | 369 / 368 |
+| 8.0 | 215 (+→−), 272 (−→+) | **270 / 273** | 204 / 191 | 323 / 322 |
+| 8.18 | 208 (+→−), 267 (−→+) | **264 / 267** | 199 / 187 | 316 / 315 |
+| 9.0 | 184 (+→−), 245 (−→+) | **240 / 243** | 181 / 170 | 287 / 286 |
+| 10.0 | 190 (+→−), 218 (−→+), 275 (+→−) | **216 / 218** | 163 / 153 | 259 / 257 |
+
+- **4:1 OLR: confirmed.** At R 8–10 the line lies on the inward → outward (−→+) sign change within 0–5 km/s, in both models.
+- **CR:** the line lies inside the outward (Hercules) band, below its upper edge (+→−):
+  - Hunter+24 by 3–16 km/s at R 7–9 (3 at R = 9);
+  - Sormani+22 by 14–31 km/s.
+
+  But a sign change is not the expected CR signature. Trick et al. (2021) find no obvious CR stripe for a constant bar; in the
+  CR-Hercules picture (Chiba et al. 2021) Hercules is the CR-trapped outward stream, i.e. a band, not an edge. Also, the curves
+  are for circular orbits: for eccentric (Hercules) stars the CR condition lies at LOWER L_z (negative ARL slope), further into
+  the band. So "Sormani+22's CR lies further from the edge than Hunter+24's" is measured; "CR is wrong" is not established.
+- **OLR: inconclusive rather than wrong.** At R ≤ 9 its line is at v_φ ≥ 285 km/s, where the sample thins out. At R = 10 the
+  nearest sign change is 16 km/s above the line, and at R = 11 about 16 km/s below. In local velocity space the OLR arc does run
+  through the Hat (entry above).
+
+**v_R–v_φ (Dillamore style):**
+- **The pockets:** the CR pocket encloses Hercules and the inward low-L_z stream (Iphicles); the OLR arc runs through the Hat;
+  the Beret sits at the edge of the inward OLR pocket.
+- **The backward-integration model (Hunter+24, constant Ω_b):** reproduces Hercules and the Iphicles sign. It gives the OPPOSITE
+  sign at L_z/R0 200–280 (Sirius / Horn), which lie in the 4:1 OLR band. Dillamore et al.'s simulation misses them too (they
+  suggest spiral arms).
+
+**Halo chevrons (standard frame):**
+- **Hunter+24:** the CR track at 32.15 runs through the Iphicles peaks from R 7.25 to 9.25 kpc (mean +11 km/s at R ≤ 8.5). The
+  zero crossings are CR 33.4 and OLR 30.3, bracketing the fit.
+- **Sormani+22:** CR 35.9 (fit 35.5) but OLR 31.9, a 4 km/s/kpc disagreement.
+- **For comparison:** Dillamore et al. (2025) 31.9 (+1.8/−1.9).
+
+**Overall:** the local features are consistent with Hunter+24 at Ω_b ≈ 32 to about ±2 km/s/kpc. Caveats: constant bar;
+axisymmetric-track offsets; the frame; no GC mask; the disc stripes measured only along R at fixed azimuth.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
