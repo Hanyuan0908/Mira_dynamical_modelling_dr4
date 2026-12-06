@@ -12413,6 +12413,41 @@ Mean (peak − track) [km/s] (Iphicles vs CR at R ≤ 8.5; Beret vs OLR):
   and 35.5/29.2 = 1.21 (v_c(R0) 229 vs 239 km/s).
 - **Not yet done:** a decelerating bar; a quantitative comparison (e.g. the asymmetry mass inside each pocket against Ω_b).
 
+
+## 2026-12-06 (night) — Pockets vs asymmetry vs density: what each panel is, and the local velocity space as a density contrast
+
+**User:**
+- How is the (v_R, v_φ) plot made? Are the pockets test particles, selected how?
+- Is the background the ±v_R asymmetry? So the two patterns are not the same thing.
+- Would a plain density-contrast map of the local velocity space show them more clearly and aligned?
+
+**What each pattern is:**
+- **Pockets:** NOT particles from a DF. A regular grid of present-day velocities at the Sun (5 km/s; v_z 0.5 km/s), each orbit
+  integrated 4 Gyr in the fitted barred potential at constant Ω_b. A grid point is trapped by resonance (l, m) if its slow angle
+  θ_s = l θ_R + m(θ_φ − φ_b) librates (returns to its start twice without circulating through 2π). The contour encloses the
+  trapped points: where a trapped orbit can be today, not how many stars are there (Dillamore et al. 2025 §2.2 separatrices).
+- **Grey background:** n(v_R, L_z/R0) − n(−v_R, L_z/R0), positive part.
+- **They are different quantities.** Dillamore et al.: "an asymmetric trapped region will not necessarily result in an
+  asymmetric distribution"; a decelerating bar traps an excess and increases the asymmetry.
+
+**Density contrast** (`plot_local_velocity_contrast_with_pockets.py`):
+- `figures/gaia_dr4_local_velocity_space_density_contrast_with_trapping_regions.png`: 5 km/s bins, Gaussian 15 km/s; Dillamore
+  volume (30.8 M) and d < 300 pc (1,783,658).
+- `figures/gaia_dr4_disc_moving_groups_300pc_with_trapping_regions.png`: d < 300 pc, 2 km/s bins; panels log density, contrast
+  with a 6 km/s Gaussian, and the asymmetry as a Poisson z = [n(v_R) − n(−v_R)] / √(n(v_R) + n(−v_R)).
+
+**What it shows:**
+- **The 15 km/s contrast is not clearer.** It is dominated by the steep edges of the disc velocity ellipsoid (a strong negative
+  ring at L_z/R0 ≈ 260–320).
+- **The 2 km/s / 6 km/s contrast within 300 pc shows the classic arches.** Overdense arcs at L_z/R0 ≈ 200 (Hercules), ≈ 220–230,
+  ≈ 245–255 (Sirius side).
+- **Hercules arch** (L_z/R0 ≈ 195–210, mostly at v_R > 0, Poisson z > 8): inside the CR trapping region in both models.
+- **The v_R < 0 excess at L_z/R0 ≈ 240–260 (Sirius / Horn):** overlaps the 4:1 OLR band in both.
+- **The Hat (≈ 280–300)** is near the top edge, with few stars within 300 pc.
+- **Pockets are regions and arches are thin lines,** so a one-to-one "alignment" cannot be read by eye.
+- **Proposed quantitative version (not run):** the contrast or asymmetry excess inside each pocket as a function of Ω_b. Pockets
+  take ~2 min per Ω_b and model; e.g. 6 values × 2 models ≈ 25 min.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12487,6 +12522,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_local_velocity_space_density_contrast_with_trapping_regions.png` | Gaia DR4 local velocity space as density contrast (Dillamore volume and d < 300 pc) and v_R asymmetry, with the trapping regions (2026-12-06) |
+| `gaia_dr4_disc_moving_groups_300pc_with_trapping_regions.png` | Gaia DR4 disc moving groups within 300 pc (2 km/s bins): log density, small-scale contrast and Poisson-z asymmetry, with the trapping regions (2026-12-06) |
 | `gaia_dr4_local_velocity_space_with_resonance_trapping_regions.png` | Gaia DR4 antisymmetric local velocity space with the CR / 4:1 / OLR / 1:1 trapping regions of our fitted bars (Dillamore+25 method; constant Ω_b; standard frame) (2026-12-06) |
 | `gaia_dr4_bar_resonances_R_vphi_ridges_{hunter24,sormani22}.png` | Gaia DR4 R–v_φ density contrast and ⟨v_R⟩ (Antoja+18 / Fragkoudi+19) with circular-orbit resonances (2026-12-06) |
 | `gaia_dr4_low_Lz_stream_peaks_vs_resonance_tracks.png` | DR4 peaks of the low-L_z inward streams (Iphicles, Beret) per R bin against CR / OLR tracks for Ω_b 26–38 in both fitted potentials (2026-12-06) |
