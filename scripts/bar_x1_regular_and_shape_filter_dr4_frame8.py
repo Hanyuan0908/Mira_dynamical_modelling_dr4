@@ -24,6 +24,7 @@ initial condition (observe.FRAME = the point's frame, rotated by +phi_b, Omega =
      al. 2024 with 20 consecutive apocentres), "x1 or other bar".
   Also: R_apo (10 Gyr), y_max/x_max, apocentre alignment <cos 2 phi>, leading-line amplitude ratio A_y/A_x (Gajda et al.
   2016 use A_y/A_x < 0.15 for their very elongated x1).
+ADOPTED LENGTH (user, 2026-12-06 evening): p99 of the x1 R_apo after the second-peak rule (L_PCT).
 Lengths per point: max R_apo of the x1 orbits (Petersen et al., Zhang et al.: "radius spanned by x1 orbits"), p99.5 / p99 /
 p95 of their R_apo (the user's definition), and the same for bar candidates and regular candidates.
 Usage: python bar_x1_regular_and_shape_filter_dr4_frame8.py --point IDX [--threads 4]   (one point; resumable)
@@ -48,6 +49,7 @@ from integrate_orbit_frequencies import _peak
 
 T_LONG, DT, CHUNK = 10.0, 0.001, 1000
 TOL, RAPO_MAX = 0.1, 7.0
+L_PCT = 99                        # adopted percentile of the x1 R_apo for the dynamical length (user, 2026-12-06 evening)
 DRIFT_MAX = -1.2
 N_APO, A_DISC = 20, 2.6
 PHI_BAR, SIG_R, SIG_PHI, SIG_PHI_OTHER = np.pi / 6, 0.1 * A_DISC, np.pi / 16, np.pi / 8

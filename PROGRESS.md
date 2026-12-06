@@ -11974,6 +11974,24 @@ Scripts: `bar_x1_regular_and_shape_filter_dr4_frame8.py`, `x1_filter_second_peak
   Hunter+24 fit with the stationarity term (τ 0.1).
 - **Open:** validation on t = 7 / Au18 (the drive); a posterior-weighted version beyond the 11 points if needed.
 
+
+## 2026-12-06 (evening) — Decision (user): the dynamical bar length is p99 (not p99.5) of the filtered x1 apocentres: L_dyn = 4.13 (3.95–4.29) kpc
+
+**User:** "Maybe change the criteria to be 99% would be better."
+
+**Decision (user):** L_dyn = the 99th percentile of R_apo of the x1 orbits. Everything else in the pipeline stays as in the
+previous entry. This replaces p99.5 (user, 2026-11-08) for the dynamical length.
+
+**Values** (`results/gaia_dr4_mira_lmcw0686_hunter24_frame8/x1_filter_percentile_check.{csv,txt}`, unchanged numbers):
+- **L_dyn = 4.13 kpc (16–84%: 3.95–4.29)**, weighted by exp(−Δ ln L) over the 11 posterior-carrying points.
+- Per point it ranges 3.75–4.53 kpc:
+
+| point | 192 | 221 | 293 | 423 | 112 | 506 | 287 | 400 | 744 | 994 | 504 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| p99 [kpc] | 3.95 | 4.13 | 4.29 | 4.23 | 4.22 | 4.53 | 4.24 | 3.79 | 3.75 | 4.11 | 4.31 |
+
+- p99.5 gave 4.26 (3.97–4.34).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12194,7 +12212,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   DECIDED (user, late afternoon): complex signals, tol ±0.1, regularity (Valluri drift ≤ −1.2) + shape (Petersen
   apocentre k-means) filter, second peak removed: x1 length 4.26 (3.97–4.34) kpc over the 11 posterior-carrying points
   (weights exp(−ΔlnL)); thresholds move it by ≤ 0.05 kpc. Next: validate the filtered length on t = 7 / Au18 (drive).
-  ADOPTED (user, evening): this is the dynamical-length pipeline; L_dyn ≈ 4.3 (4.0–4.3) kpc; p99 / p98 give 4.13 / 4.07.
+  ADOPTED (user, evening): this is the dynamical-length pipeline, with L_dyn = p99 of the x1 R_apo (user, evening):
+  L_dyn = 4.13 (3.95–4.29) kpc [p99.5 4.26, p98 4.07].
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
