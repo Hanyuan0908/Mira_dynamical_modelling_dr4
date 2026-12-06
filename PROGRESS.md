@@ -11509,6 +11509,44 @@ overwritten by the two chain restarts (workers skipping finished points rewrite 
 - **Not done:** convergence check (1024 points in 8-D); symmetrised χ²; the stationarity term (the saved trajectories allow
   it, with the frame set per point).
 
+
+## 2026-12-06 (morning) — The 8-parameter Hunter+24 run WITH the stationarity term: Ω_b 32.4, bar_frac 1.04; frame unchanged (V☉/R0 30.1)
+
+**User:** why did the low-bar-strength peak appear again; was the stationarity constraint in the final log-likelihood?
+- **No, it was not.** The overnight posterior (05:12 entry) was the kinematic χ² only, so the slow, weak-bar mode came back
+  as it did in the fixed-frame Hunter+24 run without the term.
+- **Now added:** `stationarity_reward_frame8.py`, the selection-free term. At each of the 1024 points, with `observe.FRAME`
+  set to that point's frame, A_data = the Miras' bar-aligned A2 (t = 0 positions in the trial frame) and A_lib = their
+  stacked orbits observed from the trial Sun (K = 2), one star per orbit, no selection model.
+- **Final log-likelihood:** ln L = −(χ² − χ²_min)/(2 T1) − ½ [ln(A_lib/A_data)/τ]².
+- **Cost:** ratios in 96 s (3 processes), from the saved trajectories.
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/{stationarity_ratio.csv,posterior_with_stationarity.json,chain_stationarity_*.npy}`,
+  `figures/dr4_mira_hunter24_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`.
+
+**Ratios:**
+- **At the best-χ² points (geo20):** slow/weak 0.66–0.82 (the overall best, idx 221, Ω 24.7, bar_frac 0.58: 0.81); fast/strong
+  0.85–0.96. These match the fixed-frame values.
+- **Over all 1024 points:** median 0.63 (bar_frac < 0.6: 0.50; 0.9–1.2: 0.79).
+- **WITHDRAWN (said in chat before checking):** "the lower ratios are expected because a wrong frame breaks the steady
+  state". For strong bars the ratio is 0.77–0.87 whatever |V☉/R0 − 30.2| is (0–6 km/s/kpc). The low median comes from the
+  design's many weak-bar and off-ridge points.
+
+**Posteriors:**
+
+| grid | τ | Ω_b | bar_frac | S | R0 | U☉ | V☉ | W☉ | V☉/R0 | share Ω < 30 / bar_frac < 0.7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| geo20 | none (05:12) | 25.91 (23.14–32.82) | 0.60 | 1.20 | 7.92 | 11.0 | 239.6 | 8.1 | 30.20 | 0.69 / 0.58 |
+| geo20 | **0.1** | **32.38 (27.86–34.64)** | **1.04 (0.79–1.27)** | 1.23 | 7.87 (7.68–8.16) | 9.9 | 237.5 (231.6–245.0) | 6.9 | 30.09 | 0.25 / 0.12 |
+| geo20 | 0.2 | 28.73 (23.72–33.63) | 0.82 | 1.21 | 7.89 | 10.7 | 238.9 | 7.9 | 30.19 | 0.56 / 0.43 |
+| 0.3 kpc | **0.1** | **32.07 (27.87–35.04)** | **1.08 (0.79–1.34)** | 1.19 | 7.98 (7.75–8.22) | 11.4 | 239.0 (232.6–246.8) | 7.7 | 30.00 | 0.25 / 0.12 |
+| 0.3 kpc | 0.2 | 27.83 (22.65–33.64) | 0.76 | 1.17 | 7.99 | 12.0 | 240.5 | 7.9 | 30.07 | 0.60 / 0.45 |
+
+- **At τ 0.1 the bar result is the same as in the fixed-frame Hunter+24 run with the term** (32.2–32.9, bar_frac
+  1.04–1.10). A weaker slow tail remains (25% below Ω 30).
+- **The solar frame barely moves with the term:** V☉/R0 30.0–30.1, R0 still at the 7.6 edge, W☉ unconstrained.
+- **τ 0.2 is too weak** to remove the slow mode here.
+- **Still provisional:** τ awaits the t = 7 / Au18 mock tests; τ 0.1 overshot bar_frac on the Hunter+24 mock.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -11710,7 +11748,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 
 - **Hunter+24, bar + solar frame (8 parameters, 1024 points, 2026-12-06):** V☉/R0 = 30.2 ± 0.7 km/s/kpc; R0 7.92
   (7.69–8.20), at the 7.6 edge; W☉ unconstrained; bar posterior unchanged (still slow/weak). Per-orbit frequencies / apo /
-  peri / z_max saved for all 1024 points.
+  peri / z_max saved for all 1024 points. With the stationarity term (τ 0.1): Ω_b 32.4 (27.9–34.6), bar_frac 1.04; frame
+  unchanged (entry 2026-12-06 morning).
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
