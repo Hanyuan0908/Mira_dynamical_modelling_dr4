@@ -1,0 +1,3 @@
+hunter24: 17,871 orbits in 2.5 min; finite angles 0.995; trapped: CR 0.056, 4:1 OLR 0.018, OLR 0.031, 1:1 0.022
+sormani22: 17,871 orbits in 1.8 min; finite angles 0.850; trapped: CR 0.059, 4:1 OLR 0.016, OLR 0.025, 1:1 0.010
+saved figures/gaia_dr4_local_velocity_space_with_resonance_trapping_regions.png

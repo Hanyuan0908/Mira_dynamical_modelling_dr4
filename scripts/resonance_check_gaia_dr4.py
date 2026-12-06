@@ -22,7 +22,11 @@ Panels:
   (2) radial phase space (Dillamore Fig. 6): 0 < L_z < 500 kpc km/s, |phi - phi_sun| < pi/12, |z| < 2 kpc, parallax/error > 10;
       column-normalised n(R, v_R) and its antisymmetric part; CR and OLR tracks of the planar resonant orbit at L_z = 250.
   (3) disc action space (Trick et al. 2019 style): heliocentric distance < 1.5 kpc, parallax/error > 5, |z| < 1 kpc; n(L_z, sqrt J_R)
-      (log) and the fraction moving inward (v_R < 0); resonance lines = contour r = l/m of the binned median r of the stars.
+      (log), its unsharp-mask contrast, and the fraction moving inward (Trick colours: blue inward, red outward; Trick et al. 2021: an
+      OLR / 1:1 line separates an outward from an inward stripe, with an overdensity ridge at high J_R to its right); resonance lines =
+      contour r = l/m of the binned median r of the stars.
+  (4) R - v_phi (Antoja et al. 2018; Fragkoudi et al. 2019): |phi - phi_sun| < pi/12, |z| < 0.5 kpc, parallax/error > 5, 4 < R < 13 kpc;
+      density contrast and <v_R>; resonances of circular orbits as v_phi = L_res / R.
 No globular-cluster mask (Dillamore masks GCs within 5 kpc; the main nearby GCs fall outside the local volume) -- caveat.
 Usage: python resonance_check_gaia_dr4.py --extract   (once the download is complete)  ;  --plot
 Output: $MIRA_DR4_RUNS/gaia_dr4_rv_plx5/local_<model>.npz; figures/gaia_dr4_bar_resonances_*_<model>.png; results/resonance_check_gaia_dr4.json
@@ -60,7 +64,7 @@ def to_cyl(x, y, z, vx, vy, vz):
 
 def extract():
     parts = sorted(DIR.glob("chunk_*.parquet"))
-    keep = {k: {n: [] for n in ("halo", "fig6", "disc")} for k in MODELS}
+    keep = {k: {n: [] for n in ("halo", "fig6", "disc", "rvphi")} for k in MODELS}
     n_in = n_q = 0
     for p in parts:
         d = pq.read_table(p, columns=COLS).to_pandas()
@@ -81,7 +85,8 @@ def extract():
             Lz = R * vphi
             base = (np.abs(dphi) < np.pi / 12) & (np.abs(z) < 2) & (poe > 10)
             sel = {"halo": base & (np.abs(R - mo["R0"]) < 1), "fig6": base & (Lz > 0) & (Lz < 500),
-                   "disc": (dist < 1.5) & (np.abs(z) < 1)}
+                   "disc": (dist < 1.5) & (np.abs(z) < 1),
+                   "rvphi": (np.abs(dphi) < np.pi / 12) & (np.abs(z) < 0.5) & (R > 4) & (R < 13)}
             for n, s in sel.items():
                 keep[k][n].append(np.column_stack([xv[s], R[s], vR[s], vphi[s], Lz[s], d.mh.values[s], poe[s]]).astype(np.float32))
         print(f"{p.name}: {len(d):,} kept of the chunk", flush=True)
@@ -99,6 +104,12 @@ def ratio(af, xv, Om):
     act, fr = af(xv, actions=True, frequencies=True)
     Om_R, Om_phi = fr[:, 0], -fr[:, 2]                                 # prograde positive (the disc has L_z < 0 in these axes)
     return -(Om_phi - Om) / Om_R, act
+
+
+def contrast(h, sig=3.0):
+    """Unsharp mask: log10 of the counts minus log10 of the counts smoothed with a Gaussian of `sig` pixels."""
+    from scipy.ndimage import gaussian_filter
+    return np.log10(h + 1.0) - np.log10(gaussian_filter(h, sig) + 1.0)
 
 
 def antisym(h):
@@ -213,13 +224,17 @@ def plot():
             if 1 <= i <= hd.shape[0] and 1 <= j <= hd.shape[1] and hd[i - 1, j - 1] >= 5:
                 M[i - 1, j - 1] = v
         lc, jc = 0.5 * (lb[1:] + lb[:-1]), 0.5 * (jb[1:] + jb[:-1])
-        fig, ax = plt.subplots(1, 2, figsize=(17, 6.4), layout="constrained")
+        fig, ax = plt.subplots(1, 3, figsize=(25, 6.4), layout="constrained")
         im = ax[0].imshow(np.ma.masked_equal(hd, 0).T, origin="lower", extent=[lb[0], lb[-1], jb[0], jb[-1]], aspect="auto", cmap="Greys",
                           norm=LogNorm(1, hd.max()))
         fig.colorbar(im, ax=ax[0], label="stars per pixel")
+        con = contrast(hd)
+        im = ax[1].imshow(np.ma.masked_where(hd < 5, con).T, origin="lower", extent=[lb[0], lb[-1], jb[0], jb[-1]], aspect="auto", cmap="RdBu_r",
+                          vmin=-0.12, vmax=0.12)
+        fig.colorbar(im, ax=ax[1], label="density contrast: log10 n − log10 (n smoothed, σ = 3 pixels)")
         fin = np.where(hd >= 20, hin / np.maximum(hd, 1), np.nan)
-        im = ax[1].imshow(fin.T, origin="lower", extent=[lb[0], lb[-1], jb[0], jb[-1]], aspect="auto", cmap="RdBu_r", vmin=0.3, vmax=0.7)
-        fig.colorbar(im, ax=ax[1], label="fraction moving inward (v_R < 0)")
+        im = ax[2].imshow(fin.T, origin="lower", extent=[lb[0], lb[-1], jb[0], jb[-1]], aspect="auto", cmap="RdBu", vmin=0.3, vmax=0.7)
+        fig.colorbar(im, ax=ax[2], label="fraction moving inward (blue: inward, red: outward; Trick et al. colours)")
         for a in ax:
             for name, r, col in RES:
                 if np.nanmin(M) < r < np.nanmax(M):
@@ -227,12 +242,48 @@ def plot():
                     a.plot([], [], "--", color=col, label=name)
             a.set(xlabel="L_z [kpc km/s] (prograde positive)", ylabel="√J_R [√(kpc km/s)]", xlim=(500, 3200), ylim=(0, 16))
             a.legend(frameon=False, fontsize=8, loc="upper right")
-        ax[0].set_title("density"); ax[1].set_title("fraction moving inward (as Trick et al. 2019)")
+        ax[0].set_title("density"); ax[1].set_title("density contrast (unsharp mask)")
+        ax[2].set_title("v_R asymmetry (Trick et al. 2019, 2021): an OLR / 1:1 line separates an outward from an inward stripe")
         fig.suptitle(f"Gaia DR4 disc stars within 1.5 kpc, |z| < 1 kpc, (ϖ − bias)/σ > 5 ({len(sub):,} of {len(D):,}); actions in the azimuthally "
                      f"averaged {mo['label']}: Ω_b = {Om:g}; dashed: exact resonances", fontsize=10.5, x=0.01, ha="left")
         savefig(fig, f"gaia_dr4_bar_resonances_disc_action_space_{k}")
         plt.close(fig)
-        summary[k] = dict(n_halo=int(len(H)), n_fig6=int(len(F6)), n_disc=int(len(D)), Omega=Om,
+        # R - v_phi plane (Antoja et al. 2018; Fragkoudi et al. 2019): contrast and <v_R>, resonances at J_R = 0 as v_phi = L_res / R
+        Q = f["rvphi"]
+        Rq, vpq, vRq = Q[:, c.index("R")], Q[:, c.index("vphi")], Q[:, c.index("vR")]
+        rb2, pb2 = np.arange(4, 13.001, 0.05), np.arange(120, 320.001, 2)
+        hq, _, _ = np.histogram2d(Rq, vpq, bins=(rb2, pb2))
+        sq, _, _ = np.histogram2d(Rq, vpq, bins=(rb2, pb2), weights=vRq)
+        Rc_ = np.linspace(2, 20, 3601)
+        vc_ = np.sqrt(-pot.force(np.column_stack([Rc_, 0 * Rc_, 0 * Rc_]))[:, 0] * Rc_)
+        Om_c = vc_ / Rc_
+        kap = np.sqrt(Rc_ * np.gradient(Om_c ** 2, Rc_) + 4 * Om_c ** 2)
+        rr_c = -(Om_c - Om) / kap
+        Lres = {}
+        for name, r, col in RES:
+            j = np.flatnonzero(np.sign(rr_c[:-1] - r) != np.sign(rr_c[1:] - r))
+            if len(j):
+                Lres[name] = (float(np.interp(r, rr_c[j[0]:j[0] + 2], (Rc_ * vc_)[j[0]:j[0] + 2])), col)
+        fig, ax = plt.subplots(1, 2, figsize=(18, 6.6), layout="constrained")
+        im = ax[0].imshow(np.ma.masked_where(hq < 5, contrast(hq)).T, origin="lower", extent=[rb2[0], rb2[-1], pb2[0], pb2[-1]], aspect="auto",
+                          cmap="RdBu_r", vmin=-0.15, vmax=0.15)
+        fig.colorbar(im, ax=ax[0], label="density contrast: log10 n − log10 (n smoothed, σ = 3 pixels)")
+        mvr = np.where(hq >= 10, sq / np.maximum(hq, 1), np.nan)
+        im = ax[1].imshow(mvr.T, origin="lower", extent=[rb2[0], rb2[-1], pb2[0], pb2[-1]], aspect="auto", cmap="RdBu_r", vmin=-20, vmax=20)
+        fig.colorbar(im, ax=ax[1], label="⟨v_R⟩ [km/s] (red: outward)")
+        Rl = np.linspace(4, 13, 200)
+        for a in ax:
+            for name, (L, col) in Lres.items():
+                a.plot(Rl, L / Rl, "--", color=col, lw=1.4, label=f"{name}: L_z = {L:.0f} (circular orbits)")
+            a.set(xlabel="R [kpc]", ylabel="v_φ [km/s]", xlim=(rb2[0], rb2[-1]), ylim=(pb2[0], pb2[-1]))
+            a.legend(frameon=False, fontsize=7.5, loc="lower left")
+        ax[0].set_title("density contrast (the ridges of Antoja et al. 2018)"); ax[1].set_title("⟨v_R⟩ (as Fragkoudi et al. 2019)")
+        fig.suptitle(f"Gaia DR4, |φ − φ☉| < π/12, |z| < 0.5 kpc, (ϖ − bias)/σ > 5: {len(Q):,} stars, standard solar frame. {mo['label']}: Ω_b = {Om:g}; "
+                     "dashed: resonances of near-circular orbits (J_R = 0) in the azimuthally averaged potential, v_φ = L_res / R", fontsize=10.5, x=0.01, ha="left")
+        savefig(fig, f"gaia_dr4_bar_resonances_R_vphi_ridges_{k}")
+        plt.close(fig)
+        summary[k] = dict(n_halo=int(len(H)), n_fig6=int(len(F6)), n_disc=int(len(D)), n_rvphi=int(len(Q)), Omega=Om,
+                          Lres_circular={n: v[0] for n, v in Lres.items()},
                           tracks_vR_at_R0_Lz250={n: t[3] for n, t in tracks.items()})
         print(k, summary[k], flush=True)
     json.dump(summary, open(RESULTS_DIR / "resonance_check_gaia_dr4.json", "w"), indent=1)

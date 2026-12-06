@@ -12351,6 +12351,68 @@ Mean (peak − track) [km/s] (Iphicles vs CR at R ≤ 8.5; Beret vs OLR):
 - **Caveats** as before: no offset correction, separatrices, deceleration or GC mask; the tracks depend on the potential beyond
   the Mira-fitted region.
 
+
+## 2026-12-06 (night) — Reading the disc maps; a density-contrast (L_z, √J_R) panel; the R–v_φ plane; and the resonance trapping regions ("pockets", Dillamore et al. 2025) for our fitted bars
+
+**User:**
+- How should the (L_z, J_R) space be read? Make a contrast version of the density.
+- Should the resonance line sit on the blue–red transition?
+- Would the R–v_φ plane be better?
+- Would the little pockets of Dillamore et al. (2025) take long?
+
+**How to read (L_z, √J_R)** (checked in the sources):
+- **Trick et al. (2021):** "the ARL of the OLR (and also the 1:1 ARL) separates an outward-moving (red) stripe from an
+  inward-moving (blue) stripe". In density there is "a high-J_R overdensity ridge to the right (and an underdensity region to
+  the left) of the OLR and 1:1 ARL". So yes: an OLR / 1:1 line should sit on the colour transition.
+- **For the CR with a constant pattern speed,** Trick et al. (2021) find "the absence of obvious substructure around the CR
+  ARL". Monari et al. (2019) see the CR as "two stripes" in action space (Hercules).
+- **Trick et al. (2019):** features are "best identified in action space"; the ARLs have negative slopes.
+- **Colour convention:** our inward-fraction map had the opposite convention to Trick's. It now uses blue = inward, red =
+  outward.
+
+**Changes** (`resonance_check_gaia_dr4.py`):
+- Disc figure: three panels — density; unsharp-mask contrast log10 n − log10(n ∗ Gaussian σ 3 px); inward fraction.
+- New `figures/gaia_dr4_bar_resonances_R_vphi_ridges_{hunter24,sormani22}.png`:
+  - sample |φ − φ☉| < π/12, |z| < 0.5, ϖ/σ > 5, 4 < R < 13 kpc: 37,327,830 stars;
+  - panels: density contrast (Antoja et al. 2018 ridges) and ⟨v_R⟩ (Fragkoudi et al. 2019);
+  - resonances of circular orbits drawn as v_φ = L_res/R: H24 CR L_z 1631, 4:1 OLR 2156, OLR 2586, 1:1 3344; S22 CR 1527,
+    4:1 OLR 2183, OLR 2573, 1:1 3070 kpc km/s.
+
+**What the disc maps show (by eye, not quantified):**
+- **Hunter+24 (Ω_b 32.15):** the CR line (L_z ≈ 1630 at J_R = 0) sits at the right edge of the outward (Hercules) stripe at
+  L_z ≈ 1350–1600. The 4:1 OLR line (≈ 2150) sits at the right edge of the inward stripe at ≈ 1850–2100.
+- **Sormani+22 (Ω_b 35.5):** its CR line (≈ 1530) lies inside the outward stripe.
+- **R–v_φ:** the same stripes as diagonal ridges over 4–13 kpc. ⟨v_R⟩ is positive just below the CR curve (Hercules) and
+  negative in a band between the CR and 4:1 curves.
+
+**Trapping regions** (`resonance_separatrices_gaia_dr4.py`, Dillamore et al. 2025 §2.2):
+- **Method:** a 5 km/s grid at the Sun (17,871 orbits, v_z 0.5 km/s); 4 Gyr in the fitted BARRED potential at constant Ω_b;
+  slow angle θ_s = l θ_R + m(θ_φ − φ_b) from AGAMA angles in the azimuthally averaged potential; trapped if θ_s returns to its
+  start twice without circulating.
+- **Bar and frame:** the frame-fixed fits — H24 Ω_b 32.15, φ_b 23.07, S 1.142, bar_frac 1.043; S22 35.5, 22.78, 1.403, 1.061;
+  standard solar frame.
+- **Cost:** 2.5 / 1.8 min per model (10.6 ms per orbit).
+- **Outputs:** `results/resonance_separatrices_gaia_dr4_{hunter24,sormani22}.npz`, `results/resonance_separatrices_gaia_dr4.txt`,
+  `figures/gaia_dr4_local_velocity_space_with_resonance_trapping_regions.png`.
+- **Two bugs found and fixed while building it:**
+  1. AGAMA's ActionFinder returns all-zero angles for exactly planar points (z = v_z = 0) in this flattened potential
+     (checked: v_z = 0.5 km/s gives θ_φ = π for the circular orbit at x = −R0). Dillamore also uses "v_z ≈ 0".
+  2. Unbound orbits give NaN angles, which my first criterion counted as trapped; they are now excluded (S22: 15% of the
+     grid, H24: 0.5%).
+- **Checks:** the returned velocities are inertial in rotating axes (a circular orbit keeps |v| = v_c = 228.8). Test orbits:
+  Hercules-like (50, 180) and (100, 150) → CR; (−150, 50) → CR; (0, 300) → OLR; (−290, 20) → none.
+- **Trapped fractions of the grid:** H24: CR 5.6%, 4:1 OLR 1.8%, OLR 3.1%, 1:1 2.2%. S22: 5.9%, 1.6%, 2.5%, 1.0%.
+
+**What the trapping regions show:**
+- **Hunter+24:**
+  - the CR region contains the outward Hercules excess (v_R 0–170, L_z/R0 100–230) and, as a separate low-L_z inward pocket
+    (v_R −190 to −40, L_z/R0 0–130), the Iphicles excess;
+  - the OLR and 4:1 arcs run through the Hat (L_z/R0 ≈ 280–300) and the Horn / Sirius region (≈ 220–260, v_R < 0);
+  - the inward low-L_z OLR pocket (v_R ≈ −290 to −250) sits at the edge of the Beret, as Dillamore et al. describe.
+- **Sormani+22:** the same features are enclosed. The two models look alike locally: at R0, Ω_b / Ω_c = 32.15/28.0 = 1.15
+  and 35.5/29.2 = 1.21 (v_c(R0) 229 vs 239 km/s).
+- **Not yet done:** a decelerating bar; a quantitative comparison (e.g. the asymmetry mass inside each pocket against Ω_b).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12425,6 +12487,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_local_velocity_space_with_resonance_trapping_regions.png` | Gaia DR4 antisymmetric local velocity space with the CR / 4:1 / OLR / 1:1 trapping regions of our fitted bars (Dillamore+25 method; constant Ω_b; standard frame) (2026-12-06) |
+| `gaia_dr4_bar_resonances_R_vphi_ridges_{hunter24,sormani22}.png` | Gaia DR4 R–v_φ density contrast and ⟨v_R⟩ (Antoja+18 / Fragkoudi+19) with circular-orbit resonances (2026-12-06) |
 | `gaia_dr4_low_Lz_stream_peaks_vs_resonance_tracks.png` | DR4 peaks of the low-L_z inward streams (Iphicles, Beret) per R bin against CR / OLR tracks for Ω_b 26–38 in both fitted potentials (2026-12-06) |
 | `dr4_mira_sormani22_vs_hunter24_degeneracy_diagnostics.png` | DR4 Miras, same design in both families: kinematic and total ln L profiles over Ω_b (all / strong bars), the ridge, the stationarity ratio vs Ω_b at fixed bar_frac, the two axisymmetric v_c, and CR / ILR / 4:1 radii vs Ω_b (2026-12-06) |
 | `dr4_mira_hunter24_x1_regularity_and_shape_filter_stacked_density.png` | design points 192, 423, 506, 744: R_apo of bar candidates / regular / x1 (10 Gyr, tol 0.1, Valluri drift, Petersen apocentre test) and stacked densities of x1, shape-rejected and chaotic orbits (2026-12-06) |
