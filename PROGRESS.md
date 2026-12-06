@@ -11992,6 +11992,88 @@ previous entry. This replaces p99.5 (user, 2026-11-08) for the dynamical length.
 
 - p99.5 gave 4.26 (3.97–4.34).
 
+
+## 2026-12-06 (evening) — Why the stationarity term pins Ω_b in Sormani+22 but not in Hunter+24: the term only fixes bar strength; at a strong bar Sormani+22's kinematic χ² rises on the slow side and Hunter+24's is flat
+
+**User:** why is the bar-strength / pattern-speed degeneracy removed so well in Sormani+22 but not in Hunter+24, and which
+difference between the potentials causes it?
+
+**Scripts and outputs:**
+- `family_degeneracy_comparison_dr4.py` → `results/family_degeneracy_comparison_dr4.{json,txt}` and
+  `figures/dr4_mira_sormani22_vs_hunter24_degeneracy_diagnostics.png`.
+- v_c split by component: `results/family_vc_components_dr4.txt`.
+- Inputs: both DR4 libraries use the **same 832-point design**, compared point by point at identical (Ω_b, φ_b, S,
+  bar_frac); symmetrised χ², geometric 20 rings, |z| < 2, each family's T1 (6.02 / 5.76); the plain stationarity ratio.
+
+**1. The trial families differ ONLY in the axisymmetric background.**
+- **Same perturbation:** both rescale bar_frac·[Φ_baryon(x/S) − Φ_baryon,axi(x/S)]. Discs and central masses are
+  axisymmetric and cancel, so the perturbation is the Sormani+22 / Portail+17 bar in both (2026-11-21).
+- **Both halos are spherical** (project rule).
+- **Background components:** Sormani+22 = halo + CMC + one disc with a 4.7 kpc hole. Hunter+24 = halo + SgrA* + NSC +
+  NSD + thin/thick discs with a 2.7 kpc hole + HI/H₂.
+
+| R [kpc] | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v_c Sormani+22 | 171 | 192 | 196 | 195 | 193 | 198 | 204 | 209 | 220 | 229 | 239 |
+| v_c Hunter+24 | 150 | 180 | 192 | 196 | 199 | 207 | 213 | 218 | 225 | 228 | 229 |
+| Δv_c² (H24 − S22) from the fixed part | +8417 | +5823 | +4557 | +3295 | +1972 | +643 | −640 | −1834 | −3869 | −5378 | −6917 |
+| Δv_c² from the axisymmetrised baryons | −15059 | −10358 | −6167 | −2628 | +424 | +2873 | +4578 | +5574 | +5853 | +4790 | +2242 |
+
+- **Shape:**
+  - Hunter+24 is lower inside 1.5 kpc and higher at 2.5–5 kpc (+6 to +9 km/s at 2.5–4 kpc). Sormani+22 has a plateau and
+    dip at 1.5–2.5 kpc, then a steep rise.
+  - The Hunter+24 baryons are heavier at 2.5–6 kpc and lighter inside 2 kpc. *Inference from the component lists:* the
+    smaller disc hole and the gas discs at 2.5–6 kpc; a lighter inner bulge component offset by SgrA*/NSC/NSD in the
+    fixed part.
+- **Resonances at Ω_b 32 / 34** (Sormani+22 vs Hunter+24): ILR 1.89 / 1.74 vs 1.55 / 1.39; 4:1 3.98 / 3.70 vs
+  4.28 / 3.95; CR 7.41 / 6.91 vs 7.16 / 6.73 kpc.
+- **Bar force Q_T** at bar_frac 1, S 1, R = 1–3 kpc: 0.24 / 0.28 / 0.31 vs 0.21 / 0.27 / 0.28 (more axisymmetric force
+  in Hunter+24 at 2.5–5 kpc).
+
+**2. The stationarity term behaves the same in both families: it measures bar strength, hardly Ω_b.**
+
+| bar_frac | Sormani+22: ratio Ω < 30 / > 32 | d ln ratio per +10 km/s/kpc | Hunter+24: ratio Ω < 30 / > 32 | d ln ratio per +10 |
+|---|---|---|---|---|
+| 0.25–0.6 | 0.66 / 0.46 | −0.18 | 0.63 / 0.42 | −0.23 |
+| 0.9–1.2 | 0.88 / 0.90 | −0.04 | 0.89 / 0.83 | −0.08 |
+
+So the term removes weak bars in both and then leaves Ω_b to the kinematics.
+
+**3. The difference is the kinematic χ² at a strong bar.**
+
+Max ln L_kin per 2.5 km/s/kpc bin, bar_frac 0.9–1.2:
+
+| Ω_b bin centre | 23.8 | 26.2 | 28.8 | 31.2 | 33.8 | 36.2 | 38.8 |
+|---|---|---|---|---|---|---|---|
+| Sormani+22 | −23.7 | −18.0 | **−7.8** | **−6.3** | −0.8 | 0.0 | −4.8 |
+| Hunter+24 | −10.1 | −6.7 | **−2.0** | **−0.3** | −0.2 | −2.9 | −9.2 |
+
+- **In Sormani+22 a strong slow bar is excluded by the kinematics themselves.** With the term (which only removes weak
+  bars), Ω_b is pinned at 35.5 ± 1.0 (2026-12-05).
+- **In Hunter+24 strong bars at 29–34 fit equally well**, so Ω_b stays 27–34.
+- **Without the term, Hunter+24 has a continuous ridge:** the points within 2 of its best span Ω_b 24.4–33.8 with
+  bar_frac 0.41–1.14, corr(Ω_b, ln bar_frac) = 0.95.
+- **Sormani+22's best points sit only at 34.7–36.6** (bar_frac 1.02–1.13), with the slow/weak mode separate at −2.1.
+
+**4. At the same parameters,** χ²(Hunter+24) − χ²(Sormani+22) has a median of −250 for Ω_b < 30 and +11 for Ω_b > 33:
+- Hunter+24 fits slow bars far better than Sormani+22, while both fit fast bars about equally.
+- In Sormani+22 the slow-vs-fast preference comes from ⟨v_φ⟩ (m = 0, 2, 4) at 2–3.5 kpc in the midplane (+62 of
+  +71 Δχ² on geo20; 2026-12-04 morning, slow/weak vs fast/strong).
+- On OSARG stars, the predicted kinematics of the two families respond about equally to a change of Ω_b at a fixed bar
+  (2026-11-25: D at −30 / −20 / +20 / +40% = 8.1 / 5.1 / 5.1 / 7.3 vs 8.2 / 5.8 / 5.7 / 6.9). So the difference is
+  where the slow models sit relative to the data, not how sensitive the models are.
+
+**Hypothesis, untested:** Hunter+24's higher circular speed at 2.5–5 kpc supplies the ⟨v_φ⟩ at 2–3.5 kpc that
+Sormani+22 reaches only with a fast bar, so Hunter+24 no longer penalises slow bars.
+
+**Tests that would establish it** (proposed, not run):
+- **(a) Exact χ² split** by block and field (`bimodality_spatial_origin.py`-style, 12 replicates) for the SAME parameter
+  pair, a fast strong bar (Ω_b ≈ 35, bar_frac ≈ 1.05) against a slow strong bar (Ω_b ≈ 29, bar_frac ≈ 1.0) at the same
+  S and φ_b, in both families. Expect ⟨v_φ⟩ m = 0 at 2–3.5 kpc to carry Sormani+22's penalty and to be ~0 in Hunter+24.
+  ~1 h.
+- **(b) Component swap:** Sormani+22 with Hunter+24's axisymmetric discs + gas (and the reverse); an Ω_b scan at a
+  fixed strong bar (13 values). ~1.5 h.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12063,6 +12145,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_sormani22_vs_hunter24_degeneracy_diagnostics.png` | DR4 Miras, same design in both families: kinematic and total ln L profiles over Ω_b (all / strong bars), the ridge, the stationarity ratio vs Ω_b at fixed bar_frac, the two axisymmetric v_c, and CR / ILR / 4:1 radii vs Ω_b (2026-12-06) |
 | `dr4_mira_hunter24_x1_regularity_and_shape_filter_stacked_density.png` | design points 192, 423, 506, 744: R_apo of bar candidates / regular / x1 (10 Gyr, tol 0.1, Valluri drift, Petersen apocentre test) and stacked densities of x1, shape-rejected and chaotic orbits (2026-12-06) |
 | `dr4_mira_hunter24_x1_regularity_and_shape_filter_lengths_by_point.png` | x1 p99.5 and max R_apo at the 11 posterior-carrying design points for each filter variant, vs the unfiltered value (2026-12-06) |
 | `dr4_mira_hunter24_x1_frequency_check_ours_vs_naff.png` | our FFT-peak frequencies vs NAFF (SuperFreq port) on the same orbits re-integrated for 10 Gyr, at design points 192 and 423: frequency ratios, shape vs apocentre alignment, frequency drift (2026-12-06) |
