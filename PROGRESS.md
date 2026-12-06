@@ -12146,6 +12146,66 @@ fixed); Sormani+22 35.5 (34.3–36.4).
 3. **Halo:** mimic Dillamore+25 (same Hunter+24 family): local (v_R, L_z/R0) antisymmetric map and (R, v_R) tracks.
    Constant vs slowing bar; several hours per model; DR3 RVS halo query.
 
+
+## 2026-12-06 (night) — Gaia DR4 6D sample for the resonance check: ~70 M stars with an RV and (ϖ − bias)/σ > 5 from the Cambridge WSDB; the zero point from DR4's tentative_parallax_bias (RUNNING)
+
+**User:**
+- Download Gaia DR4 to test whether our pattern speed is consistent with the local disc and halo resonance features.
+- Disc in (L_z, J_R).
+- Halo contrast maps as Dillamore et al. (2025) Fig. 4 (v_R–v_φ) / Fig. 6 (R–v_R); these are fast, and so is locating the
+  resonances (resonant orbits). My earlier "several hours" applied only to a full forward test-particle run.
+- Query WSDB in chunks; parallax/error > 5 with a DR4 RV.
+- Zero point: correct it or use Bailer-Jones; read the Gaia DR4 / BJ papers on this.
+- Authorised to run the full query without asking if the size is acceptable.
+
+**Zero point (read):**
+- **DR4 Content & Properties (DPACP-297):** "A parallax bias correction recipe for Gaia DR4 is presented in Lindegren et al.
+  (2026) and the values for each source are listed in … gaia_source as tentative_parallax_bias. This value should be
+  subtracted from the parallax value to get the corrected parallax. The median parallax bias for Gaia DR4 is −46 µas".
+- **DR4 Catalogue validation (DPACP-215, §4.1.1–4.2):**
+  - the bias is "of the order −60 µas" and "tentatively modelled as a function of sky position, colour, and magnitude …
+    Users are therefore encouraged to consider other ways to estimate the bias";
+  - after subtracting it, the open-cluster zero point "stays close to zero" for G > 10.5, with discontinuities of ~0.015 mas
+    for very red (BP − RP 2–2.5), bright (G < 10.5) stars;
+  - wide binaries improve except for red stars;
+  - proper-motion uncertainties are underestimated by ~1.3 (HST comparison).
+- **Bailer-Jones et al. (2021, §likelihood):** used the release's own zero-point model ("a more sophisticated parallax
+  zeropoint … (Lindegren et al.) … We use this zeropoint correction"; −0.017 mas where G is missing) and did not inflate
+  the uncertainties ("there is no clear model, and no recommendation").
+- **Adopted:** ϖ_corr = parallax − tentative_parallax_bias. It is the DR4 analogue of what BJ21 did, and needs no DR3 bridge;
+  the DR3↔DR4 neighbourhood table is not on WSDB, so Bailer-Jones distances would need the ESA archive.
+- **Kept for other recipes:** nu_eff_used_in_astrometry, pseudocolour, astrometric_params, ecl_lat.
+
+**Query** (`gaia_dr4_rv_sample_query.py`):
+- **Self-test:** the WSDB examples all pass.
+- **Columns:** `gaia_dr4.gaia_source` has 124; we take 28 (`mh` is the [M/H] column, not `mh_gspphot`).
+- **Size estimate** from a 0.1% random sample (2,000,033 rows, 676 s; `results/gaia_dr4_rv_plx5_estimate.json`):
+
+  | | rows |
+  |---|---|
+  | with an RV | 84.0 M |
+  | selected | 70.0 M |
+  | selected, RUWE < 1.4 | 63.8 M |
+  | selected, ϖ/σ > 10 | 60.1 M |
+  | distance < 0.5 / 0.5–1 / 1–2 / 2–4 / > 4 kpc | 6.0 / 13.9 / 22.4 / 16.4 / 11.3 M |
+
+  Median tentative bias −0.059 mas; median RV error 4.1 km/s.
+- **Size:** ~12 GB in memory, ~11 GB of parquet. Acceptable on disk (335 GB free) but not as one in-memory table, so it is
+  stored as a chunked parquet dataset (no merge).
+- **Speed:**
+  - The table is 1.2 TB, 159.5 M blocks, not clustered (correlation: source_id 0.49, random_index −0.006), with no RV index.
+  - random_index chunks would be random page reads (days), so the download uses physical block ranges (PostgreSQL 18 TID
+    range scan): 160 chunks of 1 M blocks.
+  - Test: 100k blocks, 1.30 M rows, 19,062 selected, 1.3 s.
+- **Running since 18:49:**
+  - ~26 s and ~70 MB per chunk (chunk 0: 565,441 rows; chunk 1: 501,576), so ~70 min in total.
+  - Output: `~/mira_dr4_runs/gaia_dr4_rv_plx5/chunk_NNNN.parquet` + `manifest.json` (row count, unique source_id).
+  - Log: `~/mira_dr4_runs/gaia_dr4_rv_plx5/download.log`.
+- **Chunk 0 check:**
+  - min (ϖ − bias)/σ 5.00; no null RV; [M/H] for 99.6%;
+  - distance 5/50/95% 0.48 / 1.71 / 6.09 kpc;
+  - 4.9% non-single-star astrometry (`astrometry_origin` ≠ all_source_astrometry), to cut later.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

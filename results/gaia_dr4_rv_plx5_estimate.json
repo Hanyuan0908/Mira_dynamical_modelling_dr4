@@ -1,0 +1,22 @@
+{
+ "random_index_max": 2000033275,
+ "sample_fraction": 0.001,
+ "sample_rows": 2000033,
+ "sample_with_rv": 83980,
+ "est_total_rows": 2000033000,
+ "est_with_rv": 83980000,
+ "est_selected": 69966000,
+ "est_ruwe_lt_1.4": 63819000,
+ "est_d_lt_0.5": 6017000,
+ "est_d_0.5_1": 13852000,
+ "est_d_1_2": 22375000,
+ "est_d_2_4": 16440000,
+ "est_d_gt_4": 11282000,
+ "est_plx_snr_gt_10": 60133000,
+ "est_non_standard_astrometry": 69966000,
+ "est_median_tentative_parallax_bias": -0.05869096816731645,
+ "est_median_rv_error": 4.080954551696777,
+ "est_download_GB_in_memory": 11.754288,
+ "est_parquet_GB": 7.0525728,
+ "seconds": 675.8271811008453
+}
