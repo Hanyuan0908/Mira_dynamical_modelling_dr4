@@ -11,6 +11,7 @@ Per design point of gaia_dr4_mira_lmcw0686_hunter24_frame8 (1024 points), with o
 Final log-likelihood: ln L = -(chi2 - chi2_min) / (2 T1) - 0.5 [ln(A_lib / A_data) / tau]^2, tau = 0.1 and 0.2; 8-D emulator
 and emcee as dr4_h24_bar_and_frame_search.py --posterior. PROVISIONAL: the term is validated on one mock only.
 Usage: python stationarity_reward_frame8.py --measure [--stride N --offset k] ; --posterior
+Family: DR4_FRAME8_FAMILY (default hunter24; sormani22 for the phi_b 15-30 Sormani+22 run), via dr4_h24_bar_and_frame_search.
 Output: results/gaia_dr4_mira_lmcw0686_hunter24_frame8/stationarity_ratio.csv, posterior_with_stationarity.json,
         figures/dr4_mira_hunter24_bar_and_solar_frame_stationarity_corner_<grid>.png
 """
@@ -102,10 +103,11 @@ def posterior():
                 corner.corner(ch, fig=fig, labels=names, range=rng, color=BLUE_RAMP[5], quantiles=[0.16, 0.5, 0.84], show_titles=True,
                               title_fmt=".2f", bins=25, smooth=1.0, plot_datapoints=False, fill_contours=True, levels=(0.393, 0.865),
                               title_kwargs=dict(fontsize=9), label_kwargs=dict(fontsize=10))
-                fig.text(0.55, 0.97, f"Gaia DR4 Miras, log P ≤ 2.6, Hunter+24\nbar and solar frame free (8 parameters), {len(ev)} libraries\n"
+                fig.text(0.55, 0.97, f"Gaia DR4 Miras, log P ≤ 2.6, {fr.FAM['label']}\nbar and solar frame free (8 parameters; φ_b box "
+                                     f"{fr.BOX['phi_b_deg'][0]:g}–{fr.BOX['phi_b_deg'][1]:g}°), {len(ev)} libraries\n"
                                      f"kinematic χ² (T1 = {T1:.1f}) + stationarity term (no selection model, τ 0.1)\n{lab}\nPROVISIONAL (mock validation pending)",
                          fontsize=13, ha="left", va="top", linespacing=1.5)
-                savefig(fig, f"dr4_mira_hunter24_bar_and_solar_frame_stationarity_corner{g}")
+                savefig(fig, f"dr4_mira_{fr.FAMILY}_bar_and_solar_frame_stationarity_corner{g}")
                 plt.close(fig)
     json.dump(res, open(fr.OUT / "posterior_with_stationarity.json", "w"), indent=1)
 

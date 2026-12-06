@@ -20,6 +20,8 @@ Per point (as solar_frame_feasibility_t7.py, which recovered R0 to +-0.13 kpc on
      library; the symmetrised re-score and the stationarity term can follow from the saved trajectories).
 Modes: --design | --check | (workers) --stride N --offset k | --merge | --jitter [--stride/--offset] | --posterior
 Results: results/gaia_dr4_mira_lmcw0686_hunter24_frame8/; bulky files ~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_hunter24_frame8/
+Family switch (2026-12-06 night): DR4_FRAME8_FAMILY=sormani22 runs the same 8-parameter space in Sormani+22 with phi_b 15-30
+(run gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30, chain run_dr4_s22_bar_and_frame.sh); default hunter24.
 Caveat (as on t = 7): the data vector moves with the trial frame (stars change rings); check N_data per grid.
 """
 import argparse
@@ -44,16 +46,24 @@ from rescore_symmetrized import library_fit, score
 from integrate_orbit_frequencies import dense_pass, COLS as FREQ_COLS
 from solar_frame_feasibility_t7 import emulator
 
-RUN = "gaia_dr4_mira_lmcw0686_hunter24_frame8"
+# Family switch (2026-12-06 night, user: "redo the Sormani+22 library with the same 8-D space as Hunter+24 ... expand the
+# phi_bar prior from 20-30 to 15-30"): environment variable DR4_FRAME8_FAMILY, default hunter24 (every existing importer
+# unchanged). Same Sobol seed, so the unit-cube design is identical; only the phi_b box differs.
+FAMILIES = {"hunter24": dict(run="gaia_dr4_mira_lmcw0686_hunter24_frame8", galaxy="mw", label="Hunter+24", phi_box=(20.0, 30.0)),
+            "sormani22": dict(run="gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30", galaxy="sormani22", label="Sormani+22",
+                              phi_box=(15.0, 30.0))}
+FAMILY = os.environ.get("DR4_FRAME8_FAMILY", "hunter24")
+FAM = FAMILIES[FAMILY]
+RUN = FAM["run"]
 OUT = RESULTS_DIR / RUN
 RUNS = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / RUN
 MOCK = MOCK_DIR / "gaia_dr4_mira_lmcw0686_observed_R8.hdf5"
 MASK = ROOT / "results/dr4_mira_masks/gaia_dr4_mira_lmcw0686_observed_R8__logp_le_2p6.npy"
-GALAXY = "mw"
+GALAXY = FAM["galaxy"]
 B = "fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024"
 Z_SUN = 0.0208
 PARS = ["Omega_abs", "phi_b_deg", "lnS", "lnf", "R0", "U_sun", "V_sun", "W_sun"]
-BOX = {"Omega_abs": (15.0, 45.0), "phi_b_deg": (20.0, 30.0), "lnS": (np.log(0.5), np.log(1.8)), "lnf": (np.log(0.25), np.log(1.5)),
+BOX = {"Omega_abs": (15.0, 45.0), "phi_b_deg": FAM["phi_box"], "lnS": (np.log(0.5), np.log(1.8)), "lnf": (np.log(0.25), np.log(1.5)),
        "R0": (7.6, 8.6), "U_sun": (0.0, 25.0), "V_sun": (225.0, 265.0), "W_sun": (0.0, 15.0)}
 GRIDS = [(0.3, 2.0, 2.0, "geo20"), (0.3, 2.0, 2.0, None)]
 JITTER = {"Omega_abs": 0.25, "phi_b_deg": 0.15, "lnS": 0.007, "lnf": 0.007, "R0": 0.005, "U_sun": 0.1, "V_sun": 0.1, "W_sun": 0.1}
@@ -187,9 +197,10 @@ def main():
             corner.corner(ch, fig=fig, labels=names, range=rng, color=BLUE_RAMP[5], quantiles=[0.16, 0.5, 0.84], show_titles=True,
                           title_fmt=".2f", bins=25, smooth=1.0, plot_datapoints=False, fill_contours=True, levels=(0.393, 0.865),
                           title_kwargs=dict(fontsize=9), label_kwargs=dict(fontsize=10))
-            fig.text(0.55, 0.97, f"Gaia DR4 Miras, log P ≤ 2.6, Hunter+24\nbar and solar frame free (8 parameters)\n"
+            fig.text(0.55, 0.97, f"Gaia DR4 Miras, log P ≤ 2.6, {FAM['label']}\nbar and solar frame free (8 parameters; φ_b box "
+                                 f"{BOX['phi_b_deg'][0]:g}–{BOX['phi_b_deg'][1]:g}°)\n"
                                  f"{len(ev)} libraries, plain library, T1 = {T1:.1f}\n{lab}", fontsize=13, ha="left", va="top", linespacing=1.5)
-            savefig(fig, f"dr4_mira_hunter24_bar_and_solar_frame_corner{g}")
+            savefig(fig, f"dr4_mira_{FAMILY}_bar_and_solar_frame_corner{g}")
             plt.close(fig)
         json.dump(rows, open(OUT / "posterior_summary.json", "w"), indent=1)
         return

@@ -12618,6 +12618,43 @@ and `.json`). Bar harmonics: `results/fitted_bar_potential_fourier_harmonics.txt
 2. The [Fe/H] split of Belokurov et al. (2023) and Dillamore et al. (2024) (column `mh`; seconds). Chevrons in the metal-rich
    in-situ halo argue against a merger origin.
 
+
+## 2026-12-06 (overnight, started 22:55) — DR4 Miras, Sormani+22, bar AND solar frame free (8 parameters), φ_b box widened to 15–30°, with orbital frequencies / apo / peri / z_max per orbit
+
+**User:** redo the Sormani+22 library overnight in the same 8-D space as Hunter+24 (with the solar parameters), φ_bar prior
+15–30 instead of 20–30, recording the orbital parameters and frequencies (for the dynamical bar length later); 1024 points;
+posteriors by 8:00.
+
+**Run** `gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30`:
+- **Code:** `dr4_h24_bar_and_frame_search.py` with the new family switch `DR4_FRAME8_FAMILY=sormani22`. The default stays
+  Hunter+24; verified that the Hunter+24 design is reproduced bitwise from the code. Chain: `run_dr4_s22_bar_and_frame.sh`.
+- **Parameters:** Ω_b 15–45, **φ_b 15–30**, S 0.5–1.8, bar_frac 0.25–1.5, R0 7.6–8.6, (U, V, W)☉ 0–25, 225–265, 0–15 (total
+  Galactocentric velocity), z☉ 20.8 pc. Same Sobol seed (6101), so the unit-cube design is identical to Hunter+24's; only the
+  φ_b mapping differs. Design range checked: φ_b 15.001–29.997.
+- **The R0 box is unchanged as asked.** Note: in the Hunter+24 run R0 piled up at the 7.6 edge.
+- **Per point** as Hunter+24:
+  - the frame conversion, then the data fit on geo20 and 0.3 kpc rings;
+  - all 41,107 stars by the dense pass, saving the 50 Myr trajectories and `freq_NNNN.npz` (20 columns, incl. r_peri,
+    R_peri, R_peri_mean);
+  - the plain sfratio K = 10 library and scheme B χ².
+- **Check point** (Ω 33, φ 23, S 1.2, f 1, default frame): **46 s, 2.03 GB** with 4 threads (Hunter+24: 43 s, 2.1 GB).
+  N_data 340 on both grids; χ² 631.9 (geo20) / 608.2 (0.3 kpc); medians r_apo 4.72, r_peri 0.99, z_max 1.06 kpc.
+- **Chain**, 3 workers × 4 threads under the memory gate and watchdog, `nohup caffeinate -i -s`:
+  1. search: ~5.4 h, scaled from Hunter+24's 5.0 h by 46/43;
+  2. merge;
+  3. T1: 41 jitter runs, ~13 min;
+  4. plain 8-D posteriors;
+  5. stationarity ratios (selection-free, as for Hunter+24);
+  6. posteriors with the term at τ 0.1 / 0.2 (PROVISIONAL).
+
+  Expected end ~04:45–05:15. Each step counts its outputs and stops with "FAILED ..." otherwise.
+- **Outputs:**
+  - `results/gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30/{design.csv,evals.csv,chi2_jitter.csv,posterior_summary.json,stationarity_ratio.csv,posterior_with_stationarity.json}`;
+  - `figures/dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` and
+    `figures/dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`;
+  - bulky files (~23 GB, as Hunter+24) in `~/mira_dr4_runs/<run>/`. The USB drive is not mounted.
+- **Log:** `~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30.log`; per-worker logs in `<run>/logs/`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12864,6 +12901,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
     - Hercules lies inside the CR pocket;
     - the backward-integration model (Hunter+24) reproduces Hercules and the inward low-L_z stream, not Sirius / Horn;
     - Sormani+22 is too chaotic for backward integration.
+- **Running overnight (started 2026-12-06 22:55):** Sormani+22, bar + solar frame free (8 parameters), φ_b 15–30, 1024 points with
+  per-orbit frequencies / apo / peri; plain and stationarity posteriors expected by ~05:15 (entry "overnight, started 22:55").
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
