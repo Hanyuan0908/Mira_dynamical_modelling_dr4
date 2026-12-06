@@ -45,8 +45,14 @@ F32 = {"parallax_error", "tentative_parallax_bias", "pmra_error", "pmdec_error",
 
 
 def connect():
+    """IPv4 only (hostaddr): on 2026-12-06 an IPv6 attempt left through the home network, not the VPN, and was refused. TCP keepalives
+    make a dead connection (VPN drop) raise within ~1 min instead of hanging; statement_timeout 10 min per query."""
+    import socket
     u, pw = open(os.path.expanduser("~/.wsdb_credentials")).read().split("\n")[:2]
-    return psycopg2.connect(host="wsdb.ast.cam.ac.uk", dbname="wsdb", user=u, password=pw, connect_timeout=20)
+    ip4 = sorted({a[4][0] for a in socket.getaddrinfo("wsdb.ast.cam.ac.uk", 5432, socket.AF_INET)})[0]
+    return psycopg2.connect(host="wsdb.ast.cam.ac.uk", hostaddr=ip4, dbname="wsdb", user=u, password=pw, connect_timeout=20,
+                            keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=3,
+                            options="-c statement_timeout=600000")
 
 
 def q(cur, sql, args=None):
@@ -96,7 +102,7 @@ def estimate(cur, frac):
         print(f"  {k:36s} {v:,.3f}" if isinstance(v, float) else f"  {k:36s} {v:,}")
 
 
-def download(cur, con, blocks_per_chunk):
+def download(cur, con, blocks_per_chunk, max_wait_h=8.0):
     """Full selection in chunks of PHYSICAL block ranges (TID Range Scan, PostgreSQL >= 14): each chunk is a contiguous sequential
     read of the 1.2 TB table, unlike random_index ranges (random page reads; the 0.1% estimate took 676 s). No in-memory merge
     (~12 GB): the chunks form a parquet dataset; the check reads only source_id."""
@@ -112,13 +118,34 @@ def download(cur, con, blocks_per_chunk):
         if out.exists():
             continue
         t0 = time.time()
-        buf = io.StringIO()
-        cur.copy_expert(f"copy (select {', '.join(COLS)} from gaia_dr4.gaia_source where ctid >= '({edges[k]},0)'::tid and "
-                        f"ctid < '({edges[k + 1]},0)'::tid and {WHERE}) to stdout with csv header", buf)
+        waited, delay = 0.0, 30
+        while True:                                              # retry the chunk across connection drops (VPN), with backoff
+            try:
+                buf = io.StringIO()
+                cur.copy_expert(f"copy (select {', '.join(COLS)} from gaia_dr4.gaia_source where ctid >= '({edges[k]},0)'::tid and "
+                                f"ctid < '({edges[k + 1]},0)'::tid and {WHERE}) to stdout with csv header", buf)
+                con.commit()
+                break
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                print(f"chunk {k:04d}: connection error ({str(e).splitlines()[0][:120]}); retry in {delay} s "
+                      f"(waited {waited / 60:.0f} min) {time.strftime('%H:%M:%S')}", flush=True)
+                if waited > max_wait_h * 3600:
+                    raise
+                time.sleep(delay)
+                waited += delay
+                delay = min(delay * 2, 300)
+                try:
+                    con.close()
+                except Exception:
+                    pass
+                try:
+                    con = connect()
+                    cur = con.cursor()
+                except psycopg2.OperationalError:
+                    continue
         buf.seek(0)
         df = pd.read_csv(buf, dtype={"astrometry_origin": str, "radial_velocity_origin": str})
         del buf
-        con.commit()
         for c in F32 & set(df.columns):
             df[c] = df[c].astype(np.float32)
         df["unreliable_astrometry"] = df["unreliable_astrometry"].map({"t": True, "f": False, True: True, False: False})
@@ -147,7 +174,17 @@ def main():
     ap.add_argument("--blocks-per-chunk", type=int, default=1_000_000)
     ap.add_argument("--frac", type=float, default=0.001, help="random-sample fraction for --estimate")
     a = ap.parse_args()
-    con = connect()
+    t0, delay = time.time(), 30
+    while True:                                                  # wait for the VPN (up to 8 h) instead of failing at start
+        try:
+            con = connect()
+            break
+        except psycopg2.OperationalError as e:
+            if time.time() - t0 > 8 * 3600:
+                raise
+            print(f"cannot connect ({str(e).splitlines()[0][:100]}); retry in {delay} s {time.strftime('%H:%M:%S')}", flush=True)
+            time.sleep(delay)
+            delay = min(delay * 2, 300)
     cur = con.cursor()
     if a.columns:
         columns(cur)

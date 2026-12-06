@@ -12147,7 +12147,7 @@ fixed); Sormani+22 35.5 (34.3–36.4).
    Constant vs slowing bar; several hours per model; DR3 RVS halo query.
 
 
-## 2026-12-06 (night) — Gaia DR4 6D sample for the resonance check: ~70 M stars with an RV and (ϖ − bias)/σ > 5 from the Cambridge WSDB; the zero point from DR4's tentative_parallax_bias (RUNNING)
+## 2026-12-06 (night) — Gaia DR4 6D sample for the resonance check: ~70 M stars with an RV and (ϖ − bias)/σ > 5 from the Cambridge WSDB; the zero point from DR4's tentative_parallax_bias (DONE: 70,368,884 stars, 9.52 GB)
 
 **User:**
 - Download Gaia DR4 to test whether our pattern speed is consistent with the local disc and halo resonance features.
@@ -12201,6 +12201,15 @@ fixed); Sormani+22 35.5 (34.3–36.4).
   - ~26 s and ~70 MB per chunk (chunk 0: 565,441 rows; chunk 1: 501,576), so ~70 min in total.
   - Output: `~/mira_dr4_runs/gaia_dr4_rv_plx5/chunk_NNNN.parquet` + `manifest.json` (row count, unique source_id).
   - Log: `~/mira_dr4_runs/gaia_dr4_rv_plx5/download.log`.
+- **DONE 20:12:** 70,368,884 rows in 160 chunks, 9.52 GB, source_id unique (manifest:
+  `results/gaia_dr4_rv_plx5_manifest.json`). The 0.1% sample predicted 70.0 M.
+- **Incident — the Cambridge VPN dropped at ~19:23:**
+  - The download hung after chunk 82 on the dead connection, and WSDB then refused new connections from the home IPv6 and
+    IPv4 addresses.
+  - Fixed in `gaia_dr4_rv_sample_query.py`: IPv4 only (hostaddr), TCP keepalives, a 10 min statement timeout, and
+    reconnect / retry with backoff up to 8 h, also at start.
+  - Restarted 19:31; it waited for the VPN and resumed at chunk 83 at ~19:35. No chunk was lost (each is written to .tmp
+    and renamed only when complete).
 - **Chunk 0 check:**
   - min (ϖ − bias)/σ 5.00; no null RV; [M/H] for 99.6%;
   - distance 5/50/95% 0.48 / 1.71 / 6.09 kpc;
