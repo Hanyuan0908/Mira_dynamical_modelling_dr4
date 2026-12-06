@@ -11441,7 +11441,7 @@ overwritten by the two chain restarts (workers skipping finished points rewrite 
 **Standing rule from now on:** every new library search passes `--freq-snap 1001`.
 
 
-## 2026-12-06 (overnight, started 23:56) — DR4 Miras, Hunter+24, bar AND solar frame free (8 parameters), with orbital frequencies / apo / peri / z_max per orbit (RUNNING)
+## 2026-12-06 (overnight, started 23:56) — DR4 Miras, Hunter+24, bar AND solar frame free (8 parameters), with orbital frequencies / apo / peri / z_max per orbit (results in the 05:12 entry)
 
 **User:** redo the integration overnight with Hunter+24 only. Record the orbital frequencies, r_apo, r_peri and z_max
 (for the bar's dynamical length later), and expand the grid with R0 and UVW to constrain them all simultaneously.
@@ -11475,6 +11475,39 @@ overwritten by the two chain restarts (workers skipping finished points rewrite 
   (`figures/dr4_mira_hunter24_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`).
 - **Logs append (>>)**, so restarts no longer overwrite timings. Disk ~25 GB.
 - **Caveat** (as on t = 7): the data vector moves with the trial frame; the merge prints N_data per grid.
+
+
+## 2026-12-06 (05:12) — Hunter+24, bar + solar frame free (8 parameters): V☉/R0 = 30.2 ± 0.7 km/s/kpc; R0 weakly constrained and at the low edge; the bar posterior unchanged
+
+**Run:** search 23:56 → 04:58 (1024/1024 points and 1024 frequency tables); T1 at idx 221: 10.40 (geo20) and 13.57
+(0.3 kpc). N_data = 340 at all 1024 points on both grids, so the data vector's length does not move with the frame.
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_frame8/{evals.csv,chi2_jitter.csv,chain_*.npy,posterior_summary.json}`,
+  `figures/dr4_mira_hunter24_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`.
+- **Per-orbit tables:** `~/mira_dr4_runs/<run>/freq_NNNN.npz`.
+
+**Posteriors at T1** (plain library, no stationarity term; "prior" = the 68% width of the uniform box):
+
+| parameter | geo20 | 0.3 kpc | 68% width (geo20) / prior | edge |
+|---|---|---|---|---|
+| Ω_b | 25.91 (23.14–32.82) | 25.78 (22.22–32.85) | | |
+| φ_b | 23.8 (21.3–27.0) | 23.9 (21.3–26.9) | | |
+| S | 1.20 (1.02–1.42) | 1.16 (0.96–1.44) | | |
+| bar_frac | 0.60 (0.38–1.08) | 0.58 (0.34–1.12) | | |
+| **R0** [kpc] | **7.92 (7.69–8.20)** | **8.01 (7.77–8.25)** | 0.51 / 0.68 | 9% (geo20) / 4% within 5% of the 7.6 edge |
+| U☉ | 11.0 (5.1–17.6) | 12.8 (5.7–19.2) | 12.4 / 17.0 | — |
+| **V☉** | **239.6 (233.3–246.6)** | **241.9 (235.0–249.1)** | 13.4 / 27.2 | — |
+| W☉ | 8.1 (2.5–13.1) | 8.7 (2.8–13.3) | 10.7 / 10.2 (unconstrained) | — |
+| **V☉ / R0** [km/s/kpc] | **30.20 (29.54–30.90)** | **30.21 (29.49–30.94)** | | corr(R0, V☉) +0.67 / +0.63 |
+
+- **The kinematics constrain the Sun's angular speed:** V☉/R0 = 30.2 ± 0.7 km/s/kpc. As I recall, the proper motion of
+  Sgr A* gives ≈ 30.3 (Reid & Brunthaler 2020; to verify).
+- **R0 alone is weak** (0.51 vs 0.68 prior) and piles up at the box's 7.6 kpc edge on geo20 (the EDGE rule fires: p16 at
+  0.09 of the box, 9% of the chain within 5%). The box would need extending downward.
+- **V☉ follows R0** through the correlation; **U☉ is mildly constrained**; **W☉ is unconstrained** (no v_z in the moments).
+- **The bar posterior is as with the frame fixed:** bimodal, 69–71% at Ω < 30, 58–59% with bar_frac < 0.7. The stationarity
+  term was not applied in this run.
+- **Not done:** convergence check (1024 points in 8-D); symmetrised χ²; the stationarity term (the saved trajectories allow
+  it, with the frame set per point).
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -11547,6 +11580,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `distance_error_response_t4_vs_osarg.png` | t = 4 mock at 12.5% / 20% / 20%-modelled-as-10% distance error vs OSARG and the steady-state mock: data Δχ² and prediction change D against the Ω_b step, and χ²/N at the truth (2026-11-26) |
 | `corner_plots_by_grid/gaia_dr4_mira_lmcw0686_sormani22/` | Gaia DR4 Miras (LMC W 0.686 distances), Sormani+22, 832-point design: full corner plots at T1, default and geo20 grids (2026-12-04) |
 | `bimodality_spatial_origin_dr4_mira_lmcw_s22.png` | DR4 Miras: Δχ² (slow − fast mode) per (R, \|z\|) block and per field, 12 replicates per point, three grids (2026-12-04) |
+| `dr4_mira_hunter24_bar_and_solar_frame_corner_geo20_z2_dz2.png` | DR4 Miras, Hunter+24, bar + R0 + (U, V, W)☉ free (8 parameters, 1024 libraries), geo20 at T1 10.4 (2026-12-06) |
 | `dr4_mira_stationarity_reward_omega_b_noselection.png` | PROVISIONAL: DR4 Miras Ω_b posteriors with the stationarity reward WITHOUT a selection model (τ 0.1, 0.2), both families and grids (2026-12-05) |
 | `dr4_mira_stationarity_reward_omega_b.png` | PROVISIONAL: DR4 Miras (log P ≤ 2.6) Ω_b posteriors without and with the selection-weighted stationarity reward (τ 0.1, 0.2), plain and symmetrised χ², Sormani+22 and Hunter+24, two grids (2026-12-05) |
 | `stationarity_reward_test_h24mock.png` | Hunter+24 steady-state mock: stationarity ratio unweighted vs weighted by the separable heliocentric selection, and the Ω_b / bar_frac posteriors with both rewards (τ 0.1, 0.2) (2026-12-05) |
@@ -11674,8 +11708,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - On the Hunter+24 mock it worked at τ 0.2 (truth inside, weak share 0.26 → 0.02) and overshot at τ 0.1.
 - **Mock validation on t = 7 and Au18 is pending:** their libraries and G < 16 mocks are on the portable drive.
 
-- **RUNNING overnight (2026-12-06):** Hunter+24, bar + solar frame (8 parameters, 1024 points), with frequencies / apo /
-  peri / z_max per orbit (entry "overnight").
+- **Hunter+24, bar + solar frame (8 parameters, 1024 points, 2026-12-06):** V☉/R0 = 30.2 ± 0.7 km/s/kpc; R0 7.92
+  (7.69–8.20), at the 7.6 edge; W☉ unconstrained; bar posterior unchanged (still slow/weak). Per-orbit frequencies / apo /
+  peri / z_max saved for all 1024 points.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
