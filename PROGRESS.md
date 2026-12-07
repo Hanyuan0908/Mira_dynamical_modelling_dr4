@@ -13295,7 +13295,7 @@ pattern speed?"
 - Δφ = 2∫ (L_z/R²) dR/√(2(E − Φ_eff)), so Ω_φ = Δφ/T_R.
 - Resonance (l, m): m(Ω_φ − Ω_b) + l Ω_R = 0. CR (0, 2); ILR (−1, 2); OLR (+1, 2); inner / outer 4:1 (∓1, 4).
 - Each line is the zero contour over an (L_z, E) grid. The integrals use R = R̄ − Δ cos ψ with 64-point Gauss–Legendre.
-- In the circular limit each line starts on the circular-orbit curve where Ω − (l/m)… i.e. Ω ∓ κ/2 (or κ/4) = Ω_b.
+- In the circular limit (Ω_R → κ, Ω_φ → Ω) each line starts on the circular-orbit curve where Ω + (l/m) κ = Ω_b, i.e. Ω ∓ κ/2 (ILR / OLR) or Ω ∓ κ/4 (4:1) = Ω_b.
 
 **Checks.**
 - **Epicyclic radii at Ω_b 26.02:** ILR 3.42, CR 8.62, OLR 14.75 kpc (ground truth 3.40, 8.60, 14.74). Inner / outer 4:1: 5.52 / 11.95 kpc.
