@@ -1,0 +1,122 @@
+{
+ "box": {
+  "Omega_abs": [
+   15.0,
+   45.0
+  ],
+  "phi_b_deg": [
+   15.0,
+   30.0
+  ],
+  "lnS": [
+   -0.6931471805599453,
+   0.5877866649021191
+  ],
+  "lnf": [
+   -1.3862943611198906,
+   0.4054651081081644
+  ],
+  "vc_scale": [
+   0.85,
+   1.15
+  ]
+ },
+ "n": 1024,
+ "seed": 8101,
+ "mock": "gaia_dr4_mira_lmcw0686_observed_R8.hdf5",
+ "galaxy": "mw",
+ "frame": "fixed: stored 6D (project default, R0 8.122)",
+ "keep_mask": "results/dr4_mira_masks/gaia_dr4_mira_lmcw0686_observed_R8__logp_le_2p6.npy",
+ "grids": {
+  "_geo20_z2_dz2": [
+   0.3,
+   2.0,
+   2.0,
+   "geo20"
+  ],
+  "_r0.3_z2_dz2": [
+   0.3,
+   2.0,
+   2.0,
+   null
+  ]
+ },
+ "schemes": {
+  "B": {
+   "0": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "1": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "3": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "4": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "noM0": {
+   "0": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "1": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "3": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "4": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ },
+ "freq_cols": [
+  "Omega_x",
+  "Omega_y",
+  "Omega_z",
+  "Omega_R",
+  "Omega_x_withv",
+  "Omega_y_withv",
+  "Omega_z_withv",
+  "Omega_R_withv",
+  "Omega_phi_withv",
+  "r_apo",
+  "R_apo",
+  "R_apo_mean",
+  "n_apo",
+  "x_max",
+  "y_max",
+  "z_max",
+  "R_ini",
+  "r_peri",
+  "R_peri",
+  "R_peri_mean"
+ ],
+ "vc_scale": "whole potential x vc_scale^2 (agama scale modifier)"
+}

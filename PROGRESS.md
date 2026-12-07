@@ -13649,6 +13649,52 @@ degeneracy? Which signatures favour the fast and which the slow solution?
   - (ii) keep it but add a nuisance for the axisymmetric part (e.g. a free v_c scaling), so the bar parameters are not used to
     absorb a v_c mismatch.
 
+
+## 2026-12-07 (overnight, launched 23:47) — Hunter+24, 4 bar parameters (φ_b 15–30) + a free CIRCULAR-SPEED SCALE (nuisance), 1024 points, frame fixed; scheme B and scheme B without <v_φ> m0
+
+**User:** overnight, a bigger Hunter+24 library with only the 4 bar parameters, φ_bar 15–30, 1024 points. Also add the free
+circular-speed scale as a nuisance; if that does not work out, remove that dimension by taking A = 1.
+
+**Run** `gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30` (`dr4_h24_bar4_vc_search.py`, chain `run_dr4_h24_bar4_vc.sh`, plots `corner_multi.py`):
+- **Parameters:** Ω_b 15–45, **φ_b 15–30**, S 0.5–1.8, bar_frac 0.25–1.5, and **vc_scale 0.85–1.15**. vc_scale multiplies the
+  whole trial potential by vc_scale² (AGAMA scale modifier [q, 1]).
+  - Checked: v_c ratio exactly 0.900000 / 1.100000; density × vc_scale² (A2/A0 unchanged); Hunter+24 v_c = 190.8 / 232.5 / 232.8
+    km/s at 2 / 4 / 8.122 kpc.
+  - 1024 scrambled Sobol points (seed 8101). vc_scale = 1 is mid-box, so the 4-parameter answer is the emulator slice at 1.
+- **Data:** log P ≤ 2.6 Miras; frame fixed at the project default (stored 6D, R0 8.122), as the 832-point DR4 libraries and the
+  current final posterior.
+- **Per point:**
+  - all 41,107 stars by the dense pass (1001 snapshots), saving the 50 Myr trajectory and `freq_NNNN.npz` (20 orbit columns incl.
+    r_peri);
+  - plain sfratio K = 10 library;
+  - χ² of scheme B AND scheme B without <v_φ> m0 on geo20 and 0.3 kpc rings (one |z| < 2 layer);
+  - the library coefficients saved, so any metric can be re-scored later without integration.
+- **Check point** (Ω 33, φ 23, S 1.2, f 1, vc 1):
+  - scheme B = the pipeline's `score()` exactly: geo20 486.838 (= the Hunter+24 8-parameter check point at the default frame),
+    0.3 kpc 464.010;
+  - without m0: 438.0 / 412.3 (N 320);
+  - at vc 1.05: B 463.5 (−0.5), without m0 374.8 (−37.5);
+  - 40 s and 2.0 GB per point.
+- **Chain:**
+  1. wait for the final-posterior L_dyn jobs;
+  2. search, 3 × 4 threads, ~4.5–5 h;
+  3. merge;
+  4. T1 (41 jitter runs at the best 0.3 kpc point, all 5 parameters perturbed);
+  5. plain posteriors: 0.3 kpc grid, both metrics, vc free / vc = 1, each without and with the ±30% potential-bar prior; geo20
+     both metrics with vc free;
+  6. symmetrised re-score (2 workers, ~2.6 h);
+  7. symmetrised T1 and posteriors.
+
+  Expected: plain posteriors ~05:45, symmetrised ~09:00.
+- **Posterior code** tested on a synthetic χ² table before launch. The test found and fixed an out-of-range interpolation at the
+  box edge in the potential-bar prior.
+- **Outputs:**
+  - `results/<run>/{design.csv,evals.csv,evals_sym.csv,chi2_jitter{,_sym}.csv,posterior_summary{,_sym}.json}`;
+  - `figures/dr4_mira_hunter24_bar4_vc_{plain,symmetrised}_library_corner_regular_grid_{vc_scale_free,vc_scale_free_with_potential_bar_prior,vc_scale_fixed_at_1,vc_scale_fixed_at_1_with_potential_bar_prior}.png`
+    (each: scheme B | without <v_φ> m0, full corners);
+  - bulky files in `~/mira_dr4_runs/<run>/` (~25 GB).
+- **Log:** `~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30.log`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13939,6 +13985,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   0.97 → 0.78), not the selection; exact selection weights do not help.
 - **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
   extinction law / potential); tests proposed.
+- **Running overnight (2026-12-07 → 08):** Hunter+24, 4 bar parameters (φ_b 15–30) + v_c scale, 1024 points, metrics with and without
+  <v_φ> m0; plain posteriors ~05:45, symmetrised ~09:00 (entry "overnight, launched 23:47").
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
