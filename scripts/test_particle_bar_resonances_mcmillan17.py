@@ -25,7 +25,11 @@ radial velocity, as for the Gaia XP DR4 stars in the user's figure (~/Downloads/
         -> data/test_particles_mcmillan17_dehnen_bar_omega33_stacked_local.npz (bar and control)
   plot  uses the stacked local samples (bar and control) if present; energy range from the samples (McMillan17 energies are not the
         zero point of the user's Gaia figure).
-Run: python scripts/test_particle_bar_resonances_mcmillan17.py run | stack | plot
+  stack_near (user, 2026-12-07: "If we primarily focus on particles near the Sun, will the kinematic feature change?"): as stack but with
+        N_SNAP_NEAR snapshots, keeping stars within D_NEAR_MAX of the Sun OR of the bar-symmetric point (+R0, 0, z_sun) (the m = 2 bar is
+        invariant under a rotation by pi, so the two positions are equivalent and double the samples), storing each sample's distance to
+        both. -> data/test_particles_mcmillan17_dehnen_bar_omega33_stacked_near_sun_with_distance.npz (bar and control)
+Run: python scripts/test_particle_bar_resonances_mcmillan17.py run | stack | stack_near | plot
 """
 import argparse
 import os
@@ -48,6 +52,8 @@ N_DISC, N_HALO, CHUNK = 1_000_000, 600_000, 100_000
 D_LOCAL = 5.0
 T_STACK, N_SNAP, CHUNK_STACK = 2.0, 50, 50_000
 STACKED = DATA_DIR / "test_particles_mcmillan17_dehnen_bar_omega33_stacked_local.npz"
+N_SNAP_NEAR, D_NEAR_MAX = 100, 3.0
+STACKED_NEAR = DATA_DIR / "test_particles_mcmillan17_dehnen_bar_omega33_stacked_near_sun_with_distance.npz"
 RES_LINES = [("ILR", -0.5), ("inner 4:1", -0.25), ("CR", 0.0), ("outer 4:1", 0.25), ("OLR", 0.5), ("l/m = 1", 1.0), ("l/m = 3/2", 1.5),
              ("l/m = 2", 2.0)]
 
@@ -96,7 +102,7 @@ def run():
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.0f} MB)")
 
 
-def stack():
+def stack(n_snap=None, d_max=None, out_file=None, mirror=False):
     mw = agama.Potential(POT_FILE)
     f = np.load(OUT)
     pop = f["pop"]
@@ -114,13 +120,16 @@ def stack():
     bar = agama.Potential(type="CylSpline", potential=dehnen, mmax=2, symmetry="triaxial", gridSizeR=40, gridSizez=30, Rmin=0.1, Rmax=60,
                           zmin=0.1, zmax=40)
     barT = agama.Potential(potential=bar, rotation=np.column_stack([ts, phi0 + OM_B * ts]))
-    t_snap = T_TOT + np.linspace(0, T_STACK, N_SNAP + 1)[1:]
+    n_snap = n_snap or N_SNAP
+    d_max = d_max or D_LOCAL
+    out_file = out_file or STACKED
+    t_snap = T_TOT + np.linspace(0, T_STACK, n_snap + 1)[1:]
     out = {}
     for case, pot, start in [("bar", agama.Potential(mw, barT), f["fin"]), ("control", mw, f["ic"])]:
         rows = []
         t0 = time.time()
         for i in range(0, len(pop), CHUNK_STACK):
-            o = agama.orbit(potential=pot, ic=start[i:i + CHUNK_STACK].astype(float), time=T_STACK, timestart=T_TOT, trajsize=N_SNAP + 1)
+            o = agama.orbit(potential=pot, ic=start[i:i + CHUNK_STACK].astype(float), time=T_STACK, timestart=T_TOT, trajsize=n_snap + 1)
             traj = np.stack([oo[1][1:] for oo in o])                              # (n, N_SNAP, 6), snapshots after the start
             for k, tk in enumerate(t_snap):
                 d_ang = np.radians(BAR_DEG) - (phi0 + OM_B * tk)                  # rotate so the bar is at BAR_DEG
@@ -129,15 +138,20 @@ def stack():
                 x = c * xv[:, 0] - s * xv[:, 1]
                 y = s * xv[:, 0] + c * xv[:, 1]
                 d = np.sqrt((x + R0) ** 2 + y ** 2 + (xv[:, 2] - Z_SUN) ** 2)
-                m = d < D_LOCAL
+                if mirror:
+                    d2 = np.sqrt((x - R0) ** 2 + y ** 2 + (xv[:, 2] - Z_SUN) ** 2)
+                    m = np.minimum(d, d2) < d_max
+                else:
+                    m = d < d_max
                 if m.any():
                     q = quantities(xv[m], mw)
-                    rows.append(np.column_stack([q["E"], q["L"], q["vr"], pop[i:i + CHUNK_STACK][m], np.full(m.sum(), k)]))
+                    extra = [d[m], d2[m]] if mirror else []
+                    rows.append(np.column_stack([q["E"], q["L"], q["vr"], pop[i:i + CHUNK_STACK][m], np.full(m.sum(), k)] + extra).astype(np.float32))
             print(f"  {case}: {min(i + CHUNK_STACK, len(pop)):,} / {len(pop):,} orbits ({time.time() - t0:.0f} s)", flush=True)
         out[case] = np.vstack(rows).astype(np.float32)
-        print(f"{case}: {len(out[case]):,} local samples from {N_SNAP} snapshots over {T_STACK * 0.9778:.2f} Gyr")
-    np.savez_compressed(STACKED, bar=out["bar"], control=out["control"])
-    print(f"wrote {STACKED} ({STACKED.stat().st_size / 1e6:.0f} MB)")
+        print(f"{case}: {len(out[case]):,} local samples from {n_snap} snapshots over {T_STACK * 0.9778:.2f} Gyr")
+    np.savez_compressed(out_file, bar=out["bar"], control=out["control"])
+    print(f"wrote {out_file} ({out_file.stat().st_size / 1e6:.0f} MB)")
 
 
 def quantities(xv, mw):
@@ -233,8 +247,9 @@ def plot():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["run", "stack", "plot"])
-    {"run": run, "stack": stack, "plot": plot}[ap.parse_args().stage]()
+    ap.add_argument("stage", choices=["run", "stack", "stack_near", "plot"])
+    {"run": run, "stack": stack, "plot": plot,
+     "stack_near": lambda: stack(n_snap=N_SNAP_NEAR, d_max=D_NEAR_MAX, out_file=STACKED_NEAR, mirror=True)}[ap.parse_args().stage]()
 
 
 if __name__ == "__main__":

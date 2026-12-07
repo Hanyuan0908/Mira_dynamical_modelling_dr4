@@ -13423,6 +13423,40 @@ density and ⟨v_r⟩] with CR/OLR/... resonance lines?"
   - The model halo is isotropic and non-rotating, with no merger debris.
   - *Hypothesis, untested:* part of the DR4 asymmetry is not bar-driven.
 
+## 2026-12-07 — Do the test-particle bar features change near the Sun?
+
+**User:** "If we primarily focus on particles near the Sun, will the kinematic feature change?"
+
+**Inputs.**
+- **Stack:** `scripts/test_particle_bar_resonances_mcmillan17.py stack_near`: 100 bar-frame snapshots; stars within 3 kpc of the Sun or of
+  the equivalent point opposite it (an m = 2 bar is symmetric under rotation by π), with both distances stored. 7,014,074 samples with the
+  bar, 6,932,873 without.
+  - Data: `data/test_particles_mcmillan17_dehnen_bar_omega33_stacked_near_sun_with_distance.npz` (276 MB).
+- **Analysis:** `scripts/test_particles_near_sun_volume_dependence.py`.
+- **Figure:** `figures/test_particles_mcmillan17_dehnen_bar_omega33_mean_vr_energy_vs_angular_momentum_by_distance_from_sun.png` (halo and disc
+  ⟨v_r⟩ for d < 5, 3, 1.5 kpc, with boxes A, B).
+
+**Results** (km/s; with the bar / no bar):
+
+| volume | halo A | halo B | halo B − A | disc ⟨v_r⟩ 0–10 above CR | disc 0–10 below CR | disc rms per bin |
+|---|---|---|---|---|---|---|
+| d < 5 | −1.6 / −0.7 | +4.5 / +0.2 | +6.1 ± 0.8 / +0.9 ± 0.8 | +4.4 / −0.0 | +0.7 / −0.0 | 3.6 / 2.0 |
+| d < 3 | −1.9 / +0.9 | +6.9 / +0.3 | +8.8 ± 0.7 / −0.7 ± 0.7 | +6.0 / −0.2 | +0.6 / +0.1 | 3.7 / 1.8 |
+| d < 1.5 | −0.4 / −0.1 | +6.7 / +0.4 | +7.0 ± 1.9 / +0.5 ± 1.9 | +6.0 / −0.2 | +0.5 / +0.2 | 4.4 / 2.3 |
+
+(Disc strips: 700 < L_z < 1600, 10 × 10³ km²/s² wide. Errors on the strip means: ± 0.0–0.2.)
+
+**Conclusions.**
+- **The bar features barely change with the volume.** The halo contrast stays at +6 to +9 km/s; the disc excess above CR is +4.4 to +6.0. They do
+  not come from mixing distant regions.
+- **They stay far from the data.** DR4 [M/H] < −1 within 1.5 kpc gives B − A = +27.9 ± 2.0.
+- **The volume is not the reason for the mismatch.**
+- **Disc:** the bar makes a positive ⟨v_r⟩ excess just above the CR line, not a sign flip.
+  - **WITHDRAWN** (said in the reply before this was measured): "within 1.5 kpc ⟨v_r⟩ flips sign right at the CR line". Below CR it is +0.5 ± 0.1.
+- **Disc sign changes, same method as DR4** (L_z 1000 / 1500 / 2000): none with the bar at any volume. DR4 has them at −160 / −149 / −141 (×10³).
+  The model does not reproduce the data's banded disc ⟨v_r⟩.
+- *Hypothesis, untested:* the DR4 bands come partly from perturbations not in this model (spiral arms, a different or slowing bar, non-equilibrium).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13610,6 +13644,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `mcmillan17_bar_resonance_lines_energy_vs_angular_momentum_omega33.png` | Example: bar resonance lines (ILR, 4:1, CR, OLR, l/m = 1) in E–L_z for McMillan17 at Ω_b = 33 km/s/kpc, with a constant-E_J line through CR. `scripts/example_bar_resonance_lines_energy_angular_momentum_mcmillan17.py --omega` (2026-12-07) |
 | `gaia_dr4_solar_neighbourhood_energy_vs_angular_momentum_density_and_mean_vr_mcmillan17_resonances_omega33.png` | Gaia DR4 RV stars within 1.5 kpc (28.6M) in E–L_z (McMillan17), density and ⟨v_r⟩ by [M/H], with McMillan17 resonance lines at Ω_b = 33. `scripts/plot_gaia_dr4_solar_neighbourhood_energy_angular_momentum_resonances.py` (2026-12-07) |
 | `test_particles_mcmillan17_dehnen_bar_omega33_energy_vs_angular_momentum_density_and_mean_vr_with_resonances.png` | Test particles in McMillan17 + Dehnen bar (Ω_b 33), stars within 5 kpc of the Sun stacked in the bar frame: E–L_z density and ⟨v_r⟩ (all, halo, disc, no-bar control) with resonance lines. `scripts/test_particle_bar_resonances_mcmillan17.py` (2026-12-07) |
+| `test_particles_mcmillan17_dehnen_bar_omega33_mean_vr_energy_vs_angular_momentum_by_distance_from_sun.png` | Test particles (McMillan17 + Dehnen bar): halo and disc ⟨v_r⟩ in E–L_z for d < 5, 3, 1.5 kpc. `scripts/test_particles_near_sun_volume_dependence.py` (2026-12-07) |
 
 ## Next steps
 
