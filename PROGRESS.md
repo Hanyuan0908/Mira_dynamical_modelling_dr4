@@ -12967,6 +12967,42 @@ distance errors, so the same deficit (~0.8) is expected.
    draws a "true" set from the library, scatters it with the data's distance errors and re-integrates. Not a calibration on the
    mock suite; ~1 h. Proposed, not run.
 
+
+## 2026-12-07 (afternoon) — The stationarity ratio against bar_frac in Hunter+24: it rises with bar_frac and with SLOWER Ω_b, and never reaches 1 in the median; in DR4 the kinematically preferred slow, weak solutions sit at 0.66–0.80, inside the 0.65–0.85 the mocks show at their truth
+
+**User:** show again, in the Hunter+24 potential, the ratio (stacked-orbit bar after integration / observed bar, the value in the
+final ln L) as a function of bar_frac.
+
+**Script:** `plot_stationarity_ratio_vs_bar_frac_hunter24.py`. **Figure:**
+`figures/stationarity_ratio_vs_bar_frac_hunter24_dr4_and_mock.png`. **Numbers:** `results/stationarity_ratio_vs_bar_frac_hunter24.txt`.
+- **Statistic:** the plain ratio of the final ln L.
+- **Panels:** DR4 Hunter+24 frame fixed (832), DR4 Hunter+24 frame free (1024), Hunter+24 steady-state mock (384).
+- **Overlays:** colour = Ω_b; median per bar_frac bin; the 20 best kinematic χ² on the 0.3 kpc one-layer grid circled; grey band =
+  the ratio at the truth on the three mocks.
+
+**Median ratio per bar_frac bin:**
+
+| bar_frac | 0.31 | 0.44 | 0.56 | 0.69 | 0.81 | 0.94 | 1.06 | 1.19 | 1.31 | 1.44 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DR4, frame fixed | 0.44 | 0.53 | 0.59 | 0.68 | 0.73 | 0.81 | 0.87 | 0.91 | 0.95 | 0.96 |
+| DR4, frame free | 0.45 | 0.51 | 0.58 | 0.64 | 0.69 | 0.75 | 0.81 | 0.84 | 0.91 | 0.90 |
+| Hunter+24 mock (truth bar_frac 1) | — | — | 0.43 | 0.49 | 0.52 | 0.59 | 0.63 | 0.63 | 0.70 | 0.73 |
+
+- **The ratio rises with bar_frac in all three, and at fixed bar_frac it is HIGHER for slower Ω_b.** Purple (Ω ≈ 15–25) sits on
+  top, yellow (40–45) at the bottom. So the term partly rewards slow patterns, not only strong bars.
+- **The median never reaches 1** (≤ 0.96). In the mock it is 0.62 at the truth's bar_frac (0.9–1.2).
+- **The 20 best kinematic χ²:**
+  - DR4 frame fixed: bar_frac 0.91 (0.27–1.30), ratio 0.86 (0.65–1.00), Ω 31.7;
+  - DR4 frame free: bar_frac 0.54 (0.28–1.47), ratio 0.77 (0.66–0.91), Ω 25.4;
+  - mock: bar_frac 0.81, ratio 0.57.
+- **DR4 frame free, the two branches:**
+  - slow & weak (Ω < 28, bar_frac < 0.7, 254 points): ratio 0.66 (0.52–0.80);
+  - fast & strong (Ω 31–36, bar_frac 0.9–1.2, 27 points): 0.85 (0.52–0.96).
+- **Consequence:** with the truth expected at ~0.65–0.85 (mocks), the slow, weak branch of Hunter+24 is NOT excluded by
+  stationarity; only a term that rewards ratio ≈ 1 (τ 0.1) pushes it out. That is consistent with the mock bias above.
+- **Caveat:** the mock band comes from three mocks with 12.5% distance errors. The DR4 errors are 10–19% and the expected ratio at
+  the truth for DR4 is not measured.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13043,6 +13079,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
+| `stationarity_ratio_vs_bar_frac_hunter24_dr4_and_mock.png` | stationarity ratio vs bar_frac in Hunter+24 (DR4 fixed frame, DR4 frame free, Hunter+24 mock), coloured by Ω_b, binned median, best-χ² points, the mocks' truth band (2026-12-07) |
 | `stationarity_term_mock_corner_regular_grid_{h24mock,t7_g16,au18_g16}.png` | stationarity term on the three mocks, regular grid (0.3 kpc, one |z| < 2 layer): three full corner plots per mock (χ² only, τ 0.1, τ 0.2) (2026-12-07) |
 | `gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png` | distance KDEs of DR4 Miras toward the bulge (LMC W_JKs relation), split by |b| and by E(J − Ks), against R0 8.178 and our fitted 7.75 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30), plain library, T1 (2026-12-07) |
