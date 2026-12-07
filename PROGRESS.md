@@ -13493,6 +13493,73 @@ density and ⟨v_r⟩] with CR/OLR/... resonance lines?"
 **Running:** `bar_dynamical_length_final_posterior.py`. 12 draws of each family's FINAL posterior through the adopted x1 pipeline,
 stars in the libraries' frame. ~1 h. A zsh 1-based-array slip skips Hunter+24 draw 11; it is to be run separately.
 
+
+## 2026-12-07 (evening) — Why two modes? The "islands" are two local maxima on ONE continuous Ω_b–bar_frac ridge (barrier ≈ 1.7 in ln L for Hunter+24); the mean rotation <v_φ> m=0 and the σ_R² bar terms decide between them, and the decisive rings are at 4–6 kpc, where the inner 4:1 resonance moves between the modes
+
+**User:** we still don't understand the bimodality in pattern speed and bar strength. Why two islands instead of a continuous
+degeneracy? Which signatures favour the fast and which the slow solution?
+
+**Script:** `bimodality_diagnosis_dr4.py` → `results/bimodality_diagnosis_dr4.{csv,txt}`, `figures/dr4_bimodality_profile_chi2_split_resonances.png`.
+- **Data:** DR4, log P ≤ 2.6, frame fixed, regular grid, scheme B (340 data = 20 rings × [<v_R> m2,4 | <v_φ> m0,2,4 | σ_R² m2,4 |
+  σ_φ² m2,4]).
+- **(1) Profile:** the emulated ln L (symmetrised χ², T1) maximised over (φ_b, S, bar_frac) at fixed Ω_b.
+- **(2) χ² split:** the 5 best design points per region (slow Ω < 29, saddle 29–31, fast > 31), from the saved plain-library
+  coefficients. Per-component contributions r_i (C⁻¹ r)_i sum to the block χ²; the totals reproduce the saved χ² (asserted).
+- **(3) Resonance radii** in the axisymmetric potential (the same for all bar_frac / S).
+
+**(1) Profile ln L(Ω_b), max-normalised (bar_frac at the maximum):**
+- **Hunter+24:** 22: −1.97 (0.33); 25: −0.31 (0.54); **27: 0 (0.73)**; 29: −0.84 (0.86); **31: −1.67 (1.01)**; **33: −0.86 (1.12)**;
+  35: −1.99 (1.20); 38: −4.35 (1.32).
+- **Sormani+22:** 22: −10.3 (0.26); 26: −2.53 (0.44); 28–33: −2.8 to −3.3 (shelf, 0.6–0.86); **36: −0.06 (1.08)**; 38: −3.61 (1.15).
+- **One ridge, not two islands:** bar_frac rises continuously with Ω_b (Hunter+24 0.25 → 1.39 from 20 to 40). There are two local
+  maxima, and the dip between them is shallow:
+  - Hunter+24: 1.7 below the slow peak and 0.8 below the fast peak;
+  - Sormani+22: a flat shelf ~2.5–3 below its fast peak.
+
+  The islands in the corner plots are this bumpy ridge seen in projection.
+
+**(2) Which signatures favour which mode** (Δχ² = χ²(slow) − χ²(fast); > 0 favours FAST; means of the 5 best: Hunter+24 slow
+464.3 / saddle 522.3 / fast 457.2; Sormani+22 570.4 / 572.2 / 505.7):
+
+| component | Hunter+24 | Sormani+22 |
+|---|---|---|
+| **<v_φ> m0 (mean rotation)** | **−13.2 (slow)** | **+61.2 (fast)** |
+| <v_φ> cos2 / sin2 | −5.2 / +1.9 | +3.3 / −11.1 |
+| <v_φ> cos4 / sin4 | +3.9 / +1.5 | +3.9 / −0.1 |
+| **σ_R² cos2 / sin2** | **+9.0** / +0.8 | +3.0 / +1.4 |
+| **σ_R² cos4 / sin4** | **+7.3 / +3.9** | **+15.4 / +10.3** |
+| σ_φ² cos2 / sin2 | −2.8 / −4.6 | −9.5 / −2.2 |
+| σ_φ² cos4 / sin4 | +4.5 / −3.8 | −0.8 / −2.3 |
+| <v_R> cos2 / sin2 / cos4 / sin4 | +1.6 / +3.0 / +1.3 / −2.0 | −5.5 / −1.9 / +0.4 / −0.6 |
+
+- **Fast mode, both families:** favoured by the bar's imprint on the radial dispersion (σ_R² m = 2 and m = 4): Hunter+24 +21,
+  Sormani+22 +30.
+- **Slow mode:** favoured by parts of the azimuthal dispersion and v_φ bar terms (σ_φ² cos2, <v_φ> cos2 or sin2).
+- **The mean rotation <v_φ> m0 is the largest single term, with OPPOSITE signs in the two families:**
+  - it favours slow in Hunter+24 (−13);
+  - it favours fast in Sormani+22 (+61).
+
+  bar_frac scales only the non-axisymmetric part (the circular speed is fixed), so this difference comes from how the bar
+  reshapes the Miras' mean rotation. Hypothesis, untested: trapping and asymmetric drift.
+
+**(3) By ring, and the resonances:**
+- **Hunter+24:** fast favoured at 2.55 (+4.7) and **4.35 (+9.3)**; slow at **5.25 (−10.6)**, 4.05 (−3.9), 5.55 (−3.7).
+  - Inner 4:1: **5.82 kpc (slow, Ω 24.8) → 4.06 (fast, Ω 33.3)**; ILR 2.2 → 1.44; CR 9.2 → 6.9.
+- **Sormani+22:** fast favoured at 3.45 (+12.9), 4.35 (+15.8), 5.55 (+17.2); slow at 4.05 (−8.1).
+  - Inner 4:1: **5.27 → 3.51**; ILR 2.28 → 1.63; CR 9.3 → 6.5.
+- **Both corotations lie outside the data** (≥ 6.5 kpc). The decisive χ² sits at 4–6 kpc, where the inner 4:1 ultraharmonic
+  moves between the two modes.
+- **Hypothesis, untested:** the data carry a feature at 4–6 kpc that the model can place either at its 4:1 resonance near 4 kpc
+  (fast) or near 5.8 kpc (slow). An intermediate Ω_b places the resonance between and fits neither, hence the dip.
+- **Test (proposed):**
+  - the data's and the two modes' ring profiles of σ_R² m2/m4 and <v_φ> m0 at 3.5–6 kpc;
+  - across all 832 design points, the 4–6 kpc χ² against the 4:1 radius.
+
+**Caveats:**
+- The split uses the plain-library χ²; the profile uses the symmetrised χ².
+- The 5 "best" points per region also differ in S and φ_b.
+- The saddle region (29–31) holds few design points.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13570,6 +13637,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
+| `dr4_bimodality_profile_chi2_split_resonances.png` | DR4 Hunter+24 / Sormani+22: profile ln L(Ω_b) coloured by bar_frac; Δχ² (slow − fast) by component and by ring with the resonance radii of both modes (2026-12-07) |
 | `potential_bar_prior_0p7_to_1p3_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3, regular grid, full corners (2026-12-07) |
 | `dr4_bar_strength_potential_vs_miras_and_orbits_posterior.png` | DR4 Hunter+24 / Sormani+22 posterior samples: the potential's baryon bar and the stacked orbits' bar vs bar_frac, against the observed Miras (2026-12-07) |
 | `stationarity_ratio_prior_0p65_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.65 ≤ ratio ≤ 1, regular grid, full corners (t = 7, Au18, DR4 Sormani+22, DR4 Hunter+24) (2026-12-07) |
