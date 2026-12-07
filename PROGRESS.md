@@ -13199,6 +13199,46 @@ own family, bar_frac 1, S 1, potential measured about its own bar):
 range). It depends only on (bar_frac, S) through the potential (no emulator) and on φ_b through the Miras. ~10 min for both
 families.
 
+
+## 2026-12-07 (evening) — Prior: the potential's bar within ±30% of the observed Miras' bar. Unbiased on t = 7 / Au18; DR4: Sormani+22 Ω_b 35.04 (31.85–36.16), bar_frac 0.99; Hunter+24 Ω_b 32.94 (30.91–34.69), bar_frac 1.10 — the slow, weak mode is gone
+
+**User:** put a prior that the potential's bar strength must be within ±30% of the observed Miras'. What do Sormani+22 and Hunter+24
+give?
+
+**Method** (`potential_bar_prior_posteriors.py`; sampler and corners shared with `stationarity_ratio_prior_posteriors.py`):
+- **Prior:** 0.7 ≤ A2_potential(bar_frac, S) / A2_Miras(φ_b) ≤ 1.3.
+  - A2_potential: the baryon Σ about the potential's own bar axis, 14 × 12 table, interpolated.
+  - A2_Miras: the observed tracers in the trial bar frame, interpolated in φ_b.
+  - Same statistic as before (bar-aligned A2/A0, 1–4 kpc, |z| < 3). Deterministic, no emulator.
+- **Likelihood:** regular grid (0.3 kpc rings, one |z| < 2 layer) at its own T1. DR4 uses the fixed frame and the symmetrised χ².
+- **Bias check:** at the truth the ratio is 1.04 (t = 7) and 1.01 (Au18); all 25 mocks lie in 0.79–1.27, so ±30% keeps every
+  truth.
+- **Outputs:**
+  - `results/potential_bar_prior_posteriors_0p7_to_1p3.{csv,txt}`, chains `results/potential_bar_prior_chain_<case>_<variant>_0p7_to_1p3.npy`;
+  - `figures/potential_bar_prior_0p7_to_1p3_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` (χ² only | + prior).
+
+| case | design inside | χ²-only posterior outside | χ² only: Ω_b; bar_frac; S | + potential-bar prior: Ω_b; bar_frac; S; weak / slow share | + also ratio prior 0.7–1 |
+|---|---|---|---|---|---|
+| t = 7 (25.20, 1, 1) | 42% | 28% | 24.97 in; 1.16 in; 0.94 | **24.83 (23.98–25.77) in; 1.11 (0.81–1.42) in; 0.94**; 0.06 / — | 24.87; 1.12 |
+| Au18 (36.27, 1, 1) | 42% | 42% | 37.45 in; 1.08 in; 1.14 | **36.12 (33.86–38.28) in; 0.95 (0.77–1.15) in; 1.09**; 0.08 / 0.00 | 36.17; 0.97 |
+| DR4 Sormani+22 | 34% | 32% | 35.05 (28.29–36.30); 0.99 (0.59–1.12); 1.34 | **35.04 (31.85–36.16); 0.99 (0.80–1.07); 1.36**; 0.06 / 0.07 | 34.99 (31.19–36.19); 0.97 |
+| DR4 Hunter+24 | 28% | 80% | 26.49 (23.85–31.52); 0.67 (0.42–0.99); 1.16 | **32.94 (30.91–34.69); 1.10 (0.95–1.26); 1.11**; 0.00 / 0.10 | 32.75 (30.65–34.45); 1.08 |
+
+(φ_b: t = 7 25.5 in; Au18 23.8, outside the 68% of 27 with every variant, as before; DR4 Sormani+22 22.8, Hunter+24 23.6.)
+
+- **Mocks:** the truth stays inside 68% in Ω_b, S and bar_frac. Au18 moves onto its truth (Ω_b 37.45 → 36.12, truth 36.27;
+  bar_frac 1.08 → 0.95).
+- **DR4 Hunter+24:** the prior removes 80% of the χ²-only posterior, i.e. the whole slow, weak mode. The rest is a single mode at
+  Ω_b 32.9 ± 1.9, bar_frac 1.10, with the potential/Miras bar ratio at 0.84. The design reaches at most ~1.06 (95%), so this family
+  only satisfies the prior near its strongest bars.
+- **DR4 Sormani+22:** the slow tail drops from 22% to 7%; Ω_b 35.0 (31.9–36.2), bar_frac 0.99, potential/Miras 1.16.
+- **The two families now agree within 1σ:** 32.9 (30.9–34.7) and 35.0 (31.9–36.2). Adding the stationarity-ratio prior on top
+  changes nothing (≤ 0.2 in Ω_b).
+- **Caveats:**
+  - The prior assumes the Miras trace the mass bar to within ±30%, as all stars do in the 25 mocks (1.10, 0.79–1.27). The Miras
+    are an old population; not tested on an old sub-population.
+  - The fixed solar frame is our default (R0 8.122), not the standard 8.178.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13276,6 +13316,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
+| `potential_bar_prior_0p7_to_1p3_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3, regular grid, full corners (2026-12-07) |
 | `dr4_bar_strength_potential_vs_miras_and_orbits_posterior.png` | DR4 Hunter+24 / Sormani+22 posterior samples: the potential's baryon bar and the stacked orbits' bar vs bar_frac, against the observed Miras (2026-12-07) |
 | `stationarity_ratio_prior_0p65_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.65 ≤ ratio ≤ 1, regular grid, full corners (t = 7, Au18, DR4 Sormani+22, DR4 Hunter+24) (2026-12-07) |
 | `stationarity_ratio_at_truth_across_25_mocks.png` | stationarity ratio at the ground-truth potential for all 25 G < 16 mocks: A (selection only), B (true-6D orbits), C (the ratio in ln L) per galaxy, and the distribution of C (2026-12-07) |
@@ -13472,6 +13513,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   Prior 0.7–1: same picture (Hunter+24 75% below 30). Potential bar / Miras' bar: slow Hunter+24 0.50, slow Sormani+22 0.59, fast
   Hunter+24 0.84, fast Sormani+22 1.18. At the truth of the 25 mocks (CORRECTED): 1.10 (1.01–1.18), range 0.79–1.27. Both slow modes
   lie BELOW every mock (2026-12-07).
+- **Potential-bar prior ±30% (2026-12-07 evening; regular grid, fixed frame):** Sormani+22 Ω_b 35.04 (31.85–36.16), bar_frac 0.99;
+  Hunter+24 32.94 (30.91–34.69), bar_frac 1.10, slow mode removed. Unbiased on t = 7 / Au18.
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
   30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
   0.97 → 0.78), not the selection; exact selection weights do not help.

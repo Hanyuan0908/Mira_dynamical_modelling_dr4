@@ -1,0 +1,26 @@
+
+=== t7_g16: 256 design points, T1 22.43; potential/tracer bar over the design 0.40-2.10 (5-95%); inside [0.7, 1.3]: 0.42
+   at the truth: potential/tracer bar 1.04
+  kinematic χ² only                                   : Omega 24.97 (23.98-26.01) in | phi 25.8 in | S 0.94 (0.80-1.20) in | bar_frac 1.16 (0.78-1.56) in | weak 0.11, Omega<30 1.00 | potential/tracer bar 1.08, outside 0.28
+  χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3      : Omega 24.83 (23.98-25.77) in | phi 25.5 in | S 0.94 (0.79-1.18) in | bar_frac 1.11 (0.81-1.42) in | weak 0.06, Omega<30 1.00 | potential/tracer bar 1.04, outside 0.00
+  + stationarity ratio 0.7–1 as well                  : Omega 24.87 (24.02-25.77) in | phi 25.3 in | S 0.92 (0.78-1.16) in | bar_frac 1.12 (0.86-1.41) in | weak 0.03, Omega<30 1.00 | potential/tracer bar 1.05, outside 0.00
+saved figures/potential_bar_prior_0p7_to_1p3_corner_regular_grid_t7_g16.png
+
+=== au18_g16: 256 design points, T1 10.39; potential/tracer bar over the design 0.43-2.19 (5-95%); inside [0.7, 1.3]: 0.42
+   at the truth: potential/tracer bar 1.01
+  kinematic χ² only                                   : Omega 37.45 (33.89-40.40) in | phi 23.7 OUT | S 1.14 (0.97-1.35) in | bar_frac 1.08 (0.77-1.31) in | weak 0.11, Omega<30 0.01 | potential/tracer bar 1.15, outside 0.42
+  χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3      : Omega 36.12 (33.86-38.28) in | phi 23.8 OUT | S 1.09 (0.94-1.31) in | bar_frac 0.95 (0.77-1.15) in | weak 0.08, Omega<30 0.00 | potential/tracer bar 1.00, outside 0.00
+  + stationarity ratio 0.7–1 as well                  : Omega 36.17 (33.98-38.33) in | phi 23.9 OUT | S 1.09 (0.95-1.31) in | bar_frac 0.97 (0.77-1.15) in | weak 0.08, Omega<30 0.00 | potential/tracer bar 1.00, outside 0.00
+saved figures/potential_bar_prior_0p7_to_1p3_corner_regular_grid_au18_g16.png
+
+=== dr4_s22: 832 design points, T1 7.05; potential/tracer bar over the design 0.19-1.54 (5-95%); inside [0.7, 1.3]: 0.34
+  kinematic χ² only                                   : Omega 35.05 (28.29-36.30) | phi 23.0 | S 1.34 (1.16-1.51) | bar_frac 0.99 (0.59-1.12) | weak 0.21, Omega<30 0.22 | potential/tracer bar 1.18, outside 0.32
+  χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3      : Omega 35.04 (31.85-36.16) | phi 22.8 | S 1.36 (1.12-1.54) | bar_frac 0.99 (0.80-1.07) | weak 0.06, Omega<30 0.07 | potential/tracer bar 1.16, outside 0.00
+  + stationarity ratio 0.7–1 as well                  : Omega 34.99 (31.19-36.19) | phi 22.8 | S 1.33 (1.11-1.51) | bar_frac 0.97 (0.76-1.07) | weak 0.09, Omega<30 0.10 | potential/tracer bar 1.14, outside 0.00
+saved figures/potential_bar_prior_0p7_to_1p3_corner_regular_grid_dr4_s22.png
+
+=== dr4_h24: 832 design points, T1 8.98; potential/tracer bar over the design 0.14-1.06 (5-95%); inside [0.7, 1.3]: 0.28
+  kinematic χ² only                                   : Omega 26.49 (23.85-31.52) | phi 23.5 | S 1.16 (1.02-1.35) | bar_frac 0.67 (0.42-0.99) | weak 0.54, Omega<30 0.79 | potential/tracer bar 0.53, outside 0.80
+  χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3      : Omega 32.94 (30.91-34.69) | phi 23.6 | S 1.11 (0.99-1.27) | bar_frac 1.10 (0.95-1.26) | weak 0.00, Omega<30 0.10 | potential/tracer bar 0.84, outside 0.00
+  + stationarity ratio 0.7–1 as well                  : Omega 32.75 (30.65-34.45) | phi 23.5 | S 1.10 (0.99-1.26) | bar_frac 1.08 (0.95-1.24) | weak 0.00, Omega<30 0.11 | potential/tracer bar 0.83, outside 0.00
+saved figures/potential_bar_prior_0p7_to_1p3_corner_regular_grid_dr4_h24.png

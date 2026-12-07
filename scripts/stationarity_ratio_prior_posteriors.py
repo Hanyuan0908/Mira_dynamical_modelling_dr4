@@ -65,11 +65,14 @@ def cv_rms(u, y, k=5):
     return float(np.sqrt(np.mean(np.concatenate(res) ** 2)))
 
 
-def sample(u, y, lnr_emu=None):
+def sample(u, y, lnr_emu=None, extra_ok=None):
+    """extra_ok(q) -> bool: any further prior on the unit-cube point (used by potential_bar_prior_posteriors.py)."""
     emu = ge.Emulator(u, y)
 
     def ok(q):
         if np.any(q < 0) or np.any(q > 1):
+            return False
+        if extra_ok is not None and not extra_ok(q):
             return False
         if lnr_emu is None:
             return True
@@ -98,7 +101,7 @@ def sample(u, y, lnr_emu=None):
     return ge.from_unit(s.get_chain(discard=1000, thin=5, flat=True))
 
 
-def corner_pair(case, D, chains, T1):
+def corner_pair(case, D, chains, T1, name=None):
     set_style()
     fig = plt.figure(figsize=(19, 10))
     outer = fig.add_gridspec(1, 2, wspace=0.16, left=0.05, right=0.99, bottom=0.07, top=0.83)
@@ -144,7 +147,7 @@ def corner_pair(case, D, chains, T1):
                  ha="center", va="bottom", fontsize=11.5)
     t = f"; truth (orange): Ω_b {tru[0]:.2f}, φ_b {tru[1]:g}, S {tru[2]:g}, bar_frac {tru[3]:g}" if tru else ""
     fig.suptitle(f"{D['label']} — regular grid (0.3 kpc rings, one |z| < 2 layer), T1 = {T1:.1f}{t}", fontsize=12, x=0.01, ha="left", y=0.995)
-    savefig(fig, f"stationarity_ratio_prior_{LO_R:g}_to_{HI_R:g}_corner_regular_grid_{case}".replace(".", "p"))
+    savefig(fig, name or f"stationarity_ratio_prior_{LO_R:g}_to_{HI_R:g}_corner_regular_grid_{case}".replace(".", "p"))
     plt.close(fig)
 
 
