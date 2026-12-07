@@ -12700,6 +12700,67 @@ posteriors by 8:00.
 - **Still provisional:** τ awaits the t = 7 / Au18 mock tests. 1024 points in 8-D is not checked for convergence. Plain
   (non-symmetrised) library.
 
+
+## 2026-12-07 (morning) — Why R0 sits at the 7.6 kpc edge: the likelihood slopes only GENTLY toward small R0 (Δln L 0.6–2.4 between 7.6 and 8.178), and the box cuts it off; data noise is not the cause; the distance scale is inconclusive
+
+**User:** "we need to consider why R0 is very biased compared to other measurements. Anything inside 8–8.4 is acceptable. 7.6 is very
+unacceptable."
+
+**Scripts:** `scripts/r0_bias_diagnostics_dr4.py` (`--likelihood`, `--distances`), `scripts/r0_bias_data_vector_vs_frame.py`.
+**Outputs:**
+- `results/r0_bias_diagnostics_dr4_likelihood.txt`, `results/r0_bias_diagnostics_dr4_distances.txt`;
+- `results/r0_bias_bulge_distance_peaks.csv`;
+- `results/r0_bias_data_vector_vs_frame.{csv,txt}`;
+- `figures/gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png`.
+
+**1. How strongly does the likelihood reject R0 = 8–8.4?** Weakly. ln L is relative to the maximum; geo20; T1 10.40 (Hunter+24),
+12.67 (Sormani+22).
+
+| run | best design point per R0 bin, kinematic (7.6–7.8 / 7.8–8.0 / 8.0–8.2 / 8.2–8.4 / 8.4–8.6) | emulated profile ln L at R0 = 7.6 / 8.0 / 8.178 / 8.4 / 8.6 |
+|---|---|---|
+| Hunter+24, kinematic | −1.39 / 0.00 / −2.17 / −1.70 / −1.66 | 0 / −0.68 / −1.22 / −1.89 / −2.89 |
+| Hunter+24, + stationarity τ 0.1 | 0.00 / −0.22 / −0.64 / −1.24 / −1.08 | 0 / −0.62 / −0.64 / −1.17 / −2.96 |
+| Sormani+22, kinematic | −0.21 / 0.00 / −0.86 / −0.78 / −1.52 | 0 / −1.70 / −2.35 / −2.57 / −3.70 |
+| Sormani+22, + stationarity τ 0.1 | −0.45 / 0.00 / −0.67 / −0.30 / −2.84 | 0 / −1.44 / −1.98 / −2.44 / −3.94 |
+
+- **The best design points do not single out 7.6:** differences ≤ 2.2 between bins, i.e. the scatter of single points.
+- **The emulated profile falls gently and monotonically with R0.** R0 = 8.178 costs 0.6–1.2 (Hunter+24) and 2.0–2.4 (Sormani+22)
+  in ln L against 7.6. With the profile maximum at or below the box edge, the marginal piles up there.
+- **The angular speed stays pinned along the profile:** V☉/R0 29.6–31.2 at every R0. Ω_b and bar_frac at the profile maximum
+  hardly change between 7.6 and 8.178 with the stationarity term (Sormani+22: 34.3 / 0.94 → 33.3 / 0.94).
+- **Consequence:** an R0 prior inside 8.0–8.4 (or R0 fixed at 8.178) costs at most Δln L ≈ 2.4 and leaves the bar parameters
+  nearly unchanged. The standard-frame conditional posterior (dynamical-length entry, Sormani+22) is Ω_b 35.1 (33.5–36.6),
+  bar_frac 1.00.
+
+**2. Mechanism test: the data vector's noise against the frame** (the data are recomputed in each trial frame).
+- Along V☉/R0 = 30.2: the data's χ² against a zero model is S = 141.9k / 143.3k / 150.7k / 145.9k / 143.8k / 138.6k at R0 = 7.6 /
+  7.8 / 8.0 / 8.178 / 8.4 / 8.6 (geo20; 0.3 kpc similar).
+- N_data 340 and 24 blocks everywhere; stars at R < 6: 29,728 (7.6) to 28,086 (8.6).
+- **No trend toward small R0 (±4%, peak at 8.0): this mechanism is not supported.**
+
+**3. Where does our distance scale put the bulge?** Adopted LMC W_JKs (0.686) relation; |l| < 4°, 3° < |b| < 12°, dm_err < 0.4;
+5,856 Miras.
+- **Reddening:** E(J−Ks) from (J−Ks)_0 = 0.110 + 0.459 log P (665 Miras at |b| > 30°); median 0.50 (0.25–0.83).
+- **Median distance:** 7.95–8.25 kpc in every bin. By E(J−Ks): 8.25 (median E 0.10), 8.14 (0.24), 8.05 (0.40), 8.08 (0.63),
+  7.95 (0.98) kpc. A weak decline, −0.3 kpc over 0.9 mag.
+- **KDE mode:** 7.6–7.8 at |b| < 6° (4,123 stars), close to the fitted R0, but noisy (6.8–8.1 across bins).
+- **Inconclusive:** neither statistic is a clean centre estimator (volume factor, magnitude-limited selection, log-normal distance
+  errors) without a forward model.
+- **Size of an extinction-law error:** if A_Ks/E(J−Ks) ≈ 0.5 along these sightlines (instead of 0.686), W is too bright by
+  0.09 mag at the median reddening, i.e. distances × 0.958 (8.178 → 7.84). Hypothesis, untested.
+
+**Known:** with the TRUE potential family and known distances (t = 7 mock, 2026-12-05) the 8-parameter fit recovered R0 to
+±0.13 kpc. So the DR4 slope must come from something the mock does not have: the distance scale (PL zero point / extinction law /
+metallicity), a mismatch of the trial potential, the RV zero point, or the selection. Not established.
+
+**Proposed tests (not run):**
+1. Calibrate the bulge distance statistics on the mocks with known R0 and the same distance errors (t = 7, Hunter+24 steady-state);
+   minutes.
+2. Rescale all Mira distances by 1.05 and refit R0 on a small design near the ridge. If R0 follows (×1.05), the geometry / distance
+   scale drives it. ~1.5–2 h.
+3. Refit with a bulge extinction law, A_Ks/E(J−Ks) ≈ 0.53, along high-extinction sightlines.
+4. Adopt an R0 prior (GRAVITY, 8.178 ± 0.03) as the default in the 8-parameter fits. Cost ≤ 2.4 in ln L.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12774,6 +12835,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png` | distance KDEs of DR4 Miras toward the bulge (LMC W_JKs relation), split by |b| and by E(J − Ks), against R0 8.178 and our fitted 7.75 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30), plain library, T1 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | the same with the stationarity term τ 0.1 (PROVISIONAL) (2026-12-07) |
 | `gaia_dr4_halo_chevrons_inner_resonances.png` | Gaia DR4 low-L_z (R, v_R) antisymmetric map (star clusters masked), KDE peaks, tracks of the m = 2 resonances and of the bar's higher harmonics (−1/6, −1/4, −1/3) (2026-12-06) |

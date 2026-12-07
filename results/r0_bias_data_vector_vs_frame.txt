@@ -1,0 +1,12 @@
+R0 7.600 V  229.5 _geo20_z2_dz2 : S (data vs zero model) 141873.6, N_data 340, blocks 24, stars R < 6 29,728, median bootstrap sigma 42.835
+R0 7.600 V  229.5 _r0.3_z2_dz2  : S (data vs zero model) 153918.5, N_data 340, blocks 24, stars R < 6 29,728, median bootstrap sigma 40.978
+R0 7.800 V  235.6 _geo20_z2_dz2 : S (data vs zero model) 143284.3, N_data 340, blocks 24, stars R < 6 29,456, median bootstrap sigma 41.087
+R0 7.800 V  235.6 _r0.3_z2_dz2  : S (data vs zero model) 155040.3, N_data 340, blocks 24, stars R < 6 29,456, median bootstrap sigma 36.642
+R0 8.000 V  241.6 _geo20_z2_dz2 : S (data vs zero model) 150652.1, N_data 340, blocks 24, stars R < 6 29,170, median bootstrap sigma 42.397
+R0 8.000 V  241.6 _r0.3_z2_dz2  : S (data vs zero model) 158389.9, N_data 340, blocks 24, stars R < 6 29,170, median bootstrap sigma 37.336
+R0 8.178 V  247.0 _geo20_z2_dz2 : S (data vs zero model) 145862.5, N_data 340, blocks 24, stars R < 6 28,866, median bootstrap sigma 38.422
+R0 8.178 V  247.0 _r0.3_z2_dz2  : S (data vs zero model) 149749.6, N_data 340, blocks 24, stars R < 6 28,866, median bootstrap sigma 36.906
+R0 8.400 V  253.7 _geo20_z2_dz2 : S (data vs zero model) 143763.2, N_data 340, blocks 24, stars R < 6 28,446, median bootstrap sigma 40.747
+R0 8.400 V  253.7 _r0.3_z2_dz2  : S (data vs zero model) 150174.0, N_data 340, blocks 24, stars R < 6 28,446, median bootstrap sigma 41.610
+R0 8.600 V  259.7 _geo20_z2_dz2 : S (data vs zero model) 138616.0, N_data 340, blocks 24, stars R < 6 28,086, median bootstrap sigma 42.632
+R0 8.600 V  259.7 _r0.3_z2_dz2  : S (data vs zero model) 145061.7, N_data 340, blocks 24, stars R < 6 28,086, median bootstrap sigma 40.160

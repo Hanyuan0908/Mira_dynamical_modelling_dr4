@@ -1,0 +1,20 @@
+Sormani+22 run gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30: T1 12.67 (_geo20_z2_dz2), tau 0.1; conditional posterior at the standard frame {'R0': 8.178, 'U_sun': 11.1, 'V_sun': 247.4, 'W_sun': 7.25} (16,000 samples; acceptance 0.55):
+   Omega_abs   35.089 (33.457-36.645)
+   phi_b_deg   23.017 (19.610-26.355)
+   S            1.485 (1.257-1.706)
+   bar_frac     1.000 (0.872-1.158)
+   share Omega < 30: 0.01; bar_frac < 0.7: 0.01
+   emulated ln L: max on the standard-frame slice 1.05; max over the design (any frame) -0.48
+ draw  Omega_abs  phi_b_deg     S  bar_frac  lnL_emulated
+    0     36.003     26.313 1.324     0.981        -0.225
+    1     36.509     22.354 1.661     1.049        -0.820
+    2     37.613     23.021 0.909     1.463        -3.621
+    3     36.338     25.557 1.168     1.040        -1.289
+    4     34.922     28.923 1.167     1.458        -4.839
+    5     35.820     19.506 1.326     0.914        -0.948
+    6     33.338     27.995 1.391     0.923        -1.958
+    7     35.400     22.628 1.616     1.092        -0.041
+    8     34.552     26.644 1.421     0.873        -0.775
+    9     35.426     25.701 1.143     1.061        -1.341
+   10     35.877     23.928 1.372     1.148         0.277
+   11     37.303     28.733 1.109     1.476        -2.608
