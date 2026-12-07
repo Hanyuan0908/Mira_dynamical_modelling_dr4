@@ -46,6 +46,7 @@ figures, and the key numbers.
 | `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_velocity_errors_mc.csv` | `scripts/dr4_mira_kinematic_maps_deconvolved_zhang2024.py` | per-star Monte Carlo errors of v_R, v_φ, v_z (100 draws of dm, pmra, pmdec, v0) for all 49,373 Galactic 6D Miras (2026-12-03) |
 | `data/gaia_dr3_nearby_stars_200pc_random_sample.csv` | `scripts/plot_mira_location_in_gaia_cmd.py fetch` | 44,355 random Gaia DR3 stars within 200 pc (source_id, G, BP−RP, parallax) for HR-diagram backgrounds (2026-12-03) |
 | `data/sfd_dust_maps/SFD_dust_4096_{ngp,sgp}.fits` | same (from github.com/kbarbary/sfddata) | Schlegel, Finkbeiner & Davis (1998) E(B−V) maps; read with `dustmaps.sfd.SFDQuery(map_dir=...)` (2026-12-03) |
+| `data/test_particles_mcmillan17_dehnen_bar_omega33{,_stacked_local}.npz` | `scripts/test_particle_bar_resonances_mcmillan17.py run / stack` | 1.6M test particles (McMillan17 + Dehnen bar, Ω_b 33): initial/final states; stars within 5 kpc of the Sun stacked over 50 bar-frame snapshots, with a no-bar control (2026-12-07) |
 | `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
@@ -13375,6 +13376,53 @@ resonance lines. See if the resonance lines agree to where we see the clump and 
   |v_R| and v_φ (moving groups). Comparing in local velocity space would be cleaner; the 2026-12-06 local velocity-space figures do that.
 - **Model dependence:** the line energies depend on the potential (McMillan17) and on Ω_b (33). Neither was fitted to these features.
 
+## 2026-12-07 — Test particles in McMillan17 + a rotating bar: the E–L_z density and ⟨v_r⟩ near the Sun, with resonance lines
+
+**User:** "Can you integrate a few tracer particles in the McMillan17 potential and show me this plot [their ELz_FeH_GaiaXPDR4.png: E–L_z
+density and ⟨v_r⟩] with CR/OLR/... resonance lines?"
+
+**Inputs.**
+- **Scripts:** `scripts/test_particle_bar_resonances_mcmillan17.py run | stack | plot`; `scripts/compare_halo_vr_patches_test_particles_vs_gaia_dr4.py`.
+- **Figure:** `figures/test_particles_mcmillan17_dehnen_bar_omega33_energy_vs_angular_momentum_density_and_mean_vr_with_resonances.png`.
+- **Data products (not in git):** `data/test_particles_mcmillan17_dehnen_bar_omega33.npz` (1.6M initial and final states, 73 MB);
+  `data/test_particles_mcmillan17_dehnen_bar_omega33_stacked_local.npz` (147 MB).
+
+**Model.**
+- **Tracers:** in equilibrium in agama's McMillan17 — 1.0M disc (QuasiIsothermal, R_d 2.6, H_d 0.3, σ_R ≈ 40 km/s at the Sun; median disc v_φ at
+  R 7–9 kpc 218 km/s) and 0.6M halo (isotropic QuasiSpherical, Spheroid γ 2.3, β 4.6, r_s 25 kpc, as Dillamore+2024).
+- **Bar:** Dehnen (2000) quadrupole, purely m = 2 so the rotation curve and the resonance lines are unchanged. α 0.01, R_b 5 kpc, A 799 (km/s)².
+  Built as a CylSpline (matches the analytic form exactly at test points). Rotated with agama's time-dependent `rotation` modifier at
+  Ω_b = 33 km/s/kpc (checked: axis at 91.0° at t = 1, expected 90.8°). Grown over 1.96 Gyr with Dehnen's polynomial via `scale`; 3.91 Gyr
+  in total. Energy conservation without the bar: 4 × 10⁻⁷.
+- **Bar placement:** 27° from the Sun–GC line at the end, near end at l > 0 (frame: rotation counterclockwise, L_z > 0 prograde, Sun at
+  (−8.2, 0, 0.0208)).
+
+**Sampling the solar neighbourhood.**
+- **First plot, discarded as noise:** only 123,237 tracers end within 5 kpc of the Sun. Disc ⟨v_r⟩ rms was 7.2 km/s with the bar against 6.8
+  for the initial conditions. The first plot also used the user's E window, which is the wrong zero point for McMillan17 energies.
+- **Stacking:** once grown the bar is steady in its own frame, so the final states were integrated 1.96 Gyr more. 50 snapshots were rotated to
+  put the bar at 27°, and the stars within 5 kpc of the Sun were stacked: 6,192,753 samples.
+- **Control:** the same initial conditions integrated in McMillan17 alone and stacked the same way: 6,041,847 samples.
+
+**Results** (energy range from the samples: −220 to −120 × 10³ km²/s²):
+- **Disc ⟨v_r⟩** per 25 × 0.5 × 10³ bin: rms 3.6 km/s with the bar against 2.0 without; |⟨v_r⟩| > 5 km/s in 44.4% vs 23.5% of bins.
+  With the bar, a red band runs along the disc edge between the CR and outer 4:1 lines (figure).
+- **Halo ⟨v_r⟩ in two boxes chosen by eye** from the two figures (A: 0 < L_z < 600, −180 < E < −160; B: 900 < L_z < 1600, −168 < E < −152):
+
+| | A | B | B − A |
+|---|---|---|---|
+| test particles, bar | −1.6 ± 0.5 | +4.5 ± 0.6 | +6.1 ± 0.8 |
+| test particles, no bar | −0.7 ± 0.5 | +0.2 ± 0.6 | +0.9 ± 0.8 |
+| Gaia DR4 [M/H] < −1, d < 1.5 kpc | −17.0 ± 1.9 | +10.9 ± 0.6 | +27.9 ± 2.0 |
+
+- **Reading:** the bar produces the same-sign asymmetry as the metal-poor DR4 stars, about 4.6× weaker with α = 0.01 and Ω_b = 33.
+- **Caveats:**
+  - The boxes were chosen a posteriori.
+  - The stacked errors are underestimated by snapshot correlation; the control's +0.9 gives the empirical noise.
+  - The volumes differ (5 vs 1.5 kpc).
+  - The model halo is isotropic and non-rotating, with no merger debris.
+  - *Hypothesis, untested:* part of the DR4 asymmetry is not bar-driven.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13561,6 +13609,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `nbody_t7_energy_vs_angular_momentum_resonance_lines_omega26.02.png` | N-body E–L_z density and mean v_R with CR, ILR, OLR and 4:1 resonance lines (planar frequencies, axisymmetrised potential). `scripts/plot_nbody_energy_angular_momentum_resonance_lines.py --omega` (2026-12-07) |
 | `mcmillan17_bar_resonance_lines_energy_vs_angular_momentum_omega33.png` | Example: bar resonance lines (ILR, 4:1, CR, OLR, l/m = 1) in E–L_z for McMillan17 at Ω_b = 33 km/s/kpc, with a constant-E_J line through CR. `scripts/example_bar_resonance_lines_energy_angular_momentum_mcmillan17.py --omega` (2026-12-07) |
 | `gaia_dr4_solar_neighbourhood_energy_vs_angular_momentum_density_and_mean_vr_mcmillan17_resonances_omega33.png` | Gaia DR4 RV stars within 1.5 kpc (28.6M) in E–L_z (McMillan17), density and ⟨v_r⟩ by [M/H], with McMillan17 resonance lines at Ω_b = 33. `scripts/plot_gaia_dr4_solar_neighbourhood_energy_angular_momentum_resonances.py` (2026-12-07) |
+| `test_particles_mcmillan17_dehnen_bar_omega33_energy_vs_angular_momentum_density_and_mean_vr_with_resonances.png` | Test particles in McMillan17 + Dehnen bar (Ω_b 33), stars within 5 kpc of the Sun stacked in the bar frame: E–L_z density and ⟨v_r⟩ (all, halo, disc, no-bar control) with resonance lines. `scripts/test_particle_bar_resonances_mcmillan17.py` (2026-12-07) |
 
 ## Next steps
 
