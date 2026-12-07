@@ -13586,6 +13586,69 @@ degeneracy? Which signatures favour the fast and which the slow solution?
 - **R depends on the bar-length definition at the ±20% level,** the same size as the distance between the classes.
 - **Pending:** the remaining 21 L_dyn draws. This entry will be updated with the full per-draw R.
 
+
+## 2026-12-07 (night) — The bimodality is driven by <v_φ> m=0, the Miras' mean rotation, which every model under-predicts at 2–3.5 kpc. Without it both families are UNIMODAL and agree: Hunter+24 Ω_b 27.6 (23.2–31.3), Sormani+22 30.2 (27.8–32.2), bar_frac ≈ 0.9
+
+**User:**
+- Find the signature that causes the bimodality.
+- Do we want <v_φ> m=0 to play such a role, given that it depends on the galaxy's v_c, which we do not model?
+- For exploration, draw the posterior without <v_φ> m=0 for both potentials.
+- What is the χ² of the m=0 term for both potentials, and which fits better?
+
+**Scripts:**
+- `no_vphi_m0_posteriors_dr4.py` → `results/no_vphi_m0_posteriors_dr4.{csv,txt}`, `results/no_vphi_m0_chi2_dr4_{h24,s22}.csv`,
+  chains `results/no_vphi_m0_chain_dr4_{h24,s22}_{B,no_vphi_m0}.npy`, `figures/dr4_posterior_without_vphi_m0_{hunter24,sormani22}.png`;
+- `plot_vphi_m0_signature_dr4.py` → `figures/dr4_vphi_m0_signature_slow_vs_fast.png`, `results/vphi_m0_signature_dr4.{csv,txt}`.
+
+**Set-up:**
+- DR4, log P ≤ 2.6, frame fixed, regular grid, PLAIN library (its per-point coefficients are saved; the symmetrised library's are
+  not).
+- Scheme B (340 data) vs scheme B without <v_φ> m0 (320).
+- **Checks:** scheme-B χ² recomputed for all 832 points reproduces the saved values (max |Δ| 2e-13 / 5e-13). The 41 jitter libraries
+  re-fitted reproduce the saved jitter χ² (6e-14).
+- **T1:** B 13.99 (Hunter+24) and 10.41 (Sormani+22), both = saved; without m0 14.42 and 10.29.
+- **Stand-alone χ²** of <v_φ> m0: 20 rings, per-ring variance.
+
+**1. The m0 fit itself (N = 20):**
+
+| | best slow | best fast | posterior-weighted (scheme B) | best over the design |
+|---|---|---|---|---|
+| Hunter+24 | 37.4 (Ω 22.4) | 44.9 (Ω 33.8) | 53.0 | 14.5 |
+| Sormani+22 | 111.9 (Ω 25.7) | 52.3 (Ω 36.2) | 72.3 | 34.6 |
+
+- **Hunter+24 fits the Miras' mean rotation better** (posterior mean 53 vs 72; best 14.5 vs 34.6). Both fit it poorly (χ²/N 2.6–3.6).
+
+**2. The signature** (figure):
+- Every model, both families and both modes, UNDER-rotates the data at 1.5–3.5 kpc.
+- Model − data at 2.85 kpc: −7.2 / −6.6 km/s (Hunter+24 slow / fast) and −10.3 / −8.1 (Sormani+22 slow / fast); −3 to −4.7σ per ring.
+  At 3.45 kpc: −4.1 / −5.9 and −7.1 / −7.1.
+- **The modes differ only in how much of this deficit the bar parameters absorb:**
+  - Sormani+22's fast, strong bar lifts the 1–3 kpc rotation by 2–5 km/s over its slow mode;
+  - in Hunter+24 the slow, weak model is closer at 3.7–4.4 kpc (+1.7 to +2.1 km/s) and the fast one at 1–2.5 kpc.
+- The common shortfall is an axisymmetric (v_c / asymmetric-drift-like) mismatch that the family keeps fixed. The bar parameters
+  bend to reduce it, and that choice sets the mode. This supports the user's concern.
+
+**3. Posteriors (χ² only, plain library):**
+
+| family | metric | Ω_b | φ_b | S | bar_frac | Ω < 30 / bar_frac < 0.7 |
+|---|---|---|---|---|---|---|
+| Hunter+24 | B | 25.36 (22.82–32.57), bimodal | 24.4 | 1.19 | 0.58 (0.34–1.05) | 0.74 / 0.60 |
+| Hunter+24 | **without <v_φ> m0** | **27.56 (23.15–31.30), one ridge, peak ≈ 30** | 24.4 | 1.11 | **0.87 (0.51–1.19)** | 0.70 / 0.32 |
+| Sormani+22 | B | 34.52 (27.91–36.41), bimodal | 23.4 | 1.34 | 0.98 (0.59–1.15) | 0.22 / 0.23 |
+| Sormani+22 | **without <v_φ> m0** | **30.20 (27.82–32.16), unimodal** | 23.9 | 1.20 | **0.89 (0.65–1.16)** | 0.46 / 0.22 |
+
+- **Without the m0 term the islands disappear** in both families, and the families agree within 1σ (Ω_b 27.6 and 30.2,
+  bar_frac ≈ 0.9).
+- **Caveats:**
+  - NOT validated on the mocks yet. The USB drive was unplugged during this work; the t = 7 / Au18 coefficients and jitter
+    trajectories are on it.
+  - Plain library, not symmetrised.
+  - Not combined with the potential-bar prior yet.
+- **Options (user to decide):**
+  - (i) drop <v_φ> m0 after the mock check;
+  - (ii) keep it but add a nuisance for the axisymmetric part (e.g. a free v_c scaling), so the bar parameters are not used to
+    absorb a v_c mismatch.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13663,6 +13726,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
+| `dr4_posterior_without_vphi_m0_{hunter24,sormani22}.png` | DR4 posteriors with scheme B vs without <v_φ> m0, plain library, regular grid, full corners (2026-12-07) |
+| `dr4_vphi_m0_signature_slow_vs_fast.png` | DR4 Miras' mean rotation per ring vs the best slow / fast models of each family, and the residuals (2026-12-07) |
 | `dr4_bimodality_profile_chi2_split_resonances.png` | DR4 Hunter+24 / Sormani+22: profile ln L(Ω_b) coloured by bar_frac; Δχ² (slow − fast) by component and by ring with the resonance radii of both modes (2026-12-07) |
 | `potential_bar_prior_0p7_to_1p3_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.7 ≤ A2_potential / A2_Miras ≤ 1.3, regular grid, full corners (2026-12-07) |
 | `dr4_bar_strength_potential_vs_miras_and_orbits_posterior.png` | DR4 Hunter+24 / Sormani+22 posterior samples: the potential's baryon bar and the stacked orbits' bar vs bar_frac, against the observed Miras (2026-12-07) |
