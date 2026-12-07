@@ -13047,6 +13047,47 @@ least the between-galaxy scatter (0.065 in ln) would be consistent with all 25. 
 calibration on the mocks (cf. the rule for T). The alternative is the forward-modelled reference for the data itself (entry
 above). User to decide.
 
+
+## 2026-12-07 (afternoon) — The stationarity ratio as a PRIOR (0.65 ≤ ratio ≤ 1) instead of a likelihood term: unbiased on t = 7 and Au18, but it no longer removes Hunter+24's slow, weak mode (78% below Ω 30)
+
+**User:** given its range and variation, use the ratio not as a metric but as a prior. Require 0.65 ≤ ratio ≤ 1: what do t = 7, Au18
+and the DR4 Miras in Sormani+22 and Hunter+24 give?
+
+**Method** (`stationarity_ratio_prior_posteriors.py`):
+- **Likelihood:** ln L = −(χ² − χ²_min) / (2 T1) on the regular grid (0.3 kpc rings, one |z| < 2 layer), its own T1.
+- **Prior:** uniform in the box and 0.65 ≤ ratio ≤ 1, with ratio = the plain statistic (as in ln L before).
+- **How the prior is applied:** ln(ratio) is emulated with the pipeline emulator; 5-fold CV rms 0.033 (t = 7), 0.015 (Au18),
+  0.026 (DR4 S22), 0.025 (DR4 H24). The prior is applied to the emulated value in emcee (pipeline settings).
+- **Data sets:**
+  - the mocks with their plain-library χ²;
+  - DR4: the fixed-frame 832-point libraries (log P ≤ 2.6) with the adopted symmetrised χ² and the fixed-frame ratios
+    (`stationarity_reward_dr4_{s22,h24}.csv`).
+- **Outputs:**
+  - `results/stationarity_ratio_prior_posteriors.{csv,txt}`, `results/stationarity_ratio_prior_chain_<case>_<variant>.npy`;
+  - `figures/stationarity_ratio_prior_0p65_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png`: two full corners each,
+    χ² only | χ² + prior.
+
+| case | design points inside [0.65, 1] | χ² only: Ω_b, bar_frac, weak / slow share | + prior 0.65–1 | χ²-only posterior outside [0.65, 1] |
+|---|---|---|---|---|
+| t = 7 (25.20, f 1) | 69% | 24.97 (24.02–26.01) in, 1.16 (0.78–1.56) in; 0.11 | 24.96 (24.02–26.01) in, 1.16 (0.79–1.56) in; 0.10 | 1% |
+| Au18 (36.27, f 1) | 58% | 37.45 (33.89–40.40) in, 1.08 (0.77–1.31) in; 0.11 | **36.44 (33.19–39.31) in, 0.99 (0.71–1.21) in**; 0.15 | 21% (ratio > 1) |
+| DR4 Sormani+22 | 51% | 35.05 (28.29–36.30), 0.99 (0.59–1.12); weak 0.21, Ω < 30 0.22 | 34.81 (27.77–36.24), 0.96 (0.55–1.08); 0.24, 0.24 | 16% |
+| DR4 Hunter+24 | 49% | 26.49 (23.85–31.52), 0.67 (0.42–0.99); weak 0.54, Ω < 30 0.79 | 26.63 (23.89–31.89), 0.67 (0.43–0.99); 0.54, 0.78 | 1% |
+
+(Au18 φ_b is 23.7–24.0, outside the 68% of 27 with and without the prior, as before.)
+
+- **The prior does not bias the mocks:**
+  - t = 7 is unchanged (its posterior already sits at ratio ≈ 0.81);
+  - on Au18 it removes the 21% of the χ²-only posterior with ratio > 1 and moves Ω_b and bar_frac TOWARDS the truth
+    (37.45 → 36.44; 1.08 → 0.99).
+- **But it hardly constrains DR4:**
+  - Sormani+22 loses only its ratio > 1 tail (16%), and the weak share stays at 0.24;
+  - Hunter+24 is unchanged: 78% below Ω 30, bar_frac 0.67, because its slow, weak solutions have ratios 0.66–0.80, inside
+    [0.65, 1] (ratio entry above).
+- **Conclusion (measured):** as a prior compatible with all 25 mocks (truth 0.71–0.93), the stationarity ratio cannot exclude
+  Hunter+24's slow, weak mode. The exclusion seen at τ 0.1 came from the reference ratio = 1, which the mocks show is biased.
+  Breaking the Hunter+24 degeneracy needs other information.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13123,6 +13164,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
+| `stationarity_ratio_prior_0p65_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | χ² only vs χ² + prior 0.65 ≤ ratio ≤ 1, regular grid, full corners (t = 7, Au18, DR4 Sormani+22, DR4 Hunter+24) (2026-12-07) |
 | `stationarity_ratio_at_truth_across_25_mocks.png` | stationarity ratio at the ground-truth potential for all 25 G < 16 mocks: A (selection only), B (true-6D orbits), C (the ratio in ln L) per galaxy, and the distribution of C (2026-12-07) |
 | `stationarity_ratio_vs_bar_frac_hunter24_dr4_and_mock.png` | stationarity ratio vs bar_frac in Hunter+24 (DR4 fixed frame, DR4 frame free, Hunter+24 mock), coloured by Ω_b, binned median, best-χ² points, the mocks' truth band (2026-12-07) |
 | `stationarity_term_mock_corner_regular_grid_{h24mock,t7_g16,au18_g16}.png` | stationarity term on the three mocks, regular grid (0.3 kpc, one |z| < 2 layer): three full corner plots per mock (χ² only, τ 0.1, τ 0.2) (2026-12-07) |
@@ -13312,6 +13354,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Decision (user), 2026-12-07:** headline grid = 0.3 kpc rings, one |z| < 2 layer (`_r0.3_z2_dz2`), not geo20, for now.
 - **Stationarity term, mock validation (2026-12-07, 0.3 kpc one-layer grid):** τ 0.1 puts the truth outside 68% on 2 of 3 mocks;
   Across all 25 G < 16 mocks the ratio AT THE TRUTH is 0.79 (0.74–0.84), ln-scatter 0.065 (2026-12-07).
+  As a PRIOR 0.65–1 (2026-12-07): unbiased on t = 7 / Au18, but DR4 Hunter+24 keeps its slow mode (Ω 26.6, 78% below 30);
+  Sormani+22 34.8 (27.8–36.2).
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
   30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
   0.97 → 0.78), not the selection; exact selection weights do not help.
