@@ -1,0 +1,20 @@
+
+=== t7_g16: 256 design points, T1 22.43; design points with 0.7 <= ratio <= 1: 0.56; emulator of ln(ratio), 5-fold CV rms 0.033
+  kinematic χ² only           : Omega 24.97 (23.98-26.01) in | phi 25.8 in | S 0.94 (0.80-1.20) in | bar_frac 1.16 (0.78-1.56) in | weak 0.11, Omega<30 1.00 | emulated ratio median 0.81, outside [0.7, 1] 0.10
+  χ² + prior 0.7 ≤ ratio ≤ 1  : Omega 25.06 (24.15-26.09) in | phi 25.7 in | S 0.92 (0.79-1.16) in | bar_frac 1.23 (0.89-1.60) in | weak 0.04, Omega<30 1.00 | emulated ratio median 0.82, outside [0.7, 1] 0.00
+saved figures/stationarity_ratio_prior_0p7_to_1_corner_regular_grid_t7_g16.png
+
+=== au18_g16: 256 design points, T1 10.39; design points with 0.7 <= ratio <= 1: 0.50; emulator of ln(ratio), 5-fold CV rms 0.015
+  kinematic χ² only           : Omega 37.45 (33.89-40.40) in | phi 23.7 OUT | S 1.14 (0.97-1.35) in | bar_frac 1.08 (0.77-1.31) in | weak 0.11, Omega<30 0.01 | emulated ratio median 0.91, outside [0.7, 1] 0.22
+  χ² + prior 0.7 ≤ ratio ≤ 1  : Omega 36.32 (33.22-39.29) in | phi 23.9 OUT | S 1.09 (0.94-1.29) in | bar_frac 0.99 (0.72-1.21) in | weak 0.14, Omega<30 0.01 | emulated ratio median 0.87, outside [0.7, 1] 0.00
+saved figures/stationarity_ratio_prior_0p7_to_1_corner_regular_grid_au18_g16.png
+
+=== dr4_s22: 832 design points, T1 7.05; design points with 0.7 <= ratio <= 1: 0.43; emulator of ln(ratio), 5-fold CV rms 0.026
+  kinematic χ² only           : Omega 35.05 (28.29-36.30) | phi 23.0 | S 1.34 (1.16-1.51) | bar_frac 0.99 (0.59-1.12) | weak 0.21, Omega<30 0.22 | emulated ratio median 0.94, outside [0.7, 1] 0.19
+  χ² + prior 0.7 ≤ ratio ≤ 1  : Omega 34.81 (27.95-36.20) | phi 23.1 | S 1.31 (1.13-1.48) | bar_frac 0.96 (0.57-1.09) | weak 0.24, Omega<30 0.24 | emulated ratio median 0.93, outside [0.7, 1] 0.00
+saved figures/stationarity_ratio_prior_0p7_to_1_corner_regular_grid_dr4_s22.png
+
+=== dr4_h24: 832 design points, T1 8.98; design points with 0.7 <= ratio <= 1: 0.42; emulator of ln(ratio), 5-fold CV rms 0.025
+  kinematic χ² only           : Omega 26.49 (23.85-31.52) | phi 23.5 | S 1.16 (1.02-1.35) | bar_frac 0.67 (0.42-0.99) | weak 0.54, Omega<30 0.79 | emulated ratio median 0.77, outside [0.7, 1] 0.13
+  χ² + prior 0.7 ≤ ratio ≤ 1  : Omega 26.90 (24.32-32.14) | phi 23.7 | S 1.15 (1.01-1.30) | bar_frac 0.70 (0.49-1.03) | weak 0.50, Omega<30 0.75 | emulated ratio median 0.77, outside [0.7, 1] 0.00
+saved figures/stationarity_ratio_prior_0p7_to_1_corner_regular_grid_dr4_h24.png

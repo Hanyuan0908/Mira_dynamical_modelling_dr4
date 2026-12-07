@@ -12,7 +12,7 @@ Cases:
   au18_g16  Au18 G < 16 mock, own family, plain-library chi2 (truth 36.27, 27, 1, 1)
   dr4_s22   DR4 Miras (log P <= 2.6), Sormani+22, solar frame FIXED, 832 libraries, symmetrised-library chi2 (the adopted DR4 chi2)
   dr4_h24   DR4 Miras, Hunter+24, same
-Usage: python stationarity_ratio_prior_posteriors.py [--cases ...]
+Usage: python stationarity_ratio_prior_posteriors.py [--cases ...] [--lo 0.65 --hi 1]   (0.65-1 keeps the original file names; others get _<lo>_to_<hi>)
 Output: results/stationarity_ratio_prior_posteriors.{csv,txt}, results/stationarity_ratio_prior_chain_<case>_<variant>.npy,
         figures/stationarity_ratio_prior_0p65_to_1_corner_regular_grid_<case>.png
 """
@@ -31,7 +31,8 @@ from common import RESULTS_DIR, set_style, savefig, BLUE_RAMP, ACCENT
 
 B = "fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024"
 G = "_r0.3_z2_dz2"
-LO_R, HI_R = 0.65, 1.0
+LO_R, HI_R = 0.65, 1.0          # set from --lo / --hi in main()
+TAG = ""
 KEYS = ["Omega_abs", "phi_b_deg", "S", "bar_frac"]
 NAMES = [r"$|\Omega_b|$", r"$\phi_b$", r"$S$", "bar_frac"]
 
@@ -143,14 +144,19 @@ def corner_pair(case, D, chains, T1):
                  ha="center", va="bottom", fontsize=11.5)
     t = f"; truth (orange): Ω_b {tru[0]:.2f}, φ_b {tru[1]:g}, S {tru[2]:g}, bar_frac {tru[3]:g}" if tru else ""
     fig.suptitle(f"{D['label']} — regular grid (0.3 kpc rings, one |z| < 2 layer), T1 = {T1:.1f}{t}", fontsize=12, x=0.01, ha="left", y=0.995)
-    savefig(fig, f"stationarity_ratio_prior_0p65_to_1_corner_regular_grid_{case}")
+    savefig(fig, f"stationarity_ratio_prior_{LO_R:g}_to_{HI_R:g}_corner_regular_grid_{case}".replace(".", "p"))
     plt.close(fig)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cases", nargs="+", default=["t7_g16", "au18_g16", "dr4_s22", "dr4_h24"])
+    ap.add_argument("--lo", type=float, default=0.65, help="lower bound of the ratio prior (default 0.65)")
+    ap.add_argument("--hi", type=float, default=1.0, help="upper bound of the ratio prior (default 1)")
     a = ap.parse_args()
+    global LO_R, HI_R, TAG
+    LO_R, HI_R = a.lo, a.hi
+    TAG = "" if (LO_R, HI_R) == (0.65, 1.0) else f"_{LO_R:g}_to_{HI_R:g}".replace(".", "p")   # 0.65-1 keeps its original file names
     rows = []
     for case in a.cases:
         D = load(case)
@@ -160,13 +166,13 @@ def main():
         y = -(D["chi2"] - D["chi2"].min()) / (2 * T1)
         lnr = np.log(D["ratio"])
         inside = (D["ratio"] >= LO_R) & (D["ratio"] <= HI_R)
-        print(f"\n=== {case}: {len(u)} design points, T1 {T1:.2f}; design points with 0.65 <= ratio <= 1: {inside.mean():.2f}; "
+        print(f"\n=== {case}: {len(u)} design points, T1 {T1:.2f}; design points with {LO_R:g} <= ratio <= {HI_R:g}: {inside.mean():.2f}; "
               f"emulator of ln(ratio), 5-fold CV rms {cv_rms(u, lnr):.3f}", flush=True)
         lnr_emu = ge.Emulator(u, lnr)
         chains = []
-        for tag, lab, pr in (("chi2_only", "kinematic χ² only", None), ("ratio_prior", "χ² + prior 0.65 ≤ ratio ≤ 1", lnr_emu)):
+        for tag, lab, pr in (("chi2_only", "kinematic χ² only", None), ("ratio_prior", f"χ² + prior {LO_R:g} ≤ ratio ≤ {HI_R:g}", lnr_emu)):
             ch = sample(u, y, pr)
-            np.save(RESULTS_DIR / f"stationarity_ratio_prior_chain_{case}_{tag}.npy", ch)
+            np.save(RESULTS_DIR / f"stationarity_ratio_prior_chain_{case}_{tag}{TAG}.npy", ch)
             chains.append((lab, ch))
             q = np.percentile(ch, [16, 50, 84], axis=0)
             r_post = np.exp(np.atleast_1d(lnr_emu.predict(ge.to_unit(pd.DataFrame(ch[::20], columns=KEYS)))))
@@ -180,9 +186,9 @@ def main():
             ins = lambda i: ("" if not D["truth"] else (" in" if row[f"{KEYS[i]}_in68"] else " OUT"))
             print(f"  {lab:28s}: Omega {q[1, 0]:.2f} ({q[0, 0]:.2f}-{q[2, 0]:.2f}){ins(0)} | phi {q[1, 1]:.1f}{ins(1)} | S {q[1, 2]:.2f} ({q[0, 2]:.2f}-{q[2, 2]:.2f}){ins(2)} | "
                   f"bar_frac {q[1, 3]:.2f} ({q[0, 3]:.2f}-{q[2, 3]:.2f}){ins(3)} | weak {row['weak_share']:.2f}, Omega<30 {row['slow_share']:.2f} | "
-                  f"emulated ratio median {row['ratio_p50']:.2f}, outside [0.65, 1] {row['share_ratio_outside']:.2f}", flush=True)
+                  f"emulated ratio median {row['ratio_p50']:.2f}, outside [{LO_R:g}, {HI_R:g}] {row['share_ratio_outside']:.2f}", flush=True)
         corner_pair(case, D, chains, T1)
-    pd.DataFrame(rows).to_csv(RESULTS_DIR / "stationarity_ratio_prior_posteriors.csv", index=False)
+    pd.DataFrame(rows).to_csv(RESULTS_DIR / f"stationarity_ratio_prior_posteriors{TAG}.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+Hunter+24  chi2 only        slow (Omega < 30)  share 0.79: Omega 25.7, bar_frac 0.60, S 1.17 | A2 potential 0.127 (0.089-0.162), stacked orbits 0.200, Miras 0.268 | potential/Miras 0.48, orbits/potential 1.56
+Hunter+24  chi2 only        fast (Omega >= 30) share 0.21: Omega 32.7, bar_frac 1.08, S 1.12 | A2 potential 0.223 (0.190-0.260), stacked orbits 0.235, Miras 0.269 | potential/Miras 0.83, orbits/potential 1.04
+Hunter+24  chi2 only        all                share 1.00: Omega 26.5, bar_frac 0.67, S 1.16 | A2 potential 0.142 (0.094-0.202), stacked orbits 0.206, Miras 0.268 | potential/Miras 0.53, orbits/potential 1.45
+Hunter+24  + prior 0.7-1    slow (Omega < 30)  share 0.76: Omega 26.1, bar_frac 0.62, S 1.16 | A2 potential 0.133 (0.100-0.163), stacked orbits 0.203, Miras 0.268 | potential/Miras 0.50, orbits/potential 1.52
+Hunter+24  + prior 0.7-1    fast (Omega >= 30) share 0.24: Omega 32.7, bar_frac 1.09, S 1.11 | A2 potential 0.225 (0.191-0.256), stacked orbits 0.234, Miras 0.269 | potential/Miras 0.84, orbits/potential 1.05
+Hunter+24  + prior 0.7-1    all                share 1.00: Omega 26.9, bar_frac 0.70, S 1.15 | A2 potential 0.147 (0.105-0.212), stacked orbits 0.207, Miras 0.268 | potential/Miras 0.55, orbits/potential 1.40
+Sormani+22 chi2 only        slow (Omega < 30)  share 0.18: Omega 26.9, bar_frac 0.48, S 1.26 | A2 potential 0.151 (0.114-0.212), stacked orbits 0.199, Miras 0.266 | potential/Miras 0.57, orbits/potential 1.35
+Sormani+22 chi2 only        fast (Omega >= 30) share 0.82: Omega 35.5, bar_frac 1.04, S 1.35 | A2 potential 0.330 (0.276-0.358), stacked orbits 0.257, Miras 0.271 | potential/Miras 1.22, orbits/potential 0.79
+Sormani+22 chi2 only        all                share 1.00: Omega 35.2, bar_frac 1.01, S 1.33 | A2 potential 0.318 (0.205-0.354), stacked orbits 0.251, Miras 0.270 | potential/Miras 1.18, orbits/potential 0.80
+Sormani+22 + prior 0.7-1    slow (Omega < 30)  share 0.22: Omega 27.0, bar_frac 0.51, S 1.22 | A2 potential 0.157 (0.123-0.209), stacked orbits 0.203, Miras 0.269 | potential/Miras 0.59, orbits/potential 1.29
+Sormani+22 + prior 0.7-1    fast (Omega >= 30) share 0.78: Omega 35.4, bar_frac 1.01, S 1.33 | A2 potential 0.319 (0.261-0.347), stacked orbits 0.252, Miras 0.271 | potential/Miras 1.18, orbits/potential 0.80
+Sormani+22 + prior 0.7-1    all                share 1.00: Omega 35.0, bar_frac 0.97, S 1.31 | A2 potential 0.305 (0.186-0.344), stacked orbits 0.246, Miras 0.270 | potential/Miras 1.13, orbits/potential 0.82
+saved figures/dr4_bar_strength_potential_vs_miras_and_orbits_posterior.png
