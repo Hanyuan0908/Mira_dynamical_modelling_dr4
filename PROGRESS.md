@@ -13304,6 +13304,38 @@ pattern speed?"
 **Caveat:** unperturbed frequencies in the axisymmetrised potential. Inside corotation of a strong bar (A2 0.40) the orbits near the ILR and 4:1
 are strongly perturbed (x1 family), so those lines are approximate.
 
+## 2026-12-07 — How Dillamore et al. draw resonance lines (literature check), and an example for McMillan17 at Ω_b = 33 km/s/kpc
+
+**User:**
+- "Is this how Dillamore et al. 2024 draw these lines? I thought they should trace the constant E_J line which has a slope of Omega_b."
+- "Show me the resonance ridge in the E-Lz space for the McMillan17 potential with a bar pattern speed of 33 km/s/kpc. Give me an example
+  script of how you get the figure."
+
+**Literature check** (LaTeX sources from arXiv):
+- **Dillamore, Belokurov & Evans (2024), arXiv:2402.14907:**
+  - Eq. 3, m(Ω_φ − Ω_b) + l Ω_r = 0, with unperturbed isochrone frequencies, gives E_(l,m)(J_φ) in closed form (their eq. 13).
+  - "in E vs J_φ space the ridges have roughly constant energy for J_φ > 0 but tend to lower energies as J_φ decreases towards and below zero."
+  - E_J appears only in a remark on orbit stability.
+- **Dillamore et al. (2023), arXiv:2303.00008:**
+  - "in the E versus L_z plane, stars are constrained to move along straight lines of gradient Ω_b".
+  - The ridges themselves are "at constant energy".
+- **So:** the resonance lines come from the frequencies (as in our scripts); the slope-Ω_b E_J lines are the tracks along which stars move,
+  and trapped stars librate across a resonance line along them.
+
+**Example.**
+- **Script:** `scripts/example_bar_resonance_lines_energy_angular_momentum_mcmillan17.py [--omega 33]`, standalone apart from house styling.
+- **Figure:** `figures/mcmillan17_bar_resonance_lines_energy_vs_angular_momentum_omega33.png`.
+- **Method:** planar orbits in agama's `McMillan17.ini`; Ω_R, Ω_φ by quadrature with R = R̄ − Δ cos ψ (128-point Gauss–Legendre). The zero contour of
+  Ω_φ + (l/m) Ω_R − Ω_b is drawn separately for prograde and retrograde orbits: Ω_φ jumps from +Ω_R/2 to −Ω_R/2 across L_z = 0, and a joint
+  contour drew spurious vertical lines there in the first version.
+- **Checks:**
+  - v_c(8.2 kpc) = 233.1 km/s.
+  - Epicyclic radii at Ω_b = 33: ILR 0.97, inner 4:1 4.16, CR 7.04, outer 4:1 9.49, OLR 11.74, l/m = 1 16.18 kpc.
+- **Line energies at L_z = 1,000 kpc km/s:** CR −167,084; outer 4:1 −150,747; OLR −138,942; l/m = 1 −121,979 (km/s)².
+  - The prograde lines are nearly flat in E (CR spans −179,507 to −164,565) and fall towards L_z → 0, as Dillamore et al. describe.
+  - The retrograde l/m = 1 branch ends at L_z → 0⁻ at E −180,825, next to the prograde CR end at −179,507. At L_z → 0, Ω_φ = ±Ω_R/2, so
+    prograde l/m and retrograde l/m + 1 share Ω_R and therefore E.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13488,6 +13520,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `nbody_t7_energy_vs_angular_momentum_weighted_mean_vR_true_vs_mira_distance_errors{,_weight_power2,_weight_power4}.png` | N-body E–L_z, weights (d² + 1)^−p (p = 1, 2, 4): weighted density and ⟨v_R⟩, true phase space vs Mira-like distance errors (σ_DM 0.27). `scripts/test_nbody_energy_angular_momentum_vR_cancellation_and_distance_errors.py` (2026-12-04) |
 | `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_adaptive_kernel_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` | Mira face-on maps, Zhang+24 deconvolution on an adaptive kernel (0.25 kpc nodes, 50 nearest stars, r 0.25–0.75 kpc), \|z\| < 3. `scripts/dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py` (2026-12-07) |
 | `nbody_t7_energy_vs_angular_momentum_resonance_lines_omega26.02.png` | N-body E–L_z density and mean v_R with CR, ILR, OLR and 4:1 resonance lines (planar frequencies, axisymmetrised potential). `scripts/plot_nbody_energy_angular_momentum_resonance_lines.py --omega` (2026-12-07) |
+| `mcmillan17_bar_resonance_lines_energy_vs_angular_momentum_omega33.png` | Example: bar resonance lines (ILR, 4:1, CR, OLR, l/m = 1) in E–L_z for McMillan17 at Ω_b = 33 km/s/kpc, with a constant-E_J line through CR. `scripts/example_bar_resonance_lines_energy_angular_momentum_mcmillan17.py --omega` (2026-12-07) |
 
 ## Next steps
 
