@@ -13457,6 +13457,42 @@ density and ⟨v_r⟩] with CR/OLR/... resonance lines?"
   The model does not reproduce the data's banded disc ⟨v_r⟩.
 - *Hypothesis, untested:* the DR4 bands come partly from perturbations not in this model (spiral arms, a different or slowing bar, non-equilibrium).
 
+
+## 2026-12-07 (evening) — The final posterior in physical quantities: |A2/A0|_max of the fitted potentials — Hunter+24 0.269 (0.236–0.307) at 1.8 kpc, Sormani+22 0.379 (0.294–0.413) at 2.2 kpc; L_dyn of the final posterior running
+
+**User:**
+- What is the final dynamical length for Sormani+22, and how does it compare with Hunter+24?
+- What is |A2/A0|_max of both potentials, with its uncertainty?
+- "This is just to convert the final posterior to the observable physical space."
+
+**Final posterior:** DR4 Miras (log P ≤ 2.6), solar frame fixed (the libraries' frame, R0 8.122), symmetrised χ² on the regular grid
+(0.3 kpc rings, one |z| < 2 layer) at T1, with the ±30% potential-bar prior (entry above).
+
+**|A2/A0|_max** (`potential_bar_strength_a2max_posterior.py` → `results/potential_bar_strength_a2max_posterior.{csv,txt}`):
+- **Definition:** the m = 2 amplitude |Σ Σ e^{2iφ}| / Σ Σ of the potential's BARYON surface density (|z| < 3), 0.1 kpc rings over
+  0.1–6 kpc; its maximum over R. Phase-free. Tabulated on (bar_frac, S) and interpolated onto the posterior samples.
+
+| family | posterior | Ω_b; bar_frac; S | **\|A2/A0\|_max** (16–84%) | R at the maximum [kpc] |
+|---|---|---|---|---|
+| Hunter+24 | published model (1, 1) | — | 0.236 | 1.7 |
+| Hunter+24 | χ² only | 26.5; 0.67; 1.16 | 0.165 (0.108–0.243) | 1.9 (1.7–2.0) |
+| **Hunter+24** | **final (potential-bar prior)** | 32.9; 1.10; 1.11 | **0.269 (0.236–0.307)** | 1.8 (1.7–2.0) |
+| Sormani+22 | published model (1, 1) | — | 0.336 | 2.6 |
+| Sormani+22 | χ² only | 35.0; 0.99; 1.34 | 0.381 (0.216–0.429) | 2.1 (2.1–2.2) |
+| **Sormani+22** | **final (potential-bar prior)** | 35.0; 0.99; 1.36 | **0.379 (0.294–0.413)** | 2.2 (2.1–2.2) |
+
+- **The prior narrows Hunter+24** from 0.165 (0.108–0.243) to 0.269 (0.236–0.307). The removed slow mode had a weak bar.
+- **Sormani+22's final bar is stronger** than Hunter+24's (0.38 vs 0.27) at the same tracer bar, because its potential bar is
+  1.16 × the Miras' against Hunter+24's 0.84.
+
+**Dynamical length so far (NOT from the final posterior):**
+- Sormani+22: 4.41 (4.18–5.26) kpc, from the 8-parameter run conditioned on the standard frame, geo20, τ 0.1.
+- Hunter+24: 4.13 (3.95–4.29) kpc, from its 8-parameter run in the fitted frames, geo20, τ 0.1.
+- Not like-for-like, and both predate today's decisions.
+
+**Running:** `bar_dynamical_length_final_posterior.py`. 12 draws of each family's FINAL posterior through the adopted x1 pipeline,
+stars in the libraries' frame. ~1 h. A zsh 1-based-array slip skips Hunter+24 draw 11; it is to be run separately.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
