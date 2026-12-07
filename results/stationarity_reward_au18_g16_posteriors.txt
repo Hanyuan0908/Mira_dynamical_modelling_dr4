@@ -1,0 +1,11 @@
+default         chi2 only                                    Omega 37.72 (33.49-40.53)  | bar_frac 1.06 (0.75-1.35)  | S 1.13 | weak 0.12
+default         + stationarity tau 0.1                       Omega 38.78 (36.03-40.99)  | bar_frac 1.19 (0.98-1.39)  | S 1.18 | weak 0.01
+default         + stationarity (selection-weighted) tau 0.1  Omega 38.69 (35.59-40.94)  | bar_frac 1.20 (0.95-1.42)  | S 1.16 | weak 0.02
+default         + stationarity tau 0.2                       Omega 38.10 (34.36-40.73)  | bar_frac 1.10 (0.84-1.37)  | S 1.13 | weak 0.06
+default         + stationarity (selection-weighted) tau 0.2  Omega 38.09 (34.14-40.62)  | bar_frac 1.12 (0.81-1.38)  | S 1.12 | weak 0.08
+_geo20_z2_dz2   chi2 only                                    Omega 39.22 (35.01-41.02)  | bar_frac 1.21 (0.87-1.39)  | S 1.21 | weak 0.07
+_geo20_z2_dz2   + stationarity tau 0.1                       Omega 39.88 (37.31-41.29)  | bar_frac 1.25 (1.06-1.39)  | S 1.24 | weak 0.00
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.1  Omega 39.89 (37.21-41.24)  | bar_frac 1.27 (1.06-1.42)  | S 1.23 | weak 0.01
+_geo20_z2_dz2   + stationarity tau 0.2                       Omega 39.56 (36.07-41.18)  | bar_frac 1.23 (0.97-1.40)  | S 1.22 | weak 0.03
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.2  Omega 39.46 (35.65-41.17)  | bar_frac 1.22 (0.94-1.40)  | S 1.21 | weak 0.04
+saved figures/stationarity_reward_test_au18_g16.png

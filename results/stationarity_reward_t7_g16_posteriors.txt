@@ -1,0 +1,12 @@
+t7_g16: 256 points; near the truth (3): r_plain 0.78, r_sel 0.80 | bar_frac < 0.7 (71): r_plain 0.61, r_sel 0.70
+default         chi2 only                                    Omega 24.96 (23.93-26.18) in | bar_frac 1.21 (0.77-1.64) in | S 0.90 | weak 0.12
+default         + stationarity tau 0.1                       Omega 25.36 (24.30-26.69) in | bar_frac 1.56 (1.23-1.86) OUT | S 0.86 | weak 0.00
+default         + stationarity (selection-weighted) tau 0.1  Omega 25.16 (24.13-26.38) in | bar_frac 1.56 (1.20-1.85) OUT | S 0.84 | weak 0.01
+default         + stationarity tau 0.2                       Omega 25.01 (23.98-26.23) in | bar_frac 1.37 (0.97-1.75) in | S 0.86 | weak 0.04
+default         + stationarity (selection-weighted) tau 0.2  Omega 24.99 (23.91-26.24) in | bar_frac 1.33 (0.92-1.73) in | S 0.86 | weak 0.06
+_geo20_z2_dz2   chi2 only                                    Omega 24.94 (24.15-25.84) in | bar_frac 1.16 (0.81-1.52) in | S 0.92 | weak 0.09
+_geo20_z2_dz2   + stationarity tau 0.1                       Omega 25.31 (24.50-26.18) in | bar_frac 1.45 (1.14-1.78) OUT | S 0.87 | weak 0.00
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.1  Omega 25.27 (24.46-26.17) in | bar_frac 1.42 (1.10-1.76) OUT | S 0.87 | weak 0.01
+_geo20_z2_dz2   + stationarity tau 0.2                       Omega 25.09 (24.28-25.97) in | bar_frac 1.24 (0.93-1.59) in | S 0.90 | weak 0.04
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.2  Omega 25.04 (24.21-25.97) in | bar_frac 1.22 (0.88-1.60) in | S 0.90 | weak 0.05
+saved figures/stationarity_reward_test_t7_g16.png

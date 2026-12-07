@@ -12761,6 +12761,104 @@ metallicity), a mismatch of the trial potential, the RV zero point, or the selec
 3. Refit with a bulge extinction law, A_Ks/E(J−Ks) ≈ 0.53, along high-extinction sightlines.
 4. Adopt an R0 prior (GRAVITY, 8.178 ± 0.03) as the default in the 8-parameter fits. Cost ≤ 2.4 in ln L.
 
+
+## 2026-12-07 (morning) — Dynamical bar length of Sormani+22 in the STANDARD solar frame: p99 = 4.41 (4.18–5.26) kpc over 12 draws; two draws are set by small detached groups that the second-peak rule leaves in
+
+**User:** run the dynamical-length measurement on the Sormani+22 8-parameter run, "but again don't use the solar parameters
+obtained here".
+
+**Method** (`bar_dynamical_length_standard_frame_frame8.py`, chain `run_dynamical_length_standard_frame.sh`):
+- **Frame:** the standard frame (R0 8.178, (U, V, W)☉ = (11.1, 247.4, 7.25), z☉ 20.8 pc) for the star conversion.
+- **Bar parameters:** the run's posterior CONDITIONED on that frame. The emulator of ln L (geo20, kinematic χ² at T1 12.67 +
+  stationarity τ 0.1) with R0 / UVW fixed; emcee over (Ω_b, φ_b, S, bar_frac).
+  - **Conditional posterior:** Ω_b 35.09 (33.46–36.65), φ_b 23.0 (19.6–26.4), S 1.49 (1.26–1.71), bar_frac 1.00 (0.87–1.16).
+    1% below Ω 30.
+  - The emulated ln L on that slice reaches +1.05, against the design maximum of −0.48 (emulator, not a design point).
+- **12 random draws** of it through the adopted x1 pipeline:
+  - stars with a 1 Gyr r_apo < 7 (22,193–25,086 of 34,990);
+  - 10 Gyr at 1 Myr, complex signals, tol 0.1, Valluri drift ≤ −1.2, Petersen windows;
+  - the second-peak rule, then p99.
+- **Cost:** draws 0–2 took ~3,800 s each while the laptop was swapping (23 GB used, 11 GB compressed); later draws ~10 min.
+- **Outputs:**
+  - `results/gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30/dynamical_length_standard_frame_{conditional.txt,draws.csv,summary.csv,summary.txt,second_peak_sensitivity.txt,chain.log}`;
+  - `figures/dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png`.
+
+**Result (adopted rule):**
+- **L_dyn = p99 = 4.41 (16–84% 4.18–5.26) kpc**, range 3.77–5.46.
+- p99.5 4.87 (4.25–5.51); p98 4.19 (4.07–4.86); p95 4.04 (3.81–4.73).
+- Per draw: x1 388–1,061 orbits; the second-peak rule removed 12–71 orbits in 5 of 12 draws.
+
+**Caveat (figure):**
+- In draws 0, 2, 5, 9 small groups of 4–7 x1 orbits sit beyond an empty gap of ≥ 0.5 kpc (at 5.2–6.4 kpc).
+- The rule needs ≥ 10 orbits beyond the gap, so they stay.
+- In draws 0 (7 of 742) and 2 (5 of 388) they are ~1% of the sample and SET p99: 5.46 and 5.22, while p98 is 4.41 and 4.20.
+- **Sensitivity only (the adopted rule is unchanged):** a minimum group of 5 gives 4.27 (4.15–4.89); of 3 gives 4.23
+  (4.15–4.89).
+- The main body is itself double-humped (peaks near 1.8 and 3.4 kpc) without a gap, so the rule does not act on it.
+
+**Comparison:** Hunter+24, the 11 posterior-carrying points in their own FITTED frames: 4.13 (3.95–4.29). Not yet redone in the
+standard frame (same script, `DR4_FRAME8_FAMILY=hunter24`; ~1 h at normal speed).
+
+
+## 2026-12-07 (morning) — Mock validation of the stationarity term on t = 7 and Au18 (G < 16, separable heliocentric selection): τ 0.1 overshoots (t = 7 bar_frac out of 68%; Au18 Ω_b out of 68% on geo20); τ 0.2 keeps the truth inside
+
+**User:** the drive with the t = 7 and Au18 libraries is mounted; check the stationarity log L.
+
+**Run** (`stationarity_reward_test.py --case {t7_g16,au18_g16} --measure` then `--posterior`):
+- **Inputs:** libraries `runs/test2_{t7,au18}_sf_12p5pct_g16_axifix` on the drive (257 trajectories each); mocks
+  `{nbody,au18}_mock_selection_g16_sigmaDM0.271_N36k.hdf5`, copied from the drive into `mock/`.
+- **Both statistics:**
+  - "plain": each tracer against its own stacked orbit, observed with K = 2 distance draws, no selection model (the version
+    applied to DR4);
+  - "selection-weighted": separable S_sky S_dist S_R.
+- **Truths:** t = 7 Ω_b 25.20 (the simulation's finite-difference value), φ_b 27, S 1, bar_frac 1. Au18 Ω_p 36.27 ± 0.36 (our
+  Dehnen measurement, `results/au18_ground_truth.json`). Au18 has no family truth for S / bar_frac.
+- **Outputs:**
+  - `results/stationarity_reward_{t7_g16,au18_g16}{.csv,_posteriors.csv,_posteriors.txt}`;
+  - `figures/stationarity_reward_test_{t7_g16,au18_g16}.png`.
+
+**Ratios** A_lib / A_tracers (t = 7):
+- near the truth (3 points): plain 0.78, selection-weighted 0.80;
+- bar_frac < 0.7 (71 points): 0.61 and 0.70.
+- **The ratio reaches 1 only at bar_frac ≈ 1.6–2.0 (figure).** Hunter+24 mock: 0.65 plain at the truth.
+
+**Posteriors (68%):**
+
+| mock, grid | variant | Ω_b | truth in? | bar_frac | truth in? | weak share |
+|---|---|---|---|---|---|---|
+| t = 7, default | χ² only | 24.96 (23.93–26.18) | yes | 1.21 (0.77–1.64) | yes | 0.12 |
+| t = 7, default | plain τ 0.1 | 25.36 (24.30–26.69) | yes | **1.56 (1.23–1.86)** | **no** | 0.00 |
+| t = 7, default | plain τ 0.2 | 25.01 (23.98–26.23) | yes | 1.37 (0.97–1.75) | yes | 0.04 |
+| t = 7, geo20 | χ² only | 24.94 (24.15–25.84) | yes | 1.16 (0.81–1.52) | yes | 0.09 |
+| t = 7, geo20 | plain τ 0.1 | 25.31 (24.50–26.18) | yes | **1.45 (1.14–1.78)** | **no** | 0.00 |
+| t = 7, geo20 | plain τ 0.2 | 25.09 (24.28–25.97) | yes | 1.24 (0.93–1.59) | yes | 0.04 |
+| Au18, default | χ² only | 37.72 (33.49–40.53) | yes | 1.06 | — | 0.12 |
+| Au18, default | plain τ 0.1 | 38.78 (36.03–40.99) | yes (edge) | 1.19 | — | 0.01 |
+| Au18, default | plain τ 0.2 | 38.10 (34.36–40.73) | yes | 1.10 | — | 0.06 |
+| Au18, geo20 | χ² only | 39.22 (35.01–41.02) | yes | 1.21 | — | 0.07 |
+| Au18, geo20 | plain τ 0.1 | **39.88 (37.31–41.29)** | **no** | 1.25 | — | 0.00 |
+| Au18, geo20 | plain τ 0.2 | 39.56 (36.07–41.18) | yes (edge) | 1.23 | — | 0.03 |
+
+Selection-weighted results are within 0.1 of plain in every row (csv).
+
+**Conclusion:**
+- **On all three mocks** (Hunter+24 steady state, t = 7, Au18) the term at τ 0.1 is biased:
+  - bar_frac is pushed high (t = 7 1.45–1.56; Hunter+24 mock 1.27–1.29; truth 1);
+  - on Au18 Ω_b is pushed up so the truth leaves the geo20 68%.
+- **τ 0.2 keeps the truth inside 68% everywhere** and still cuts the weak tail (t = 7 0.09–0.12 → 0.04; Au18 0.07–0.12 →
+  0.03–0.06).
+- **Cause (measured):** at the truth the ratio is 0.65–0.80, not 1, so the term's reference point is wrong. The term only
+  removes the weak-bar mode reliably when it is loose.
+- **Consequence for DR4 (numbers from the earlier entries):** the τ 0.1 headline values are biased by this. At τ 0.2:
+  - Sormani+22 fixed frame 35.26 (31.54–36.34), bar_frac 1.03;
+  - Hunter+24 fixed frame 27.35 (25.04–32.39), bar_frac 0.72, slow share 0.81;
+  - Hunter+24 frame-free 28.73 (23.72–33.63);
+  - Sormani+22 frame-free 33.25 (27.83–35.45).
+
+  So "the two families agree at 33–35" relied on τ 0.1.
+- **Options (user to decide):** adopt τ 0.2; or correct the reference point. Correcting it would mean calibrating ln r0 on the
+  mocks, against the rule of not calibrating on the mock suite, so it is not proposed as default.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12835,6 +12933,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
+| `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png` | distance KDEs of DR4 Miras toward the bulge (LMC W_JKs relation), split by |b| and by E(J − Ks), against R0 8.178 and our fitted 7.75 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30), plain library, T1 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | the same with the stationarity term τ 0.1 (PROVISIONAL) (2026-12-07) |
@@ -13017,6 +13117,11 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - 33% of φ_b below 20°; R0 at the 7.6 edge;
   - best χ² 65 worse than Hunter+24;
   - per-orbit frequencies saved for L_dyn.
+  - Standard-frame L_dyn = p99 4.41 (4.18–5.26) kpc; 4.27 if detached groups of ≥ 5 orbits are removed.
+- **Stationarity term, mock validation (2026-12-07):** τ 0.1 is biased on all three mocks (bar_frac high; Au18 Ω_b high); τ 0.2
+  keeps the truth inside. The DR4 τ 0.1 results need revisiting. At τ 0.2: Hunter+24 stays mostly slow (27.4); Sormani+22 35.3.
+- **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
+  extinction law / potential); tests proposed.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).

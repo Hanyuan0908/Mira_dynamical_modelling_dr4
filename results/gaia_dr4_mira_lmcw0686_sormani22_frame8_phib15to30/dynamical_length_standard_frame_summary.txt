@@ -1,0 +1,16 @@
+draw  0: Om 36.00 phi 26.31 S 1.32 f 0.98 | 23970 -> cand 3710 -> regular 2459 -> x1 742 (second peak cut inf, removed 0) | p99 5.46, p99.5 5.69, p98 4.41, p95 4.13
+draw  1: Om 36.51 phi 22.35 S 1.66 f 1.05 | 22193 -> cand 4114 -> regular 2893 -> x1 1028 (second peak cut inf, removed 0) | p99 5.37, p99.5 5.45, p98 5.26, p95 4.76
+draw  2: Om 37.61 phi 23.02 S 0.91 f 1.46 | 24666 -> cand 3458 -> regular 1915 -> x1 388 (second peak cut inf, removed 0) | p99 5.22, p99.5 5.37, p98 4.20, p95 4.12
+draw  3: Om 36.34 phi 25.56 S 1.17 f 1.04 | 24454 -> cand 3433 -> regular 2223 -> x1 565 (second peak cut inf, removed 0) | p99 4.19, p99.5 4.27, p98 4.12, p95 3.80
+draw  4: Om 34.92 phi 28.92 S 1.17 f 1.46 | 24256 -> cand 4327 -> regular 2526 -> x1 542 (second peak cut 4.2, removed 38) | p99 4.14, p99.5 4.17, p98 4.08, p95 4.01
+draw  5: Om 35.82 phi 19.51 S 1.33 f 0.91 | 24383 -> cand 3596 -> regular 2508 -> x1 720 (second peak cut inf, removed 0) | p99 4.30, p99.5 4.83, p98 4.18, p95 3.81
+draw  6: Om 33.34 phi 28.00 S 1.39 f 0.92 | 25086 -> cand 3988 -> regular 2792 -> x1 756 (second peak cut inf, removed 0) | p99 4.50, p99.5 4.53, p98 4.37, p95 4.07
+draw  7: Om 35.40 phi 22.63 S 1.62 f 1.09 | 22762 -> cand 4437 -> regular 3091 -> x1 1061 (second peak cut 5.1, removed 18) | p99 4.98, p99.5 4.98, p98 4.93, p95 4.83
+draw  8: Om 34.55 phi 26.64 S 1.42 f 0.87 | 24598 -> cand 3694 -> regular 2584 -> x1 671 (second peak cut 4.4, removed 12) | p99 4.25, p99.5 4.31, p98 4.01, p95 3.86
+draw  9: Om 35.43 phi 25.70 S 1.14 f 1.06 | 24956 -> cand 3580 -> regular 2195 -> x1 571 (second peak cut inf, removed 0) | p99 4.33, p99.5 5.74, p98 4.16, p95 3.96
+draw 10: Om 35.88 phi 23.93 S 1.37 f 1.15 | 23471 -> cand 4218 -> regular 2571 -> x1 793 (second peak cut 5.0, removed 31) | p99 4.86, p99.5 4.90, p98 4.84, p95 4.72
+draw 11: Om 37.30 phi 28.73 S 1.11 f 1.48 | 23461 -> cand 3982 -> regular 2270 -> x1 466 (second peak cut 3.9, removed 71) | p99 3.77, p99.5 3.80, p98 3.69, p95 3.58
+over 12 draws of the standard-frame conditional posterior: p99.5 = 4.87 (16-84% 4.25-5.51); range 3.80-5.74
+over 12 draws of the standard-frame conditional posterior: p99 = 4.41 (16-84% 4.18-5.26); range 3.77-5.46
+over 12 draws of the standard-frame conditional posterior: p98 = 4.19 (16-84% 4.07-4.86); range 3.69-5.26
+over 12 draws of the standard-frame conditional posterior: p95 = 4.04 (16-84% 3.81-4.73); range 3.58-4.83
