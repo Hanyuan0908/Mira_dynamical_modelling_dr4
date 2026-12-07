@@ -9,4 +9,9 @@ _geo20_z2_dz2   + stationarity tau 0.1                       Omega 25.31 (24.50-
 _geo20_z2_dz2   + stationarity (selection-weighted) tau 0.1  Omega 25.27 (24.46-26.17) in | bar_frac 1.42 (1.10-1.76) OUT | S 0.87 | weak 0.01
 _geo20_z2_dz2   + stationarity tau 0.2                       Omega 25.09 (24.28-25.97) in | bar_frac 1.24 (0.93-1.59) in | S 0.90 | weak 0.04
 _geo20_z2_dz2   + stationarity (selection-weighted) tau 0.2  Omega 25.04 (24.21-25.97) in | bar_frac 1.22 (0.88-1.60) in | S 0.90 | weak 0.05
+_r0.3_z2_dz2    chi2 only                                    Omega 24.93 (23.99-25.97) in | bar_frac 1.16 (0.77-1.55) in | S 0.94 | weak 0.11
+_r0.3_z2_dz2    + stationarity tau 0.1                       Omega 25.40 (24.44-26.46) in | bar_frac 1.48 (1.17-1.80) OUT | S 0.88 | weak 0.00
+_r0.3_z2_dz2    + stationarity (selection-weighted) tau 0.1  Omega 25.25 (24.30-26.28) in | bar_frac 1.46 (1.13-1.80) OUT | S 0.87 | weak 0.01
+_r0.3_z2_dz2    + stationarity tau 0.2                       Omega 25.10 (24.16-26.16) in | bar_frac 1.29 (0.95-1.65) in | S 0.90 | weak 0.04
+_r0.3_z2_dz2    + stationarity (selection-weighted) tau 0.2  Omega 25.09 (24.13-26.15) in | bar_frac 1.26 (0.90-1.65) in | S 0.91 | weak 0.06
 saved figures/stationarity_reward_test_t7_g16.png

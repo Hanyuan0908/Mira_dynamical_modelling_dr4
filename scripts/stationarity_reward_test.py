@@ -45,8 +45,11 @@ CASES = {
     "t7_g16": dict(run="test2_t7_sf_12p5pct_g16_axifix", design=None, jitter="nbody_g16_axifix",
                    truth=dict(Omega_abs=25.20, phi_b_deg=27.0, S=1.0, bar_frac=1.0),
                    label="t = 7 N-body mock, G < 16, corrected family (separable heliocentric selection)"),
+    # truth: the run is in Au18's OWN family (galaxy au18, axi fixed), so bar_frac 1 and S 1 are the truth, phi_b 27 deg, and
+    # Omega_b = run_meta omega_truth (our Dehnen measurement, 36.27) -- as run_test2_g16_grid_strategies.sh (fixed 2026-12-07)
     "au18_g16": dict(run="test2_au18_sf_12p5pct_g16_axifix", design=None, jitter="au18_g16_axifix",
-                     truth=None, label="Au18 Auriga mock, G < 16, corrected family (separable heliocentric selection)"),
+                     truth=dict(Omega_abs=36.27154723331446, phi_b_deg=27.0, S=1.0, bar_frac=1.0),
+                     label="Au18 Auriga mock, G < 16, own family (separable heliocentric selection)"),
 }
 B = "fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024"
 SEL = (so.RC > 1.0) & (so.RC < 4.0)
@@ -132,7 +135,9 @@ def posterior(case):
     u = ge.to_unit(tr)
     jit = pd.read_csv(RESULTS_DIR / f"chi2_jitter_per_grid_{c['jitter']}.csv")
     res, chains = [], {}
-    for g, glab in (("default", ""), ("_geo20_z2_dz2", "_geo20_z2_dz2")):
+    # 0.3 kpc rings with one |z| < 2 layer added 2026-12-07 (Decision (user): use the regular linear grid with one layer
+    # instead of geo20 for now)
+    for g, glab in (("default", ""), ("_geo20_z2_dz2", "_geo20_z2_dz2"), ("_r0.3_z2_dz2", "_r0.3_z2_dz2")):
         col = f"chi2_{B}_sfratio{glab}"
         if col not in tr:
             continue
@@ -173,8 +178,9 @@ def posterior(case):
     for lab in sorted({k[1] for k in chains} - {"chi2 only"}):
         cols[lab] = pal[len(cols) - 1]
     for (g, lab), ch in chains.items():
-        ls = "-" if g == "default" else "--"
-        ax[2].hist(ch[:, 0], bins=60, histtype="step", density=True, color=cols[lab], ls=ls, lw=1.5, label=f"{lab} ({'default' if g == 'default' else 'geo20'})")
+        ls = {"default": "-", "_geo20_z2_dz2": "--", "_r0.3_z2_dz2": ":"}[g]
+        gname = {"default": "default", "_geo20_z2_dz2": "geo20", "_r0.3_z2_dz2": "0.3 kpc, |z| < 2"}[g]
+        ax[2].hist(ch[:, 0], bins=60, histtype="step", density=True, color=cols[lab], ls=ls, lw=1.5, label=f"{lab} ({gname})")
         ax[3].hist(ch[:, 3], bins=40, histtype="step", density=True, color=cols[lab], ls=ls, lw=1.5)
     for a, k, xl in ((ax[2], "Omega_abs", "|Ω_b| [km/s/kpc]"), (ax[3], "bar_frac", "bar_frac")):
         if truth:
@@ -182,7 +188,7 @@ def posterior(case):
         a.set(xlabel=xl, ylabel="posterior density", yticks=[])
     ax[2].legend(frameon=False, fontsize=6.5)
     fig.suptitle(f"{c['label']}: stationarity reward with and without the selection forward model "
-                 f"(solid: default grid, dashed: geo20; orange: truth)", fontsize=10.5, x=0.01, ha="left")
+                 f"(solid: default grid, dashed: geo20, dotted: 0.3 kpc rings |z| < 2 one layer; orange: truth)", fontsize=10.5, x=0.01, ha="left")
     savefig(fig, f"stationarity_reward_test_{case}")
 
 

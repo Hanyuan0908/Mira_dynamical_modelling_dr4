@@ -1,0 +1,17 @@
+h24mock: 384 points; near the truth (6): r_plain 0.65, r_sel 0.84 | bar_frac < 0.7 (118): r_plain 0.44, r_sel 0.72
+default         chi2 only                                    Omega 31.43 (23.53-36.14) in | bar_frac 0.81 (0.59-1.16) in | S 0.87 | weak 0.34
+default         + stationarity tau 0.1                       Omega 33.65 (31.97-35.43) in | bar_frac 1.29 (1.11-1.43) OUT | S 1.18 | weak 0.00
+default         + stationarity (selection-weighted) tau 0.1  Omega 34.07 (30.90-37.37) in | bar_frac 1.10 (0.84-1.36) in | S 1.03 | weak 0.06
+default         + stationarity tau 0.2                       Omega 33.25 (26.45-36.05) in | bar_frac 1.10 (0.82-1.36) in | S 1.05 | weak 0.08
+default         + stationarity (selection-weighted) tau 0.2  Omega 32.86 (24.72-37.14) in | bar_frac 0.91 (0.64-1.25) in | S 0.95 | weak 0.23
+_geo20_z2_dz2   chi2 only                                    Omega 33.37 (28.68-36.03) in | bar_frac 0.87 (0.63-1.17) in | S 1.01 | weak 0.26
+_geo20_z2_dz2   + stationarity tau 0.1                       Omega 33.72 (32.46-35.22) in | bar_frac 1.27 (1.11-1.42) OUT | S 1.12 | weak 0.00
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.1  Omega 34.11 (32.44-36.26) in | bar_frac 1.10 (0.87-1.32) in | S 1.06 | weak 0.03
+_geo20_z2_dz2   + stationarity tau 0.2                       Omega 33.77 (32.16-35.73) in | bar_frac 1.10 (0.89-1.33) in | S 1.07 | weak 0.02
+_geo20_z2_dz2   + stationarity (selection-weighted) tau 0.2  Omega 33.65 (30.84-36.15) in | bar_frac 0.97 (0.70-1.23) in | S 1.04 | weak 0.16
+_r0.3_z2_dz2    chi2 only                                    Omega 32.92 (26.08-36.01) in | bar_frac 0.83 (0.61-1.12) in | S 0.97 | weak 0.31
+_r0.3_z2_dz2    + stationarity tau 0.1                       Omega 34.21 (32.78-35.87) OUT | bar_frac 1.25 (1.08-1.41) OUT | S 1.13 | weak 0.00
+_r0.3_z2_dz2    + stationarity (selection-weighted) tau 0.1  Omega 34.48 (32.21-36.74) in | bar_frac 1.06 (0.85-1.31) in | S 1.05 | weak 0.04
+_r0.3_z2_dz2    + stationarity tau 0.2                       Omega 34.16 (32.03-36.45) in | bar_frac 1.06 (0.86-1.31) in | S 1.08 | weak 0.04
+_r0.3_z2_dz2    + stationarity (selection-weighted) tau 0.2  Omega 33.88 (29.74-36.50) in | bar_frac 0.94 (0.69-1.22) in | S 1.03 | weak 0.17
+saved figures/stationarity_reward_test_h24mock.png

@@ -12812,7 +12812,9 @@ standard frame (same script, `DR4_FRAME8_FAMILY=hunter24`; ~1 h at normal speed)
     applied to DR4);
   - "selection-weighted": separable S_sky S_dist S_R.
 - **Truths:** t = 7 Ω_b 25.20 (the simulation's finite-difference value), φ_b 27, S 1, bar_frac 1. Au18 Ω_p 36.27 ± 0.36 (our
-  Dehnen measurement, `results/au18_ground_truth.json`). Au18 has no family truth for S / bar_frac.
+  Dehnen measurement, `results/au18_ground_truth.json`). ~~Au18 has no family truth for S / bar_frac.~~ **WITHDRAWN (2026-12-07,
+  next entry):** the Au18 G < 16 runs are in Au18's OWN family (galaxy au18, axi fixed), so bar_frac 1, S 1, φ_b 27 are the
+  truth, as in `run_test2_g16_grid_strategies.sh`. With it, Au18 geo20 τ 0.1 bar_frac 1.25 (1.06–1.39) is also OUTSIDE 68%.
 - **Outputs:**
   - `results/stationarity_reward_{t7_g16,au18_g16}{.csv,_posteriors.csv,_posteriors.txt}`;
   - `figures/stationarity_reward_test_{t7_g16,au18_g16}.png`.
@@ -12858,6 +12860,51 @@ Selection-weighted results are within 0.1 of plain in every row (csv).
   So "the two families agree at 33–35" relied on τ 0.1.
 - **Options (user to decide):** adopt τ 0.2; or correct the reference point. Correcting it would mean calibrating ln r0 on the
   mocks, against the rule of not calibrating on the mock suite, so it is not proposed as default.
+
+
+## 2026-12-07 (late morning) — Decision (user): use the regular linear grid (0.3 kpc rings, ONE |z| < 2 layer) instead of geo20 for now; stationarity mock test redone on it: τ 0.1 fails on 2 of 3 mocks, τ 0.2 keeps the truth inside on all 3
+
+**Decision (user), 2026-12-07:** "let's don't use geometric grid for now, but use regular linear grid with 1 |z| layer".
+- The headline grid is `_r0.3_z2_dz2` (`--ring-width 0.3 --z-max 2 --layer-width 2`); geo20 is kept for reference.
+- Memory: `project-fourier-grid-choice`.
+
+**Au18 G < 16 scores on that grid:** the 257 per-point score files (`runs/test2_au18_sf_12p5pct_g16_axifix/sfratio_r0.3_z2_dz2_NNN.npz`,
+from 2026-12-01) were on the drive, but the merge into `evals.csv` had been lost (the queue log says it was folded; the local
+file lacked it). Re-merged with `rescore_empirical_selection.py --run test2_au18_sf_12p5pct_g16_axifix --estimator ratio
+--n-draw 10 --ring-width 0.3 --z-max 2 --layer-width 2 --merge`: 16 columns. No re-scoring.
+
+**Stationarity term on `_r0.3_z2_dz2`** (`stationarity_reward_test.py --case {h24mock,t7_g16,au18_g16} --posterior`; T1 of that grid
+from `chi2_jitter_per_grid_<case>.csv`; Au18 truth now (36.27, 27, 1, 1), see the withdrawal above):
+
+| mock (truth Ω_b) | ratio at the truth (plain / sel.) | variant | Ω_b | in? | bar_frac | in? | weak share |
+|---|---|---|---|---|---|---|---|
+| Hunter+24 steady state (32.5) | 0.65 / 0.84 | χ² only | 32.92 (26.08–36.01) | yes | 0.83 (0.61–1.12) | yes | 0.31 |
+| | | plain τ 0.1 | **34.21 (32.78–35.87)** | **no** | **1.25 (1.08–1.41)** | **no** | 0.00 |
+| | | plain τ 0.2 | 34.16 (32.03–36.45) | yes | 1.06 (0.86–1.31) | yes | 0.04 |
+| t = 7 (25.20) | 0.78 / 0.80 | χ² only | 24.93 (23.99–25.97) | yes | 1.16 (0.77–1.55) | yes | 0.11 |
+| | | plain τ 0.1 | 25.40 (24.44–26.46) | yes | **1.48 (1.17–1.80)** | **no** | 0.00 |
+| | | plain τ 0.2 | 25.10 (24.16–26.16) | yes | 1.29 (0.95–1.65) | yes | 0.04 |
+| Au18 (36.27) | 0.84 / 0.86 | χ² only | 37.50 (33.94–40.35) | yes | 1.09 (0.77–1.33) | yes | 0.11 |
+| | | plain τ 0.1 | 38.85 (36.11–40.71) | yes (edge) | 1.19 (0.98–1.36) | yes | 0.01 |
+| | | plain τ 0.2 | 38.19 (34.78–40.49) | yes | 1.13 (0.86–1.34) | yes | 0.06 |
+
+- **τ 0.1 puts the truth outside 68% on 2 of 3 mocks:** Hunter+24 mock in both Ω_b and bar_frac; t = 7 in bar_frac.
+- **τ 0.2 keeps the truth inside 68% in Ω_b and bar_frac on all three** and cuts the weak share from 0.11–0.31 to 0.04–0.06.
+- **Selection-weighted** is close to plain except on the Hunter+24 mock (its selection is not heliocentric), where it fixes
+  τ 0.1.
+- **The ratio at the truth is 0.65–0.84, not 1,** on every mock; the term's reference point is biased.
+- Outputs: `results/stationarity_reward_{h24mock,t7_g16,au18_g16}{.csv,_posteriors.csv,_posteriors.txt}`,
+  `figures/stationarity_reward_test_{h24mock,t7_g16,au18_g16}.png` (dotted: the 0.3 kpc one-layer grid).
+
+**DR4 on the 0.3 kpc one-layer grid** (already computed; from the earlier entries):
+- **Sormani+22, frame free:** plain 30.06 (26.24–34.61), bar_frac 0.77; τ 0.1 33.69 (30.30–35.70), 0.95; **τ 0.2 32.89
+  (27.72–35.46), 0.89, share Ω < 30 0.29.**
+- **Hunter+24, frame free:** τ 0.1 32.07 (27.87–35.04), 1.08; **τ 0.2 27.83 (22.65–33.64), 0.76, share Ω < 30 0.60.**
+- **Fixed frame, symmetrised, τ 0.1:** Sormani+22 35.55 (34.32–36.50); Hunter+24 32.86 (28.17–34.79). τ 0.2 on this grid is not in
+  the tables.
+
+**Grid-dependent results still on geo20:** the Sormani+22 standard-frame L_dyn conditional (4.41 kpc). Redo on `_r0.3_z2_dz2`:
+the conditional + 12 draws, ~1–2 h at normal speed. Proposed, not run.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -13118,8 +13165,10 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - best χ² 65 worse than Hunter+24;
   - per-orbit frequencies saved for L_dyn.
   - Standard-frame L_dyn = p99 4.41 (4.18–5.26) kpc; 4.27 if detached groups of ≥ 5 orbits are removed.
-- **Stationarity term, mock validation (2026-12-07):** τ 0.1 is biased on all three mocks (bar_frac high; Au18 Ω_b high); τ 0.2
-  keeps the truth inside. The DR4 τ 0.1 results need revisiting. At τ 0.2: Hunter+24 stays mostly slow (27.4); Sormani+22 35.3.
+- **Decision (user), 2026-12-07:** headline grid = 0.3 kpc rings, one |z| < 2 layer (`_r0.3_z2_dz2`), not geo20, for now.
+- **Stationarity term, mock validation (2026-12-07, 0.3 kpc one-layer grid):** τ 0.1 puts the truth outside 68% on 2 of 3 mocks;
+  τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
+  30. τ choice: user.
 - **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
   extinction law / potential); tests proposed.
 **Other open items:**
