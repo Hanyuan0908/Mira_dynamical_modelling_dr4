@@ -1,0 +1,18 @@
+
+=== t7 (truth: own family, bar_frac 1, S 1, phi_b 27, Omega_b 25.20); data A2: parent 0.2964, tracers true 0.2725, tracers observed 0.2861
+  0 no selection, no errors (parent sample)                            A_lib 0.2798 / A_data 0.2964 = ratio 0.944
+  A selection only (true 6D, unobserved library)                       A_lib 0.2631 / A_data 0.2725 = ratio 0.965
+  A + true-S weights                                                   A_lib 0.2426 / A_data 0.2725 = ratio 0.890
+  B + distance errors in the observation (true-6D orbits, observed)    A_lib 0.2782 / A_data 0.2861 = ratio 0.972
+  B + true-S weights                                                   A_lib 0.2689 / A_data 0.2861 = ratio 0.940
+  C pipeline (orbits from observed 6D, observed)                       A_lib 0.2231 / A_data 0.2861 = ratio 0.780
+  C + true-S weights                                                   A_lib 0.2084 / A_data 0.2861 = ratio 0.728
+
+=== au18 (truth: own family, bar_frac 1, S 1, phi_b 27, Omega_b 36.27); data A2: parent 0.2932, tracers true 0.3036, tracers observed 0.3002
+  0 no selection, no errors (parent sample)                            A_lib 0.3053 / A_data 0.2932 = ratio 1.041
+  A selection only (true 6D, unobserved library)                       A_lib 0.2811 / A_data 0.3036 = ratio 0.926
+  A + true-S weights                                                   A_lib 0.2848 / A_data 0.3036 = ratio 0.938
+  B + distance errors in the observation (true-6D orbits, observed)    A_lib 0.2811 / A_data 0.3002 = ratio 0.936
+  B + true-S weights                                                   A_lib 0.2875 / A_data 0.3002 = ratio 0.958
+  C pipeline (orbits from observed 6D, observed)                       A_lib 0.2563 / A_data 0.3002 = ratio 0.854
+  C + true-S weights                                                   A_lib 0.2628 / A_data 0.3002 = ratio 0.876

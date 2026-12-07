@@ -12906,6 +12906,67 @@ from `chi2_jitter_per_grid_<case>.csv`; Au18 truth now (36.27, 27, 1, 1), see th
 **Grid-dependent results still on geo20:** the Sormani+22 standard-frame L_dyn conditional (4.41 kpc). Redo on `_r0.3_z2_dz2`:
 the conditional + 12 draws, ~1–2 h at normal speed. Proposed, not run.
 
+
+## 2026-12-07 (midday) — Why the stationarity term is biased: the DISTANCE ERRORS IN THE ORBITS' INITIAL CONDITIONS weaken the library's bar (t = 7: ratio 0.97 → 0.78); neither the selection nor the blur of the observed positions does, and weighting with the exact selection function does not help
+
+**User:**
+- Show the posterior of the regular-grid version; the earlier figure had too many lines in one panel.
+- Why would requiring stationarity in density bias the result? Is it a distance-error problem or a selection-function problem?
+
+**1. Clean corner plots, regular grid only** (`plot_stationarity_mock_corners_regular_grid.py`):
+- **Layout:** one figure per mock, three full corner plots side by side, one posterior each (χ² only | + term τ 0.1 | τ 0.2,
+  plain statistic), truth in orange. Grid: 0.3 kpc rings, one |z| < 2 layer, its own T1.
+- **Figures:** `figures/stationarity_term_mock_corner_regular_grid_{h24mock,t7_g16,au18_g16}.png`.
+- **Numbers:** `results/stationarity_term_mock_corner_regular_grid.txt`; chains in
+  `results/stationarity_reward_<case>_chain_r0.3_z2_dz2_<variant>.npy`.
+
+| mock | χ² only: Ω_b / bar_frac (truth in?) | τ 0.1 | τ 0.2 |
+|---|---|---|---|
+| Hunter+24 steady state (32.5, f 1) | 32.92 / 0.83 (in / in), weak 0.31 | **34.25 (32.76–35.95) / 1.25 (1.08–1.41) (OUT / OUT)** | 34.15 / 1.09 (in / in), weak 0.03 |
+| t = 7 (25.20, f 1) | 24.93 / 1.16 (in / in), weak 0.11 | 25.36 / **1.50 (1.19–1.81) (in / OUT)** | 25.14 / 1.29 (in / in), weak 0.04 |
+| Au18 (36.27, f 1) | 37.50 / 1.09 (in / in), weak 0.11 | 38.99 / 1.19 (in / in) | 38.21 / 1.14 (in / in), weak 0.05 |
+
+(Au18 φ_b is 23.3–23.7, outside 68% of 27 in all three variants, including χ² only, so it is not caused by the term. Au18 S is
+OUT at τ 0.1 only: 1.18 (1.02–1.36).)
+
+**2. Decomposition of the ratio at the TRUTH** (`stationarity_ratio_decomposition_mocks.py`):
+- **Set-up:** own family, bar_frac 1, S 1, φ_b 27, true Ω_b; 1 Gyr, 50 Myr; same A2 statistic.
+- **Mock contents:** the true 6D (`*_true`) and the exact selection tables (S_sky, S_dist, S_R) the mocks were built with.
+- **Outputs:** `results/stationarity_ratio_decomposition_mocks.{csv,txt}`.
+
+| test | t = 7: A_lib / A_data = ratio | Au18 |
+|---|---|---|
+| 0 no selection, no errors (36k parent particles, mass-weighted) | 0.2798 / 0.2964 = **0.944** | 0.3053 / 0.2932 = **1.041** |
+| A selection only (tracers' true 6D, unobserved library) | 0.2631 / 0.2725 = **0.965** | 0.2811 / 0.3036 = **0.926** |
+| A + exact selection weights | 0.890 | 0.938 |
+| B + distance errors in the OBSERVATION (orbits from the true 6D, observed K = 2) | 0.2782 / 0.2861 = **0.972** | 0.2811 / 0.3002 = **0.936** |
+| B + exact selection weights | 0.940 | 0.958 |
+| **C pipeline: orbits from the OBSERVED 6D, observed K = 2** | 0.2231 / 0.2861 = **0.780** | 0.2563 / 0.3002 = **0.854** |
+| C + exact selection weights | 0.728 | 0.876 |
+
+- **The drop happens between B and C** (t = 7: 0.97 → 0.78; Au18: 0.94 → 0.85), i.e. when the orbits start from the
+  error-scattered positions and velocities. The library's A2 falls 20% (t = 7: 0.278 → 0.223) and 9% (Au18: 0.281 → 0.256)
+  while the data side is unchanged.
+- **Blurring the observed positions alone (A → B)** leaves the ratio unchanged (0.965 → 0.972; 0.926 → 0.936).
+- **Selection alone (0 → A):**
+  - t = 7 none (0.944 → 0.965);
+  - Au18 −0.12 (1.041 → 0.926).
+  - The no-selection baseline itself sits 0.94–1.04, so this test is good to about ±0.05.
+- **Weighting with the EXACT selection function does not restore 1** (C: 0.780 → 0.728; 0.854 → 0.876). So the separable
+  forward model cannot fix it, and that explains why "selection-weighted" ≈ "plain" on t = 7 and Au18.
+
+**Answer: mainly a distance-error problem, through the orbits' initial conditions, not a selection problem.** A tracer with a
+12.5% distance error has a displaced position along the line of sight and a tangential velocity wrong by the same fraction, so it
+is integrated on a different orbit. Hypothesis, untested: such orbits support the bar less, so the stacked library's bar is weaker
+than the observed one even at the truth. A stronger trial bar compensates, hence bar_frac too high at τ 0.1. DR4 Miras have 10–19%
+distance errors, so the same deficit (~0.8) is expected.
+
+**Options (user to decide):**
+1. τ 0.2: tolerates the ~0.8 deficit; truth inside 68% on all three mocks.
+2. A forward-modelled reference: at a few points, simulate the IC-error effect from the model itself and use ln(r / r0). This
+   draws a "true" set from the library, scatters it with the data's distance errors and re-integrates. Not a calibration on the
+   mock suite; ~1 h. Proposed, not run.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12982,6 +13043,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
+| `stationarity_term_mock_corner_regular_grid_{h24mock,t7_g16,au18_g16}.png` | stationarity term on the three mocks, regular grid (0.3 kpc, one |z| < 2 layer): three full corner plots per mock (χ² only, τ 0.1, τ 0.2) (2026-12-07) |
 | `gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png` | distance KDEs of DR4 Miras toward the bulge (LMC W_JKs relation), split by |b| and by E(J − Ks), against R0 8.178 and our fitted 7.75 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30), plain library, T1 (2026-12-07) |
 | `dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | the same with the stationarity term τ 0.1 (PROVISIONAL) (2026-12-07) |
@@ -13168,7 +13230,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Decision (user), 2026-12-07:** headline grid = 0.3 kpc rings, one |z| < 2 layer (`_r0.3_z2_dz2`), not geo20, for now.
 - **Stationarity term, mock validation (2026-12-07, 0.3 kpc one-layer grid):** τ 0.1 puts the truth outside 68% on 2 of 3 mocks;
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
-  30. τ choice: user.
+  30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
+  0.97 → 0.78), not the selection; exact selection weights do not help.
 - **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
   extinction law / potential); tests proposed.
 **Other open items:**
