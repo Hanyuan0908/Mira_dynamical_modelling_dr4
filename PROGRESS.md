@@ -13279,6 +13279,31 @@ around a small region that doesn't affect the pattern of the plot?"
 - At R > 8 kpc single blobs of about 1.5 kpc are kernel-sized and correlated; do not read them as structure.
 - The low σ* spot at the Galactic centre is the known inner-1.5 kpc deconvolution problem (errors 60–68 km/s).
 
+## 2026-12-07 — Resonance lines in the E–L_z plane, for any pattern speed
+
+**User:** "Can you label the E-Lz space into lines of different resonances? Can you give me the formula of how to get that line at a given
+pattern speed?"
+
+**Inputs.**
+- **Script:** `scripts/plot_nbody_energy_angular_momentum_resonance_lines.py [--omega Ω_b]`.
+- **Figure:** `figures/nbody_t7_energy_vs_angular_momentum_resonance_lines_omega26.02.png`.
+- **Data:** whole-galaxy density and mean v_R of the t = 7 N-body. E is in the axisymmetrised AGAMA potential (`Nbody_axi.ini`), not pot_sim.
+
+**Formula** (planar orbits in the axisymmetrised potential Φ₀):
+- Φ_eff = Φ₀(R) + L_z²/2R²; the turning points R_p, R_a satisfy Φ_eff = E.
+- T_R = 2∫ dR/√(2(E − Φ_eff)), so Ω_R = 2π/T_R.
+- Δφ = 2∫ (L_z/R²) dR/√(2(E − Φ_eff)), so Ω_φ = Δφ/T_R.
+- Resonance (l, m): m(Ω_φ − Ω_b) + l Ω_R = 0. CR (0, 2); ILR (−1, 2); OLR (+1, 2); inner / outer 4:1 (∓1, 4).
+- Each line is the zero contour over an (L_z, E) grid. The integrals use R = R̄ − Δ cos ψ with 64-point Gauss–Legendre.
+- In the circular limit each line starts on the circular-orbit curve where Ω − (l/m)… i.e. Ω ∓ κ/2 (or κ/4) = Ω_b.
+
+**Checks.**
+- **Epicyclic radii at Ω_b 26.02:** ILR 3.42, CR 8.62, OLR 14.75 kpc (ground truth 3.40, 8.60, 14.74). Inner / outer 4:1: 5.52 / 11.95 kpc.
+- **Near-circular limit at L_z ≈ 1,931:** Ω_R 38.77 vs κ 39.70; Ω_φ 25.60 vs Ω 26.02 km/s/kpc (lowest-E grid point, slightly eccentric).
+
+**Caveat:** unperturbed frequencies in the axisymmetrised potential. Inside corotation of a strong bar (A2 0.40) the orbits near the ILR and 4:1
+are strongly perturbed (x1 family), so those lines are approximate.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13462,6 +13487,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png` | N-body E–L_z, whole galaxy, weighted by 1/(d² + 1 kpc²) to favour nearby stars: density and weighted mean v_R. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py --weight inverse_square` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_weighted_mean_vR_true_vs_mira_distance_errors{,_weight_power2,_weight_power4}.png` | N-body E–L_z, weights (d² + 1)^−p (p = 1, 2, 4): weighted density and ⟨v_R⟩, true phase space vs Mira-like distance errors (σ_DM 0.27). `scripts/test_nbody_energy_angular_momentum_vR_cancellation_and_distance_errors.py` (2026-12-04) |
 | `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_adaptive_kernel_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` | Mira face-on maps, Zhang+24 deconvolution on an adaptive kernel (0.25 kpc nodes, 50 nearest stars, r 0.25–0.75 kpc), \|z\| < 3. `scripts/dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py` (2026-12-07) |
+| `nbody_t7_energy_vs_angular_momentum_resonance_lines_omega26.02.png` | N-body E–L_z density and mean v_R with CR, ILR, OLR and 4:1 resonance lines (planar frequencies, axisymmetrised potential). `scripts/plot_nbody_energy_angular_momentum_resonance_lines.py --omega` (2026-12-07) |
 
 ## Next steps
 
