@@ -13003,6 +13003,50 @@ final ln L) as a function of bar_frac.
 - **Caveat:** the mock band comes from three mocks with 12.5% distance errors. The DR4 errors are 10–19% and the expected ratio at
   the truth for DR4 is not measured.
 
+
+## 2026-12-07 (afternoon) — The stationarity ratio AT THE GROUND TRUTH across all 25 G < 16 mocks: 0.79 (0.74–0.84), never 1; ln-scatter 0.065 between galaxies; distance errors in the initial conditions cost 15%
+
+**User:** check this ratio across the 25 galaxies of the library and give general statistics at the ground-truth potential.
+
+**Run** (`stationarity_ratio_at_truth_suite.py`; per galaxy `--galaxy <g>`, then `--summary`):
+- **Set-up:** 12 N-body snapshots (t2 … t7) and 13 Auriga galaxies, each in its own family at bar_frac 1, S 1, φ_b 27°.
+- **Truth Ω_b:** N-body from the simulation's finite-difference pattern speed (table on the drive); Auriga from run_meta
+  omega_truth, as `run_test2_g16_grid_strategies.sh`.
+- **Integration:** the mock tracers, 1 Gyr, accuracy 1e-5, 50 Myr.
+- **Ratios** (same statistic and code as the decomposition):
+  - C (the ratio in ln L);
+  - C_S (exact selection weights);
+  - B (orbits from the true 6D);
+  - A (selection only).
+- **Cost:** ~3 min per galaxy (3 workers × 4 threads). Au28's first attempt left no output and was rerun alone.
+- **Outputs:** `results/stationarity_ratio_at_truth_suite/<galaxy>.json`, `results/stationarity_ratio_at_truth_suite.{csv,txt}`,
+  `figures/stationarity_ratio_at_truth_across_25_mocks.png`.
+
+**Statistics (25 galaxies):**
+
+| ratio | all: median, mean ± std, 16–84%, range | N-body (12) median (range) | Auriga (13) median (range) |
+|---|---|---|---|
+| **C: in ln L** | **0.787, 0.792 ± 0.052, 0.738–0.840, 0.705–0.929** | 0.787 (0.712–0.824) | 0.787 (0.705–0.929) |
+| C_S: + exact selection weights | 0.773, 0.798 ± 0.068 | 0.750 (0.687–0.773) | 0.854 (0.746–0.931) |
+| B: orbits from the true 6D, observed | 0.940, 0.936 ± 0.053 | 0.983 (0.895–1.001) | 0.913 (0.830–1.000) |
+| A: selection only | 0.926, 0.922 ± 0.064 | 0.971 (0.890–1.024) | 0.887 (0.805–0.977) |
+
+- **The ratio at the truth is ~0.79 in every kind of galaxy; it never reaches 1.**
+  - In ln: mean −0.235, std 0.065 between galaxies.
+  - Highest: Au28 0.929. Lowest: Au5 0.705 and t2.625 0.712.
+- **Distance errors in the initial conditions** (C / B): median 0.849 (0.785–0.929); N-body 0.807, Auriga 0.882. This is the
+  main loss everywhere.
+- **Selection alone** (A): ~0.97 for N-body, ~0.89 for Auriga. A smaller, second effect, larger in Auriga.
+- **Exact selection weights** help Auriga (0.787 → 0.854) but not N-body (0.787 → 0.750).
+- **Penalty the term puts on the TRUTH,** 0.5 (ln C / τ)²: τ 0.1 median 2.86 (0.27–6.12) in ln L; τ 0.2 median 0.71.
+- **Trend with Ω_b:** corr(C, Ω_true) = −0.19 over all, −0.73 within the N-body sequence. The early, fast snapshots t2–t2.625 sit
+  at 0.71–0.73; the later ones at 0.78–0.82. Hypothesis, untested: the younger bar is less stationary.
+
+**Implication:** a term that rewards ratio = 1 is biased by ln 0.79 ≈ −0.24 at the truth. A reference r0 ≈ 0.79 with a width of at
+least the between-galaxy scatter (0.065 in ln) would be consistent with all 25. But setting r0 from the mock suite is a
+calibration on the mocks (cf. the rule for T). The alternative is the forward-modelled reference for the data itself (entry
+above). User to decide.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13079,6 +13123,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
+| `stationarity_ratio_at_truth_across_25_mocks.png` | stationarity ratio at the ground-truth potential for all 25 G < 16 mocks: A (selection only), B (true-6D orbits), C (the ratio in ln L) per galaxy, and the distribution of C (2026-12-07) |
 | `stationarity_ratio_vs_bar_frac_hunter24_dr4_and_mock.png` | stationarity ratio vs bar_frac in Hunter+24 (DR4 fixed frame, DR4 frame free, Hunter+24 mock), coloured by Ω_b, binned median, best-χ² points, the mocks' truth band (2026-12-07) |
 | `stationarity_term_mock_corner_regular_grid_{h24mock,t7_g16,au18_g16}.png` | stationarity term on the three mocks, regular grid (0.3 kpc, one |z| < 2 layer): three full corner plots per mock (χ² only, τ 0.1, τ 0.2) (2026-12-07) |
 | `gaia_dr4_miras_bulge_distance_peak_vs_latitude_and_reddening.png` | distance KDEs of DR4 Miras toward the bulge (LMC W_JKs relation), split by |b| and by E(J − Ks), against R0 8.178 and our fitted 7.75 (2026-12-07) |
@@ -13266,6 +13311,7 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - Standard-frame L_dyn = p99 4.41 (4.18–5.26) kpc; 4.27 if detached groups of ≥ 5 orbits are removed.
 - **Decision (user), 2026-12-07:** headline grid = 0.3 kpc rings, one |z| < 2 layer (`_r0.3_z2_dz2`), not geo20, for now.
 - **Stationarity term, mock validation (2026-12-07, 0.3 kpc one-layer grid):** τ 0.1 puts the truth outside 68% on 2 of 3 mocks;
+  Across all 25 G < 16 mocks the ratio AT THE TRUTH is 0.79 (0.74–0.84), ln-scatter 0.065 (2026-12-07).
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
   30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
   0.97 → 0.78), not the selection; exact selection weights do not help.

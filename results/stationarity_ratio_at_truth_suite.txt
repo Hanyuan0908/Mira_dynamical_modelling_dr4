@@ -1,0 +1,16 @@
+25 galaxies
+  C   all     (n 25): median 0.787, mean 0.792 +- 0.052 (std), 16-84% 0.738-0.840, range 0.705-0.929  [ratio in ln L (orbits from observed 6D, observed library)]
+  C   N-body  (n 12): median 0.787, mean 0.779 +- 0.036 (std), 16-84% 0.731-0.809, range 0.712-0.824  [ratio in ln L (orbits from observed 6D, observed library)]
+  C   Auriga  (n 13): median 0.787, mean 0.804 +- 0.063 (std), 16-84% 0.747-0.854, range 0.705-0.929  [ratio in ln L (orbits from observed 6D, observed library)]
+  C_S all     (n 25): median 0.773, mean 0.798 +- 0.068 (std), 16-84% 0.742-0.878, range 0.687-0.931  [same, library weighted by the exact selection]
+  C_S N-body  (n 12): median 0.750, mean 0.744 +- 0.024 (std), 16-84% 0.726-0.765, range 0.687-0.773  [same, library weighted by the exact selection]
+  C_S Auriga  (n 13): median 0.854, mean 0.847 +- 0.057 (std), 16-84% 0.799-0.904, range 0.746-0.931  [same, library weighted by the exact selection]
+  B   all     (n 25): median 0.940, mean 0.936 +- 0.053 (std), 16-84% 0.889-0.988, range 0.830-1.001  [orbits from TRUE 6D, observed library]
+  B   N-body  (n 12): median 0.983, mean 0.966 +- 0.036 (std), 16-84% 0.920-0.993, range 0.895-1.001  [orbits from TRUE 6D, observed library]
+  B   Auriga  (n 13): median 0.913, mean 0.908 +- 0.051 (std), 16-84% 0.850-0.945, range 0.830-1.000  [orbits from TRUE 6D, observed library]
+  A   all     (n 25): median 0.926, mean 0.922 +- 0.064 (std), 16-84% 0.862-0.982, range 0.805-1.024  [selection only (true 6D, unobserved)]
+  A   N-body  (n 12): median 0.971, mean 0.964 +- 0.039 (std), 16-84% 0.920-0.996, range 0.890-1.024  [selection only (true 6D, unobserved)]
+  A   Auriga  (n 13): median 0.887, mean 0.883 +- 0.058 (std), 16-84% 0.808-0.933, range 0.805-0.977  [selection only (true 6D, unobserved)]
+  penalty at the truth, 0.5 (ln C / tau)^2: tau 0.1 median 2.86 (range 0.27-6.12); tau 0.2 median 0.71
+  ln C: mean -0.235, std 0.065 (the scatter of the reference across galaxies, in ln)
+saved figures/stationarity_ratio_at_truth_across_25_mocks.png
