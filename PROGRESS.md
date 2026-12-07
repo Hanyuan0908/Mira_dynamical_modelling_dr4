@@ -13336,6 +13336,45 @@ are strongly perturbed (x1 family), so those lines are approximate.
   - The retrograde l/m = 1 branch ends at L_z → 0⁻ at E −180,825, next to the prograde CR end at −179,507. At L_z → 0, Ω_φ = ±Ω_R/2, so
     prograde l/m and retrograde l/m + 1 share Ω_R and therefore E.
 
+## 2026-12-07 — Gaia DR4 solar neighbourhood in E–L_z with the McMillan17 resonance lines (Ω_b = 33)
+
+**User:** "make a more direct plot, show E-Lz of the DR4 sample we just downloaded in the solar neighbourhood and label it with the
+resonance lines. See if the resonance lines agree to where we see the clump and the vR asymmetry."
+- The user pointed to the sample `~/mira_dr4_runs/gaia_dr4_rv_plx5/`.
+
+**Inputs.**
+- **Data:** `~/mira_dr4_runs/gaia_dr4_rv_plx5/`, 70,368,884 DR4 RV stars with (ϖ − bias)/σ > 5. The "disc" subset of `local_hunter24.npz`
+  (from `resonance_check_gaia_dr4.py --extract`): all_source_astrometry, RUWE < 1.4, d < 1.5 kpc, |z| < 1 kpc → **28,628,000 stars**.
+  Standard frame: R0 8.178 kpc, v☉ (11.1, 247.4, 7.25) km/s.
+- **Energy:** E in McMillan17. Lines: McMillan17, Ω_b = 33 km/s/kpc, planar orbits.
+- **Script:** `scripts/plot_gaia_dr4_solar_neighbourhood_energy_angular_momentum_resonances.py`.
+- **Figure:** `figures/gaia_dr4_solar_neighbourhood_energy_vs_angular_momentum_density_and_mean_vr_mcmillan17_resonances_omega33.png`.
+- **Layout:** density/peak and ⟨v_r⟩ for all stars, [M/H] < −1 (161,965) and [M/H] > −0.5 (28,093,167).
+- E 0.05 / 50 / 99.95% = −183.7 / −157.2 / +154.0 × 10³. The top 0.05% are unbound outliers; the plot is capped at −90 × 10³.
+
+**Measured comparison** (all stars, L_z slices ± 50; E in 10³ km²/s²; clumps = maxima of the density contrast; sign changes of ⟨v_r⟩ with
+|⟨v_r⟩| > 3 on both sides):
+
+| L_z | clumps | ⟨v_r⟩ sign changes | resonance lines |
+|---|---|---|---|
+| 500 | −181.5, −177.5, −168.5, −166.5 | — | CR −170.1 |
+| 1000 | −181.5, −174.5, −169.5 | −160.0, −159.0 | CR −167.1, outer 4:1 −150.7 |
+| 1500 | −167.5, **−152.5, −149.5** | **−149.0** | CR −165.1, **outer 4:1 −149.5**, OLR −138.1 |
+| 2000 | −154.5, −142.5 | **−141.0, −139.0** | outer 4:1 −148.6, **OLR −137.6** |
+| 2500 | −141.5 | — | OLR −137.4 |
+
+- **Agreement:** the outer 4:1 at L_z 1500 coincides with a ⟨v_r⟩ sign change (within 0.5) and a clump.
+- **Near misses:**
+  - At L_z 2000, OLR lies 1.4–3.4 above the sign changes.
+  - At L_z 2500, OLR lies 4.1 above the clump.
+  - At L_z 500, CR lies 1.6–3.6 below two clumps.
+- **No match:** at L_z 1000 the sign change (−160) lies between CR and outer 4:1, 7–9 from both.
+- **Overall:** the lines are nearly flat in E at L_z > 0, while the data's bands run diagonally, parallel to the lower edge. The lines cut
+  across the features and agree only at points.
+- *Hypothesis, untested:* within a 1.5 kpc volume E ≈ ½v² + Φ(R0) and L_z ≈ R0 v_φ, so the bands are local velocity-space features at fixed
+  |v_R| and v_φ (moving groups). Comparing in local velocity space would be cleaner; the 2026-12-06 local velocity-space figures do that.
+- **Model dependence:** the line energies depend on the potential (McMillan17) and on Ω_b (33). Neither was fitted to these features.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13521,6 +13560,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_adaptive_kernel_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` | Mira face-on maps, Zhang+24 deconvolution on an adaptive kernel (0.25 kpc nodes, 50 nearest stars, r 0.25–0.75 kpc), \|z\| < 3. `scripts/dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py` (2026-12-07) |
 | `nbody_t7_energy_vs_angular_momentum_resonance_lines_omega26.02.png` | N-body E–L_z density and mean v_R with CR, ILR, OLR and 4:1 resonance lines (planar frequencies, axisymmetrised potential). `scripts/plot_nbody_energy_angular_momentum_resonance_lines.py --omega` (2026-12-07) |
 | `mcmillan17_bar_resonance_lines_energy_vs_angular_momentum_omega33.png` | Example: bar resonance lines (ILR, 4:1, CR, OLR, l/m = 1) in E–L_z for McMillan17 at Ω_b = 33 km/s/kpc, with a constant-E_J line through CR. `scripts/example_bar_resonance_lines_energy_angular_momentum_mcmillan17.py --omega` (2026-12-07) |
+| `gaia_dr4_solar_neighbourhood_energy_vs_angular_momentum_density_and_mean_vr_mcmillan17_resonances_omega33.png` | Gaia DR4 RV stars within 1.5 kpc (28.6M) in E–L_z (McMillan17), density and ⟨v_r⟩ by [M/H], with McMillan17 resonance lines at Ω_b = 33. `scripts/plot_gaia_dr4_solar_neighbourhood_energy_angular_momentum_resonances.py` (2026-12-07) |
 
 ## Next steps
 
