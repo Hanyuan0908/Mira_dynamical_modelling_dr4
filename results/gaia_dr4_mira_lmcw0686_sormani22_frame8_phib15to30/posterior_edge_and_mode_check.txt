@@ -1,0 +1,12 @@
+S22 plain geo20: 24000 samples; share Omega < 30 0.40, bar_frac < 0.7 0.39, phi_b < 20 0.33; V/R0 30.09 (29.45-30.73); within 5% of an edge (low/high) where > 5%: {'S': '0.00/0.05', 'R0': '0.23/0.00', 'V': '0.06/0.00', 'W': '0.08/0.05'}
+S22 plain 0.3 kpc: 24000 samples; share Omega < 30 0.50, bar_frac < 0.7 0.43, phi_b < 20 0.34; V/R0 30.05 (29.39-30.75); within 5% of an edge (low/high) where > 5%: {'bar_frac': '0.06/0.00', 'R0': '0.21/0.00', 'V': '0.06/0.00', 'W': '0.11/0.04'}
+S22 tau 0.1 geo20: 24000 samples; share Omega < 30 0.11, bar_frac < 0.7 0.08, phi_b < 20 0.33; V/R0 29.99 (29.37-30.68); within 5% of an edge (low/high) where > 5%: {'R0': '0.16/0.00', 'W': '0.08/0.05'}
+S22 tau 0.1 0.3 kpc: 24000 samples; share Omega < 30 0.15, bar_frac < 0.7 0.08, phi_b < 20 0.33; V/R0 30.00 (29.33-30.71); within 5% of an edge (low/high) where > 5%: {'R0': '0.17/0.00', 'V': '0.06/0.00', 'W': '0.11/0.05'}
+S22 best 5 geo20 points:
+ idx  Omega_abs  phi_b_deg   R0  V_sun  chi2_fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024_sfratio_geo20_z2_dz2    S  bar_frac
+  79      33.66      26.66 7.93 237.64                                                                      556.10 1.53      0.76
+ 842      27.24      21.33 7.61 240.80                                                                      561.31 1.18      0.59
+ 578      26.07      18.98 7.92 239.47                                                                      564.09 1.36      0.42
+ 954      29.18      20.76 7.73 235.62                                                                      566.15 1.34      0.64
+ 519      35.17      22.73 7.66 229.21                                                                      567.79 0.95      1.10
+best geo20 chi2: S22 556.1 vs H24 491.0; 0.3 kpc: S22 542.5 vs H24 482.1

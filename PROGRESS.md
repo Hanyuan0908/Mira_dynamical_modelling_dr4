@@ -12655,6 +12655,51 @@ posteriors by 8:00.
   - bulky files (~23 GB, as Hunter+24) in `~/mira_dr4_runs/<run>/`. The USB drive is not mounted.
 - **Log:** `~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30.log`; per-worker logs in `<run>/logs/`.
 
+
+## 2026-12-07 (04:44) — Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30): plain posterior bimodal; with the stationarity term Ω_b 34.0 (31.2–35.7), bar_frac 0.96; a third of φ_b below 20°; R0 again at the 7.6 edge
+
+**Run** (entry "overnight, started 22:55"):
+- **Timing:** search 22:55 → 04:22, 1024/1024 points and frequency tables, 326 min. Then T1, posteriors and stationarity;
+  ALL DONE 04:44:31.
+- **N_data** = 340 at all 1024 points on both grids.
+- **T1 at idx 79:** 12.67 (geo20), 13.11 (0.3 kpc).
+- **Best χ²:** geo20 556.1 (Hunter+24 8-parameter: 491.0); 0.3 kpc 542.5 (Hunter+24: 482.1). Hunter+24 fits better by 60–65.
+- **Outputs:**
+  - `results/gaia_dr4_mira_lmcw0686_sormani22_frame8_phib15to30/{evals.csv,chi2_jitter.csv,posterior_summary.json,posterior_with_stationarity.json,stationarity_ratio.csv,posterior_edge_and_mode_check.txt}`;
+  - `figures/dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`;
+  - `figures/dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png`.
+
+**Posteriors** (16 / 50 / 84%):
+
+| grid | likelihood | Ω_b | φ_b | S | bar_frac | R0 | U☉ | V☉ | W☉ | V☉/R0 | share Ω < 30 / f < 0.7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| geo20 | plain | 32.11 (26.45–35.29) | 21.6 (18.2–25.2) | 1.35 | 0.81 (0.43–1.04) | 7.75 (7.63–8.07) | 13.7 | 234.6 (229.2–241.9) | 6.8 | 30.09 (29.45–30.73) | 0.40 / 0.39 |
+| 0.3 kpc | plain | 30.06 (26.24–34.61) | 21.5 (18.0–24.9) | 1.27 | 0.77 (0.43–1.03) | 7.76 (7.64–8.06) | 13.6 | 234.5 | 5.2 | 30.05 | 0.50 / 0.43 |
+| geo20 | **+ stationarity τ 0.1** | **34.03 (31.15–35.74)** | 21.5 (18.1–25.2) | 1.32 (1.12–1.56) | **0.96 (0.80–1.11)** | 7.80 (7.65–8.09) | 12.5 | 235.1 (229.7–242.1) | 6.3 | 29.99 (29.37–30.68) | 0.11 / 0.08 |
+| 0.3 kpc | **+ stationarity τ 0.1** | **33.69 (30.30–35.70)** | — | 1.28 | **0.95 (0.79–1.12)** | 7.78 | 12.8 | 234.1 | 5.4 | 30.00 | 0.15 / 0.08 |
+| geo20 | + stationarity τ 0.2 | 33.25 (27.83–35.45) | — | 1.30 | 0.90 | 7.75 | 13.2 | 234.4 | 5.9 | 30.10 | 0.26 / 0.23 |
+
+- **Plain posterior: bimodal**, as in every DR4 run without the term: Ω_b ≈ 26 with bar_frac ≈ 0.4, and Ω_b ≈ 34 with
+  bar_frac ≈ 0.9 (corner plot).
+- **Stationarity ratios over the 1024 points:** median 0.66; bar_frac < 0.6: 0.56; 0.9–1.2: 0.83 (Hunter+24: 0.63 / 0.50 /
+  0.79).
+- **With τ 0.1** the slow, weak mode drops to 11–15% of the chain.
+- **Comparison with the other runs (τ 0.1):**
+  - Sormani+22, frame fixed: Ω_b 35.5 (34.3–36.4);
+  - Hunter+24, frame free: 32.4 (27.9–34.6).
+
+  The two families now overlap at Ω_b ≈ 32–35.
+- **φ_b, the widened box mattered:** 33% of every chain lies below 20°, the old lower edge. The posterior is broad (68% at
+  18–25°), peaking near 21–22°.
+  - Hypothesis, untested: the Hunter+24 8-parameter φ_b posterior, 23.8 (21.3–27.0) in the 20–30 box, may also have been
+    truncated at 20°.
+- **R0 piles up at the 7.6 kpc edge again:** 16–23% of the chains lie within 5% of it, so the box should be extended
+  downward.
+- **V☉/R0 = 30.0–30.1 ± 0.7**, the same as Hunter+24 (30.2). U☉ is mildly constrained; W☉ is unconstrained (no v_z
+  moments).
+- **Still provisional:** τ awaits the t = 7 / Au18 mock tests. 1024 points in 8-D is not checked for convergence. Plain
+  (non-symmetrised) library.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -12729,6 +12774,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_bar_resonances_local_velocity_space_{hunter24,sormani22}.png` | Gaia DR4 local (v_R, L_z/R0): density, antisymmetric part and significance (Dillamore+25 Fig. 4 recipe), with exact CR / 4:1 / OLR / 1:1 / ILR curves of each fitted potential (2026-12-06) |
 | `gaia_dr4_bar_resonances_radial_phase_space_{hunter24,sormani22}.png` | Gaia DR4 (R, v_R) at 0 < L_z < 500: column-normalised density and antisymmetric part (Fig. 6 recipe) with CR / OLR / 1:1 tracks (2026-12-06) |
 | `gaia_dr4_bar_resonances_disc_action_space_{hunter24,sormani22}.png` | Gaia DR4 disc within 1.5 kpc in (L_z, √J_R): density and inward fraction (Trick+19 style) with exact resonance lines (2026-12-06) |
+| `dr4_mira_sormani22_bar_and_solar_frame_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30), plain library, T1 (2026-12-07) |
+| `dr4_mira_sormani22_bar_and_solar_frame_stationarity_corner_{geo20_z2_dz2,r0.3_z2_dz2}.png` | the same with the stationarity term τ 0.1 (PROVISIONAL) (2026-12-07) |
 | `gaia_dr4_halo_chevrons_inner_resonances.png` | Gaia DR4 low-L_z (R, v_R) antisymmetric map (star clusters masked), KDE peaks, tracks of the m = 2 resonances and of the bar's higher harmonics (−1/6, −1/4, −1/3) (2026-12-06) |
 | `gaia_dr4_halo_chevrons_vR_asymmetry_vs_bar_frequency_ratio.png` | Gaia DR4 low-L_z inward fraction against each star's frequency ratio r = −(Ω_φ − Ω_b)/Ω_R, map (r, R) and 1-D (2026-12-06) |
 | `gaia_dr4_halo_each_chevron_frequency_ratio_with_bar.png` | the frequency ratios carrying each of the four chevrons' inward excess, both fitted models (2026-12-06) |
@@ -12901,8 +12948,13 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
     - Hercules lies inside the CR pocket;
     - the backward-integration model (Hunter+24) reproduces Hercules and the inward low-L_z stream, not Sirius / Horn;
     - Sormani+22 is too chaotic for backward integration.
-- **Running overnight (started 2026-12-06 22:55):** Sormani+22, bar + solar frame free (8 parameters), φ_b 15–30, 1024 points with
-  per-orbit frequencies / apo / peri; plain and stationarity posteriors expected by ~05:15 (entry "overnight, started 22:55").
+- **Sormani+22, bar + solar frame free (8 parameters, φ_b 15–30; 2026-12-07 04:44):**
+  - plain: bimodal;
+  - with the stationarity term (τ 0.1): Ω_b 34.0 (31.2–35.7), bar_frac 0.96 (0.80–1.11), S 1.32;
+  - V☉/R0 30.0;
+  - 33% of φ_b below 20°; R0 at the 7.6 edge;
+  - best χ² 65 worse than Hunter+24;
+  - per-orbit frequencies saved for L_dyn.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
