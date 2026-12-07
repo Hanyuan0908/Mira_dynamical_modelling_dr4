@@ -1,0 +1,5 @@
+Sormani+22 final-posterior draw 0: Omega 37.00, S 1.50, bar_frac 0.97 -> R_CR 6.23, L_dyn 4.56 kpc, R = 1.37
+Sormani+22 final-posterior draw 1: Omega 36.16, S 1.35, bar_frac 1.00 -> R_CR 6.41, L_dyn 3.84 kpc, R = 1.67
+Sormani+22 final-posterior draw 2: Omega 35.88, S 1.20, bar_frac 0.83 -> R_CR 6.47, L_dyn 3.82 kpc, R = 1.70
+Sormani+22 final posterior: R_CR 6.66 (6.41-7.45) kpc; potential A2 half-max length nan (nan-nan) kpc -> R = nan (nan-nan); share R > 1.4: 0.45, R < 1: 0.00
+Hunter+24 final posterior: R_CR 6.95 (6.59-7.41) kpc; potential A2 half-max length nan (nan-nan) kpc -> R = nan (nan-nan); share R > 1.4: 0.73, R < 1: 0.00

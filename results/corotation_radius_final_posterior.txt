@@ -1,0 +1,2 @@
+Hunter+24: v_c(8.122) 228.9 km/s; final-posterior Omega_b 32.94 (30.91-34.69) -> R_CR 6.95 kpc (16-84% 6.59-7.41)
+Sormani+22: v_c(8.122) 239.2 km/s; final-posterior Omega_b 35.04 (31.85-36.16) -> R_CR 6.66 kpc (16-84% 6.41-7.45)

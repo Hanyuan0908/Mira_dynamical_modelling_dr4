@@ -13560,6 +13560,32 @@ degeneracy? Which signatures favour the fast and which the slow solution?
 - The 5 "best" points per region also differ in S and φ_b.
 - The saddle region (29–31) holds few design points.
 
+
+## 2026-12-07 (night) — R = R_CR / R_bar of the final posterior (PRELIMINARY): R_CR 6.95 kpc (Hunter+24) and 6.66 kpc (Sormani+22); R ≈ 1.4–1.7, at the fast/slow boundary and leaning slow, depending on the bar-length definition
+
+**User:** get R = R_CR / R_bar and say whether we see a slow or a fast bar.
+
+**Script:** `corotation_ratio_final_posterior.py` → `results/corotation_ratio_final_posterior.{csv,txt}` (a first inline version:
+`results/corotation_radius_final_posterior.txt`, `results/corotation_ratio_preliminary.txt`).
+- **Final posterior:** DR4, frame fixed, regular grid, ±30% potential-bar prior.
+- **R_CR:** where v_c / R = Ω_b in the family's axisymmetric potential. v_c(8.122) = 228.9 (Hunter+24), 239.2 (Sormani+22) km/s.
+- **R_bar, two definitions:**
+  - (a) L_dyn, the adopted x1 p99, per final-posterior draw (12 per family, running; ~650 s each);
+  - (b) the radius where the potential's baryon |A2/A0| falls to half its maximum outside the peak, over the posterior samples.
+- **Classes** (Debattista & Sellwood 2000): fast 1.0–1.4, slow > 1.4.
+
+| family | Ω_b | R_CR [kpc] | (a) L_dyn → R | (b) A2 half-max length → R | shares (b): fast / slow |
+|---|---|---|---|---|---|
+| Hunter+24 | 32.94 (30.91–34.69) | **6.95 (6.59–7.41)** | pending (earlier L_dyn 4.13 → ≈ 1.68) | 4.46 (3.96–5.20) → **1.57 (1.30–1.83)** | 0.26 / 0.73 |
+| Sormani+22 | 35.04 (31.85–36.16) | **6.66 (6.41–7.45)** | 3 of 12 draws: L_dyn 3.84 (3.83–4.33) → **1.67** (1.37, 1.67, 1.70) | 4.77 (4.18–5.32) → **1.38 (1.25–1.75)** | 0.54 / 0.45 |
+
+- **The result sits at the fast/slow boundary.** It leans slow with the dynamical (x1) length (R ≈ 1.7) and with Hunter+24's density
+  length (1.57). With Sormani+22's density length it is at the boundary (1.38).
+- **For comparison only** (not our measurement): with a 5.0 kpc half-length (the long bar of Wegg et al. 2015, from memory, to
+  verify), the same R_CR would give 1.33 (Sormani+22) and 1.39 (Hunter+24).
+- **R depends on the bar-length definition at the ±20% level,** the same size as the distance between the classes.
+- **Pending:** the remaining 21 L_dyn draws. This entry will be updated with the full per-draw R.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
