@@ -13239,6 +13239,46 @@ give?
     are an old population; not tested on an old sub-population.
   - The fixed solar frame is our default (R0 8.122), not the standard 8.178.
 
+## 2026-12-07 — Smoother Mira kinematic maps with an adaptive kernel
+
+**User:** "the figure is still quite noisy. Is there any way you can improve the smoothness of this figure? For example sample more stars
+around a small region that doesn't affect the pattern of the plot?"
+
+**Inputs.**
+- **Script:** `scripts/dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py`.
+- **Figure:** `figures/gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_adaptive_kernel_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png`.
+
+**Method.**
+- Same data, errors and Zhang+24 eq. 3 deconvolution as the 0.5 kpc pixel figure (|z| < 3, 48,747 Miras).
+- Nodes every 0.25 kpc. Each uses the stars within r = clip(distance of its 50th nearest star, 0.25, 0.75 kpc), at least 20 stars.
+- Neighbouring nodes overlap, so adjacent values are correlated.
+
+**Kernel radius by R:**
+
+| R (kpc) | 0–2 | 2–4 | 4–6 | 6–8 | 8–10 | 10–12 |
+|---|---|---|---|---|---|---|
+| median r (kpc) | 0.25 | 0.27 | 0.40 | 0.54 | 0.63 | 0.75 |
+| at the 0.25 floor | 98% | 41% | 21% | — | — | — |
+| at the 0.75 cap | 0% | 0% | 0% | 27% | 38% | 81% |
+| median stars per node | 187 | 50 | 50 | 50 | 49 | 35 |
+
+**Pattern kept.**
+- **V_R m = 2 at R 1–4 kpc** (map-based, equal weight per area): old pixels 20.0 km/s at −19.2°; kernel 20.1 at −19.7°. The per-star fit gives
+  24.1 ± 0.9 at −17.8°.
+- **Per 1 kpc ring (old / new):** 6.6 / 6.2, 15.6 / 16.0, 22.0 / 22.9, 20.5 / 20.0, 16.4 / 15.5, 9.1 / 8.3 km/s; nodes within 6°.
+
+**Noise reduced** (robust sd of the residual from a per-ring m = 0, 2, 4 model at R 6–10 kpc, old → new):
+
+| V_R | V_φ m > 0 | V_z | σ*_R | σ*_φ |
+|---|---|---|---|---|
+| 13.1 → 8.6 | 13.3 → 8.8 | 7.5 → 5.1 | 12.3 → 11.1 | 14.7 → 12.4 km/s |
+
+- **σ* < 20 km/s:** σ*_R 2.8% → 0.1%; σ*_φ 16.0% → 1.6%.
+
+**Caveats.**
+- At R > 8 kpc single blobs of about 1.5 kpc are kernel-sized and correlated; do not read them as structure.
+- The low σ* spot at the Galactic centre is the known inner-1.5 kpc deconvolution problem (errors 60–68 km/s).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13421,6 +13461,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy.png` | The same, whole galaxy only (two panels). `--whole-galaxy-only` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_density_and_mean_vR_whole_galaxy_weighted_by_inverse_square_heliocentric_distance_dsoft1kpc.png` | N-body E–L_z, whole galaxy, weighted by 1/(d² + 1 kpc²) to favour nearby stars: density and weighted mean v_R. `scripts/plot_nbody_energy_angular_momentum_bar_signature.py --weight inverse_square` (2026-12-04) |
 | `nbody_t7_energy_vs_angular_momentum_weighted_mean_vR_true_vs_mira_distance_errors{,_weight_power2,_weight_power4}.png` | N-body E–L_z, weights (d² + 1)^−p (p = 1, 2, 4): weighted density and ⟨v_R⟩, true phase space vs Mira-like distance errors (σ_DM 0.27). `scripts/test_nbody_energy_angular_momentum_vR_cancellation_and_distance_errors.py` (2026-12-04) |
+| `gaia_dr4_lpv/dr4_mira_face_on_kinematic_maps_deconvolved_zhang2024_adaptive_kernel_sigma_orange_coolwarm_lmc_wesenheit0686_relation_zmax3.png` | Mira face-on maps, Zhang+24 deconvolution on an adaptive kernel (0.25 kpc nodes, 50 nearest stars, r 0.25–0.75 kpc), \|z\| < 3. `scripts/dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py` (2026-12-07) |
 
 ## Next steps
 
