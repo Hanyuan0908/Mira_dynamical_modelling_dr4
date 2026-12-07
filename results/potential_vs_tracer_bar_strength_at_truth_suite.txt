@@ -1,28 +1,33 @@
-t2     : potential 0.228, tracers observed 0.324 (true 0.334), stacked orbits 0.235 | potential / tracers 0.70
-t2.375 : potential 0.162, tracers observed 0.296 (true 0.294), stacked orbits 0.217 | potential / tracers 0.55
-t2.625 : potential 0.177, tracers observed 0.304 (true 0.305), stacked orbits 0.217 | potential / tracers 0.58
-t3     : potential 0.185, tracers observed 0.299 (true 0.305), stacked orbits 0.236 | potential / tracers 0.62
-t3.375 : potential 0.193, tracers observed 0.300 (true 0.311), stacked orbits 0.236 | potential / tracers 0.64
-t3.625 : potential 0.190, tracers observed 0.299 (true 0.302), stacked orbits 0.234 | potential / tracers 0.63
-t4     : potential 0.204, tracers observed 0.306 (true 0.305), stacked orbits 0.247 | potential / tracers 0.67
-t4.5   : potential 0.204, tracers observed 0.299 (true 0.301), stacked orbits 0.244 | potential / tracers 0.68
-t5     : potential 0.201, tracers observed 0.304 (true 0.304), stacked orbits 0.239 | potential / tracers 0.66
-t5.5   : potential 0.195, tracers observed 0.303 (true 0.294), stacked orbits 0.243 | potential / tracers 0.64
-t6.25  : potential 0.187, tracers observed 0.290 (true 0.274), stacked orbits 0.239 | potential / tracers 0.64
-t7     : potential 0.176, tracers observed 0.286 (true 0.273), stacked orbits 0.223 | potential / tracers 0.61
-au5    : potential 0.105, tracers observed 0.216 (true 0.181), stacked orbits 0.153 | potential / tracers 0.49
-au9    : potential 0.233, tracers observed 0.333 (true 0.358), stacked orbits 0.284 | potential / tracers 0.70
-au10   : potential 0.257, tracers observed 0.341 (true 0.365), stacked orbits 0.269 | potential / tracers 0.75
-au12   : potential 0.112, tracers observed 0.239 (true 0.220), stacked orbits 0.179 | potential / tracers 0.47
-au14   : potential 0.142, tracers observed 0.248 (true 0.232), stacked orbits 0.207 | potential / tracers 0.57
-au17   : potential 0.244, tracers observed 0.348 (true 0.367), stacked orbits 0.272 | potential / tracers 0.70
-au18   : potential 0.184, tracers observed 0.300 (true 0.304), stacked orbits 0.256 | potential / tracers 0.61
-au20   : potential 0.206, tracers observed 0.340 (true 0.364), stacked orbits 0.285 | potential / tracers 0.60
-au22   : potential 0.180, tracers observed 0.282 (true 0.277), stacked orbits 0.208 | potential / tracers 0.64
-au24   : potential 0.207, tracers observed 0.318 (true 0.319), stacked orbits 0.238 | potential / tracers 0.65
-au26   : potential 0.210, tracers observed 0.305 (true 0.311), stacked orbits 0.237 | potential / tracers 0.69
-au27   : potential 0.148, tracers observed 0.253 (true 0.246), stacked orbits 0.216 | potential / tracers 0.59
-au28   : potential 0.214, tracers observed 0.304 (true 0.314), stacked orbits 0.283 | potential / tracers 0.70
-potential / tracers at the truth, all (25): median 0.64, 16-84% 0.58-0.70, range 0.47-0.75
-potential / tracers at the truth, N-body (12): median 0.64, 16-84% 0.61-0.67, range 0.55-0.70
-potential / tracers at the truth, Auriga (13): median 0.64, 16-84% 0.57-0.70, range 0.47-0.75
+t2     : potential 0.381 | tracers observed 0.324, true 0.334 | stacked orbits 0.235 | potential / tracers: observed 1.18, true 1.14
+t2.375 : potential 0.294 | tracers observed 0.296, true 0.294 | stacked orbits 0.217 | potential / tracers: observed 0.99, true 1.00
+t2.625 : potential 0.312 | tracers observed 0.304, true 0.305 | stacked orbits 0.217 | potential / tracers: observed 1.03, true 1.02
+t3     : potential 0.327 | tracers observed 0.299, true 0.305 | stacked orbits 0.236 | potential / tracers: observed 1.09, true 1.07
+t3.375 : potential 0.334 | tracers observed 0.300, true 0.311 | stacked orbits 0.236 | potential / tracers: observed 1.12, true 1.08
+t3.625 : potential 0.330 | tracers observed 0.299, true 0.302 | stacked orbits 0.234 | potential / tracers: observed 1.10, true 1.09
+t4     : potential 0.352 | tracers observed 0.306, true 0.305 | stacked orbits 0.247 | potential / tracers: observed 1.15, true 1.15
+t4.5   : potential 0.348 | tracers observed 0.299, true 0.301 | stacked orbits 0.244 | potential / tracers: observed 1.16, true 1.16
+t5     : potential 0.340 | tracers observed 0.304, true 0.304 | stacked orbits 0.239 | potential / tracers: observed 1.12, true 1.12
+t5.5   : potential 0.332 | tracers observed 0.303, true 0.294 | stacked orbits 0.243 | potential / tracers: observed 1.10, true 1.13
+t6.25  : potential 0.318 | tracers observed 0.290, true 0.274 | stacked orbits 0.239 | potential / tracers: observed 1.10, true 1.16
+t7     : potential 0.298 | tracers observed 0.286, true 0.273 | stacked orbits 0.223 | potential / tracers: observed 1.04, true 1.09
+au5    : potential 0.174 | tracers observed 0.216, true 0.181 | stacked orbits 0.153 | potential / tracers: observed 0.80, true 0.96
+au9    : potential 0.406 | tracers observed 0.333, true 0.358 | stacked orbits 0.284 | potential / tracers: observed 1.22, true 1.13
+au10   : potential 0.434 | tracers observed 0.341, true 0.365 | stacked orbits 0.269 | potential / tracers: observed 1.27, true 1.19
+au12   : potential 0.189 | tracers observed 0.239, true 0.220 | stacked orbits 0.179 | potential / tracers: observed 0.79, true 0.86
+au14   : potential 0.252 | tracers observed 0.248, true 0.232 | stacked orbits 0.207 | potential / tracers: observed 1.02, true 1.08
+au17   : potential 0.418 | tracers observed 0.348, true 0.367 | stacked orbits 0.272 | potential / tracers: observed 1.20, true 1.14
+au18   : potential 0.302 | tracers observed 0.300, true 0.304 | stacked orbits 0.256 | potential / tracers: observed 1.01, true 1.00
+au20   : potential 0.352 | tracers observed 0.340, true 0.364 | stacked orbits 0.285 | potential / tracers: observed 1.03, true 0.97
+au22   : potential 0.306 | tracers observed 0.282, true 0.277 | stacked orbits 0.208 | potential / tracers: observed 1.08, true 1.10
+au24   : potential 0.352 | tracers observed 0.318, true 0.319 | stacked orbits 0.238 | potential / tracers: observed 1.11, true 1.11
+au26   : potential 0.337 | tracers observed 0.305, true 0.311 | stacked orbits 0.237 | potential / tracers: observed 1.11, true 1.08
+au27   : potential 0.252 | tracers observed 0.253, true 0.246 | stacked orbits 0.216 | potential / tracers: observed 1.00, true 1.02
+au28   : potential 0.375 | tracers observed 0.304, true 0.314 | stacked orbits 0.283 | potential / tracers: observed 1.23, true 1.19
+potential_over_tracers_obs at the truth, all (25): median 1.10, 16-84% 1.01-1.18, range 0.79-1.27
+potential_over_tracers_obs at the truth, N-body (12): median 1.10, 16-84% 1.04-1.15, range 0.99-1.18
+potential_over_tracers_obs at the truth, Auriga (13): median 1.08, 16-84% 0.98-1.22, range 0.79-1.27
+potential_over_tracers_true at the truth, all (25): median 1.09, 16-84% 1.00-1.15, range 0.86-1.19
+potential_over_tracers_true at the truth, N-body (12): median 1.10, 16-84% 1.06-1.15, range 1.00-1.16
+potential_over_tracers_true at the truth, Auriga (13): median 1.08, 16-84% 0.97-1.14, range 0.86-1.19
+t7: A2 potential 0.298 | all star particles (no selection) 0.296 | selected tracers, true 0.273 | observed 0.286 -> selection changes the tracers' bar by -8.0%; potential / unselected stars 1.00
+au18: A2 potential 0.302 | all star particles (no selection) 0.293 | selected tracers, true 0.304 | observed 0.300 -> selection changes the tracers' bar by +3.6%; potential / unselected stars 1.03

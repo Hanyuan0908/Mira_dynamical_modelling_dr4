@@ -67,11 +67,22 @@ def baryons(galaxy, f, S):
                            agama.Potential(file=str(F["baryon_axi"]), scale=[-f * S, S]))
 
 
-def model_a2(pot):
-    ph = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+def files_bar_angle_deg(galaxy):
+    """Angle of the bar in a family's raw potential files: 0 for the Milky Way models (exported with the bar along x), -27 deg
+    for the mock galaxies (their files hold the bar at -BAR_ANGLE_DEG; steady_state_likelihood.bar_aligned_potential turns
+    them onto x, baryons() below does NOT). Measured 2026-12-07: m=2 phase 0.0 (mw, sormani22), -26.2 to -27.3 (nbody, au)."""
+    return 0.0 if galaxy in ssl.MW_LIKE else -float(ssl.BAR_ANGLE_DEG)
+
+
+def model_a2(pot, bar_deg=0.0):
+    """Bar-aligned A2/A0 per ring of the potential's surface density (|z| < ZMAX), measured about the axis at bar_deg.
+    For the mock galaxies' raw files pass bar_deg = files_bar_angle_deg(galaxy); along x their A2 comes out x cos 54 = 0.59
+    (the error of the first 2026-12-07 mock reference, withdrawn)."""
+    ph = np.linspace(0, 2 * np.pi, 72, endpoint=False)              # azimuth RELATIVE to the bar axis
     RR, PP = np.meshgrid(RC, ph, indexing="ij")
     z = 0.05 * np.sinh(np.linspace(-np.arcsinh(ZMAX / 0.05), np.arcsinh(ZMAX / 0.05), 101))
-    X, Y = (RR * np.cos(PP)).ravel(), (RR * np.sin(PP)).ravel()
+    PA = PP + np.radians(bar_deg)                                     # absolute azimuth in the files' frame
+    X, Y = (RR * np.cos(PA)).ravel(), (RR * np.sin(PA)).ravel()
     pts = np.column_stack([np.repeat(X, len(z)), np.repeat(Y, len(z)), np.tile(z, len(X))])
     sig = np.trapezoid(pot.density(pts).reshape(len(X), len(z)), z, axis=1).reshape(RR.shape)
     return (sig * np.cos(2 * PP)).sum(1) / sig.sum(1)

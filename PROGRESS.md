@@ -13129,9 +13129,14 @@ and the DR4 Miras in Sormani+22 and Hunter+24 give?
 
 (χ² only: the same within 0.02.)
 
-**Reference: the same measures at the TRUTH of the 25 G < 16 mocks** (own family, bar_frac 1, S 1;
-`results/potential_vs_tracer_bar_strength_at_truth_suite.{csv,txt}`):
-- **potential / tracers (observed): median 0.64, 16–84% 0.58–0.70, range 0.47–0.75.**
+**WITHDRAWN (2026-12-07, next entry): the mock reference below and the "Answer" that rests on it are WRONG.** The mock galaxies'
+potential files hold the bar at −27°, and `stacked_orbit_bar_by_mode.baryons` / `model_a2` measured them along x, so every mock
+potential A2 here is × cos 54° = 0.59 too small. Corrected: potential / tracers at the truth = 1.10 (1.01–1.18), range 0.79–1.27.
+The DR4 rows above are unaffected (mw and sormani22 have their bar along x: m = 2 phase 0.0°).
+
+~~**Reference: the same measures at the TRUTH of the 25 G < 16 mocks** (own family, bar_frac 1, S 1;
+`results/potential_vs_tracer_bar_strength_at_truth_suite.{csv,txt}`):~~
+- ~~potential / tracers (observed): median 0.64, 16–84% 0.58–0.70, range 0.47–0.75.~~ (WITHDRAWN)
   - N-body 0.64 (0.55–0.70); Auriga 0.64 (0.47–0.75).
   - Lowest Au12 0.47 and Au5 0.49; highest Au10 0.75.
 - **Stacked orbits vs potential at the truth:** above it in every mock (0.153–0.285 vs 0.105–0.257).
@@ -13139,12 +13144,60 @@ and the DR4 Miras in Sormani+22 and Hunter+24 give?
 **Answer:**
 - **Yes:** in the slow, weak Hunter+24 mode the potential's bar is half the Miras' bar (A2 0.13 vs 0.27), and the stacked orbits
   sit in between (0.20).
-- **But "far weaker" is not unphysical by this measure.** When the model is right (25 mocks), the potential's bar is also only
-  0.64 (0.47–0.75) of the tracers'. The slow mode's 0.50 is at the low end but inside that range (Au5 0.49, Au12 0.47).
-- **The fast modes lie ABOVE every mock:** Hunter+24 0.84; Sormani+22 1.18 (its potential's bar is stronger than the Miras').
+- ~~But "far weaker" is not unphysical by this measure ... the slow mode's 0.50 is inside that range.~~ (WITHDRAWN)
+- ~~The fast modes lie ABOVE every mock: Hunter+24 0.84; Sormani+22 1.18.~~ (WITHDRAWN)
 - **Caveat:** the mocks' tracers are all star particles selected like the Miras. The Miras are an old population; the
   tracer-to-mass bar ratio depends on the tracers' age / kinematics and on the disc normalisation of each family. So this ratio is
   suggestive across families, not a calibrated test. Not established.
+
+
+## 2026-12-07 (late afternoon) — CORRECTION: at the truth the potential's bar equals the tracers' bar (1.10, range 0.79–1.27), not 0.64; the selection changes the tracers' bar by only −8% / +4%; both slow, weak DR4 modes (0.50 Hunter+24, 0.59 Sormani+22) lie below all 25 mocks
+
+**User:**
+- The difference between the potential's bar and the mock Miras' bar is understandable, because the mocks were built to match the
+  Miras' spatial distribution.
+- In the Milky Way the bar strength should not change that much between the mass and the tracers.
+
+**Error found while checking the user's point:**
+- The mock galaxies' raw potential files hold the bar at −27° (m = 2 phase measured: −26.9° t = 7, −27.3° t4, −26.2° Au18,
+  −26.3° Au5). `bar_aligned_potential` rotates them onto x; `stacked_orbit_bar_by_mode.baryons` does not.
+- So `model_a2` measured them along x: × 0.579–0.608 = cos 54°.
+- Hunter+24 (mw) and Sormani+22 are exported with the bar along x (phase 0.0°), so every DR4 number (here and in the
+  2026-12-05 table) is correct.
+- **Fixed:** `model_a2(pot, bar_deg)` and `files_bar_angle_deg(galaxy)`, with the default unchanged. Other users of the helper
+  (`bar_alignment_reward_mock.py`, the 12-05 table) use mw / sormani22 only, so they are unaffected.
+
+**Corrected reference** (`potential_vs_tracer_bar_strength_at_truth_suite.py` → `results/potential_vs_tracer_bar_strength_at_truth_suite.{csv,txt}`;
+own family, bar_frac 1, S 1, potential measured about its own bar):
+- **potential / tracers (observed): median 1.10, 16–84% 1.01–1.18, range 0.79–1.27.**
+  - N-body 1.10 (0.99–1.18); Auriga 1.08 (0.79–1.27).
+  - Lowest Au12 0.79 and Au5 0.80; highest Au10 1.27.
+- **Against the true positions of the selected tracers:** 1.09 (1.00–1.15), range 0.86–1.19.
+- **Does the Mira-matching selection change the tracers' bar?** Little, so the user's suggestion is not supported:
+  - t = 7: all star particles 0.296 → selected (true positions) 0.273 (−8%) → observed 0.286; potential 0.298 (potential / all
+    stars 1.00);
+  - Au18: 0.293 → 0.304 (+4%) → 0.300; potential 0.302 (1.03).
+
+**DR4 against the corrected reference** (prior 0.7–1 posterior; previous entry):
+
+| mode | potential / Miras | vs the mocks' 0.79–1.27 at the truth |
+|---|---|---|
+| Hunter+24 slow (Ω 26.1, bar_frac 0.62) | **0.50** | below all 25 |
+| Sormani+22 slow (Ω 27.0, bar_frac 0.51) | **0.59** | below all 25 |
+| Hunter+24 fast (Ω 32.7, bar_frac 1.09) | 0.84 | inside (low end; Au5 0.80, Au12 0.79) |
+| Sormani+22 fast (Ω 35.4, bar_frac 1.01) | 1.18 | inside (≈ 84th percentile) |
+
+- **The user's intuition holds:** when the model is right, the potential's bar matches the tracers' bar to ~10%.
+- **The slow, weak modes** need a mass bar at half the Miras' bar, which none of the 25 mocks shows. This measure, done correctly,
+  DOES separate the modes.
+- **Caveats:**
+  - The Miras are an old population; the mocks' tracers are all star particles.
+  - The MW families' axisymmetric normalisation differs from each mock's own.
+  - Hypothesis, untested: an old population traces the mass bar at least as strongly as all stars.
+
+**Proposed (not run):** use this as a prior, as for the stationarity ratio: 0.79 ≤ A2_potential / A2_Miras ≤ 1.27 (the 25 mocks'
+range). It depends only on (bar_frac, S) through the potential (no emulator) and on φ_b through the Miras. ~10 min for both
+families.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -13416,8 +13469,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   Across all 25 G < 16 mocks the ratio AT THE TRUTH is 0.79 (0.74–0.84), ln-scatter 0.065 (2026-12-07).
   As a PRIOR 0.65–1 (2026-12-07): unbiased on t = 7 / Au18, but DR4 Hunter+24 keeps its slow mode (Ω 26.6, 78% below 30);
   Sormani+22 34.8 (27.8–36.2).
-  Prior 0.7–1: same picture (Hunter+24 75% below 30). Potential bar / Miras' bar: slow Hunter+24 0.50, fast 0.84, Sormani+22 fast 1.18;
-  at the truth of the 25 mocks 0.64 (0.47–0.75), so the slow mode is not excluded by this measure (2026-12-07).
+  Prior 0.7–1: same picture (Hunter+24 75% below 30). Potential bar / Miras' bar: slow Hunter+24 0.50, slow Sormani+22 0.59, fast
+  Hunter+24 0.84, fast Sormani+22 1.18. At the truth of the 25 mocks (CORRECTED): 1.10 (1.01–1.18), range 0.79–1.27. Both slow modes
+  lie BELOW every mock (2026-12-07).
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
   30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
   0.97 → 0.78), not the selection; exact selection weights do not help.
