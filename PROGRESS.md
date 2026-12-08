@@ -13939,6 +13939,61 @@ can we do a bit adaptive binning that we expand the pixel size if the sample in 
 - **From memory, to verify:** T_eff ~2500–3300 K, L ~10³–10⁴ L☉, R ~ a few hundred R☉, initial masses ~1–2 M☉. Through the
   period–age relation these are an old to intermediate-age population, roughly 3–10 Gyr.
 
+## 2026-12-08 — What makes the far-side positive v_R pattern (upper right)? Star reliability check
+
+**User:** "Let's change contour to ±20, ±10 for both plot. ... But what caused the red pattern in the upper right? Are those stars measured
+reliable?"
+
+**Contours.** Both versions (Gaussian and adaptive) now carry v_R contours at ±10 and ±20 km/s (`VR_CONTOUR_LEVELS`).
+
+**Inputs.**
+- **Script:** `scripts/test_mira_far_side_tail_star_reliability.py`.
+- **Regions:** TAIL = 3.5 < x < 7, 2.5 < y < 5.5 kpc (286 stars); MIRROR = (−x, −y) (2,467 stars), where an m = 2 bar pattern has the same v_R.
+- **Data:** the publication sample.
+
+**Results.**
+- **Who the TAIL stars are** (medians): d 13.5 kpc, l 15.9°, b −2.3°, |z| 0.92 kpc.
+
+| | G_RVS | e_v0 | snr_stack | n_transits | z1 | stab |
+|---|---|---|---|---|---|---|
+| TAIL | 13.04 | 3.40 | 8.3 | 20 | 6.4 | 0.90 |
+| other stars at 12.4–15.0 kpc (2,042) | 12.84 | 3.06 | 10.9 | 25 | 7.0 | 0.90 |
+| MIRROR (d 5.0 kpc) | 11.20 | 2.58 | 43.7 | 34 | 8.8 | 0.93 |
+
+  - log P ≥ 2.6 is only 6% of TAIL (11% at the same distance; 27% in MIRROR).
+  - **The TAIL stars are as good as other far stars**, and fainter and noisier than near-side stars, as expected at 13.5 kpc.
+- **Line of sight:** median cos(line of sight, Galactocentric radius) is +0.92 in TAIL but −0.03 in MIRROR. TAIL v_R is ~92% the radial velocity;
+  MIRROR v_R is nearly all proper motion × distance. The two sides measure v_R through different observables.
+- **Mean v_R:** TAIL +14.2 ± 3.8, MIRROR +2.1 ± 0.9.
+- **Every quality split keeps the TAIL signal** (better / worse half at the TAIL median):
+
+| split | better half | worse half |
+|---|---|---|
+| G_RVS | +14.6 ± 5.9 | +13.7 ± 4.8 |
+| e_v0 | +13.8 ± 6.0 | +14.6 ± 4.7 |
+| snr_stack | +15.9 ± 5.9 | +12.5 ± 4.7 |
+| n_transits | +16.9 ± 5.6 | +11.2 ± 5.0 |
+| z1 | +10.7 ± 5.9 | +17.7 ± 4.8 |
+| stab | +16.0 ± 9.7 | +13.9 ± 4.1 |
+| dm_err | +13.0 ± 6.0 | +15.4 ± 4.7 |
+
+  - log P < 2.6: +14.4 ± 4.0.
+  - |b| ≥ 3°: +9.7 ± 4.8; |b| < 3°: +25.4 ± 5.8.
+  - RUWE < 1.4: +12.0 ± 3.9; RUWE ≥ 1.4: +45.3 ± 13.5 (19 stars).
+- **Gaia RVs (52 TAIL stars):** v_R +16.8 ± 10.2 with our V0, +10.8 ± 18.6 with Gaia's RV; median V0 − Gaia RV +0.6 km/s, 17% differ by > 20 km/s.
+  MIRROR: 1,222 stars, +2.2 / +1.1, median V0 − Gaia −1.4.
+
+**Conclusions.**
+- **The far-side positive v_R is not caused by unreliable RVs.** It survives every quality cut, the stars are typical for their distance, and Gaia's
+  independent RVs agree on the zero point.
+- **It is carried by the radial velocities** of stars at l ≈ 16°, d ≈ 13.5 kpc, while the near-side mirror is measured through proper motions.
+- **The signal is stronger at |b| < 3°** (high extinction).
+- *Hypotheses, untested:*
+  - distance errors smearing the inner positive lobe along the line of sight;
+  - extinction-related distance errors (the |b| < 3° excess);
+  - a real far-side feature.
+- **Test:** an N-body mock with Mira-like distance errors and this map.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

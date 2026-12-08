@@ -273,7 +273,7 @@ def compute(binning="gaussian"):
 CONTOUR_LEVELS = {"(a)": [-20, -10, 10, 20], "(b)": [-20, -10, 10, 20], "(c)": [60, 80, 100], "(d)": [0.2, 0.3, 0.4, 0.5]}
 CONTOUR_SMOOTH = 0.3                                        # kpc, extra Gaussian smoothing of the map used only to trace the contours
 DRAW_CONTOURS = False
-VR_CONTOUR_LEVELS = [-20, 20]                               # the v_R-contour version: one contour each side (user, 2026-12-08: ±25, ±15, then ±20)                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
+VR_CONTOUR_LEVELS = [-20, -10, 10, 20]                      # the v_R-contour version (user, 2026-12-08: ±25, ±15, ±20, then ±10 and ±20)                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
 
 
 def contrast_shade(rgba):
