@@ -105,15 +105,19 @@ def posterior(plx, err, hpx, prior, n=1000, nsamp=0, rng=None, batch=20000):
         cdf = np.concatenate([np.zeros((len(i), 1)), np.cumsum(0.5 * (w[:, 1:] + w[:, :-1]), 1)], 1)
         cdf /= cdf[:, -1:]
         rows = np.arange(len(i))
+        flat = (cdf + 2.0 * rows[:, None]).ravel()                # rows made globally sorted -> one searchsorted for all rows
 
-        def qtl(q):                                              # q scalar or (m,) array
-            q = np.broadcast_to(q, (len(i),))
-            k = np.clip((cdf < q[:, None]).sum(1), 1, n - 1)
-            c0, c1 = cdf[rows, k - 1], cdf[rows, k]
-            f = np.where(c1 > c0, (q - c0) / (c1 - c0), 0.5)
-            return np.exp(lr[rows, k - 1] + f * (lr[rows, k] - lr[rows, k - 1]))
+        def qtl(q):                                              # q: (m, Q) quantile levels per row -> (m, Q) radii
+            q = np.broadcast_to(np.asarray(q, float).reshape(len(i), -1) if np.ndim(q) == 2 else
+                                np.asarray(q, float)[None, :], (len(i), np.size(q) if np.ndim(q) < 2 else q.shape[1]))
+            k = np.searchsorted(flat, (q + 2.0 * rows[:, None]).ravel(), side="left").reshape(q.shape) - n * rows[:, None]
+            k = np.clip(k, 1, n - 1)                             # = number of grid cdf values < q in the row
+            r_ = rows[:, None]
+            c0, c1 = cdf[r_, k - 1], cdf[r_, k]
+            f = np.where(c1 > c0, (q - c0) / np.where(c1 > c0, c1 - c0, 1), 0.5)
+            return np.exp(lr[r_, k - 1] + f * (lr[r_, k] - lr[r_, k - 1]))
 
-        out["r_lo"][i], out["r_med"][i], out["r_hi"][i] = qtl(0.15865525), qtl(0.5), qtl(0.84134475)
+        out["r_lo"][i], out["r_med"][i], out["r_hi"][i] = qtl(np.array([0.15865525, 0.5, 0.84134475])).T
         lr_mode = lpost - lr                                     # density in r
         k = np.clip(np.argmax(lr_mode, 1), 1, n - 2)
         y0, y1, y2 = lr_mode[rows, k - 1], lr_mode[rows, k], lr_mode[rows, k + 1]
@@ -121,7 +125,7 @@ def posterior(plx, err, hpx, prior, n=1000, nsamp=0, rng=None, batch=20000):
         sh = np.where(den < 0, 0.5 * (y0 - y2) / np.where(den < 0, den, -1), 0.0)
         out["r_mode"][i] = np.exp(lr[rows, k] + np.clip(sh, -1, 1) * (lr[rows, 1] - lr[rows, 0]))
         if nsamp:
-            out["samples"][i] = np.stack([qtl(rng.random(len(i))) for _ in range(nsamp)], 1).astype(np.float32)
+            out["samples"][i] = qtl(rng.random((len(i), nsamp))).astype(np.float32)
         del lr, lpost, w, cdf
     return out
 
