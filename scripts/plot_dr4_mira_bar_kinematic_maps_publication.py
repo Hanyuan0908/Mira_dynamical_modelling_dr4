@@ -1,0 +1,191 @@
+"""Publication version of the Mira bar kinematic maps: <v_R>, the m > 0 part of v_phi, sigma_R and <|v_R| / sqrt(v_x^2 + v_y^2)>, smoothed
+with an adaptive GAUSSIAN kernel (user, 2026-12-08: "the previous smoothed version was not good as you can see little circle spots in the
+maps especially sigma_R. Do we have better ways to smooth the figure?").
+
+Why the circles (hypothesis, tested by comparing the maps): the earlier kernel (dr4_mira_kinematic_maps_deconvolved_adaptive_kernel.py) was a
+top-hat of radius clip(d_50, 0.25, 0.75 kpc) - a star switches fully on or off when a node's circle crosses it, so one star with an extreme
+velocity draws a ring of one kernel radius around itself, most visibly in the dispersion. Here:
+  1. Outlier removal: a star is dropped if its v_R or v_phi lies more than 5 robust sd (1.4826 MAD) from the median of its 200 nearest
+     neighbours in (x, y) (bad RVs / distances); the number is printed.
+  2. Gaussian weights w = exp(-d^2 / 2h^2) (truncated at 3h) with a smoothly varying bandwidth (balloon estimator): h(x) = clip(sqrt(N_EFF /
+     (4 pi n(x))), H_MIN, H_MAX), n(x) the star density per kpc^2 on a 0.1 kpc grid smoothed with a 0.5 kpc Gaussian; 4 pi h^2 n is the
+     effective number (sum w)^2 / sum w^2 of a Gaussian kernel. N_EFF 150, H_MIN 0.2 kpc (FWHM 0.47 kpc, about the old 0.5 kpc pixel),
+     H_MAX 0.8 kpc. Nodes every 0.1 kpc; nodes with N_eff < 50 are left blank.
+  3. Per node: <v_R> and <v_phi - <v_phi>_{m=0}(R)> = kernel-weighted means; sigma_R deconvolved in the moment form of Zhang et al. (2024):
+     sigma*^2 = Var_w(v_R) / (1 - sum w^2 / (sum w)^2) - <e_vR^2>_w (floored at 0; e_vR the Monte Carlo per-star errors of
+     dr4_mira_kinematic_maps_deconvolved_zhang2024.py); <|v_R| / v_xy> = weighted mean of the per-star ratio, v_xy = sqrt(v_x^2 + v_y^2).
+     Ring level <v_phi>_{m=0}(R): equal-weight mean over 24 azimuthal sectors of the sector medians per 0.5 kpc ring.
+Data: the adopted catalogue (LMC W = Ks - 0.686 (J - Ks) distances), in_galactic_6d_sample, |z| < 3 kpc.
+Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 km/s at -19.2 deg, top-hat kernel 20.1 at -19.7 deg); noise =
+robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
+sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
+Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
+Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py
+"""
+import numpy as np
+import pandas as pd
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
+
+from common import CMAP_SEQ, CMAP_SIGMA, ACCENT, INK, INK_2, R0_KPC, set_style, savefig
+from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT, ring_m0
+from dr4_mira_kinematic_maps_deconvolved_zhang2024 import mc_errors
+from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import robust_sd, BAR_DEG
+
+ZMAX, LIM, STEP = 3.0, 10.0, 0.1
+N_EFF, H_MIN, H_MAX, NEFF_MIN, K_OUT, OUT_SIG = 150, 0.2, 0.8, 50, 200, 5.0
+CMAP_DIV = mpl.colormaps["coolwarm"].copy()
+CMAP_DIV.set_bad((0, 0, 0, 0))
+
+
+def flag_outliers(xy, vR, vphi):
+    tree = cKDTree(xy)
+    _, idx = tree.query(xy, k=K_OUT + 1)
+    idx = idx[:, 1:]
+    bad = np.zeros(len(xy), bool)
+    for v in (vR, vphi):
+        nb = v[idx]
+        med = np.median(nb, axis=1)
+        sd = 1.4826 * np.median(np.abs(nb - med[:, None]), axis=1)
+        bad |= np.abs(v - med) > OUT_SIG * sd
+    return bad
+
+
+def bandwidth_map(x, y, c):
+    e = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
+    n = np.histogram2d(x, y, bins=[e, e])[0] / STEP ** 2              # stars per kpc^2
+    n = gaussian_filter(n, 0.5 / STEP)
+    with np.errstate(divide="ignore"):
+        h = np.sqrt(N_EFF / (4 * np.pi * n))
+    return np.clip(np.nan_to_num(h, nan=H_MAX, posinf=H_MAX), H_MIN, H_MAX)
+
+
+def kernel_maps(s, c, H):
+    xy = s[["x", "y"]].to_numpy()
+    tree = cKDTree(xy)
+    X, Y = np.meshgrid(c, c, indexing="ij")
+    out = {k: np.full(X.shape, np.nan) for k in ["neff", "vR", "dvphi", "sigR", "frac", "err_share"]}
+    vR, dvp, e2, frac = (s[k].to_numpy() for k in ["vR", "dvphi", "e2_vR", "frac"])
+    for i in range(X.shape[0]):
+        for j in range(X.shape[1]):
+            if np.hypot(X[i, j], Y[i, j]) > LIM * 1.42:
+                continue
+            h = H[i, j]
+            idx = tree.query_ball_point((X[i, j], Y[i, j]), 3 * h)
+            if len(idx) < 10:
+                continue
+            idx = np.asarray(idx)
+            d2 = (xy[idx, 0] - X[i, j]) ** 2 + (xy[idx, 1] - Y[i, j]) ** 2
+            w = np.exp(-0.5 * d2 / h ** 2)
+            W, W2 = w.sum(), (w ** 2).sum()
+            neff = W ** 2 / W2
+            out["neff"][i, j] = neff
+            if neff < NEFF_MIN:
+                continue
+            m = np.sum(w * vR[idx]) / W
+            var = np.sum(w * (vR[idx] - m) ** 2) / W / (1 - W2 / W ** 2)
+            out["vR"][i, j] = m
+            me2 = np.sum(w * e2[idx]) / W
+            out["sigR"][i, j] = np.sqrt(max(var - me2, 0))
+            out["err_share"][i, j] = me2 / var                           # share of the observed variance due to the errors
+            out["dvphi"][i, j] = np.sum(w * dvp[idx]) / W
+            out["frac"][i, j] = np.sum(w * frac[idx]) / W
+    return X, Y, out
+
+
+def m024(X, Y, M, rlo, rhi):
+    R, ph = np.hypot(X, Y), np.arctan2(Y, X)
+    k = np.isfinite(M) & (R >= rlo) & (R < rhi)
+    A = np.column_stack([np.ones(k.sum()), np.cos(2 * ph[k]), np.sin(2 * ph[k]), np.cos(4 * ph[k]), np.sin(4 * ph[k])])
+    a = np.linalg.lstsq(A, M[k], rcond=None)[0]
+    return np.hypot(a[1], a[2]), (0.5 * np.degrees(np.arctan2(a[2], a[1])) - 45 + 90) % 180 - 90
+
+
+def ring_residual_sd(X, Y, M, rlo=6, rhi=10):
+    R, ph = np.hypot(X, Y), np.arctan2(Y, X)
+    res = []
+    for lo in np.arange(rlo, rhi, 1.0):
+        k = np.isfinite(M) & (R >= lo) & (R < lo + 1)
+        A = np.column_stack([np.ones(k.sum()), np.cos(2 * ph[k]), np.sin(2 * ph[k]), np.cos(4 * ph[k]), np.sin(4 * ph[k])])
+        res.append(M[k] - A @ np.linalg.lstsq(A, M[k], rcond=None)[0])
+    return robust_sd(np.concatenate(res))
+
+
+def decorate(ax):
+    a = np.radians(BAR_DEG)
+    ax.plot([-5 * np.cos(a), 5 * np.cos(a)], [5 * np.sin(a), -5 * np.sin(a)], color=INK, ls=(0, (5, 3)), lw=1.3)
+    ax.plot(-R0_KPC, 0, marker="*", ms=9, color=ACCENT, mec=INK, mew=0.5, ls="none")
+    ax.plot(0, 0, marker="+", ms=8, color=INK, mew=1.2, ls="none")
+    ax.set_xlim(-LIM, LIM)
+    ax.set_ylim(-LIM, LIM)
+    ax.set_aspect("equal")
+    ax.set_xticks([-10, -5, 0, 5, 10])
+    ax.set_yticks([-10, -5, 0, 5, 10])
+
+
+def main():
+    c_ = pd.read_csv(CAT, low_memory=False)
+    g = c_[c_["in_galactic_6d_sample"]].reset_index(drop=True)
+    err = mc_errors(g)
+    s = g[g["z"].abs() < ZMAX].merge(err[["source_id", "e_vR"]], on="source_id", how="left", validate="one_to_one").reset_index(drop=True)
+    s["e2_vR"] = s["e_vR"] ** 2
+    s["frac"] = np.abs(s["vR"]) / np.hypot(s["vx"], s["vy"])
+    lev, _ = ring_m0(s, "vphi", np.ones(500), "median")
+    s["dvphi"] = s["vphi"] - lev
+    s = s[np.isfinite(s["dvphi"])].reset_index(drop=True)
+    xy = s[["x", "y"]].to_numpy()
+    bad = flag_outliers(xy, s["vR"].to_numpy(), s["vphi"].to_numpy())
+    print(f"{CAT.name}: |z| < {ZMAX:g}: {len(s):,} Miras with a ring level; kinematic outliers (> {OUT_SIG:g} robust sd from the {K_OUT} nearest "
+          f"neighbours in v_R or v_phi): {int(bad.sum()):,} ({100 * bad.mean():.2f}%), median |v_R| of them {np.median(np.abs(s.loc[bad, 'vR'])):.0f} km/s")
+    c = np.arange(-LIM - 1, LIM + 1 + 1e-9, STEP)
+    res = {}
+    for lab, ss in [("all stars", s), ("outliers removed", s[~bad].reset_index(drop=True))]:
+        H = bandwidth_map(ss["x"].to_numpy(), ss["y"].to_numpy(), c)
+        X, Y, mp = kernel_maps(ss, c, H)
+        res[lab] = (X, Y, mp, H)
+        R = np.hypot(X, Y)
+        print(f"\n{lab}: bandwidth h median {np.median(H[R < 2]):.2f} (R < 2) / {np.median(H[(R > 4) & (R < 6)]):.2f} (R 4-6) / "
+              f"{np.median(H[(R > 8) & (R < 10)]):.2f} (R 8-10) kpc; nodes with N_eff >= {NEFF_MIN}: {int(np.isfinite(mp['vR']).sum()):,}")
+        a, nd = m024(X, Y, mp["vR"], 1, 4)
+        print(f"  V_R m = 2 at R 1-4 kpc (map): {a:.1f} km/s at {nd:+.1f} deg; per 1 kpc ring: " +
+              "; ".join(f"R {lo}-{lo + 1}: {m024(X, Y, mp['vR'], lo, lo + 1)[0]:.1f} at {m024(X, Y, mp['vR'], lo, lo + 1)[1]:+.0f}" for lo in range(0, 6)))
+        print("  noise (robust sd of the residual from a per-ring m = 0, 2, 4 model, R 6-10 kpc): " +
+              ", ".join(f"{k} {ring_residual_sd(X, Y, mp[k]):.3g}" for k in ["vR", "dvphi", "sigR", "frac"]))
+        es = mp["err_share"]
+        print("  share of the observed v_R variance due to the measurement errors, median: " +
+              "; ".join(f"R {lo}-{hi}: {np.nanmedian(es[(R >= lo) & (R < hi)]):.2f}" for lo, hi in [(0, 0.5), (0.5, 1), (1, 2), (2, 4), (4, 8), (8, 10)]))
+        f = np.isfinite(mp["sigR"])
+        print(f"  sigma*_R: percentiles 1/50/99 {np.percentile(mp['sigR'][f], [1, 50, 99]).round(1)}; nodes at 0 (variance below the errors): "
+              f"{int((mp['sigR'][f] == 0).sum())}; <|v_R|/v_xy> percentiles 2/50/98 {np.percentile(mp['frac'][f], [2, 50, 98]).round(3)}")
+
+    X, Y, mp, H = res["outliers removed"]
+    edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
+    set_style()
+    mpl.rcParams.update({"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8})
+    fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
+    fr = mp["frac"][np.isfinite(mp["frac"])]
+    panels = [(axs[0, 0], mp["vR"], CMAP_DIV, (-40, 40), r"$\langle v_R \rangle$ [km s$^{-1}$]", "(a)"),
+              (axs[0, 1], mp["dvphi"], CMAP_DIV, (-40, 40), r"$\langle v_\phi \rangle - \langle v_\phi \rangle_{m=0}$ [km s$^{-1}$]", "(b)"),
+              (axs[1, 0], mp["sigR"], CMAP_SIGMA, (30, 130), r"$\sigma_R$ [km s$^{-1}$]", "(c)"),
+              (axs[1, 1], mp["frac"], CMAP_SEQ, (np.floor(np.percentile(fr, 2) * 20) / 20, np.ceil(np.percentile(fr, 98) * 20) / 20),
+               r"$\langle |v_R| / v_{xy} \rangle$", "(d)")]
+    for ax, M, cmap, (lo, hi), lab, tag in panels:
+        im = ax.pcolormesh(edges, edges, M.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True, shading="flat")
+        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend="both" if cmap is not CMAP_DIV else "neither")
+        cb.set_label(lab)
+        decorate(ax)
+        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=10, fontweight="bold")
+    for ax in axs[1]:
+        ax.set_xlabel(r"$x$ [kpc]")
+    for ax in axs[:, 0]:
+        ax.set_ylabel(r"$y$ [kpc]")
+    fig.tight_layout(h_pad=0.4, w_pad=0.6)
+    p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel")
+    fig.savefig(p.with_suffix(".pdf"))
+    print(f"saved {p.with_suffix('.pdf').name}")
+
+
+if __name__ == "__main__":
+    main()

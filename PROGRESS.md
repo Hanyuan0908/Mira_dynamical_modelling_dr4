@@ -13737,6 +13737,46 @@ circular-speed scale as a nuisance; if that does not work out, remove that dimen
 - **Caveat:** this final posterior still includes <v_φ> m0, which drives the bimodality. Without it Ω_b drops to 27.6–30.2
   (entry "night"), which would raise R_CR and R. The overnight / today Hunter+24 run tests this.
 
+## 2026-12-08 — Publication bar kinematic maps with an adaptive Gaussian kernel (no circle artefacts)
+
+**User:** "make more beautiful version of the bar kinematic plots and make plots for publications. First let's get back to the vR, vphi's
+m>0, sigma_R, and <|vR|/sqrt(vx^2+vy^2)>. The previous smoothed version was not good as you can see little circle spot in the maps
+especially sigma_R. Do we have better ways to smooth the figure?"
+
+**Inputs.**
+- **Script:** `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py`.
+- **Figure:** `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}`, 7.1 in wide, 2 × 2.
+- **Data:** the adopted catalogue, |z| < 3 kpc, 47,378 Miras with a ring level.
+
+**Cause of the circles** (hypothesis, supported below): the earlier top-hat kernel of radius clip(d_50, 0.25, 0.75 kpc) switches a star fully
+on or off as a node's circle crosses it, so one extreme star draws a ring of one kernel radius.
+
+**Method.**
+1. **Outlier removal:** a star is dropped if v_R or v_φ is more than 5 robust sd from the median of its 200 nearest neighbours. 215 stars
+   (0.45%), median |v_R| 100 km/s.
+2. **Gaussian kernel:** weights exp(−d²/2h²) with a smooth bandwidth h = clip(√(150 / (4π n)), 0.2, 0.8 kpc), n the star density smoothed
+   with 0.5 kpc. Median h: 0.20 (R < 2), 0.34 (R 4–6), 0.68 kpc (R 8–10). Nodes every 0.1 kpc; N_eff ≥ 50.
+3. **Per node:** kernel-weighted means of v_R, v_φ − ⟨v_φ⟩_{m=0}(R) and |v_R|/v_xy. σ_R in the moment form of Zhang+24:
+   Var_w / (1 − Σw²/(Σw)²) − ⟨e²⟩_w.
+
+**Results.**
+
+| | v_R m = 2, R 1–4 (map) | noise R 6–10, v_R | v_φ m > 0 | σ_R | ⟨\|v_R\|/v_xy⟩ |
+|---|---|---|---|---|---|
+| old 0.5 kpc pixels | 20.0 at −19.2° | 13.1 | 13.3 | 12.3 | — |
+| top-hat kernel | 20.1 at −19.7° | 8.6 | 8.8 | 11.1 | — |
+| Gaussian, all stars | 22.5 at −19.0° | 5.86 | 9.3 | 11.1 | 0.027 |
+| **Gaussian, outliers removed** | **22.3 at −18.8°** | **5.23** | **9.49** | **9.26** | **0.0269** |
+
+- **Noise** is the robust sd of the map residual from a per-ring m = 0, 2, 4 model.
+- **Ring m = 2 of v_R (Gaussian, outliers removed):** 16.4, 24.7, 24.8, 19.8, 14.5, 8.5 km/s at R 0–1 … 5–6, nodes −6 to −21°.
+- **Visually:** no circles in any panel.
+- **Caveats:**
+  - **Pale σ_R spot at the GC:** the error share of the observed v_R variance is 0.87 (R < 0.5), 0.64 (0.5–1), 0.30 (1–2), 0.10 (2–4), 0.02 (4–8),
+    so σ_R inside about 1 kpc rests on subtracting a large error term.
+  - **Red edge in (b) at x ≈ 8–10:** the far side at R 8–10, where the ring level comes mostly from the near side and v_φ errors are ~42 km/s.
+    *Hypothesis:* an edge artefact.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13929,6 +13969,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `gaia_dr4_solar_neighbourhood_energy_vs_angular_momentum_density_and_mean_vr_mcmillan17_resonances_omega33.png` | Gaia DR4 RV stars within 1.5 kpc (28.6M) in E–L_z (McMillan17), density and ⟨v_r⟩ by [M/H], with McMillan17 resonance lines at Ω_b = 33. `scripts/plot_gaia_dr4_solar_neighbourhood_energy_angular_momentum_resonances.py` (2026-12-07) |
 | `test_particles_mcmillan17_dehnen_bar_omega33_energy_vs_angular_momentum_density_and_mean_vr_with_resonances.png` | Test particles in McMillan17 + Dehnen bar (Ω_b 33), stars within 5 kpc of the Sun stacked in the bar frame: E–L_z density and ⟨v_r⟩ (all, halo, disc, no-bar control) with resonance lines. `scripts/test_particle_bar_resonances_mcmillan17.py` (2026-12-07) |
 | `test_particles_mcmillan17_dehnen_bar_omega33_mean_vr_energy_vs_angular_momentum_by_distance_from_sun.png` | Test particles (McMillan17 + Dehnen bar): halo and disc ⟨v_r⟩ in E–L_z for d < 5, 3, 1.5 kpc. `scripts/test_particles_near_sun_volume_dependence.py` (2026-12-07) |
+| `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}` | PUBLICATION: Mira ⟨v_R⟩, v_φ m > 0, σ_R (deconvolved), ⟨\|v_R\|/v_xy⟩; adaptive Gaussian kernel, 5σ outliers removed, \|z\| < 3. `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py` (2026-12-08) |
 
 ## Next steps
 
