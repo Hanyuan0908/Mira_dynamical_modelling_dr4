@@ -13791,6 +13791,13 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
   - **Line colour:** the level's colour-map colour, darkened ×0.5 where L* ≥ 50 and lightened 55% towards white where L* < 50.
   - **Rejected:** a version in the exact level colour with a white edge was invisible against the same-coloured background.
   - **Removed** (user, 2026-12-08: "remove the contour"). `DRAW_CONTOURS = False`; the code is kept.
+- **Two versions kept** (user, 2026-12-08: "Save this version, and add a version that add contour to the vR plot only. Use red contour for
+  positive and blue contour for negative"; then "Just draw one contour at ±25"):
+  - **Plain:** `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}`.
+  - **With v_R contours:** `..._with_vR_contours.{png,pdf}` (`--replot --vr-contours`). One contour at ±25 km/s on panel (a), red (coolwarm top
+    colour) / blue (bottom colour), traced on the 0.3 kpc-smoothed map.
+  - The smoothed v_R inside R = 5 kpc spans −32.0 to +32.7 km/s. ±25 encloses the two positive lobe peaks and the lower-right negative peak;
+    the upper-left negative lobe does not reach −25.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

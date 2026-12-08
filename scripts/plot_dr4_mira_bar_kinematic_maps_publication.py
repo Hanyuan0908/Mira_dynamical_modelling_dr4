@@ -20,6 +20,9 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
+Version with v_R contours only (user, 2026-12-08): --vr-contours writes ..._with_vR_contours.{png,pdf}, one contour at +-25 km/s on panel (a) (first drawn at +-10, +-20), red
+(coolwarm's top colour) for positive and blue (its bottom colour) for negative, traced on the 0.3 kpc-smoothed map; the plain version is
+kept as the main file.
 Contours (off by default since the user asked to remove them, 2026-12-08; DRAW_CONTOURS = True restores them) (user, 2026-12-08: "add a contour to each panel"): iso-lines of each panel's own quantity, (a), (b) +-10, +-20 km/s (negative
 dashed in the first version), (c) 60, 80, 100 km/s, (d) 0.2-0.5, each line in its level's colour-map colour, darkened (L* >= 50) or lightened
 (L* < 50) for contrast (user: "with colour following the corresponding colour map"; a white-edged version in the exact level colour was
@@ -182,7 +185,8 @@ def compute():
 
 CONTOUR_LEVELS = {"(a)": [-20, -10, 10, 20], "(b)": [-20, -10, 10, 20], "(c)": [60, 80, 100], "(d)": [0.2, 0.3, 0.4, 0.5]}
 CONTOUR_SMOOTH = 0.3                                        # kpc, extra Gaussian smoothing of the map used only to trace the contours
-DRAW_CONTOURS = False                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
+DRAW_CONTOURS = False
+VR_CONTOUR_LEVELS = [-25, 25]                               # the v_R-contour version: one contour each side (user, 2026-12-08: "Just draw one contour at ±25")                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
 
 
 def contrast_shade(rgba):
@@ -206,7 +210,7 @@ def nan_smooth(M, sig_pix):
     return out
 
 
-def plot(c, mp):
+def plot(c, mp, vr_contours=False):
     edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
     set_style()
     fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
@@ -221,6 +225,14 @@ def plot(c, mp):
         ext = "neither" if cmap is CMAP_DIV else ("min" if cmap is CMAP_FRAC and np.nanmax(M) <= hi else "both")
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
+        if vr_contours and tag == "(a)":                       # v_R panel only: red positive, blue negative (user, 2026-12-08)
+            Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
+            lv = VR_CONTOUR_LEVELS
+            ok = np.isfinite(Ms) & (np.hypot(*np.meshgrid(c, c, indexing="ij")) < 5)
+            print(f"smoothed v_R inside R = 5 kpc: min {np.nanmin(Ms[ok]):.1f}, max {np.nanmax(Ms[ok]):.1f} km/s; contours at {lv}")
+            cs = ax.contour(c, c, Ms.T, levels=lv, colors=[CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in lv], linewidths=1.2,
+                            linestyles="solid")
+            cb.add_lines(cs)
         if DRAW_CONTOURS:
             Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
             cols = [contrast_shade(cmap((lv - lo) / (hi - lo))) for lv in CONTOUR_LEVELS[tag]]
@@ -234,7 +246,7 @@ def plot(c, mp):
     for ax in axs[:, 0]:
         ax.set_ylabel(r"$y$ [kpc]")
     fig.tight_layout(h_pad=0.4, w_pad=1.6)
-    p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel")
+    p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel" + ("_with_vR_contours" if vr_contours else ""))
     fig.savefig(p.with_suffix(".pdf"))
     print(f"saved {p.with_suffix('.pdf').name}")
 
@@ -242,10 +254,14 @@ def plot(c, mp):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replot", action="store_true", help="restyle from the cached maps (data/...npz) without recomputing")
+    ap.add_argument("--vr-contours", action="store_true", help="also write the version with +-10, +-20 km/s contours on the v_R panel only")
     a = ap.parse_args()
     if a.replot and CACHE.exists():
         f = np.load(CACHE)
-        plot(f["c"], {k: f[k] for k in f.files if k not in ("c", "H")})
+        mp = {k: f[k] for k in f.files if k not in ("c", "H")}
+        plot(f["c"], mp)
+        if a.vr_contours:
+            plot(f["c"], mp, vr_contours=True)
     else:
         compute()
 
