@@ -14075,8 +14075,27 @@ figure `figures/gaia_dr4_rv_vac/gaia_dr4_distances_vs_bailer_jones_edr3.png`):
 - Binning on DR4's own fractional parallax error gives +13 % at σ/ϖ > 0.5; that is a selection artefact (stars whose DR4 parallax
   scattered low land in those bins), absent when binning on r_BJ.
 
-Next: VAC proposal to the user (time and memory estimates; decisions on the 6.0 M stars without Z or parallax, error inflation and
-Monte Carlo depth) before any heavy run.
+**6. Value-added catalogue (VAC) — RUNNING since 15:33.** Decisions (user): v1 for the stars computable from gaia_source, the 6.0 M
+without Z / parallax / PM flagged and added later (v1.1, ESA archive); one orbit per star; published RV errors (PM errors ×1.10).
+- `scripts/gaia_dr4_rv_vac.py` (+ launcher `scripts/run_gaia_dr4_rv_vac.sh`): per input chunk, distances (Sect. 4) with 20 posterior
+  draws; point 6D (posterior-median distance) with astropy's Galactocentric frame (common.py Sun) written as its exact affine map
+  (numpy vs astropy: < 8e-14 kpc, < 7e-11 km/s on 200k random stars); R, φ = arctan2(y, x), v_R, v_φ (positive along rotation),
+  E and L_z (negative for prograde) in AGAMA McMillan17; actions JR, Jz, Jφ (Stäckel fudge, NaN if E ≥ 0); one orbit per bound star
+  (20 Tcirc, 100 samples/period, dprkn8, 1e-5) -> R_peri / R_apo (cylindrical), r_peri / r_apo (spherical), z_max; Monte Carlo (20 draws:
+  distance posterior, PMs ×1.10 with correlation, RV as published) -> p16 / p50 / p84 of the 15 quantities, f_unbound_mc. 74 columns.
+  vac_flag bits: 1 no Z, 2 no parallax, 4 no PM, 8 unbound at the point estimate, 16 orbit failed.
+- Test on plx5_chunk_0157 (33,164 rows): stars < 0.5 kpc with < 10 % distance errors (5,907): median R 8.082 kpc, v_φ 225.7, v_R −2.2,
+  v_z −0.0 km/s, L_z = J_φ = −1823 kpc km/s, JR 22.6, Jz 2.33 kpc km/s; R_peri ≤ R ≤ R_apo, z_max ≥ |z|, r_peri ≥ R_peri, r_apo ≥ R_apo
+  for 100 % of 33,103 bound stars; vectorised quantiles bit-identical to the per-row code; draws calibrated (15.83 % below p16);
+  fast nanpercentile = numpy's to 2e-15. Re-running identical ICs changes orbit extremes by up to 0.7 % (R_apo) and 4.5 % (z_max).
+  Hypothesis, untested: chaotic orbits amplifying 1e-13 differences.
+- **Unbound stars look like spurious RVs, kept and flagged (bit 8):** 61 of 33,164 in the test file (0.18 %): median |RV| 607 km/s,
+  median v_tan 58 km/s, G ≈ 16, all radial_velocity_origin all_source_rvs. 84 of 33,164 rows have |RV| > 500 km/s.
+- Run: 2 workers × 5 threads at nice 15 (the overnight `run_dr4_h24_bar4_vc.sh` chain keeps priority); each worker waits for ≥ 40 % free
+  memory before every file, so the chain's 35 % gate is never held for more than one file; memory_guard watch pauses below 20 %.
+  First 4 files (2.32 M rows): 279-659 s each (orbits 72-84 %), ~2,200 rows/s combined, workers 0.7-1.1 GB RSS -> ~10-13 h in total.
+- Output: `~/mira_dr4_runs/gaia_dr4_rv_vac/chunks/{plx5,rest}_chunk_NNNN.parquet` (row-aligned with `gaia_dr4_rv_all/`), logs
+  `run_worker{0,1}.log`, `run.log`; `finish` writes `manifest.json` (flag counts).
 
 ## 2026-12-08 — Test particles: expected inner-Galaxy l–RV plane, pure disc vs disc + bar (Sormani+22)
 
