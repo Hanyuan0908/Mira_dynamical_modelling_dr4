@@ -14155,6 +14155,51 @@ viewed at the Sun with bar oriented like the Milky Way. Just run small scale tes
 - **Caveats:** test particles in a fixed potential; the disc is cooler (78 km/s) than the Miras' σ_R in the bar region (~100); no errors and
   no selection.
 
+## 2026-12-08 — Test particles: is the inner-Galaxy velocity curve antisymmetric in l with a bar? Near and far side
+
+**User:** "So is l-RV curve also symmetric about l even if there is a bar? If we limit to the near-side of the bar, will we see an asymmetry
+consider that bar has a 25deg inlcination?"
+
+**Inputs.**
+- **Script:** `scripts/test_particle_inner_galaxy_longitude_velocity_disc_vs_bar.py symmetry` (uses the saved samples of the entry above).
+- **Figure:** `figures/test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}`.
+  - Top row: ⟨v_GSR⟩(+l) solid and −⟨v_GSR⟩(−l) dashed.
+  - Bottom row: S = ⟨v_GSR⟩(+l) + ⟨v_GSR⟩(−l), which is 0 if antisymmetric.
+  - Columns: all distances, near side (x < 0), far side (x > 0).
+
+**Method.**
+- **v_GSR** = RV + v_☉·n̂. Heliocentric RV is not antisymmetric even for a disc: the Sun's U adds −2U cos l. At l = ±10° the pure disc gives
+  RV(+9.5) + RV(−10.5) = −21.9, matching −2 × 11.1 × cos 10° = −21.9.
+- **Distances:** the saved samples have no distance. It is recovered from (R, l), choosing between the near and far root by the saved z:
+  median |z mismatch| 8.6e-9 kpc; 0.07–0.08% ambiguous samples dropped.
+- **Bins:** 2° in |l|; bins with < 500 samples are dropped (the far side at |l| > 31°).
+- **Null test:** the pure disc, which is antisymmetric in every selection by mirror symmetry.
+
+**Results** (S in km/s):
+
+| |l| | all, disc | all, disc + bar | near side, disc | near side, disc + bar | far side, disc | far side, disc + bar |
+|---|---|---|---|---|---|---|
+| 2° | +0.4 | +5.2 | +0.4 | −55.4 | +0.4 | +44.6 |
+| 6° | +0.8 | +4.5 | +1.3 | −37.5 | +0.3 | +27.7 |
+| 10° | +0.7 | −5.8 | −1.3 | −32.1 | +1.9 | +9.1 |
+| 14° | −0.6 | −10.8 | −1.4 | −28.9 | +0.3 | +0.2 |
+| 20° | +0.2 | −7.0 | +1.8 | −14.4 | −2.0 | −4.5 |
+| 26° | −1.1 | −4.8 | −1.3 | −5.4 | −0.2 | −7.1 |
+| rms over \|l\| | 0.7 | 6.3 | 1.1 | 27.3 | 1.3 | 18.0 |
+
+- **Near side, |l| = 2°:** ⟨v_GSR⟩ +14.4 at +l and −69.9 at −l (pure disc ±44.6).
+- **Star counts:** in the barred model the near side has more samples at +l (16,496 against 13,429 at |l| = 2°), the far side more at −l (19,303
+  against 26,001).
+- **Dispersions:** larger at +l on the near side (128.1 against 117.4 at 2°) and at −l on the far side (108.7 against 119.3).
+
+**Conclusions.**
+- **With all distances along the line of sight** the curve is only weakly asymmetric: |S| ≤ 10.8 km/s against the pure-disc null 0.7.
+- **Splitting at the GC plane brings out a strong, opposite asymmetry** on the two sides: up to −55 (near) and +45 km/s (far) at |l| = 2°. The
+  near- and far-side asymmetries largely cancel in the full line of sight.
+- **Geometry, approximate:** at small |l| the line of sight is close to radial, and S cancels the rotation term. S/2 then approximates the mean
+  outward v_R along the Sun–GC line: ~+28 km/s on the near side and ~+22 on the far side.
+- **Next (not run):** the same S(|l|) for the DR4 Miras with their distances, split near/far (cheap).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14351,6 +14396,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/checks/dr4_mira_vR_map_far_side_tail_vs_smoothing_scale.png` | Mira v_R map at four smoothings (N_eff 150, 50, 20, 0.5 kpc pixels) with ±15 contours and the far-side tail boxes. `scripts/test_mira_far_side_vR_tail_smoothing.py` (2026-12-08) |
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}` | PUBLICATION candidate: Mira bar kinematic maps with adaptive nested binning (0.25–2 kpc, SE(⟨v_R⟩) ≤ 8 km/s), no kernel. `--binning adaptive` (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
+| `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 
 ## Next steps
 

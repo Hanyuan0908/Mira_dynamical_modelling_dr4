@@ -19,7 +19,11 @@ Selection plotted: Galactocentric R < R_INNER kpc, |z| < 3 kpc (as the Mira maps
 Outputs:
   data/test_particles_sormani22_inner_galaxy_longitude_velocity.npz  (l, b, RV, R, z of the selected samples, both populations)
   figures/test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}
-Run: python scripts/test_particle_inner_galaxy_longitude_velocity_disc_vs_bar.py run [--n N] | plot
+symmetry (user, 2026-12-08: "So is l-RV curve also symmetric about l even if there is a bar? If we limit to the near-side of the bar, will we
+  see an asymmetry ..."): <v_GSR>(+l) against -<v_GSR>(-l) in 2-deg |l| bins, all samples / near side (x < 0) / far side (x > 0); v_GSR
+  removes the Sun's motion (heliocentric RV is not antisymmetric even for a disc: -2 U cos l). The pure disc is the null test.
+  -> figures/test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}
+Run: python scripts/test_particle_inner_galaxy_longitude_velocity_disc_vs_bar.py run [--n N] | plot | symmetry
 """
 import argparse
 import time
@@ -28,7 +32,7 @@ import agama
 import numpy as np
 import matplotlib.pyplot as plt
 
-from common import DATA_DIR, INK, INK_2, CMAP_SEQ_W, set_style, savefig
+from common import DATA_DIR, INK, INK_2, ACCENT, CMAP_SEQ_W, set_style, savefig
 from potential_family import make_potential, load_axi, TIME_UNIT_GYR, ORBIT_KW
 
 agama.setUnits(mass=1, length=1, velocity=1)
@@ -199,14 +203,103 @@ def plot():
     print(f"saved {p.with_suffix('.pdf').name}")
 
 
+FIG_SYM = "test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side"
+NBIN_MIN = 500
+
+
+def galactocentric_rv_and_side(s, vsun):
+    """v_GSR = RV + v_sun . n, and the Galactocentric x of each sample (x < 0: nearer than the GC). The saved samples hold l, b, RV, R, z,
+    not the distance: D = d cos b = R0 cos l -+ sqrt(R^2 - R0^2 sin^2 l) (near / far root), and the root whose z = Z_SUN + D tan b matches
+    the saved z is taken. Returns v_GSR, x, the chosen root's |z mismatch|, and a flag for ambiguous samples (the two roots' z within 1e-4 kpc
+    of each other while the roots differ by > 0.2 kpc)."""
+    L, B = np.radians(s[:, 0]), np.radians(s[:, 1])
+    vgsr = s[:, 2] + vsun[0] * np.cos(B) * np.cos(L) - vsun[1] * np.cos(B) * np.sin(L) + vsun[2] * np.sin(B)
+    root = np.sqrt(np.maximum(s[:, 3] ** 2 - (R0 * np.sin(L)) ** 2, 0))
+    Dn, Df = R0 * np.cos(L) - root, R0 * np.cos(L) + root
+    zn, zf = Z_SUN + Dn * np.tan(B), Z_SUN + Df * np.tan(B)
+    far = np.abs(zf - s[:, 4]) < np.abs(zn - s[:, 4])
+    D = np.where(far, Df, Dn)
+    mis = np.abs(np.where(far, zf, zn) - s[:, 4])
+    amb = (np.abs(zf - zn) < 1e-4) & (Df - Dn > 0.2)
+    return vgsr, -R0 + D * np.cos(L), mis, amb
+
+
+def symmetry():
+    """Is <v_GSR>(l) antisymmetric, <v_GSR>(l) = -<v_GSR>(-l)? All samples, near side (x < 0) and far side (x > 0); the pure disc is the null
+    test (antisymmetric by construction in every one of these selections, mirror symmetry y -> -y)."""
+    f = np.load(OUT)
+    vsun = f["vsun"]
+    eb = np.arange(1.0, 33.0 + 1e-9, 2.0)
+    lb = 0.5 * (eb[1:] + eb[:-1])
+    res = {}
+    for key in ["disc", "bar"]:
+        s = f[key].astype(float)
+        vg, x, mis, amb = galactocentric_rv_and_side(s, vsun)
+        print(f"{key}: distance from (R, l) checked against z: median |z mismatch| {np.median(mis[~amb]):.1e} kpc, 99.9% {np.percentile(mis[~amb], 99.9):.1e}; "
+              f"ambiguous (dropped) {np.mean(amb):.4f}; near side (x < 0) share {np.mean(x[~amb] < 0):.3f}")
+        s, vg, x = s[~amb], vg[~amb], x[~amb]
+        for side, m in [("all", np.ones(len(s), bool)), ("near side (x < 0)", x < 0), ("far side (x > 0)", x > 0)]:
+            out = []
+            for lo, hi in zip(eb[:-1], eb[1:]):
+                p_ = m & (s[:, 0] > lo) & (s[:, 0] <= hi)
+                q_ = m & (s[:, 0] < -lo) & (s[:, 0] >= -hi)
+                out.append([vg[p_].mean(), vg[q_].mean(), vg[p_].std(), vg[q_].std(), p_.sum(), q_.sum()])
+            out = np.array(out)
+            out[np.minimum(out[:, 4], out[:, 5]) < NBIN_MIN, :4] = np.nan          # too few samples (far side at |l| > ~30 deg)
+            res[(key, side)] = out
+    print("\n<v_GSR> at +l and -l, S = <v>(+l) + <v>(-l) (0 if antisymmetric), and sd at +l / -l [km/s]:")
+    for side in ["all", "near side (x < 0)", "far side (x > 0)"]:
+        print(f"  {side}:")
+        print("     |l|   disc: v(+l)  v(-l)     S    sd+/sd-    |  disc+bar: v(+l)  v(-l)     S    sd+/sd-   (n+ / n-)")
+        for k, L in enumerate(lb):
+            if L not in (2, 4, 6, 8, 10, 14, 20, 26, 32):
+                continue
+            d, b = res[("disc", side)][k], res[("bar", side)][k]
+            print(f"    {L:4.0f}   {d[0]:+7.1f} {d[1]:+7.1f} {d[0] + d[1]:+6.1f}  {d[2]:5.1f}/{d[3]:5.1f}  |  {b[0]:+7.1f} {b[1]:+7.1f} {b[0] + b[1]:+6.1f}  "
+                  f"{b[2]:5.1f}/{b[3]:5.1f}   ({int(b[4]):,} / {int(b[5]):,})")
+        Sd = res[("disc", side)][:, 0] + res[("disc", side)][:, 1]
+        Sb = res[("bar", side)][:, 0] + res[("bar", side)][:, 1]
+        print(f"    rms of S over the |l| bins with >= {NBIN_MIN} samples on each side: pure disc {np.sqrt(np.nanmean(Sd ** 2)):.1f} (null), "
+              f"disc + bar {np.sqrt(np.nanmean(Sb ** 2)):.1f}; max |S| disc + bar {np.nanmax(np.abs(Sb)):.1f} at |l| {lb[np.nanargmax(np.abs(Sb))]:.0f}")
+
+    set_style()
+    sides = ["all", "near side (x < 0)", "far side (x > 0)"]
+    titles = ["all distances", r"near side ($x < 0$)", r"far side ($x > 0$)"]
+    C_DISC, C_BAR = "#2f6fbf", ACCENT
+    fig, axs = plt.subplots(2, 3, figsize=(10.8, 6.2), sharex=True, sharey="row", constrained_layout=True,
+                            gridspec_kw=dict(height_ratios=[1.6, 1]))
+    for j, (side, ti) in enumerate(zip(sides, titles)):
+        for key, col, lab in [("disc", C_DISC, "pure disc"), ("bar", C_BAR, "disc + bar")]:
+            r = res[(key, side)]
+            axs[0, j].plot(lb, r[:, 0], color=col, lw=1.6, label=rf"{lab}: $\langle v_{{\rm GSR}}\rangle(+\ell)$")
+            axs[0, j].plot(lb, -r[:, 1], color=col, lw=1.6, ls=(0, (4, 2)), label=rf"{lab}: $-\langle v_{{\rm GSR}}\rangle(-\ell)$")
+            axs[1, j].plot(lb, r[:, 0] + r[:, 1], color=col, lw=1.6, marker="o", ms=3.5, label=lab)
+        axs[1, j].axhline(0, color=INK_2, lw=0.6, ls=":")
+        axs[0, j].set_title(ti, fontsize=13)
+        axs[1, j].set_xlabel(r"$|\ell|$ [deg]")
+        for i, tag in enumerate("abcdef"[j::3]):
+            xa, ha = (0.04, "left") if i == 0 else (0.96, "right")     # bottom row: top right (the far-side curve starts at the top left)
+            axs[i, j].text(xa, 0.95, f"({tag})", transform=axs[i, j].transAxes, ha=ha, va="top", fontsize=13, fontweight="bold", color=INK)
+    axs[0, 0].set_ylabel(r"$\langle v_{\rm GSR}\rangle$ [km s$^{-1}$]")
+    axs[1, 0].set_ylabel(r"$\langle v_{\rm GSR}\rangle(+\ell) + \langle v_{\rm GSR}\rangle(-\ell)$" + "\n" + r"[km s$^{-1}$]")
+    axs[0, 0].legend(loc="lower right", frameon=False, fontsize=9)
+    axs[1, 0].legend(loc="lower left", frameon=False, fontsize=10)
+    axs[0, 0].set_xlim(0, 34)
+    p = savefig(fig, FIG_SYM)
+    fig.savefig(p.with_suffix(".pdf"))
+    print(f"saved {p.with_suffix('.pdf').name}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["run", "plot"])
+    ap.add_argument("step", choices=["run", "plot", "symmetry"])
     ap.add_argument("--n", type=int, default=200_000, help="number of disc tracers")
     a = ap.parse_args()
     if a.step == "run":
         run(a.n)
         plot()
+    elif a.step == "symmetry":
+        symmetry()
     else:
         plot()
 
