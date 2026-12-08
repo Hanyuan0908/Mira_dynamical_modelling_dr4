@@ -13776,6 +13776,9 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
     so σ_R inside about 1 kpc rests on subtracting a large error term.
   - **Red edge in (b) at x ≈ 8–10:** the far side at R 8–10, where the ring level comes mostly from the near side and v_φ errors are ~42 km/s.
     *Hypothesis:* an edge artefact.
+- **Restyle (user, 2026-12-08: "change a colour map to the vR/vtot one, and extend the colour bar to 0.8"):**
+  - Panel (d) now viridis, range 0.1–0.8; the map spans 0.108–0.679 (99.9% 0.665), so the bar has only a lower extension. Panel label white.
+  - The computed maps are cached in `data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz`; `--replot` restyles in seconds.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

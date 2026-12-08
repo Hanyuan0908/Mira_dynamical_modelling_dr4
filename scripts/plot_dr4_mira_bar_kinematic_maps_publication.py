@@ -20,8 +20,12 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
-Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py
+Panel (d): viridis, 0.1-0.8 (user, 2026-12-08). The computed maps are cached in data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers
+_removed.npz; --replot restyles from the cache.
+Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--replot]
 """
+import argparse
+
 import numpy as np
 import pandas as pd
 import matplotlib as mpl
@@ -29,7 +33,7 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
-from common import CMAP_SEQ, CMAP_SIGMA, ACCENT, INK, INK_2, R0_KPC, set_style, savefig
+from common import CMAP_SIGMA, ACCENT, INK, INK_2, R0_KPC, DATA_DIR, set_style, savefig
 from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT, ring_m0
 from dr4_mira_kinematic_maps_deconvolved_zhang2024 import mc_errors
 from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import robust_sd, BAR_DEG
@@ -38,6 +42,10 @@ ZMAX, LIM, STEP = 3.0, 10.0, 0.1
 N_EFF, H_MIN, H_MAX, NEFF_MIN, K_OUT, OUT_SIG = 150, 0.2, 0.8, 50, 200, 5.0
 CMAP_DIV = mpl.colormaps["coolwarm"].copy()
 CMAP_DIV.set_bad((0, 0, 0, 0))
+CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2026-12-08: change its colour map; scale to 0.8)
+CMAP_FRAC.set_bad((0, 0, 0, 0))
+FRAC_RANGE = (0.1, 0.8)
+CACHE = DATA_DIR / "dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz"   # computed maps, for --replot
 
 
 def flag_outliers(xy, vR, vphi):
@@ -125,7 +133,7 @@ def decorate(ax):
     ax.set_yticks([-10, -5, 0, 5, 10])
 
 
-def main():
+def compute():
     c_ = pd.read_csv(CAT, low_memory=False)
     g = c_[c_["in_galactic_6d_sample"]].reset_index(drop=True)
     err = mc_errors(g)
@@ -161,22 +169,30 @@ def main():
               f"{int((mp['sigR'][f] == 0).sum())}; <|v_R|/v_xy> percentiles 2/50/98 {np.percentile(mp['frac'][f], [2, 50, 98]).round(3)}")
 
     X, Y, mp, H = res["outliers removed"]
+    np.savez_compressed(CACHE, c=c, H=H, **mp)
+    print(f"wrote {CACHE}")
+    plot(c, mp)
+
+
+def plot(c, mp):
     edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
     set_style()
     mpl.rcParams.update({"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8})
     fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
     fr = mp["frac"][np.isfinite(mp["frac"])]
+    print(f"<|v_R|/v_xy> map: min {fr.min():.3f}, 99.9% {np.percentile(fr, 99.9):.3f}, max {fr.max():.3f}; colour range {FRAC_RANGE}")
     panels = [(axs[0, 0], mp["vR"], CMAP_DIV, (-40, 40), r"$\langle v_R \rangle$ [km s$^{-1}$]", "(a)"),
               (axs[0, 1], mp["dvphi"], CMAP_DIV, (-40, 40), r"$\langle v_\phi \rangle - \langle v_\phi \rangle_{m=0}$ [km s$^{-1}$]", "(b)"),
               (axs[1, 0], mp["sigR"], CMAP_SIGMA, (30, 130), r"$\sigma_R$ [km s$^{-1}$]", "(c)"),
-              (axs[1, 1], mp["frac"], CMAP_SEQ, (np.floor(np.percentile(fr, 2) * 20) / 20, np.ceil(np.percentile(fr, 98) * 20) / 20),
-               r"$\langle |v_R| / v_{xy} \rangle$", "(d)")]
+              (axs[1, 1], mp["frac"], CMAP_FRAC, FRAC_RANGE, r"$\langle |v_R| / v_{xy} \rangle$", "(d)")]
     for ax, M, cmap, (lo, hi), lab, tag in panels:
         im = ax.pcolormesh(edges, edges, M.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True, shading="flat")
-        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend="both" if cmap is not CMAP_DIV else "neither")
+        ext = "neither" if cmap is CMAP_DIV else ("min" if cmap is CMAP_FRAC and np.nanmax(M) <= hi else "both")
+        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
         decorate(ax)
-        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=10, fontweight="bold")
+        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=10, fontweight="bold",
+                color="white" if cmap is CMAP_FRAC else INK)
     for ax in axs[1]:
         ax.set_xlabel(r"$x$ [kpc]")
     for ax in axs[:, 0]:
@@ -185,6 +201,17 @@ def main():
     p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel")
     fig.savefig(p.with_suffix(".pdf"))
     print(f"saved {p.with_suffix('.pdf').name}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--replot", action="store_true", help="restyle from the cached maps (data/...npz) without recomputing")
+    a = ap.parse_args()
+    if a.replot and CACHE.exists():
+        f = np.load(CACHE)
+        plot(f["c"], {k: f[k] for k in f.files if k not in ("c", "H")})
+    else:
+        compute()
 
 
 if __name__ == "__main__":
