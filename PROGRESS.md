@@ -13801,6 +13801,8 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
   - **Then** (user, 2026-12-08: "Change contour to ±15, and make the dashed black line more obvious ... adding alpha=0.5 to the contour"):
     - Contour at ±15 km/s with alpha 0.5; it now encloses all four lobes.
     - Bar axis 1.6 pt (was 1.3) and drawn above the contours, in both versions.
+  - **Then ±20 km/s** (user, 2026-12-08: "How about change the contour to 20?"). It encloses all four lobes, tighter than ±15. The far-side
+    positive lobe now reaches x ≈ 5 kpc instead of the long tail to (6.5, 5).
 
 ## 2026-12-08 — Paper Section 2.1 drafted; the DR3 O-rich Mira targets against the DR4 LPV catalogue
 

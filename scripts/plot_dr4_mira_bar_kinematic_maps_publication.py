@@ -20,7 +20,7 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
-Version with v_R contours only (user, 2026-12-08): --vr-contours writes ..._with_vR_contours.{png,pdf}, one contour at +-15 km/s on panel (a) (drawn at +-10, +-20, then +-25 first), alpha 0.5, red
+Version with v_R contours only (user, 2026-12-08): --vr-contours writes ..._with_vR_contours.{png,pdf}, one contour at +-20 km/s on panel (a) (drawn at +-10/20, +-25, +-15 first), alpha 0.5, red
 (coolwarm's top colour) for positive and blue (its bottom colour) for negative, traced on the 0.3 kpc-smoothed map; the plain version is
 kept as the main file.
 Contours (off by default since the user asked to remove them, 2026-12-08; DRAW_CONTOURS = True restores them) (user, 2026-12-08: "add a contour to each panel"): iso-lines of each panel's own quantity, (a), (b) +-10, +-20 km/s (negative
@@ -186,7 +186,7 @@ def compute():
 CONTOUR_LEVELS = {"(a)": [-20, -10, 10, 20], "(b)": [-20, -10, 10, 20], "(c)": [60, 80, 100], "(d)": [0.2, 0.3, 0.4, 0.5]}
 CONTOUR_SMOOTH = 0.3                                        # kpc, extra Gaussian smoothing of the map used only to trace the contours
 DRAW_CONTOURS = False
-VR_CONTOUR_LEVELS = [-15, 15]                               # the v_R-contour version: one contour each side (user, 2026-12-08: ±25, then ±15)                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
+VR_CONTOUR_LEVELS = [-20, 20]                               # the v_R-contour version: one contour each side (user, 2026-12-08: ±25, ±15, then ±20)                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
 
 
 def contrast_shade(rgba):
