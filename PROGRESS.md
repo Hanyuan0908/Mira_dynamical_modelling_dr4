@@ -13874,6 +13874,45 @@ references added to `ref.bib`.
   - *Hypothesis, untested:* far-side distance-error smearing.
   - *Test:* the N-body through the same distance errors and the same map.
 
+## 2026-12-08 — Adaptive nested binning (no kernel) for the publication maps
+
+**User:** "I still suggest to reduce the smooth of the figure. And as the far side of the bar starts to get very noisy due to the sparse sample,
+can we do a bit adaptive binning that we expand the pixel size if the sample in the cell is too sparse."
+
+**Inputs.**
+- **Script:** `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py --binning adaptive [--vr-contours]`.
+- **Figures:** `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}`. The
+  Gaussian-kernel versions are kept.
+- **Cache:** `data/dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed.npz`.
+
+**Method.**
+- Same stars as the Gaussian version (|z| < 3, outliers removed). No kernel.
+- Nested pixels of 0.25 / 0.5 / 1 / 2 kpc on grids anchored at multiples of each size.
+- Each 0.25 kpc pixel takes the statistics of the smallest block containing it whose ⟨v_R⟩ has standard error ≤ 8 km/s (≥ 20 stars). The 2 kpc
+  block is used whenever it has ≥ 20 stars.
+- **First try, replaced:** a fixed ≥ 40 stars. It gave 0.25 kpc pixels over 68% of R < 2 kpc, where σ_R ~ 100 km/s means ~16 km/s errors per
+  pixel (speckled). Its v_R m = 2 was 23.3 at −18.9°; noise at R 6–10: v_R 6.76, v_φ 8.14, σ_R 8.55 km/s.
+
+**Results (precision rule).**
+
+| R (kpc) | 0.25 | 0.5 | 1 | 2 kpc | median stars per block | median SE(⟨v_R⟩) |
+|---|---|---|---|---|---|---|
+| 0–2 | 0% | 77% | 23% | 0% | 350 | 5.6 |
+| 2–4 | 0% | 24% | 73% | 3% | 172 | 6.1 |
+| 4–6 | 2% | 28% | 41% | 29% | 104 | 5.9 |
+| 6–8 | 1% | 23% | 29% | 47% | 88 | 5.9 |
+| 8–10 | 0% | 6% | 41% | 53% | 47 | 6.4 |
+
+- **Far-side tail region** (x 2–7, y 1–6): 2 kpc blocks 88%, 1 kpc 12%.
+- **v_R m = 2 at R 1–4 (map):** 22.7 km/s at −19.9° (Gaussian 22.3 at −18.8°).
+- **Noise at R 6–10:** v_R 6.67, v_φ 10.3, σ_R 9.6 km/s, ratio 0.0297 (Gaussian 5.23, 9.49, 9.26, 0.0269).
+- **Smoothed v_R inside R 5 kpc (for the ±20 contour):** −30.9 to +31.4 km/s.
+
+**Trade-off.**
+- The noise is uniform, but the bar region is coarser than the Gaussian kernel (0.5–1 kpc pixels against FWHM 0.47 kpc), because σ_R is high there.
+- A looser error limit (10–12 km/s) would give 0.25–0.5 kpc pixels in the bar.
+- **Panel labels** now sit on semi-transparent white boxes (the white "(d)" vanished on the unmapped white corner).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14068,6 +14107,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_mcmillan17_dehnen_bar_omega33_mean_vr_energy_vs_angular_momentum_by_distance_from_sun.png` | Test particles (McMillan17 + Dehnen bar): halo and disc ⟨v_r⟩ in E–L_z for d < 5, 3, 1.5 kpc. `scripts/test_particles_near_sun_volume_dependence.py` (2026-12-07) |
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}` | PUBLICATION: Mira ⟨v_R⟩, v_φ m > 0, σ_R (deconvolved), ⟨\|v_R\|/v_xy⟩; adaptive Gaussian kernel, 5σ outliers removed, \|z\| < 3. `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py` (2026-12-08) |
 | `paper/checks/dr4_mira_vR_map_far_side_tail_vs_smoothing_scale.png` | Mira v_R map at four smoothings (N_eff 150, 50, 20, 0.5 kpc pixels) with ±15 contours and the far-side tail boxes. `scripts/test_mira_far_side_vR_tail_smoothing.py` (2026-12-08) |
+| `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}` | PUBLICATION candidate: Mira bar kinematic maps with adaptive nested binning (0.25–2 kpc, SE(⟨v_R⟩) ≤ 8 km/s), no kernel. `--binning adaptive` (2026-12-08) |
 
 ## Next steps
 

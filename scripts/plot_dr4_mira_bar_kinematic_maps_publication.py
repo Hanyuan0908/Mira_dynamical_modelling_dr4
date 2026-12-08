@@ -30,7 +30,12 @@ invisible against the same-coloured background), traced on the map smoothed by a
 empty nodes) and marked on the colour bars; the colours are the unsmoothed maps.
 Panel (d): viridis, 0.1-0.6 (user, 2026-12-08). Dotted circle: R = 5 kpc. Fonts: common.set_style (Times New Roman, larger labels). The computed maps are cached in data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers
 _removed.npz; --replot restyles from the cache.
-Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--replot]
+--binning adaptive (user, 2026-12-08: "reduce the smooth ... adaptive binning that we expand the pixel size if the sample in the cell is
+too sparse"): no kernel; nested pixels of 0.25 / 0.5 / 1 / 2 kpc, each 0.25 kpc pixel taking the smallest block whose <v_R> has a standard
+error <= 8 km/s (and >= 20 stars; first version: a fixed 40 stars); same
+outlier removal and per-block statistics (sigma_R: variance x N/(N-1) minus <e^2>). -> ..._adaptive_bins{,_with_vR_contours}.{png,pdf};
+cache data/dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed.npz.
+Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--binning gaussian | adaptive] [--replot] [--vr-contours]
 """
 import argparse
 
@@ -142,7 +147,8 @@ def decorate(ax):
     ax.set_yticks([-10, -5, 0, 5, 10])
 
 
-def compute():
+def load_stars():
+    """The stars of the maps (|z| < ZMAX, with a ring level) and the 5-sigma kinematic-outlier flag."""
     c_ = pd.read_csv(CAT, low_memory=False)
     g = c_[c_["in_galactic_6d_sample"]].reset_index(drop=True)
     err = mc_errors(g)
@@ -156,6 +162,87 @@ def compute():
     bad = flag_outliers(xy, s["vR"].to_numpy(), s["vphi"].to_numpy())
     print(f"{CAT.name}: |z| < {ZMAX:g}: {len(s):,} Miras with a ring level; kinematic outliers (> {OUT_SIG:g} robust sd from the {K_OUT} nearest "
           f"neighbours in v_R or v_phi): {int(bad.sum()):,} ({100 * bad.mean():.2f}%), median |v_R| of them {np.median(np.abs(s.loc[bad, 'vR'])):.0f} km/s")
+    return s, bad
+
+
+ADAPT_LEVELS = (0.25, 0.5, 1.0, 2.0)                       # nested pixel sizes (kpc) of the adaptive binning
+ADAPT_NMIN = 20                                             # minimum stars in any block
+ADAPT_SE_MAX = 8.0                                          # km/s: a pixel is used if the standard error of its <v_R> is <= this, else its parent
+                                                            # block (first version: a fixed 40 stars, which left 0.25 kpc pixels with ~16 km/s
+                                                            # errors in the bar region, where sigma_R ~ 100 km/s)
+CACHE_ADAPT = DATA_DIR / "dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed.npz"
+
+
+def adaptive_maps(s):
+    """Adaptive binning without a kernel (user, 2026-12-08: "reduce the smooth ... expand the pixel size if the sample in the cell is too
+    sparse"): nested grids anchored at the Galactic centre's corner, edges at multiples of 0.25 / 0.5 / 1 / 2 kpc; every 0.25 kpc pixel takes
+    the statistics of the smallest block containing it whose <v_R> has a standard error <= ADAPT_SE_MAX (and >= ADAPT_NMIN stars); the 2 kpc
+    block is used whenever it has >= ADAPT_NMIN stars; blank otherwise."""
+    x, y = s["x"].to_numpy(), s["y"].to_numpy()
+    q = {"vR": s["vR"].to_numpy(), "e2": s["e2_vR"].to_numpy(), "dvphi": s["dvphi"].to_numpy(), "frac": s["frac"].to_numpy()}
+    half = LIM + 2.0
+    base = ADAPT_LEVELS[0]
+    nb = int(round(2 * half / base))
+    sums = []
+    for size in ADAPT_LEVELS:
+        e = np.arange(-half, half + 1e-9, size)
+        h = lambda w=None: np.histogram2d(x, y, bins=[e, e], weights=w)[0]
+        sums.append(dict(n=h(), vR=h(q["vR"]), vR2=h(q["vR"] ** 2), e2=h(q["e2"]), dvphi=h(q["dvphi"]), frac=h(q["frac"])))
+    out = {k: np.full((nb, nb), np.nan) for k in ["vR", "dvphi", "sigR", "frac", "level", "n", "se"]}
+    ib = np.arange(nb)
+    I, J = np.meshgrid(ib, ib, indexing="ij")
+    done = np.zeros((nb, nb), bool)
+    for size, S in zip(ADAPT_LEVELS, sums):
+        f = int(round(size / base))
+        n = S["n"][I // f, J // f]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean_ = S["vR"][I // f, J // f] / n
+            se = np.sqrt((S["vR2"][I // f, J // f] / n - mean_ ** 2) / np.maximum(n - 1, 1))
+        last = size == ADAPT_LEVELS[-1]
+        use = (~done) & (n >= ADAPT_NMIN) & ((se <= ADAPT_SE_MAX) | last)       # the largest block is used if it has >= ADAPT_NMIN stars
+        if not use.any():
+            continue
+        g = lambda k: S[k][I // f, J // f][use]
+        nn = n[use]
+        m = g("vR") / nn
+        var = (g("vR2") / nn - m ** 2) * nn / (nn - 1)
+        out["vR"][use] = m
+        out["sigR"][use] = np.sqrt(np.maximum(var - g("e2") / nn, 0))
+        out["dvphi"][use] = g("dvphi") / nn
+        out["frac"][use] = g("frac") / nn
+        out["level"][use] = size
+        out["n"][use] = nn
+        out["se"][use] = se[use]
+        done |= use
+    c = -half + base * (ib + 0.5)
+    return c, out
+
+
+def compute(binning="gaussian"):
+    s, bad = load_stars()
+    if binning == "adaptive":
+        c, mp = adaptive_maps(s[~bad].reset_index(drop=True))
+        X, Y = np.meshgrid(c, c, indexing="ij")
+        R = np.hypot(X, Y)
+        print(f"\nadaptive bins (SE(<v_R>) <= {ADAPT_SE_MAX:g} km/s, >= {ADAPT_NMIN} stars; sizes {ADAPT_LEVELS} kpc): pixel size used, share of the mapped area by radius:")
+        for lo, hi in [(0, 2), (2, 4), (4, 6), (6, 8), (8, 10)]:
+            m = np.isfinite(mp["vR"]) & (R >= lo) & (R < hi)
+            print(f"  R {lo}-{hi}: " + ", ".join(f"{sz:g} kpc {100 * np.mean(mp['level'][m] == sz):.0f}%" for sz in ADAPT_LEVELS))
+        for lo, hi in [(0, 2), (2, 4), (4, 6), (6, 8), (8, 10)]:
+            m = np.isfinite(mp["vR"]) & (R >= lo) & (R < hi)
+            print(f"    R {lo}-{hi}: stars per pixel block median {np.median(mp['n'][m]):.0f}; SE(<v_R>) median {np.median(mp['se'][m]):.1f} km/s, "
+                  f"max {np.max(mp['se'][m]):.1f}")
+        far = np.isfinite(mp["vR"]) & (X > 2) & (X < 7) & (Y > 1) & (Y < 6)
+        print(f"  far-side tail region (x 2-7, y 1-6): pixel sizes " + ", ".join(f"{sz:g} kpc {100 * np.mean(mp['level'][far] == sz):.0f}%" for sz in ADAPT_LEVELS))
+        a, nd = m024(X, Y, mp["vR"], 1, 4)
+        print(f"  V_R m = 2 at R 1-4 kpc (map): {a:.1f} km/s at {nd:+.1f} deg (Gaussian kernel: 22.3 at -18.8)")
+        print("  noise (robust sd of the residual from a per-ring m = 0, 2, 4 model, R 6-10 kpc): " +
+              ", ".join(f"{k} {ring_residual_sd(X, Y, mp[k]):.3g}" for k in ["vR", "dvphi", "sigR", "frac"]) +
+              " (Gaussian kernel: vR 5.23, dvphi 9.49, sigR 9.26, frac 0.0269)")
+        np.savez_compressed(CACHE_ADAPT, c=c, **mp)
+        print(f"wrote {CACHE_ADAPT}")
+        plot(c, mp, step=ADAPT_LEVELS[0], name_suffix="_adaptive_bins")
+        return
     c = np.arange(-LIM - 1, LIM + 1 + 1e-9, STEP)
     res = {}
     for lab, ss in [("all stars", s), ("outliers removed", s[~bad].reset_index(drop=True))]:
@@ -210,8 +297,8 @@ def nan_smooth(M, sig_pix):
     return out
 
 
-def plot(c, mp, vr_contours=False):
-    edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
+def plot(c, mp, vr_contours=False, step=STEP, name_suffix=""):
+    edges = np.concatenate([c - step / 2, [c[-1] + step / 2]])
     set_style()
     fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
     fr = mp["frac"][np.isfinite(mp["frac"])]
@@ -226,7 +313,7 @@ def plot(c, mp, vr_contours=False):
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
         if vr_contours and tag == "(a)":                       # v_R panel only: red positive, blue negative (user, 2026-12-08)
-            Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
+            Ms = nan_smooth(M, CONTOUR_SMOOTH / step)
             lv = VR_CONTOUR_LEVELS
             ok = np.isfinite(Ms) & (np.hypot(*np.meshgrid(c, c, indexing="ij")) < 5)
             print(f"smoothed v_R inside R = 5 kpc: min {np.nanmin(Ms[ok]):.1f}, max {np.nanmax(Ms[ok]):.1f} km/s; contours at {lv}")
@@ -234,19 +321,20 @@ def plot(c, mp, vr_contours=False):
                             linestyles="solid", alpha=0.5)                # semi-transparent so the bar axis stays readable (user)
             cb.add_lines(cs)
         if DRAW_CONTOURS:
-            Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
+            Ms = nan_smooth(M, CONTOUR_SMOOTH / step)
             cols = [contrast_shade(cmap((lv - lo) / (hi - lo))) for lv in CONTOUR_LEVELS[tag]]
             cs = ax.contour(c, c, Ms.T, levels=CONTOUR_LEVELS[tag], colors=cols, linewidths=1.4, linestyles="solid")
             cb.add_lines(cs)
         decorate(ax)
-        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold",
-                color="white" if cmap is CMAP_FRAC else INK)
+        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK,
+                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.7))
     for ax in axs[1]:
         ax.set_xlabel(r"$x$ [kpc]")
     for ax in axs[:, 0]:
         ax.set_ylabel(r"$y$ [kpc]")
     fig.tight_layout(h_pad=0.4, w_pad=1.6)
-    p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel" + ("_with_vR_contours" if vr_contours else ""))
+    base = "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction" + (name_suffix if name_suffix else "_gaussian_kernel")
+    p = savefig(fig, base + ("_with_vR_contours" if vr_contours else ""))
     fig.savefig(p.with_suffix(".pdf"))
     print(f"saved {p.with_suffix('.pdf').name}")
 
@@ -255,15 +343,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replot", action="store_true", help="restyle from the cached maps (data/...npz) without recomputing")
     ap.add_argument("--vr-contours", action="store_true", help="also write the version with +-10, +-20 km/s contours on the v_R panel only")
+    ap.add_argument("--binning", choices=["gaussian", "adaptive"], default="gaussian",
+                    help="gaussian: adaptive Gaussian kernel (first version); adaptive: nested 0.25-2 kpc pixels, no kernel")
     a = ap.parse_args()
-    if a.replot and CACHE.exists():
-        f = np.load(CACHE)
+    cache = CACHE if a.binning == "gaussian" else CACHE_ADAPT
+    kw = {} if a.binning == "gaussian" else dict(step=ADAPT_LEVELS[0], name_suffix="_adaptive_bins")
+    if a.replot and cache.exists():
+        f = np.load(cache)
         mp = {k: f[k] for k in f.files if k not in ("c", "H")}
-        plot(f["c"], mp)
+        plot(f["c"], mp, **kw)
         if a.vr_contours:
-            plot(f["c"], mp, vr_contours=True)
+            plot(f["c"], mp, vr_contours=True, **kw)
     else:
-        compute()
+        compute(a.binning)
+        if a.vr_contours:
+            f = np.load(cache)
+            plot(f["c"], {k: f[k] for k in f.files if k not in ("c", "H")}, vr_contours=True, **kw)
 
 
 if __name__ == "__main__":
