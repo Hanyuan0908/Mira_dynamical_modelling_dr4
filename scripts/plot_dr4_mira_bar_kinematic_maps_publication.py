@@ -20,6 +20,11 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
+Contours (user, 2026-12-08: "add a contour to each panel"): iso-lines of each panel's own quantity, (a), (b) +-10, +-20 km/s (negative
+dashed in the first version), (c) 60, 80, 100 km/s, (d) 0.2-0.5, each line in its level's colour-map colour, darkened (L* >= 50) or lightened
+(L* < 50) for contrast (user: "with colour following the corresponding colour map"; a white-edged version in the exact level colour was
+invisible against the same-coloured background), traced on the map smoothed by a further 0.3 kpc Gaussian (normalised convolution that ignores
+empty nodes) and marked on the colour bars; the colours are the unsmoothed maps.
 Panel (d): viridis, 0.1-0.6 (user, 2026-12-08). Dotted circle: R = 5 kpc. Fonts: common.set_style (Times New Roman, larger labels). The computed maps are cached in data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers
 _removed.npz; --replot restyles from the cache.
 Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--replot]
@@ -175,6 +180,31 @@ def compute():
     plot(c, mp)
 
 
+CONTOUR_LEVELS = {"(a)": [-20, -10, 10, 20], "(b)": [-20, -10, 10, 20], "(c)": [60, 80, 100], "(d)": [0.2, 0.3, 0.4, 0.5]}
+CONTOUR_SMOOTH = 0.3                                        # kpc, extra Gaussian smoothing of the map used only to trace the contours
+
+
+def contrast_shade(rgba):
+    """The colour-map colour of a contour level, darkened if light and lightened if dark, so the line keeps the map's hue but
+    stands out from the background (which has exactly that colour along the line)."""
+    rgb = np.array(rgba[:3])
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    Y = lin @ [0.2126, 0.7152, 0.0722]
+    Lstar = 116 * Y ** (1 / 3) - 16 if Y > 0.008856 else 903.3 * Y
+    return tuple(rgb * 0.5) if Lstar >= 50 else tuple(rgb + (1 - rgb) * 0.55)
+
+
+def nan_smooth(M, sig_pix):
+    """Gaussian smoothing that ignores empty (NaN) nodes (normalised convolution); empty nodes stay empty."""
+    ok = np.isfinite(M)
+    num = gaussian_filter(np.where(ok, M, 0.0), sig_pix)
+    den = gaussian_filter(ok.astype(float), sig_pix)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = num / den
+    out[~ok] = np.nan
+    return out
+
+
 def plot(c, mp):
     edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
     set_style()
@@ -190,6 +220,10 @@ def plot(c, mp):
         ext = "neither" if cmap is CMAP_DIV else ("min" if cmap is CMAP_FRAC and np.nanmax(M) <= hi else "both")
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
+        Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
+        cols = [contrast_shade(cmap((lv - lo) / (hi - lo))) for lv in CONTOUR_LEVELS[tag]]
+        cs = ax.contour(c, c, Ms.T, levels=CONTOUR_LEVELS[tag], colors=cols, linewidths=1.4, linestyles="solid")
+        cb.add_lines(cs)
         decorate(ax)
         ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold",
                 color="white" if cmap is CMAP_FRAC else INK)

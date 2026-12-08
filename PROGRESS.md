@@ -13784,6 +13784,12 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
   - Memory `feedback-plot-fonts`.
 - **Publication maps:** panel (d) reset to 0.1–0.6 (the map reaches 0.679, so the top saturates); dotted circle at R = 5 kpc on all panels; wider
   gap between columns.
+- **Contours (user, 2026-12-08: "add a contour to each panel", "with colour following the corresponding colour map"):**
+  - **Levels:** each panel's own quantity — (a), (b) ±10, ±20 km/s; (c) 60, 80, 100 km/s; (d) 0.2, 0.3, 0.4, 0.5. Also marked on the colour bars.
+  - **Tracing:** on a copy of the map smoothed by a further 0.3 kpc Gaussian (normalised convolution ignoring empty nodes); the colours are the
+    unsmoothed map.
+  - **Line colour:** the level's colour-map colour, darkened ×0.5 where L* ≥ 50 and lightened 55% towards white where L* < 50.
+  - **Rejected:** a version in the exact level colour with a white edge was invisible against the same-coloured background.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
