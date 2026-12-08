@@ -13802,6 +13802,44 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
     - Contour at ±15 km/s with alpha 0.5; it now encloses all four lobes.
     - Bar axis 1.6 pt (was 1.3) and drawn above the contours, in both versions.
 
+## 2026-12-08 — Paper Section 2.1 drafted; the DR3 O-rich Mira targets against the DR4 LPV catalogue
+
+**User:** write Section 2.1 of the paper: summarise the Gaia DR4 LPV selection, our O-rich Mira selection (still built on the DR3 XP C/O
+classification), and our new O-rich Mira PLR.
+
+**Paper.** `~/Desktop/PhD_projects/Mira_bar_modelling_DR4_paper/main.tex`, commit 85b8e0f (pushed; Overleaf-linked). 1,058 words and ten
+references added to `ref.bib`.
+
+**Sources for the numbers.**
+- **DR4 LPV catalogue:** Mowlavi et al. 2026 (DPACP-254, Sect. 2): 4,437,454 candidates; 1,208,338 with Fourier models; 28,436 C-rich;
+  > 98% completeness for OGLE Miras.
+- **Target selection:** the mira_lc RV targets, `mira_lc/data/dr4_prep/targets.csv` (`dr4_target_list.py`, VARIANT=xp035).
+
+| step | stars |
+|---|---|
+| DR3 LPV | 1,720,588 |
+| with a period | 392,240 |
+| 80 < P < 1000 d | 311,949 |
+| G semi-amplitude ≥ 0.35 | 95,921 |
+| best_class_score > 0.8 | 82,978 |
+| 2MASS J, Ks | 82,756 |
+| Sanders & Matsunaga (2023) XP class O / C / none | 65,548 / 3,126 / 14,082 |
+
+  These are not the stars of `spectroscopic_catalogues/gaia_dr3_lpv_mira.csv`: only 47,696 of the RV pipeline's 59,669 inputs are in
+  that file.
+- **PLR:** `scripts/test_mira_pl_relation_wesenheit_0686.py`, rerun.
+  - LMC e = 0.686, ΔG ≥ 0.43: N 902, a −7.783 ± 0.009, b −4.126 ± 0.073, c −6.874 ± 0.383, σ_2.3 0.229, m− 0.194, m+ 0.877, outlier fraction 0.023;
+    100 bootstraps.
+  - Bailer-Jones, predicted ϖ/σ > 5, RUWE < 1.4: N 1,636. ln(d/d_BJ) = −0.065 ± 0.019 at log P 2.05, then −0.044, −0.034, −0.033, −0.025,
+    −0.032, −0.031. The Sanders MW relation (N 1,767) goes −0.143 → +0.021.
+
+**New check: DR3 O-rich targets in DR4** (exact int64 IDs through the DR4 LPV → DR3 neighbour column of `gaiadr4_lpv_2mass_psc.fits`).
+- **Matched:** 65,391 of the 65,548 (99.8%); 63,629 keep the same source_id.
+- **With a DR4 G model (period):** 63,870 (97.7%).
+- **DR4 chemical_type (RP spectra):** O 54,201 (82.9%), C 53 (0.1%), unclassified 11,137 (17.0%).
+- **DR4 dominant G semi-amplitude ≥ 0.3:** 98.2%; median 1.02 mag.
+- **WITHDRAWN:** a first attempt gave 14,885 matched (22.7%). It was a float64 conversion of the 19-digit DR3 source_id.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
