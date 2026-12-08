@@ -13798,6 +13798,9 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
     colour) / blue (bottom colour), traced on the 0.3 kpc-smoothed map.
   - The smoothed v_R inside R = 5 kpc spans −32.0 to +32.7 km/s. ±25 encloses the two positive lobe peaks and the lower-right negative peak;
     the upper-left negative lobe does not reach −25.
+  - **Then** (user, 2026-12-08: "Change contour to ±15, and make the dashed black line more obvious ... adding alpha=0.5 to the contour"):
+    - Contour at ±15 km/s with alpha 0.5; it now encloses all four lobes.
+    - Bar axis 1.6 pt (was 1.3) and drawn above the contours, in both versions.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
