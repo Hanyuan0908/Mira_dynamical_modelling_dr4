@@ -13790,6 +13790,7 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
     unsmoothed map.
   - **Line colour:** the level's colour-map colour, darkened ×0.5 where L* ≥ 50 and lightened 55% towards white where L* < 50.
   - **Rejected:** a version in the exact level colour with a white edge was invisible against the same-coloured background.
+  - **Removed** (user, 2026-12-08: "remove the contour"). `DRAW_CONTOURS = False`; the code is kept.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

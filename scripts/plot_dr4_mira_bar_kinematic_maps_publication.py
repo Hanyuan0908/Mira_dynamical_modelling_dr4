@@ -20,7 +20,7 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
-Contours (user, 2026-12-08: "add a contour to each panel"): iso-lines of each panel's own quantity, (a), (b) +-10, +-20 km/s (negative
+Contours (off by default since the user asked to remove them, 2026-12-08; DRAW_CONTOURS = True restores them) (user, 2026-12-08: "add a contour to each panel"): iso-lines of each panel's own quantity, (a), (b) +-10, +-20 km/s (negative
 dashed in the first version), (c) 60, 80, 100 km/s, (d) 0.2-0.5, each line in its level's colour-map colour, darkened (L* >= 50) or lightened
 (L* < 50) for contrast (user: "with colour following the corresponding colour map"; a white-edged version in the exact level colour was
 invisible against the same-coloured background), traced on the map smoothed by a further 0.3 kpc Gaussian (normalised convolution that ignores
@@ -182,6 +182,7 @@ def compute():
 
 CONTOUR_LEVELS = {"(a)": [-20, -10, 10, 20], "(b)": [-20, -10, 10, 20], "(c)": [60, 80, 100], "(d)": [0.2, 0.3, 0.4, 0.5]}
 CONTOUR_SMOOTH = 0.3                                        # kpc, extra Gaussian smoothing of the map used only to trace the contours
+DRAW_CONTOURS = False                                       # contours tried and removed (user, 2026-12-08: "remove the contour")
 
 
 def contrast_shade(rgba):
@@ -220,10 +221,11 @@ def plot(c, mp):
         ext = "neither" if cmap is CMAP_DIV else ("min" if cmap is CMAP_FRAC and np.nanmax(M) <= hi else "both")
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
-        Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
-        cols = [contrast_shade(cmap((lv - lo) / (hi - lo))) for lv in CONTOUR_LEVELS[tag]]
-        cs = ax.contour(c, c, Ms.T, levels=CONTOUR_LEVELS[tag], colors=cols, linewidths=1.4, linestyles="solid")
-        cb.add_lines(cs)
+        if DRAW_CONTOURS:
+            Ms = nan_smooth(M, CONTOUR_SMOOTH / STEP)
+            cols = [contrast_shade(cmap((lv - lo) / (hi - lo))) for lv in CONTOUR_LEVELS[tag]]
+            cs = ax.contour(c, c, Ms.T, levels=CONTOUR_LEVELS[tag], colors=cols, linewidths=1.4, linestyles="solid")
+            cb.add_lines(cs)
         decorate(ax)
         ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold",
                 color="white" if cmap is CMAP_FRAC else INK)
