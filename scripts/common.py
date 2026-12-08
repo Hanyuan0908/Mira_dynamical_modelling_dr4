@@ -86,12 +86,17 @@ def rel(path):
 
 
 def set_style():
+    # House style for every figure (user, 2026-12-08): Times New Roman (STIX maths to match) and larger axis labels and legends.
     mpl.rcParams.update({
-        "font.size": 10,
-        "axes.labelsize": 10,
-        "axes.titlesize": 10,
-        "xtick.labelsize": 9,
-        "ytick.labelsize": 9,
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "font.size": 11,
+        "axes.labelsize": 13,
+        "axes.titlesize": 11,
+        "legend.fontsize": 11,
+        "xtick.labelsize": 11,
+        "ytick.labelsize": 11,
         "axes.edgecolor": INK_2,
         "axes.labelcolor": INK,
         "axes.linewidth": 0.8,

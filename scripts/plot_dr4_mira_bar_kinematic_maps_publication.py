@@ -20,7 +20,7 @@ Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
 Figure (PNG and PDF): figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}
-Panel (d): viridis, 0.1-0.8 (user, 2026-12-08). The computed maps are cached in data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers
+Panel (d): viridis, 0.1-0.6 (user, 2026-12-08). Dotted circle: R = 5 kpc. Fonts: common.set_style (Times New Roman, larger labels). The computed maps are cached in data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers
 _removed.npz; --replot restyles from the cache.
 Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--replot]
 """
@@ -42,9 +42,9 @@ ZMAX, LIM, STEP = 3.0, 10.0, 0.1
 N_EFF, H_MIN, H_MAX, NEFF_MIN, K_OUT, OUT_SIG = 150, 0.2, 0.8, 50, 200, 5.0
 CMAP_DIV = mpl.colormaps["coolwarm"].copy()
 CMAP_DIV.set_bad((0, 0, 0, 0))
-CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2026-12-08: change its colour map; scale to 0.8)
+CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2026-12-08: change its colour map)
 CMAP_FRAC.set_bad((0, 0, 0, 0))
-FRAC_RANGE = (0.1, 0.8)
+FRAC_RANGE = (0.1, 0.6)                                     # 0.8 tried, then reset to 0.6 (user, 2026-12-08)
 CACHE = DATA_DIR / "dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz"   # computed maps, for --replot
 
 
@@ -126,6 +126,7 @@ def decorate(ax):
     ax.plot([-5 * np.cos(a), 5 * np.cos(a)], [5 * np.sin(a), -5 * np.sin(a)], color=INK, ls=(0, (5, 3)), lw=1.3)
     ax.plot(-R0_KPC, 0, marker="*", ms=9, color=ACCENT, mec=INK, mew=0.5, ls="none")
     ax.plot(0, 0, marker="+", ms=8, color=INK, mew=1.2, ls="none")
+    ax.add_patch(plt.Circle((0, 0), 5.0, fill=False, ec=INK, lw=1.0, ls=(0, (1.5, 2))))          # R = 5 kpc (user, 2026-12-08)
     ax.set_xlim(-LIM, LIM)
     ax.set_ylim(-LIM, LIM)
     ax.set_aspect("equal")
@@ -177,7 +178,6 @@ def compute():
 def plot(c, mp):
     edges = np.concatenate([c - STEP / 2, [c[-1] + STEP / 2]])
     set_style()
-    mpl.rcParams.update({"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8})
     fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
     fr = mp["frac"][np.isfinite(mp["frac"])]
     print(f"<|v_R|/v_xy> map: min {fr.min():.3f}, 99.9% {np.percentile(fr, 99.9):.3f}, max {fr.max():.3f}; colour range {FRAC_RANGE}")
@@ -191,13 +191,13 @@ def plot(c, mp):
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
         decorate(ax)
-        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=10, fontweight="bold",
+        ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold",
                 color="white" if cmap is CMAP_FRAC else INK)
     for ax in axs[1]:
         ax.set_xlabel(r"$x$ [kpc]")
     for ax in axs[:, 0]:
         ax.set_ylabel(r"$y$ [kpc]")
-    fig.tight_layout(h_pad=0.4, w_pad=0.6)
+    fig.tight_layout(h_pad=0.4, w_pad=1.6)
     p = savefig(fig, "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel")
     fig.savefig(p.with_suffix(".pdf"))
     print(f"saved {p.with_suffix('.pdf').name}")

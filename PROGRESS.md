@@ -13779,6 +13779,11 @@ on or off as a node's circle crosses it, so one extreme star draws a ring of one
 - **Restyle (user, 2026-12-08: "change a colour map to the vR/vtot one, and extend the colour bar to 0.8"):**
   - Panel (d) now viridis, range 0.1–0.8; the map spans 0.108–0.679 (99.9% 0.665), so the bar has only a lower extension. Panel label white.
   - The computed maps are cached in `data/dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz`; `--replot` restyles in seconds.
+- **Decision (user, 2026-12-08), rule for all plots:** Times New Roman, larger axis labels and legends ("this is the rule for all the plots").
+  - `scripts/common.py` `set_style()`: serif Times New Roman, STIX maths, base 11, axis labels 13, legend 11, ticks 11 (was 10 / 10 / 9).
+  - Memory `feedback-plot-fonts`.
+- **Publication maps:** panel (d) reset to 0.1–0.6 (the map reaches 0.679, so the top saturates); dotted circle at R = 5 kpc on all panels; wider
+  gap between columns.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
