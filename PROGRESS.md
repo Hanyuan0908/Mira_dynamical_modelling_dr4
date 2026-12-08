@@ -14016,6 +14016,68 @@ reliable?"
     the range is still ±40 km/s.
 - **Maps and numbers:** unchanged (replotted from the caches).
 
+## 2026-12-08 (afternoon) — Full Gaia DR4 RV catalogue (84.3 M) and DR4 distances checked against Bailer-Jones (2021)
+
+**Asked:** "Complete the catalogue with all 84M sources with RV published in Gaia DR4 ... in WSDB"; "how should we handle the Gaia DR4
+parallax zero-point?"; "follow the recommendation of the DR4 in deriving the distance ... derive a value-added catalogue for the Gaia
+RV sample ... x, y, z, vx, vy, vz, R, phi, vR, vphi, E, Lz, R_apo, R_peri, Z_max, JR, Jphi, Jz ... AGAMA and astropy using McMillan17";
+"for a small sample compare your distances with BJ distances ... once you have that, we then compute the VAC. Keep an eye on the memory".
+
+**1. RV catalogue completed** (`scripts/gaia_dr4_rv_complement_query.py`, WSDB, 35.5 min, 160 block-range chunks):
+- `~/mira_dr4_runs/gaia_dr4_rv_rest/`: 13,956,840 rows with an RV that fail the plx5 cut (2,814,406 with NULL parallax), same 28 columns
+  and parquet schema as `gaia_dr4_rv_plx5/`. `~/mira_dr4_runs/gaia_dr4_rv_all/` holds symlinks to both = **84,325,724 rows**.
+- Checks (all passed): source_id unique; no overlap; 0 rest rows pass and 0 plx5 rows fail the plx5 condition. The 0.1 % random-sample
+  estimate predicted 83.98 M. DPACP-215 Sect. 8: 84,672,577 valid RVs in `all_source_rvs`, "only valid radial velocities are included in
+  gaia_source" -> 346,853 (0.41 %) valid RVs belong to sources outside gaia_source (not on WSDB).
+
+**2. Where `tentative_parallax_bias` (Z) is missing** (all 84.3 M rows; one-off census script):
+
+| astrometry_origin | rows | with parallax | with Z | parallax but no Z | raw ϖ/σ > 5, no Z |
+|---|---|---|---|---|---|
+| all_source_astrometry (AGIS) | 75,310,448 | 75,310,046 | 75,310,046 | 0 | 0 |
+| nss_two_body_orbit | 3,418,611 | 2,969,334 | 3,418,611 | 0 | 0 |
+| gaia_source_environment (SEAPipe) | 3,217,562 | 3,217,562 | 0 | 3,217,562 | 2,403,105 |
+| nss_acceleration_astro | 2,364,814 | 87 (no PMs either) | 2,364,814 | 0 | 0 |
+| nss_multiple_orbits / nss_vim_fl / crowded_field_source | 11,955 / 2,264 / 70 | all | all / all / 0 | 0 / 0 / 70 | 0 / 0 / 11 |
+
+So the plx5 sample silently lacks 2.4 M SEAPipe stars with raw ϖ/σ > 5 (close pairs, crowded fields) and all NSS-acceleration stars.
+Median Z = −58.2 µas (all), −50.0 µas for BP−RP > 2.5.
+
+**3. What the DR4 papers prescribe** (local PDFs; Hernández et al. 2026 = arXiv:2612.03167):
+- Subtract Z (DPACP-297 Sect. 5.1; DPACP-215 Sect. 4.1.1, "tentative" because the cause is not understood). SEAPipe: "calculate and
+  subtract bias" (DPACP-215 Table 3), but gaia_source gives none. SIF crowded-field solutions: 1-2 mas bias, avoid.
+- Errors "underestimated by a moderate factor, usually 1.05 to 1.3 ... not possible to give a general prescription" (Hernández+26
+  Sect. 7.4). DPACP-277 uses ×1.10 plus σ_Z = 5 µas (LL26 Sect. 6.3: 2-4.8 µas, quoted in DPACP-226). RV errors: open-cluster test
+  suggests ×1.6 "but it is difficult to reach a firm conclusion" (DPACP-215 Sect. 8).
+- No DR4 distance catalogue. GSP-Spec (DPACP-265) uses Bailer-Jones-type posteriors on ϖ − Z (BJ21 "geometric" for its Galactic maps;
+  posterior mode with the BJ18 EDSD prior for its astrometric log g).
+
+**4. Distances** (`scripts/gaia_dr4_distances.py`): ϖ_c = ϖ − Z, σ = √((1.10 σ_ϖ)² + (5 µas)²), BJ21 generalised-gamma prior per HEALPix-5
+pixel (`~/mira_dr4_runs/gaia_dr4_rv_vac/inputs/prior_summary.csv`, 12,288 pixels, from the BJ21 keeper share via github
+ElisaHaas25/Interactive-Prior-Map, identical size), posterior on a 1000-point ln r grid -> median, 16/84 %, mode. Grid converged
+(1000 vs 4000 points: max |Δln r| 1e-5 median, 1.4e-4 for 16/84 %). Speed ~17-22k stars/s per process, peak RSS 1.3 GB.
+
+**5. Check against Bailer-Jones (2021)** (`python scripts/gaia_dr4_distances.py check-bj --n 30000`; 29,859 random RV stars, 28,651 in
+DR3 with a BJ21 distance; `results/gaia_dr4_distance_check_vs_bailer_jones.json`;
+figure `figures/gaia_dr4_rv_vac/gaia_dr4_distances_vs_bailer_jones_edr3.png`):
+- *Implementation:* our code on DR3 parallaxes with the Lindegren+21 zero point (gaiadr3_zeropoint 0.1.0), no error inflation,
+  reproduces BJ21 r_med_geo with median 100 ln(r_ours/r_BJ) = +0.003 % overall and +0.111 / −0.020 / +0.039 / +0.013 / −0.001 % at
+  DR3 ϖ/σ < 2 / 2-5 / 5-10 / 10-20 / > 20; 96.2 % within 1 % at ϖ/σ > 20. Scatter scales with the posterior width (median |Δ| = 0.11 ×
+  half-width). Hypothesis, untested: BJ21's MCMC sampling noise. With ×1.10 inflation the 16/84 % match worsens (−0.37 / +0.50 %), so BJ21
+  did not inflate.
+- *DR4 vs BJ21* (24,871 stars, unreliable_astrometry false, RUWE < 1.4, DR3/DR4 positions within 100 mas): DR4 distances are larger by
+  +0.2 / +0.5 / +0.9 / +1.1 / +3.1 / +3.6 % for r_BJ 0-0.5 / 0.5-1 / 1-2 / 2-3 / 3-5 / 5-8 kpc (−0.9 % beyond 8 kpc).
+- *Cause, tested:* DR4-corrected parallaxes are 6.4 µas smaller than DR3-corrected ones (raw DR4 − DR3 −26.9 µas, Z_DR4 − Z_DR3
+  −20.6 µas). By G: −5.7 ± 1.0 (12-13), −6.2 ± 0.4 (13-14), −6.2 ± 0.4 (14-15), −7.3 ± 0.4 µas (15-16). By colour: −4.7 ± 0.9 (BP−RP < 0.8)
+  to −8.7 ± 1.1 µas (BP−RP > 2.5). Adding 6.4 µas to the DR4 parallaxes brings DR4/BJ21 to −0.0 / −0.0 / −0.0 / −0.5 / +0.7 / +0.5 % over
+  0-8 kpc. Which zero point is right is not settled here: DPACP-277's own checks (RR Lyrae −1 ± 9 µas; globular clusters 4 ± 24 µas)
+  cannot resolve 6 µas.
+- Binning on DR4's own fractional parallax error gives +13 % at σ/ϖ > 0.5; that is a selection artefact (stars whose DR4 parallax
+  scattered low land in those bins), absent when binning on r_BJ.
+
+Next: VAC proposal to the user (time and memory estimates; decisions on the 6.0 M stars without Z or parallax, error inflation and
+Monte Carlo depth) before any heavy run.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
