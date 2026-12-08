@@ -35,6 +35,7 @@ too sparse"): no kernel; nested pixels of 0.25 / 0.5 / 1 / 2 kpc, each 0.25 kpc 
 error <= 8 km/s (and >= 20 stars; first version: a fixed 40 stars); same
 outlier removal and per-block statistics (sigma_R: variance x N/(N-1) minus <e^2>). -> ..._adaptive_bins{,_with_vR_contours}.{png,pdf};
 cache data/dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed.npz.
+Layout (user, 2026-12-08): the four panels in one row, colour bars below each (LAYOUT = "row"; "2x2" restores the first layout).
 Run: python scripts/plot_dr4_mira_bar_kinematic_maps_publication.py [--binning gaussian | adaptive] [--replot] [--vr-contours]
 """
 import argparse
@@ -59,6 +60,7 @@ CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2
 CMAP_FRAC.set_bad((0, 0, 0, 0))
 FRAC_RANGE = (0.1, 0.6)                                     # 0.8 tried, then reset to 0.6 (user, 2026-12-08)
 CACHE = DATA_DIR / "dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz"   # computed maps, for --replot
+LAYOUT = "row"                                              # "row": 1 x 4 with colour bars below (user, 2026-12-08); "2x2": the first layout
 
 
 def flag_outliers(xy, vR, vphi):
@@ -300,17 +302,28 @@ def nan_smooth(M, sig_pix):
 def plot(c, mp, vr_contours=False, step=STEP, name_suffix=""):
     edges = np.concatenate([c - step / 2, [c[-1] + step / 2]])
     set_style()
-    fig, axs = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
+    # one row of four panels with the colour bars below (user, 2026-12-08); the 2 x 2 layout is kept behind LAYOUT = "2x2"
+    if LAYOUT == "row":
+        fig, row = plt.subplots(1, 4, figsize=(10.8, 3.9), sharex=True, sharey=True, constrained_layout=True)
+        slots = list(row)
+    else:
+        fig, grid = plt.subplots(2, 2, figsize=(7.1, 5.9), sharex=True, sharey=True)
+        slots = [grid[0, 0], grid[0, 1], grid[1, 0], grid[1, 1]]
     fr = mp["frac"][np.isfinite(mp["frac"])]
     print(f"<|v_R|/v_xy> map: min {fr.min():.3f}, 99.9% {np.percentile(fr, 99.9):.3f}, max {fr.max():.3f}; colour range {FRAC_RANGE}")
-    panels = [(axs[0, 0], mp["vR"], CMAP_DIV, (-40, 40), r"$\langle v_R \rangle$ [km s$^{-1}$]", "(a)"),
-              (axs[0, 1], mp["dvphi"], CMAP_DIV, (-40, 40), r"$\langle v_\phi \rangle - \langle v_\phi \rangle_{m=0}$ [km s$^{-1}$]", "(b)"),
-              (axs[1, 0], mp["sigR"], CMAP_SIGMA, (30, 130), r"$\sigma_R$ [km s$^{-1}$]", "(c)"),
-              (axs[1, 1], mp["frac"], CMAP_FRAC, FRAC_RANGE, r"$\langle |v_R| / v_{xy} \rangle$", "(d)")]
+    panels = [(slots[0], mp["vR"], CMAP_DIV, (-40, 40), r"$\langle v_R \rangle$ [km s$^{-1}$]", "(a)"),
+              (slots[1], mp["dvphi"], CMAP_DIV, (-40, 40), r"$\langle v_\phi \rangle - \langle v_\phi \rangle_{m=0}$ [km s$^{-1}$]", "(b)"),
+              (slots[2], mp["sigR"], CMAP_SIGMA, (30, 130), r"$\sigma_R$ [km s$^{-1}$]", "(c)"),
+              (slots[3], mp["frac"], CMAP_FRAC, FRAC_RANGE, r"$\langle |v_R| / v_{xy} \rangle$", "(d)")]
     for ax, M, cmap, (lo, hi), lab, tag in panels:
         im = ax.pcolormesh(edges, edges, M.T, cmap=cmap, vmin=lo, vmax=hi, rasterized=True, shading="flat")
         ext = "neither" if cmap is CMAP_DIV else ("min" if cmap is CMAP_FRAC and np.nanmax(M) <= hi else "both")
-        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
+        if LAYOUT == "row":
+            cb = fig.colorbar(im, ax=ax, location="bottom", aspect=22, pad=0.02, extend=ext)
+            if cmap is CMAP_DIV:                               # unlabelled +-40 ends: "40" and "-40" of neighbouring bars touched; labels match the contours
+                cb.set_ticks([-20, -10, 0, 10, 20])
+        else:
+            cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02, extend=ext)
         cb.set_label(lab)
         if vr_contours and tag == "(a)":                       # v_R panel only: red positive, blue negative (user, 2026-12-08)
             Ms = nan_smooth(M, CONTOUR_SMOOTH / step)
@@ -328,11 +341,17 @@ def plot(c, mp, vr_contours=False, step=STEP, name_suffix=""):
         decorate(ax)
         ax.text(0.04, 0.96, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK,
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.7))
-    for ax in axs[1]:
-        ax.set_xlabel(r"$x$ [kpc]")
-    for ax in axs[:, 0]:
-        ax.set_ylabel(r"$y$ [kpc]")
-    fig.tight_layout(h_pad=0.4, w_pad=1.6)
+    if LAYOUT == "row":
+        for ax in slots:
+            ax.set_xlabel(r"$x$ [kpc]")
+            ax.set_xticks([-10, -5, 0, 5, 10], ["", "$-5$", "0", "5", ""])   # unlabelled edges: "10" and "-10" of neighbours read as one string
+        slots[0].set_ylabel(r"$y$ [kpc]")
+    else:
+        for ax in slots[2:]:
+            ax.set_xlabel(r"$x$ [kpc]")
+        for ax in slots[::2]:
+            ax.set_ylabel(r"$y$ [kpc]")
+        fig.tight_layout(h_pad=0.4, w_pad=1.6)
     base = "paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction" + (name_suffix if name_suffix else "_gaussian_kernel")
     p = savefig(fig, base + ("_with_vR_contours" if vr_contours else ""))
     fig.savefig(p.with_suffix(".pdf"))

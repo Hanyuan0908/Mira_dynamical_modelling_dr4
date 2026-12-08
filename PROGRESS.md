@@ -13994,6 +13994,28 @@ reliable?"
   - a real far-side feature.
 - **Test:** an N-body mock with Mira-like distance errors and this map.
 
+## 2026-12-08 — Publication maps: four panels in one row, colour bars below
+
+**User:** "Good, make all the four versions to have the four panels ly in one row, and move the colour bar to the bottom of the panel."
+
+**Inputs.**
+- **Script:** `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py`. New constant `LAYOUT = "row"`; `"2x2"` restores the first layout.
+- **Regenerate:** `--binning gaussian|adaptive --replot --vr-contours`.
+- **Figures** (all four versions redrawn), `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_`:
+  - `gaussian_kernel{,_with_vR_contours}.{png,pdf}`;
+  - `adaptive_bins{,_with_vR_contours}.{png,pdf}`.
+
+**Layout.**
+- **Panels:** 1 × 4, 10.8 × 3.9 in (constrained layout), shared y axis labelled on the left panel only.
+- **Colour bars:** horizontal, below each panel.
+- **Width:** a 7.1 in full-page width scales it by 0.66, which puts the 13 pt axis labels at ~8.6 pt.
+- **Label collisions fixed** (checked on crops of the PNG):
+  - The x tick labels "10" and "−10" of neighbouring panels ran together, and widening the gap (wspace 0.05) did not separate them. The x ticks
+    at ±10 are now unlabelled (labels −5, 0, 5).
+  - The velocity colour bars' "40" / "−40" ends touched. They are now labelled at −20, −10, 0, 10, 20, which are also the v_R contour levels;
+    the range is still ±40 km/s.
+- **Maps and numbers:** unchanged (replotted from the caches).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
