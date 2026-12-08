@@ -13913,6 +13913,26 @@ can we do a bit adaptive binning that we expand the pixel size if the sample in 
 - A looser error limit (10–12 km/s) would give 0.25–0.5 kpc pixels in the bar.
 - **Panel labels** now sit on semi-transparent white boxes (the white "(d)" vanished on the unmapped white corner).
 
+
+## 2026-12-08 (morning) — Which facilities can observe our Miras? (user question; magnitudes measured, facility details from memory)
+
+**Sample** (the 34,990 log P ≤ 2.6 Miras of the fits, adopted catalogue):
+- **Brightness:** G 12.2 / 14.3 / 16.1 (5 / 50 / 95%); J 7.0 / 9.1 / 10.4; **Ks 5.3 / 7.3 / 8.6**.
+- **Distance:** 3.3 / 7.5 / 12.3 kpc.
+- **Sky:** 76% at |l| < 30°, 63% at |b| < 5°, i.e. mostly southern bulge and inner disc.
+
+**Answer given (facility capabilities and dates from memory, to verify):**
+- **Too bright for the deep surveys:** VVV / VVVX, Rubin-LSST and the Roman bulge survey saturate on these stars.
+- **Suited:**
+  - near-IR spectroscopy: SDSS-V / APOGEE (south from Las Campanas), VLT-MOONS, and 4MOST in the optical;
+  - SiO / H2O / OH maser lines: BAaDE with VLA / ALMA, for systemic velocities through the dust;
+  - VLBI maser parallaxes (VERA, VLBA, LBA);
+  - JASMINE: planned near-IR astrometry of the Galactic-centre region;
+  - small-aperture near-IR monitoring (e.g. IRSF) for mean Ks: our distances use single-epoch 2MASS J / Ks of stars with
+    K amplitudes of a few tenths of a magnitude.
+- **Most relevant to our main systematic:** the distance errors in the orbits' initial conditions (entry 2026-12-07) call for
+  multi-epoch near-IR mean magnitudes and maser parallaxes.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
