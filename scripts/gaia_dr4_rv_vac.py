@@ -28,7 +28,8 @@ Method:
 Memory: ~2-2.5 GB per worker (files <= 1.2 M rows). Run with scripts/memory_guard.sh watch "gaia_dr4_rv_vac.py".
 Usage: python gaia_dr4_rv_vac.py test                      (one small file -> vac/test/, timings and sanity checks)
        python gaia_dr4_rv_vac.py run --worker i --nworkers n
-       python gaia_dr4_rv_vac.py finish                    (verify all chunks, counts per flag, manifest.json, README.md)
+       python gaia_dr4_rv_vac.py finish                    (verify row alignment of all chunks, counts per flag, manifest.json)
+       python gaia_dr4_rv_vac.py summary                   (consistency checks on every row -> results/gaia_dr4_rv_vac_summary.json)
 """
 import argparse
 import json
@@ -358,9 +359,50 @@ def finish():
     print(json.dumps(man, indent=1))
 
 
+def summary():
+    """consistency checks on every row of the finished VAC, distance-quality statistics, unbound-star RVs; writes
+    results/gaia_dr4_rv_vac_summary.json. Reads one chunk at a time (< 1 GB)."""
+    from common import RESULTS_DIR
+    tol = 1e-4
+    c = dict(rows=0, computed=0, bound=0, viol_R_in_peri_apo=0, viol_zmax=0, viol_rperi=0, viol_rapo=0, neg_actions=0, max_abs_jphi_minus_lz=0.0,
+             viol_pct_order=0, unbound_rv_gt500=0, unbound=0, computed_rv_gt500=0, finite_orbit=0)
+    fe, sn, rng = [], [], np.random.default_rng(0)
+    for f in files():
+        v = pd.read_parquet(OUT / f.name)
+        rv = pq.read_table(f, columns=["radial_velocity"]).column(0).to_numpy(zero_copy_only=False)
+        comp = (v.vac_flag & 7) == 0
+        b = v.vac_flag == 0
+        u = comp & ((v.vac_flag & 8) > 0)
+        c["rows"] += len(v); c["computed"] += int(comp.sum()); c["bound"] += int(b.sum()); c["unbound"] += int(u.sum())
+        c["unbound_rv_gt500"] += int((u & (np.abs(rv) > 500)).sum()); c["computed_rv_gt500"] += int((comp & (np.abs(rv) > 500)).sum())
+        w = v[b]
+        c["finite_orbit"] += int(np.isfinite(w[ORB].to_numpy()).all(1).sum())
+        c["viol_R_in_peri_apo"] += int((~((w.R_peri <= w.R * (1 + tol)) & (w.R <= w.R_apo * (1 + tol)))).sum())
+        c["viol_zmax"] += int((w.z_max < w.z.abs() * (1 - tol)).sum())
+        c["viol_rperi"] += int((w.r_peri < w.R_peri * (1 - tol)).sum())
+        c["viol_rapo"] += int((w.r_apo < w.R_apo * (1 - tol)).sum())
+        c["neg_actions"] += int(((w.JR < 0) | (w.Jz < 0)).sum())
+        c["max_abs_jphi_minus_lz"] = max(c["max_abs_jphi_minus_lz"], float(np.nanmax(np.abs(w.Jphi - w.Lz))) if len(w) else 0.0)
+        for k in [q for q in MCQ if q != "phi"]:
+            a, m_, z = v[f"{k}_p16"], v[f"{k}_p50"], v[f"{k}_p84"]
+            ok = a.notna() & m_.notna() & z.notna()
+            c["viol_pct_order"] += int((ok & ~((a <= m_ + 1e-6 * np.abs(m_)) & (m_ <= z + 1e-6 * np.abs(m_)))).sum())
+        s = comp & (rng.random(len(v)) < 0.01)
+        fe.append(((v.dist_p84 - v.dist_p16) / (2 * v.dist_p50))[s].to_numpy())
+        n = b & (v.dist_p50 < 0.5) & ((v.dist_p84 - v.dist_p16) < 0.1 * v.dist_p50)
+        sn.append(v.loc[n, ["vR", "vphi", "vz", "JR", "Jz", "z_max"]].to_numpy())
+    fe, sn = np.concatenate(fe), np.concatenate(sn)
+    c["fractional_distance_error_1pc_sample"] = {f"p{p}": float(np.percentile(fe, p)) for p in (10, 25, 50, 75, 90)}
+    c["fraction_distance_error_lt"] = {str(t): float(np.mean(fe < t)) for t in (0.05, 0.1, 0.2, 0.5)}
+    c["solar_neighbourhood_lt0.5kpc_err_lt10pc"] = dict(N=len(sn), **{f"median_{k}": float(np.median(sn[:, j])) for j, k in
+                                                                    enumerate(["vR", "vphi", "vz", "JR", "Jz", "z_max"])})
+    json.dump(c, open(RESULTS_DIR / "gaia_dr4_rv_vac_summary.json", "w"), indent=1)
+    print(json.dumps(c, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["test", "run", "finish"])
+    ap.add_argument("mode", choices=["test", "run", "finish", "summary"])
     ap.add_argument("--worker", type=int, default=0)
     ap.add_argument("--nworkers", type=int, default=1)
     a = ap.parse_args()
@@ -368,6 +410,8 @@ def main():
         test()
     elif a.mode == "run":
         run(a.worker, a.nworkers)
+    elif a.mode == "summary":
+        summary()
     else:
         finish()
 

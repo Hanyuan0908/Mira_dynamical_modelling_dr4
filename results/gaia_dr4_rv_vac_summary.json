@@ -1,0 +1,38 @@
+{
+ "rows": 84325724,
+ "computed": 78293686,
+ "bound": 78097653,
+ "viol_R_in_peri_apo": 0,
+ "viol_zmax": 0,
+ "viol_rperi": 0,
+ "viol_rapo": 0,
+ "neg_actions": 0,
+ "max_abs_jphi_minus_lz": 0.0,
+ "viol_pct_order": 0,
+ "unbound_rv_gt500": 172292,
+ "unbound": 196033,
+ "computed_rv_gt500": 285414,
+ "finite_orbit": 78097653,
+ "fractional_distance_error_1pc_sample": {
+  "p10": 0.00930288340896368,
+  "p25": 0.019139239564538002,
+  "p50": 0.04119838774204254,
+  "p75": 0.10183654725551605,
+  "p90": 0.19303245842456818
+ },
+ "fraction_distance_error_lt": {
+  "0.05": 0.5638807193820149,
+  "0.1": 0.7459699819043472,
+  "0.2": 0.9098537661816896,
+  "0.5": 0.9986080267054546
+ },
+ "solar_neighbourhood_lt0.5kpc_err_lt10pc": {
+  "N": 6078034,
+  "median_vR": -2.1339101791381836,
+  "median_vphi": 226.45494079589844,
+  "median_vz": 0.27902138233184814,
+  "median_JR": 19.017772674560547,
+  "median_Jz": 2.0493178367614746,
+  "median_z_max": 0.26372867822647095
+ }
+}

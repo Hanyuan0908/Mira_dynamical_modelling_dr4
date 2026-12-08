@@ -32,6 +32,8 @@ figures, and the key numbers.
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_vari_long_period_variable.fits` | ESA bulk download, converted by `python_script/mira_lc/scripts/dr4_parquet_to_fits.py` (README alongside) | Gaia DR4 LPV catalogue: 4,437,454 sources, 46 columns, no astrometry yet (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_2mass_psc.fits` (+ `2mass_crossmatch_chunks/`) | `scripts/fetch_dr4_lpv_2mass.py fetch` then `merge` | 2MASS J, H, Ks, errors, ph_qual, j_date for the DR4 LPVs via DR3 best neighbours (2026-12-02) |
 | `~/Desktop/PhD_projects/spectroscopic_catalogues/GaiaDR4/gaiadr4_lpv_photometry_flags.fits` | `mira_lc` DR4 fetch (merged from its CSV chunks, 2026-12-02 14:48) | DR4 all-source photometry for all 4,437,454 LPVs: G/BP/RP means, flux_over_error, n_obs, bp_rp, blending counts, has_* flags; read by `dr4_photometry()` |
+| `~/mira_dr4_runs/gaia_dr4_rv_all/` (symlinks to `gaia_dr4_rv_plx5/` + `gaia_dr4_rv_rest/`) | `scripts/gaia_dr4_rv_sample_query.py --download` + `scripts/gaia_dr4_rv_complement_query.py` (WSDB) | every gaia_source star with a DR4 RV: 84,325,724 rows, 28 columns (astrometry, Z, RV, G, BP−RP, RUWE, origins) (2026-12-08) |
+| **`~/mira_dr4_runs/gaia_dr4_rv_vac/chunks/`** (+ `README.md`, `manifest.json`) | `scripts/gaia_dr4_rv_vac.py` (launcher `run_gaia_dr4_rv_vac.sh`) | VAC v1 of the RV sample, row-aligned with `gaia_dr4_rv_all/`: DR4 distances (BJ21 prior), x..vz, R, φ, v_R, v_φ, E, L_z, actions, R/r peri/apo, z_max (McMillan17), 20-draw MC percentiles, vac_flag; 78,293,686 computed (2026-12-08) |
 | `data/gaia_dr4_galactic_field_orich_mira_rv_6d.csv` | `scripts/dr4_orich_mira_rv_6d_phase_space.py 6d` | 30,093 field O-rich candidates with a valid DR4 RV: astrometry, RV (raw and maser-offset-corrected), external_apparent_grvs, ZS23 distance, x y z R φ, v_x v_y v_z v_R v_φ (2026-12-02) |
 | `data/gaia_dr4_lalpv_zhang2024_selection.csv` | `scripts/zhang2024_lalpv_selection_dr3_vs_dr4.py` | 602,174 DR4 LPVs passing the Zhang+24 LA-LPV cuts (no YSO / gal_contam cut): dominant period, σ_logP, G semi-amplitude, score_lpv, chemical_type, 2MASS, W_JKs, M, σ_M, DM, d_PL (2026-12-02) |
 | `data/gaia_dr4_lalpv_improved_selection_zhang24_relation.csv` | `scripts/dr4_lalpv_improved_selection_and_pl_recalibration.py final` | 257,593 field DR4 LA-LPVs: tier (1 OSARG, 2 LSP), Zhang+24 distances, DR4 astrometry, valid-RV flag (2026-12-02) |
@@ -14075,7 +14077,7 @@ figure `figures/gaia_dr4_rv_vac/gaia_dr4_distances_vs_bailer_jones_edr3.png`):
 - Binning on DR4's own fractional parallax error gives +13 % at σ/ϖ > 0.5; that is a selection artefact (stars whose DR4 parallax
   scattered low land in those bins), absent when binning on r_BJ.
 
-**6. Value-added catalogue (VAC) — RUNNING since 15:33.** Decisions (user): v1 for the stars computable from gaia_source, the 6.0 M
+**6. Value-added catalogue (VAC) — DONE 15:33-20:51 (5.3 h); see item 7 for the results.** Decisions (user): v1 for the stars computable from gaia_source, the 6.0 M
 without Z / parallax / PM flagged and added later (v1.1, ESA archive); one orbit per star; published RV errors (PM errors ×1.10).
 - `scripts/gaia_dr4_rv_vac.py` (+ launcher `scripts/run_gaia_dr4_rv_vac.sh`): per input chunk, distances (Sect. 4) with 20 posterior
   draws; point 6D (posterior-median distance) with astropy's Galactocentric frame (common.py Sun) written as its exact affine map
@@ -14096,6 +14098,23 @@ without Z / parallax / PM flagged and added later (v1.1, ESA archive); one orbit
   First 4 files (2.32 M rows): 279-659 s each (orbits 72-84 %), ~2,200 rows/s combined, workers 0.7-1.1 GB RSS -> ~10-13 h in total.
 - Output: `~/mira_dr4_runs/gaia_dr4_rv_vac/chunks/{plx5,rest}_chunk_NNNN.parquet` (row-aligned with `gaia_dr4_rv_all/`), logs
   `run_worker{0,1}.log`, `run.log`; `finish` writes `manifest.json` (flag counts).
+
+**7. VAC v1 results** (`python scripts/gaia_dr4_rv_vac.py finish` and `summary`; `~/mira_dr4_runs/gaia_dr4_rv_vac/manifest.json`,
+`results/gaia_dr4_rv_vac_summary.json`; documentation `~/mira_dr4_runs/gaia_dr4_rv_vac/README.md`):
+- 320 chunks, 30.3 GB, every chunk row-aligned with its input (checked). 84,325,724 rows; 78,293,686 computed; 78,097,653 bound with a
+  finite orbit; 0 orbit failures. Flags: bit 1 3,218,034; bit 2 2,814,406; bit 4 2,814,406; bit 8 196,033 (0.25 % of computed).
+- Checks on every row: R_peri ≤ R ≤ R_apo, z_max ≥ |z|, r_peri ≥ R_peri, r_apo ≥ R_apo, JR, Jz ≥ 0, p16 ≤ p50 ≤ p84 (14 quantities,
+  φ excluded): 0 violations; max |Jφ − L_z| = 0.
+- Fractional distance error (p84 − p16)/(2 p50), 1 % sample: median 0.041 (p10 0.009, p90 0.193); < 5 % for 56.4 %, < 10 % for 74.6 %,
+  < 20 % for 91.0 %, < 50 % for 99.9 %.
+- Stars < 0.5 kpc with < 10 % distance error (6,078,034): median v_R −2.1, v_φ 226.5, v_z +0.3 km/s, JR 19.0, Jz 2.05 kpc km/s,
+  z_max 0.26 kpc.
+- Unbound: 172,292 of the 196,033 have |RV| > 500 km/s (285,414 computed stars have |RV| > 500 km/s).
+- **Effect on the overnight bar chain:** while the VAC ran, the memory guards paused the chain's symmetrised re-score workers
+  (PIDs 68411/68412, started 15:53) 12 times at critical pressure (26-32 % free), ~75 min in total, the longest 16:49-17:34; the VAC
+  workers were paused with them. The VAC workers (~1-2 GB each) are likely a contributor; their share is not measured. At 20:52 both
+  re-score workers were running, 60 % memory free, pressure normal. Lesson: the 40 % per-file gate does not stop a co-running job's
+  pressure peaks; a heavy run beside the bar chain needs the chain's own memory budget (≈ 10 GB for the re-score) left free.
 
 ## 2026-12-08 — Test particles: expected inner-Galaxy l–RV plane, pure disc vs disc + bar (Sormani+22)
 
