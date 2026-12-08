@@ -13695,6 +13695,17 @@ circular-speed scale as a nuisance; if that does not work out, remove that dimen
   - bulky files in `~/mira_dr4_runs/<run>/` (~25 GB).
 - **Log:** `~/mira_dr4_runs/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30.log`.
 
+**FAILED TO START OVERNIGHT (my error):**
+- The chain's first step waited for the final-posterior L_dyn jobs with `pgrep -f "bar_dynamical_length_final_posterior|..."`.
+- Two of my background waiter shells contained that pattern in their own command lines, so pgrep matched them. Those waiters
+  were themselves stuck for the same reason, on their own loops.
+- **Effect:** no search point was computed between 23:47 and 09:26 (0 / 1024 found at 09:26), and the last L_dyn draw (Hunter+24
+  draw 11) never ran.
+- **Fix:** the two waiters were stopped at 09:27; the search started at 09:28:17. The missing L_dyn draw, the length summary and
+  R_CR / R_bar run separately, without a wait loop.
+- **New estimate:** plain posteriors ~15:00, symmetrised ~18:00, longer if desktop memory pressure slows the workers again.
+- **Memory:** `feedback-pgrep-self-match`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13985,8 +13996,8 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   0.97 → 0.78), not the selection; exact selection weights do not help.
 - **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
   extinction law / potential); tests proposed.
-- **Running overnight (2026-12-07 → 08):** Hunter+24, 4 bar parameters (φ_b 15–30) + v_c scale, 1024 points, metrics with and without
-  <v_φ> m0; plain posteriors ~05:45, symmetrised ~09:00 (entry "overnight, launched 23:47").
+- **Running (started 2026-12-08 09:28 after an overnight stall, see the entry):** Hunter+24, 4 bar parameters (φ_b 15–30) + v_c scale,
+  1024 points, metrics with and without <v_φ> m0; plain posteriors ~15:00, symmetrised ~18:00.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
