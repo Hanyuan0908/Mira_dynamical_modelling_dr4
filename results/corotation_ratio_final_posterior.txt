@@ -1,10 +1,10 @@
 
 === Sormani+22: final posterior Omega_b 35.04 (31.85-36.16) -> R_CR 6.66 (6.41-7.45) kpc
-  (a) L_dyn, 3 of 12 draws: L_dyn 3.84 (3.83-4.33) kpc; R = 1.67 (1.46-1.69); per draw 1.37, 1.67, 1.70 | fast (1.0-1.4) 0.33, slow (> 1.4) 0.67, ultrafast (< 1) 0.00
+  (a) L_dyn, 12 of 12 draws: L_dyn 4.19 (3.84-4.46) kpc; R = 1.62 (1.41-1.68); per draw 1.37, 1.67, 1.70, 1.43, 1.57, 1.66, 2.17, 1.57, 1.32, 1.67, 1.66, 1.57 | fast (1.0-1.4) 0.17, slow (> 1.4) 0.83, ultrafast (< 1) 0.00
   (b) A2 half-max length table: 0 of 168 cells without a crossing inside 10 kpc
   (b) potential A2 half-max length 4.77 (4.18-5.32) kpc [100% of samples defined] -> R = 1.38 (1.25-1.75) | fast (1.0-1.4) 0.54, slow (> 1.4) 0.45, ultrafast (< 1) 0.00
 
 === Hunter+24: final posterior Omega_b 32.94 (30.91-34.69) -> R_CR 6.95 (6.59-7.41) kpc
-  (a) L_dyn: no final-posterior draw finished yet
+  (a) L_dyn, 12 of 12 draws: L_dyn 4.30 (4.04-4.38) kpc; R = 1.68 (1.55-1.76); per draw 1.75, 1.26, 1.50, 1.74, 1.61, 1.56, 1.75, 1.61, 1.79, 1.66, 1.71, 1.83 | fast (1.0-1.4) 0.08, slow (> 1.4) 0.92, ultrafast (< 1) 0.00
   (b) A2 half-max length table: 0 of 168 cells without a crossing inside 10 kpc
   (b) potential A2 half-max length 4.46 (3.96-5.20) kpc [100% of samples defined] -> R = 1.57 (1.30-1.83) | fast (1.0-1.4) 0.26, slow (> 1.4) 0.73, ultrafast (< 1) 0.01

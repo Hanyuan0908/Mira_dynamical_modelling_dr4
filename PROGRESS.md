@@ -13706,6 +13706,37 @@ circular-speed scale as a nuisance; if that does not work out, remove that dimen
 - **New estimate:** plain posteriors ~15:00, symmetrised ~18:00, longer if desktop memory pressure slows the workers again.
 - **Memory:** `feedback-pgrep-self-match`.
 
+
+## 2026-12-08 (morning) — Final posterior in physical units, COMPLETE: L_dyn Hunter+24 4.30 (4.04–4.38) kpc, Sormani+22 4.19 (3.84–4.46) kpc; R = R_CR / L_dyn = 1.68 (1.55–1.76) and 1.62 (1.41–1.68) — a moderately slow bar by the dynamical length
+
+**Run:** `bar_dynamical_length_final_posterior.py`, 12 draws per family of the final posterior.
+- **Final posterior:** DR4, frame fixed, regular grid, symmetrised χ², ±30% potential-bar prior.
+- **Pipeline:** the adopted x1 pipeline.
+- **Late draw:** the last draw (Hunter+24 11) ran on 2026-12-08 after the waiter stall (entry above).
+- **Summary:** `--summary` → `results/dynamical_length_final_posterior.{csv,txt}`,
+  `figures/dr4_x1_apocentres_final_posterior_draws_{mw,sormani22}.png`. R: `corotation_ratio_final_posterior.py` →
+  `results/corotation_ratio_final_posterior.{csv,txt}`.
+
+| | Hunter+24 | Sormani+22 |
+|---|---|---|
+| Ω_b (final posterior) | 32.94 (30.91–34.69) | 35.04 (31.85–36.16) |
+| R_CR [kpc] | 6.95 (6.59–7.41) | 6.66 (6.41–7.45) |
+| **L_dyn = p99** [kpc] | **4.30 (4.04–4.38)**, range 3.81–5.09 | **4.19 (3.84–4.46)**, range 3.76–4.80 |
+| p99.5 / p98 / p95 | 4.32 / 4.26 / 4.17 | 4.32 / 4.08 / 3.95 |
+| p99 with second-peak minimum group 5 | 4.30 (unchanged) | 4.15 |
+| **R = R_CR / L_dyn** (per draw) | **1.68 (1.55–1.76)**; slow (> 1.4) 0.92, fast 0.08 | **1.62 (1.41–1.68)**; slow 0.83, fast 0.17 |
+| R with the potential's A2 half-max length | 1.57 (1.30–1.83), length 4.46 kpc | 1.38 (1.25–1.75), length 4.77 kpc |
+| \|A2/A0\|_max (potential) | 0.269 (0.236–0.307) | 0.379 (0.294–0.413) |
+
+- **The two families now agree on the bar's dynamical length** (4.2–4.3 kpc) and on R ≈ 1.6–1.7. Per-draw R: Hunter+24 1.26–1.83
+  (one draw < 1.4); Sormani+22 1.32–2.17 (two draws < 1.4).
+- **With the dynamical length the bar is moderately slow** (R > 1.4 in 83–92% of the draws). With the potential's density length
+  it is borderline: Sormani+22 1.38, Hunter+24 1.57.
+- **The x1 apocentre histograms** (figure) end sharply at 3.8–4.4 kpc in 11 of 12 Hunter+24 draws. Draw 1 (bar_frac 1.37) reaches
+  5.1 kpc; isolated single orbits at 6.3–6.9 kpc are < 1% and do not set p99.
+- **Caveat:** this final posterior still includes <v_φ> m0, which drives the bimodality. Without it Ω_b drops to 27.6–30.2
+  (entry "night"), which would raise R_CR and R. The overnight / today Hunter+24 run tests this.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -13783,6 +13814,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
+| `dr4_x1_apocentres_final_posterior_draws_{mw,sormani22}.png` | filtered x1 R_apo histograms of the 12 final-posterior draws per family, p98 / p99 / p99.5 (2026-12-08) |
 | `dr4_posterior_without_vphi_m0_{hunter24,sormani22}.png` | DR4 posteriors with scheme B vs without <v_φ> m0, plain library, regular grid, full corners (2026-12-07) |
 | `dr4_vphi_m0_signature_slow_vs_fast.png` | DR4 Miras' mean rotation per ring vs the best slow / fast models of each family, and the residuals (2026-12-07) |
 | `dr4_bimodality_profile_chi2_split_resonances.png` | DR4 Hunter+24 / Sormani+22: profile ln L(Ω_b) coloured by bar_frac; Δχ² (slow − fast) by component and by ring with the resonance radii of both modes (2026-12-07) |
@@ -13991,6 +14023,10 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   lie BELOW every mock (2026-12-07).
 - **Potential-bar prior ±30% (2026-12-07 evening; regular grid, fixed frame):** Sormani+22 Ω_b 35.04 (31.85–36.16), bar_frac 0.99;
   Hunter+24 32.94 (30.91–34.69), bar_frac 1.10, slow mode removed. Unbiased on t = 7 / Au18.
+  In physical units (2026-12-08): L_dyn 4.30 (Hunter+24) and 4.19 (Sormani+22) kpc; R = R_CR / L_dyn 1.68 and 1.62 (moderately slow);
+  |A2/A0|_max 0.27 and 0.38.
+- **<v_φ> m0 drives the bimodality (2026-12-07 night):** without it both families are unimodal at Ω_b 27.6 / 30.2, bar_frac ≈ 0.9
+  (plain library; mock check pending, needs the drive).
   τ 0.2 keeps it inside on all 3. DR4 frame free at τ 0.2: Sormani+22 32.89 (27.72–35.46); Hunter+24 27.83 (22.65–33.64), 60% below
   30. τ choice: user. Cause (decomposition, 2026-12-07): the distance errors in the orbits' initial conditions (t = 7 ratio
   0.97 → 0.78), not the selection; exact selection weights do not help.

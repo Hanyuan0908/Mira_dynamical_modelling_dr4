@@ -1,0 +1,12 @@
+saved figures/dr4_x1_apocentres_final_posterior_draws_sormani22.png
+saved figures/dr4_x1_apocentres_final_posterior_draws_mw.png
+Sormani+22 (12 draws): p99              4.19 (16-84% 3.84-4.46); range 3.76-4.80
+Sormani+22 (12 draws): p99_min_second5  4.15 (16-84% 3.84-4.46); range 3.76-4.80
+Sormani+22 (12 draws): p99.5            4.32 (16-84% 3.86-4.63); range 3.77-5.99
+Sormani+22 (12 draws): p98              4.08 (16-84% 3.80-4.41); range 3.72-4.73
+Sormani+22 (12 draws): p95              3.95 (16-84% 3.71-4.20); range 3.65-4.61
+Hunter+24 (12 draws): p99              4.30 (16-84% 4.04-4.38); range 3.81-5.09
+Hunter+24 (12 draws): p99_min_second5  4.30 (16-84% 4.04-4.38); range 3.81-5.09
+Hunter+24 (12 draws): p99.5            4.32 (16-84% 4.07-4.42); range 3.82-5.13
+Hunter+24 (12 draws): p98              4.26 (16-84% 4.00-4.33); range 3.79-5.07
+Hunter+24 (12 draws): p95              4.17 (16-84% 3.91-4.25); range 3.75-4.99
