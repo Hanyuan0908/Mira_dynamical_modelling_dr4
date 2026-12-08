@@ -13840,6 +13840,38 @@ references added to `ref.bib`.
 - **DR4 dominant G semi-amplitude ≥ 0.3:** 98.2%; median 1.02 mag.
 - **WITHDRAWN:** a first attempt gave 14,885 matched (22.7%). It was a float64 conversion of the 19-digit DR3 source_id.
 
+## 2026-12-08 — Is the far-side positive v_R tail of the publication map made by the smoothing? No
+
+**User:** "Is the smooth too big? The positive vR tail at the far side is huge."
+
+**Inputs.**
+- **Script:** `scripts/test_mira_far_side_vR_tail_smoothing.py`.
+- **Figure:** `figures/paper/checks/dr4_mira_vR_map_far_side_tail_vs_smoothing_scale.png` (v_R maps at four smoothings, ±15 contours, boxes).
+- **Data:** the same 47,163 stars as the publication figure (|z| < 3, outliers removed).
+
+**1. No smoothing:** mean v_R in 2 × 2 kpc boxes along the tail and their point mirrors (−x, −y):
+
+| box | far side | near-side mirror |
+|---|---|---|
+| T1, x 2–4, y 1–3 | +21.2 ± 3.8 [375] | +16.7 ± 1.8 [1,213] |
+| T2, x 3.5–5.5, y 2.5–4.5 | +16.5 ± 5.3 [155] | +4.7 ± 1.4 [1,183] |
+| T3, x 5–7, y 3.5–5.5 | +15.2 ± 7.2 [68] | +0.7 ± 1.6 [709] |
+
+- T2 + T3 combined (inverse variance): far +16.0 ± 4.3, mirror +3.0 ± 1.1, difference 13.1 ± 4.4 km/s (~3σ).
+
+**2. Smoothing scale:** area with v_R > 15 km/s at 3 < R < 8, far quadrant / near mirror (kpc²):
+- N_eff 150 (publication; h in the tail region median 0.58 kpc, FWHM 1.36): 15.3 / 2.5.
+- N_eff 50 (FWHM 0.79): 16.5 / 3.8.
+- N_eff 20 (FWHM 0.50): 17.2 / 6.1.
+- Plain 0.5 kpc pixels: 13.5 / 3.5.
+
+**Conclusions.**
+- **The tail is in the data**, not made by the smoothing. Less smoothing does not shrink it, it only makes it patchier.
+- **The kernel widens on the sparse far side** (to FWHM ~1.4 kpc beyond R ~ 5), which makes the tail one contiguous region. For the caption.
+- **The tail is the known far-side asymmetry.**
+  - *Hypothesis, untested:* far-side distance-error smearing.
+  - *Test:* the N-body through the same distance errors and the same map.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14033,6 +14065,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_mcmillan17_dehnen_bar_omega33_energy_vs_angular_momentum_density_and_mean_vr_with_resonances.png` | Test particles in McMillan17 + Dehnen bar (Ω_b 33), stars within 5 kpc of the Sun stacked in the bar frame: E–L_z density and ⟨v_r⟩ (all, halo, disc, no-bar control) with resonance lines. `scripts/test_particle_bar_resonances_mcmillan17.py` (2026-12-07) |
 | `test_particles_mcmillan17_dehnen_bar_omega33_mean_vr_energy_vs_angular_momentum_by_distance_from_sun.png` | Test particles (McMillan17 + Dehnen bar): halo and disc ⟨v_r⟩ in E–L_z for d < 5, 3, 1.5 kpc. `scripts/test_particles_near_sun_volume_dependence.py` (2026-12-07) |
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}` | PUBLICATION: Mira ⟨v_R⟩, v_φ m > 0, σ_R (deconvolved), ⟨\|v_R\|/v_xy⟩; adaptive Gaussian kernel, 5σ outliers removed, \|z\| < 3. `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py` (2026-12-08) |
+| `paper/checks/dr4_mira_vR_map_far_side_tail_vs_smoothing_scale.png` | Mira v_R map at four smoothings (N_eff 150, 50, 20, 0.5 kpc pixels) with ±15 contours and the far-side tail boxes. `scripts/test_mira_far_side_vR_tail_smoothing.py` (2026-12-08) |
 
 ## Next steps
 
