@@ -14200,6 +14200,42 @@ consider that bar has a 25deg inlcination?"
   outward v_R along the Sun–GC line: ~+28 km/s on the near side and ~+22 on the far side.
 - **Next (not run):** the same S(|l|) for the DR4 Miras with their distances, split near/far (cheap).
 
+
+## 2026-12-08 (evening) — Hunter+24 bar4 + v_c-scale library (1024 points): <v_φ> m0 pins v_c at +2% (1.02, 1.01–1.03), and with v_c free the fast mode dominates; without m0, v_c is unconstrained (0.97–1.09) and Ω_b ≈ 27–28; with the potential-bar prior Ω_b ≈ 31–34 in every variant
+
+**Run** (entries "overnight, launched 23:47" and the stall):
+- **Search:** 09:28 → 15:19, 1024 / 1024 points and frequency tables. N_data 340 (B) / 320 (no m0) on both grids.
+- **T1** at idx 973: B 12.11 / no m0 13.06 (0.3 kpc rings), B 10.01 / no m0 10.83 (geo20).
+- **Plain posteriors** at 15:53.
+- **Symmetrised re-score:** started 15:53 and slow, 135 / 1024 at 17:34 (~1.5 min per point per worker, against an assumed 18 s);
+  expected ~05:00 on 2026-12-09.
+- **Outputs:** `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/{evals.csv,chi2_jitter.csv,posterior_summary.json}`;
+  `figures/dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_{vc_scale_free,vc_scale_free_with_potential_bar_prior,vc_scale_fixed_at_1,vc_scale_fixed_at_1_with_potential_bar_prior}.png`.
+
+**Posteriors, plain library, 0.3 kpc rings with one |z| < 2 layer (16 / 50 / 84%):**
+
+| metric | v_c scale | Ω_b | φ_b | S | bar_frac | v_c scale | Ω < 30 / f < 0.7 |
+|---|---|---|---|---|---|---|---|
+| B | free | 31.37 (24.95–33.66), bimodal, fast dominant | 24.1 | 1.14 | 0.91 (0.52–1.24) | **1.02 (1.01–1.03)** | 0.40 / 0.30 |
+| B | = 1 | 25.56 (23.25–33.60), bimodal | 23.8 | 1.15 | 0.60 (0.39–1.13) | — | 0.66 / 0.58 |
+| B + potential-bar prior | free | **32.90 (31.38–34.27)** | 24.3 | 1.12 | 1.12 (0.95–1.33) | 1.03 (1.01–1.04) | 0.04 / 0 |
+| B + potential-bar prior | = 1 | 33.67 (32.06–35.14) | 23.3 | 1.14 | 1.13 | — | 0.03 / 0 |
+| no m0 | free | 27.81 (23.80–32.15), unimodal | 24.5 | 1.11 | 0.79 (0.47–1.13) | 1.03 (0.97–1.09) | 0.69 / 0.40 |
+| no m0 | = 1 | 27.26 (23.25–31.33) | 24.2 | 1.10 | 0.85 | — | 0.74 / 0.32 |
+| no m0 + potential-bar prior | free | **31.18 (27.04–34.23)** | 24.3 | 1.08 | 1.10 | 1.02 (0.96–1.07) | 0.38 / 0 |
+| no m0 + potential-bar prior | = 1 | 30.20 (27.23–32.76) | 24.4 | 1.06 | 1.12 | — | 0.47 / 0 |
+
+(geo20, v_c free: B 30.52 (24.27–33.34); no m0 27.09 (23.31–31.58).)
+
+- **The mean-rotation term measures v_c:** with m0, v_c scale = 1.02 ± 0.01, about +5 km/s at 2–4 kpc, matching the Miras'
+  rotation shortfall (entry "night", 2026-12-07). Freeing v_c moves weight to the fast mode (slow share 0.66 → 0.40) but does not
+  remove the bimodality.
+- **Without m0, the bar terms barely constrain v_c** (0.97–1.09) and Ω_b is one broad mode at 27–28.
+- **Reproduces the 832-point library:** B at v_c = 1 (25.56) vs 25.36 earlier; no m0 at v_c = 1 (27.26) vs 27.56 earlier. A different
+  design and a wider φ_b box (15–30), so the library is robust.
+- **With the potential-bar prior,** Ω_b = 30.2–33.7 in all four (metric × v_c) variants. φ_b = 23–24.5, well inside the widened box.
+- **Mock check** of the no-m0 metric and of the v_c nuisance still needs the drive.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14277,6 +14313,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_sormani22_x1_apocentres_standard_frame_draws.png` | Sormani+22, standard frame: filtered x1 R_apo histograms of the 12 conditional-posterior draws, second-peak removal shaded, p98 / p99 / p99.5 (2026-12-07) |
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
+| `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_<variant>.png` | Hunter+24 bar4 + v_c-scale library, plain: scheme B vs without <v_φ> m0, 5-parameter (or v_c = 1) corners, with and without the potential-bar prior (2026-12-08) |
 | `dr4_x1_apocentres_final_posterior_draws_{mw,sormani22}.png` | filtered x1 R_apo histograms of the 12 final-posterior draws per family, p98 / p99 / p99.5 (2026-12-08) |
 | `dr4_posterior_without_vphi_m0_{hunter24,sormani22}.png` | DR4 posteriors with scheme B vs without <v_φ> m0, plain library, regular grid, full corners (2026-12-07) |
 | `dr4_vphi_m0_signature_slow_vs_fast.png` | DR4 Miras' mean rotation per ring vs the best slow / fast models of each family, and the residuals (2026-12-07) |
@@ -14500,8 +14537,10 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   0.97 → 0.78), not the selection; exact selection weights do not help.
 - **R0 at the 7.6 edge (2026-12-07):** the likelihood slope is gentle (Δln L ≤ 2.4 to 8.178); the cause is open (distance scale /
   extinction law / potential); tests proposed.
-- **Running (started 2026-12-08 09:28 after an overnight stall, see the entry):** Hunter+24, 4 bar parameters (φ_b 15–30) + v_c scale,
-  1024 points, metrics with and without <v_φ> m0; plain posteriors ~15:00, symmetrised ~18:00.
+- **Hunter+24 bar4 + v_c scale (1024 points, 2026-12-08):**
+  - plain posteriors done: m0 pins v_c at 1.02 ± 0.01; without m0, Ω_b 27–28;
+  - with the potential-bar prior, Ω_b 30.2–33.7;
+  - symmetrised re-score running, ~05:00 on 2026-12-09.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
