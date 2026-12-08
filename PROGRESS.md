@@ -14078,6 +14078,64 @@ figure `figures/gaia_dr4_rv_vac/gaia_dr4_distances_vs_bailer_jones_edr3.png`):
 Next: VAC proposal to the user (time and memory estimates; decisions on the 6.0 M stars without Z or parallax, error inflation and
 Monte Carlo depth) before any heavy run.
 
+## 2026-12-08 — Test particles: expected inner-Galaxy l–RV plane, pure disc vs disc + bar (Sormani+22)
+
+**User:** "Run a fast simulation to show me the expected l-RV plane of a pure disk population and a disk+bar population at the inner Galaxy
+viewed at the Sun with bar oriented like the Milky Way. Just run small scale test-particle simulation."
+
+**Inputs.**
+- **Script:** `scripts/test_particle_inner_galaxy_longitude_velocity_disc_vs_bar.py run --n 60000` (450 s of integration), then `plot`.
+- **Figure:** `figures/test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}`. Panels: (a) pure disc
+  p(RV | l); (b) disc + bar, with the pure-disc mean dashed; (c) the difference (b) − (a).
+- **Data:** `data/test_particles_sormani22_inner_galaxy_longitude_velocity.npz` (not in git).
+
+**Set-up.**
+- **Potential:** the project's Sormani+22 family (`make_potential(galaxy="sormani22")`), bar as published (bar_frac 1, S 1), Ω_b = 35 km/s/kpc
+  (our DR4 Mira median 34.9).
+- **Tracers:** 60,000 disc tracers sampled in equilibrium in the axisymmetrised potential. QuasiIsothermal DF: R_disk 2.6 kpc, H_disk 0.3 kpc,
+  σ_R = 100 exp(−R/10); measured σ_R 78 km/s at R 1–3 kpc, 44 km/s at R 7–9.
+- **Pure disc:** the initial conditions, turned by 20 random angles (exact for an axisymmetric equilibrium).
+- **Disc + bar:** the same tracers while the bar grows over 1 Gyr (Dehnen polynomial), then 1 Gyr at full strength. 20 snapshots over the last
+  1 Gyr, each turned so the bar is at 27° with its near end at l > 0.
+- **Frame check:** the potential at R = 2.5 kpc is deepest at the bar angle (−147,697 at 27° against −143,323 at 0° and −139,441 at 90°).
+- **Observer:** R0 8.178 kpc. Sun's velocity (U, V, W) = (11.1, v_c(R0) + 12.24, 7.25) with the model's v_c(R0) = 239.3 km/s. RV is heliocentric.
+- **Selection:** R < 5 kpc, |z| < 3 kpc, true positions, no errors, no selection function. 653,820 / 653,215 samples. Longitude columns with
+  < 2,000 samples (|l| > 33.5°) are blank.
+
+**Results.**
+
+| l (deg) | mean RV, disc | mean RV, disc + bar | sd, disc | sd, disc + bar |
+|---|---|---|---|---|
+| +29.5 | +43.2 | +42.8 | 52.0 | 54.9 |
+| +19.5 | +55.3 | +51.1 | 60.3 | 64.8 |
+| +9.5 | +61.7 | +45.0 | 76.4 | 86.3 |
+| +4.5 | +44.5 | +39.2 | 85.6 | 105.9 |
+| −0.5 | −20.5 | −15.0 | 82.7 | 127.3 |
+| −5.5 | −72.2 | −59.2 | 84.0 | 102.7 |
+| −10.5 | −83.6 | −74.1 | 74.7 | 84.3 |
+| −20.5 | −74.9 | −77.9 | 60.0 | 58.0 |
+
+- **Share of |RV| > 200 km/s** at |l| < 10°: 0.044 (disc), 0.094 (disc + bar).
+- **Share moving against rotation along the line of sight** (v_GSR sign opposite to l's):
+
+| |l| | disc | disc + bar |
+|---|---|---|
+| 1–5° | 0.270 | 0.350 |
+| 5–10° | 0.109 | 0.193 |
+| 10–20° | 0.031 | 0.057 |
+
+- **Panel (c):** the bar's excess lies in two steep bands, positive RV from l ≈ +2° to −10° and negative RV from l ≈ +12° to −2°, reaching
+  |RV| ~ 300 km/s near l = 0. There is a further excess at l −20° to −33°, RV −100 to −150 km/s. The deficit lies along the disc's mean curve at
+  |l| < 25°.
+
+**Conclusions.**
+- **The bar's mark is at |l| < 15°.** It widens the RV distribution and adds high and counter-rotating velocities, while it flattens the
+  mean-RV curve (by 17 km/s at l = +9.5°, 13 at −5.5°). At |l| ≥ 20° the mean changes by ≤ 4 km/s.
+- *Hypothesis, untested:* the steep bands are stars streaming along the bar on bar-supporting orbits, like the gas "parallelogram". Test: tag
+  the tracers in those bands and look at their bar-frame orbits.
+- **Caveats:** test particles in a fixed potential; the disc is cooler (78 km/s) than the Miras' σ_R in the bar region (~100); no errors and
+  no selection.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14273,6 +14331,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel.{png,pdf}` | PUBLICATION: Mira ⟨v_R⟩, v_φ m > 0, σ_R (deconvolved), ⟨\|v_R\|/v_xy⟩; adaptive Gaussian kernel, 5σ outliers removed, \|z\| < 3. `scripts/plot_dr4_mira_bar_kinematic_maps_publication.py` (2026-12-08) |
 | `paper/checks/dr4_mira_vR_map_far_side_tail_vs_smoothing_scale.png` | Mira v_R map at four smoothings (N_eff 150, 50, 20, 0.5 kpc pixels) with ±15 contours and the far-side tail boxes. `scripts/test_mira_far_side_vR_tail_smoothing.py` (2026-12-08) |
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}` | PUBLICATION candidate: Mira bar kinematic maps with adaptive nested binning (0.25–2 kpc, SE(⟨v_R⟩) ≤ 8 km/s), no kernel. `--binning adaptive` (2026-12-08) |
+| `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 
 ## Next steps
 
