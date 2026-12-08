@@ -13933,6 +13933,12 @@ can we do a bit adaptive binning that we expand the pixel size if the sample in 
 - **Most relevant to our main systematic:** the distance errors in the orbits' initial conditions (entry 2026-12-07) call for
   multi-epoch near-IR mean magnitudes and maser parallaxes.
 
+**Follow-up question "is it a main-sequence star?":** no. Miras are thermally pulsing AGB stars.
+- **Measured for the 34,990:** periods 149 / 280 / 382 d (5 / 50 / 95%); G amplitude 0.77 / 2.01 / 2.55 mag; absolute Wesenheit
+  M_W −8.95 / −8.39 / −7.26; 34,985 O-rich (DR3 chemistry).
+- **From memory, to verify:** T_eff ~2500–3300 K, L ~10³–10⁴ L☉, R ~ a few hundred R☉, initial masses ~1–2 M☉. Through the
+  period–age relation these are an old to intermediate-age population, roughly 3–10 Gyr.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
