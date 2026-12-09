@@ -14852,6 +14852,40 @@ perfectly too."
   where offset + track meets the data; calibrated estimate, entry above), or the real offset is smaller than in our simulation. Varying
   η and the DF in the simulation would tell them apart (~40 min per run).
 
+
+## 2026-12-09 (evening) — The DR4 zero point WAS corrected in every DR4 plot; without it the stream peaks move by up to 10–25 km/s. The DR4 low-L_z streams AGREE with Dillamore et al. (2025)'s DR3 fit (mean −0.9 km/s Iphicles, −3.8 km/s Beret)
+
+**User:** "When you make the plot, did you correct the DR4 parallax zero-point? If not, do correct it and then make the plot. So you are
+suggesting the R-vR pattern we see in this DR4 plot is different from Dillamore et al. 2025 with DR3?"
+
+**Script:** `scripts/check_dr4_zero_point_and_dillamore_dr3_streams.py`. Figure:
+`figures/low_Lz_stream_peaks_dr4_zero_point_and_dillamore_dr3_model.png`. Numbers:
+`results/low_Lz_stream_peaks_dr4_zero_point_and_dillamore_dr3_model.{json,txt}`.
+
+**Zero point:**
+- The extraction behind all DR4 resonance plots (`resonance_check_gaia_dr4.py`, line 72) uses parallax − `tentative_parallax_bias`, the
+  DR4 prescription (DPACP-297 Sect. 5.1; DPACP-215 Sect. 4.1.1). Median bias −58.2 µas (2026-12-08 census).
+- The AGIS sample has no missing bias values; the 2.4 M SEAPipe stars without one are excluded.
+- **Rebuilt from the raw download:** the corrected peaks are identical to those plotted. The 0 < L_z < 500 sample has 330,948 stars here
+  vs 287,978 in the plots; the plots also cut d < 6 kpc, which does not change the peaks.
+- **Uncorrected,** 219,939 stars pass ϖ/σ > 10, and the peaks shift:
+  - Iphicles −9 / −3 / −12 / −7 / −3 / −7 / −58 / −45 km/s;
+  - Beret −1 / +27 / −7 / −12 / −13 / −20 / −25 / −22.
+- So the correction matters, and it was applied.
+
+**DR4 vs Dillamore et al.'s DR3 result:**
+- Their fitted model stands in for their DR3 points: Hunter+24 baryons + NFW (v_c 233.1, M20 2.17e11), Ω_b 31.9; exact tracks at
+  L_z 250 plus their calibrated offsets m_l R + c_l (prior means, which their posterior follows).
+- DR4 corrected − their model:
+  - Iphicles +6 / +1 / +3 / −4 / −11 (R ≤ 8.25), **mean −0.9 km/s**;
+  - Beret −4 / −9 / −8 / −8 / −7 / −6 / −3 / +14, **mean −3.8 km/s**.
+- **The DR4 pattern agrees with DR3** (as represented by their fit) to a few km/s.
+- **Clarification of the previous entry:** "in DR4 the Beret falls ON the exact OLR orbit" referred to OUR adopted model's exact track
+  (Ω_b 32.91, v_c 234.8). That track nearly coincides with Dillamore's track + offset (Ω_b 31.9, v_c 233.1). It compared data with our
+  simulation, not DR4 with DR3.
+- What differs between the two analyses is the offset calibration: Dillamore's OLR offset ≈ +11 km/s at R = 8, ours ≈ +16. This moves
+  the inferred Ω_b by ~1 km/s/kpc: our calibrated 31.0 vs their 31.9 for the same v_c 233.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
