@@ -14932,6 +14932,46 @@ own exact track):
 - **Proposed direct test, no offsets:** forward simulations of the adopted model on a small (Ω_b, η) grid, e.g. η ∈ {0, 0.0015, 0.003}
   at Ω_b 32.9 and 31; ~25–40 min each with hot disc + halo only. Compare the simulated peaks with DR4 directly.
 
+
+## 2026-12-09 (night) — What is needed beyond our bar? Data-only principle test: Sirius/Horn is concentrated in vertically COLD (young) stars (trough −0.52 → −0.20 from the coldest to the hottest J_z tercile), Hercules persists (peak +0.37 → +0.28), the ⟨v_R⟩(L_z) wave persists (rms 3.3 → 2.8 km/s)
+
+**User:** "what is needed to explain those structures in the solar neighbourhood? We already have a quite robust model of the Galactic
+bar … we should be able to make educated guesses and some principle proof to see what is needed."
+
+**Test** (`scripts/signature_dependence_on_vertical_action_dr4.py`; data only):
+- Each local signature in terciles of the vertical action J_z, an age proxy that does not select on in-plane velocities (adopted
+  model's axisymmetric potential).
+- Figure: `figures/local_vR_signatures_by_vertical_action_gaia_dr4.png`; numbers in
+  `results/local_vR_signatures_by_vertical_action_gaia_dr4.json`.
+
+| J_z tercile [kpc km/s] (σ_vz) | stars (300 pc) | Hercules peak (window mean) | Sirius/Horn trough (window mean) |
+|---|---|---|---|
+| 0.0–0.8 (5.1) | 592,978 | +0.372 (+0.295) | −0.521 (−0.406) |
+| 0.8–2.6 (11.3) | 593,155 | +0.369 (+0.270) | −0.375 (−0.304) |
+| > 2.6 (37.9) | 592,978 | +0.278 (+0.184) | −0.203 (−0.131) |
+
+- **⟨v_R⟩(L_z)** at |φ − φ☉| < 5°, |z| < 0.5 (4M-star subsample; J_z terciles 0–1.6 / 1.6–5.0 / > 5.0):
+  - wave rms 3.29 / 3.13 / 2.81 km/s;
+  - the first sign change moves 1738 → 1712 → 1688 (as Friske & Schönrich 2019 found with E_z).
+- **Reading:**
+  - Sirius/Horn fades ×2.6 with J_z; Hercules ×1.3; the wave ×1.2.
+  - *Hypotheses, untested:* Sirius/Horn needs a perturbation acting mainly on young, cold stars, e.g. recent / transient spiral arms
+    (Khalil et al.: bar-only gives the wrong sign; spirals help). The wave and Hercules, present in old stars too, point to long-lived
+    or global perturbations: the bar and its history, possibly Sgr.
+  - **Caveat:** hotter stars have a broader velocity distribution, which dilutes every feature; the DIFFERENTIAL fading is the
+    informative part. The hot tercile's pattern is shifted ~5–10 km/s to lower v_φ (asymmetric drift); the extremes are
+    window-independent.
+
+**Proposed principle tests (not started; costs on this machine):**
+1. **Self-gravity and spirals in the isolated N-body:** the same local diagnostics at Sun-equivalent positions, vs rigid-bar test
+   particles with that galaxy's own fitted bar. This isolates what a self-consistent disc (spirals, wakes) adds to a rigid bar.
+   ~1 h analysis + ~40 min test particles.
+2. **Spiral fit with our bar** (Khalil-type modes; differential evolution on the disc median-v_R map + Sirius/Horn + Hercules;
+   backward integration): ~12 h, overnight.
+3. **History:** the η scan (running) + an initial-Ω_b variant; a metallicity split of the chevrons (needs `ap_origin` / XP [M/H], VPN).
+4. **Populations:** a multi-age disc DF in the test particles, to predict how each signature scales with J_z.
+5. **External (Sgr):** impulsive-perturbation test particles; heavier, later.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
