@@ -14886,6 +14886,52 @@ suggesting the R-vR pattern we see in this DR4 plot is different from Dillamore 
 - What differs between the two analyses is the offset calibration: Dillamore's OLR offset ≈ +11 km/s at R = 8, ours ≈ +16. This moves
   the inferred Ω_b by ~1 km/s/kpc: our calibrated 31.0 vs their 31.9 for the same v_c 233.
 
+
+## 2026-12-09 (evening) — The stream-peak offset comes from the BAR'S DECELERATION: OLR +14…+16 km/s with η = 0.003, 0 with a constant bar. The halo streams therefore constrain Ω_b AND η together, and the calibrated-offset Ω_b (ours 31.0, Dillamore 31.9) inherits the assumed η = 0.003
+
+**User:** "But where is this offset coming from and how do you calibrate it? Aren't we seeing that the pattern is different in the
+simulation and the observation, which implies the model is wrong? Why do we need to introduce this offset?"
+
+**What the offset is:**
+- The exact track is one planar orbit at L_z = 250 in the axisymmetrised potential (unperturbed frequencies). It is NOT the model's
+  prediction of the observable.
+- The observable is the v_R-asymmetry peak of a population (0 < L_z < 500, |z| < 2) in the full barred, possibly slowing, potential.
+- The model's prediction is the simulation, measured like the data. Simulation vs data needs no offset.
+- The offset only enters when the cheap exact track stands in for a simulation at other Ω_b / potentials.
+- Dillamore et al. calibrated it from their own η = 0.003 simulation (peak − track per R bin, over snapshots with Ω_b 30.2–35.3 and an
+  L_z grid; linear fit m_l R + c_l, used as a prior). We did the same with our runs.
+
+**Where it comes from** (`scripts/diagnose_stream_peak_offset_origin.py`; existing runs; same peak finder; offset = peak − the run's
+own exact track):
+
+| run | subset | CR-stream offset (mean R ≤ 8.5) | OLR-stream offset (mean) |
+|---|---|---|---|
+| Hunter+24 slowing, 32.94 | all (332,626) | +24.8 | +14.4 (12–17 at every R) |
+| | L_z 200–300 | +33.6 | +12.9 |
+| | \|z\| < 0.5 | +35.4 | +10.7 |
+| Hunter+24 constant, 32.94 | all (340,618) | +3.2 | +0.0 (±8 scatter) |
+| | L_z 200–300 | +28.6 (noisy) | +0.7 |
+| | \|z\| < 0.5 | +11.8 | −14.2 (noisy) |
+| adopted slowing, 32.91 | all (331,703) | +25.0 | +16.1 |
+| | \|z\| < 0.5 | +12.8 | +13.0 |
+
+- **The deceleration makes the offset:** constant bar ~0, η = 0.003 gives +14…+16 (OLR).
+- L_z mixing does not matter.
+- The vertical action changes it by a few km/s.
+- *Hypothesis, untested in detail:* the mechanism is the slowing-bar pendulum (Chiba et al. 2021; Zhu et al. 2026): deceleration tilts
+  the effective potential, shifting the trapped island and dragging stars.
+
+**Consequences:**
+- **DR4 against the adopted model's exact tracks:** Beret −2…+6 (≈ 0), Iphicles +24 / +17 / +17 / +9 / −1 (mean +13).
+- These lie BETWEEN the constant-bar (OLR 0, CR +3) and η = 0.003 (OLR +16, CR +25) predictions.
+- So the halo streams constrain a combination of Ω_b and η:
+  - η = 0.003 needs Ω_b ≈ 31;
+  - a weaker deceleration (or a steady bar) at Ω_b ≈ 32.9 could match as well (*hypothesis, untested*).
+- The calibrated 31.0 (ours) and 31.9 (Dillamore et al.) both assume η = 0.003.
+- **The model is "wrong" only for the assumed history:** the adopted model WITH η = 0.003 misses the streams by +11.6 / +14.1 km/s.
+- **Proposed direct test, no offsets:** forward simulations of the adopted model on a small (Ω_b, η) grid, e.g. η ∈ {0, 0.0015, 0.003}
+  at Ω_b 32.9 and 31; ~25–40 min each with hot disc + halo only. Compare the simulated peaks with DR4 directly.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
