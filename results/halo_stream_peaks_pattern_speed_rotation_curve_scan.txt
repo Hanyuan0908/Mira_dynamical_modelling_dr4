@@ -1,0 +1,8 @@
+calibration on the hunter24 slowing-bar run: Delta_CR(R) [30.0, 27.0, 18.0, 27.0, 22.0, 34.0, 5.0, -8.0], Delta_OLR(R) [15.0, 17.0, 17.0, 12.0, 14.0, 13.0, 14.0, 13.0] km/s (R [6.25, 6.75, 7.25, 7.75, 8.25, 8.75, 9.25, 9.75])
+calibration on the sormani22 slowing-bar run: Delta_CR(R) [45.0, 26.0, 32.0, 24.0, 58.0, 27.0, -1.0, nan], Delta_OLR(R) [16.0, 15.0, 15.0, 16.0, 14.0, 15.0, 14.0, 10.0] km/s (R [6.25, 6.75, 7.25, 7.75, 8.25, 8.75, 9.25, 9.75])
+hunter24-calibrated, hunter24 (v_c(R0) 228.8): zero offset at Omega_b: CR stream [30.13], OLR stream [27.81]; joint chi2 minimum at 29.0 (chi2 6.6)
+hunter24-calibrated, hunter24_vc103 (v_c(R0) 235.7): zero offset at Omega_b: CR stream [31.74], OLR stream [30.59]; joint chi2 minimum at 31.0 (chi2 3.5)
+hunter24-calibrated, dillamore_nfw (v_c(R0) 233.1): zero offset at Omega_b: CR stream [31.17], OLR stream [30.47]; joint chi2 minimum at 31.0 (chi2 3.0)
+sormani22-calibrated, hunter24 (v_c(R0) 228.8): zero offset at Omega_b: CR stream [28.56], OLR stream [27.83]; joint chi2 minimum at 28.5 (chi2 10.5)
+sormani22-calibrated, hunter24_vc103 (v_c(R0) 235.7): zero offset at Omega_b: CR stream [30.2], OLR stream [30.6]; joint chi2 minimum at 30.5 (chi2 9.9)
+sormani22-calibrated, dillamore_nfw (v_c(R0) 233.1): zero offset at Omega_b: CR stream [29.67], OLR stream [30.48]; joint chi2 minimum at 30.0 (chi2 9.5)

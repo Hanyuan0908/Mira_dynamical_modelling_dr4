@@ -14509,6 +14509,51 @@ Spiral arms with what pattern speed?"
 - **Proposed test:** add Khalil et al.'s fiducial spiral modes to our final bar fits and redo the local comparison. Backward
   integration at the Sun takes minutes; forward runs ~85 min each.
 
+
+## 2026-12-09 — The halo chevrons (low-L_z streams) as a pattern-speed measurement, and the rotation curve: Hunter+24 as is gives Ω_b 29.0 (CR stream 30.1, OLR stream 27.8; they disagree); with Dillamore et al.'s fitted rotation curve (v_c 233.1) or our Mira-preferred v_c × 1.03, Ω_b 31.0 and the two streams agree (30.5–31.7)
+
+**User:** "for the halo chevron, it doesn't match well, right? What pattern speed does that give? And will switching to the
+rotation curve in Dillamore et al. 2025 help?"
+
+**Method** (`scripts/halo_stream_peaks_pattern_speed_rotation_curve_scan.py`), Dillamore et al. (2025) Sect. 6:
+- The tracks are the exact planar resonant orbits at L_z = 250 in the axisymmetric potential (CR, OLR).
+- The offset between the simulated stream peaks and the tracks is calibrated on our forward test particles (Hunter+24 slowing bar,
+  Ω_b 32.94):
+  - Δ_CR(R) = +30, +27, +18, +27, +22, +34, +5, −8;
+  - Δ_OLR(R) = +15, +17, +17, +12, +14, +13, +14, +13 km/s (R 6.25 … 9.75).
+- Predicted peak = track + Δ, compared with the DR4 peaks (Iphicles at R ≤ 8.5 as Dillamore; Beret at all R); χ² with the DR4
+  bootstrap errors plus a 10 km/s model width.
+- **Check of the transfer assumption:** the Sormani+22 run (35.04, its own potential) gives Δ_OLR 10–16 (the same within ~3 km/s);
+  Δ_CR is noisier (−1 to +58).
+- **Rejected first try:** a backward-integration grid at z = 0. At 32.94 it put Iphicles ~40 km/s and Beret ~10 km/s away from the
+  forward test particles. *Hypothesis, untested:* the vertically hot orbits are missing at z = 0.
+
+**Rotation curves:**
+- Hunter+24 as is: v_c(R0) 228.8.
+- Hunter+24 axisymmetric part × 1.03: v_c 235.7, what the Mira <v_φ> m0 term preferred (bar4 + v_c library: 1.02–1.03).
+- Dillamore et al.'s fit: Hunter+24 baryons + a central point mass (8.8e8 Msun, Sgr A* + NSC + NSD from fixed.ini) + NFW with a 13.55
+  kpc, chosen to give v_c(R0) 233.1 and M(<20 kpc) 2.17e11 (both checked).
+- The bar is always our final Hunter+24 bar, slowing.
+
+**Results** (Ω_b where the mean predicted − DR4 offset is zero):
+
+| rotation curve | CR stream (Iphicles) | OLR stream (Beret) | joint χ² minimum |
+|---|---|---|---|
+| Hunter+24 (229), H24-sim offsets | 30.13 | 27.81 | **29.0** (χ² 6.6) |
+| Hunter+24 × 1.03 (236) | 31.74 | 30.59 | **31.0** (3.5) |
+| Dillamore+25 NFW (233.1) | 31.17 | 30.47 | **31.0** (3.0) |
+| the same three, S22-sim offsets | 28.56 / 29.67… | 27.83 / 30.48… | 28.5 / 30.5 / 30.0 (χ² 10.5 / 9.9 / 9.5) |
+
+- **In the Hunter+24 rotation curve, the halo streams want a lower Ω_b (29.0) than our Mira fit (32.94).** The two streams disagree
+  there (30.1 vs 27.8).
+- **A higher v_c (233–236) raises the halo value to 31.0 and makes the two streams agree** (30.5–31.7). χ² halves (6.6 → 3.0–3.5).
+  - This matches Dillamore et al.'s own 31.9 (+1.8/−1.9).
+  - It is within our Mira intervals: Hunter+24 final 30.91–34.69; bar4 + v_c, v_c free + potential-bar prior, 31.71–34.04 with
+    v_c 1.03.
+  - The offset calibration contributes ~0.5–1.5 km/s/kpc of systematic uncertainty (H24 vs S22 offsets).
+- Figure: `figures/halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png`; numbers in
+  `results/halo_stream_peaks_pattern_speed_rotation_curve_scan.{csv,txt}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
