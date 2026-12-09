@@ -14675,6 +14675,71 @@ model rows were pixel-noisy (±15 km/s) at 25 kpc km/s × 1°.
   - `figures/solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png`;
   - numbers in `results/solar_neighbourhood_resonance_feature_profiles.{json,txt}`.
 
+
+## 2026-12-09 (afternoon) — Decision (user): ADOPT the v_c-rescaled Hunter+24 model (Ω_b 32.91, v_c × 1.026 = 234.8 km/s). Disc test: Hercules matched exactly (169 km/s, A +0.244 vs +0.231) and lies on the CR line in action space; the Kawata hot-star peaks fall on i4:1R, 4:1R, 4:3R with a dip in the CR band, but there is no OLR peak; Sirius is a COLD group (J_R/L_z,0 = 0.007) between CR and 4:1R
+
+**Decision (user):** "as our Vc rescaled version gets a circular velocity that matches Dillamore et al. 2025 and that Vc can actually
+get the two halo resonances aligned, I think we should go with that model."
+- The model: Hunter+24 bar4 + v_c library, symmetrised, regular grid, v_c scale free, ±30% potential-bar prior (chain medians):
+  Ω_b 32.914 (31.71–34.04), φ_b 24.05°, S 1.174, bar_frac 1.066, v_c scale 1.026 (1.017–1.036).
+- So v_c(R0) = 234.8 km/s and Ω_b = 1.146 Ω₀ (Kawata et al.: 1.16 Ω₀).
+- Memory: `project-adopted-vc-rescaled-hunter24-model`.
+
+**User:** "Can that model match the disk resonance structure, except for Sirius? … plots in similar fashion to Kawata et al. 2021
+which agrees quite good, right? Where is Sirius on that plot."
+
+**Script:** `scripts/adopted_vc_rescaled_model_disc_resonances.py --actions --plot --local`.
+- Actions and frequencies of the 9,341,111-star radius-weighted DR4 sample in the model's axisymmetric potential.
+- Moving groups placed from the DR4 stars within 300 pc in velocity boxes: Sirius v_φ 245–265, −30 < v_R < 0 (Khalil et al.: peak at
+  v_R −12, v_φ 250–260); Hercules v_φ 160–205, 20 < v_R < 100.
+- Local A(v_φ) by backward integration, constant and slowing bar.
+- Outputs:
+  - `figures/kawata2021_style_angular_momentum_radial_action_gaia_dr4_hunter24_vc_rescaled_adopted_model.png`;
+  - `figures/kawata2021_style_angular_momentum_distribution_gaia_dr4_hunter24_vc_rescaled_adopted_model.png`;
+  - `figures/adopted_vc_rescaled_model_local_vR_asymmetry_vs_gaia_dr4.png`;
+  - `results/adopted_vc_rescaled_model_disc_resonances.json`.
+
+**Where the moving groups sit** (median and 16–84% of the stars within 300 pc):
+
+| group | stars | L_z / L_z,0 | J_R / L_z,0 |
+|---|---|---|---|
+| Sirius | 7,910 | **1.076** (1.051–1.100) | **0.0069** (0.0039–0.0105) |
+| Hercules | 6,731 | 0.825 (0.748–0.855) | 0.033 (0.020–0.054) |
+
+- **Sirius is a cold group.** J_R/L_z,0 < 0.01 puts it below Kawata's hot selection (0.03–0.1), so it is not in their main panels.
+- In the L_z–J_R plane Sirius lies between the CR line and the 4:1R line, about 0.06 L_z,0 (~115 kpc km/s, ~14 km/s in v_φ) below
+  the 4:1R line at its own J_R (4:1R at J_R/L_z,0 < 0.01: 1.134–1.146).
+- **Hercules lies on the CR line** (CR at its J_R ≈ 0.82).
+
+**Kawata-style L_z distributions** (bands at Ω_b 32.914 in this potential):
+
+| selection | resonance bands [L_z/L_z,0] | KDE peaks | dips |
+|---|---|---|---|
+| hot, 0.03 < J_R < 0.1 (2,080,867) | i4:1R 0.289–0.429, CR 0.687–0.812, 4:1R 0.992–1.099, OLR 1.240–1.333, 4:3R 1.456–1.540 | 0.36, 0.43, 0.688, **0.838**, **1.046** | 0.584, **0.778** |
+| hot + 0.005 < J_z < 0.02 (767,151) | as above | 0.354, 0.426, 0.716, 0.818, 0.878, 1.028, **1.464** | 0.39, 0.584, 0.778, 1.384 |
+| coldest, J_R < 0.01 (3,480,266) | CR 0.853–0.867, 4:1R 1.134–1.146, OLR 1.364–1.376 | 0.82, 0.988, 1.054, 1.22 | 0.90, 1.002, 1.158 |
+
+- **Matches the Kawata et al. (1.16 Ω₀) configuration:**
+  - a peak in the i4:1R band (0.36);
+  - the strongest hot-star peak in the 4:1R band (1.046);
+  - a weak peak in the 4:3R band (1.464, hot + J_z);
+  - a DIP inside the CR band (0.778) with a peak just above it (0.838, where Hercules lies; Kawata: dip at ~0.75, peak at 0.8).
+- **No match at the OLR:** the hot-star distribution only declines through the OLR band (1.24–1.33), where Kawata found a peak.
+- Kawata et al. found two pattern speeds that fit equally well, so this is consistency, not a measurement.
+
+**Local v_R asymmetry at the Sun** (300 pc; DR4: peak at v_φ 169, A_Hercules +0.231, A_Sirius/Horn −0.287):
+
+| bar | peak at v_φ < 230 | A Hercules | A Sirius/Horn | correlation |
+|---|---|---|---|---|
+| slowing (η 0.003) | **169** | **+0.244** | +0.082 | +0.44 |
+| constant | 214 | +0.087 | +0.132 | −0.32 |
+
+- **With the slowing bar, Hercules is reproduced in position and amplitude.**
+- **Not reproduced:**
+  - DR4's inward dip at v_φ ≈ 215 (model +0.18);
+  - Sirius/Horn (model +0.01 to +0.08 against −0.36);
+  - the model spike of +0.57 at v_φ ≈ 283 (DR4 ≈ 0).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15001,6 +15066,11 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - no bar gives the inward Sirius/Horn excess;
   - halo streams want Ω_b ≈ 29 (H24 rotation curve) or ≈ 31 (v_c 233–236), and 30.5–31.5 in Sormani+22's own potential (v_c 239.3);
   - Khalil-type spirals (10 variants) do not fix Sirius/Horn; a proper spiral fit (~12 h) is proposed.
+- **Decision (user), 2026-12-09: ADOPTED MODEL = the v_c-rescaled Hunter+24 fit.**
+  - Bar4 + v_c library, v_c scale free + potential-bar prior: Ω_b 32.91 (31.71–34.04), v_c × 1.026 → 234.8 km/s.
+  - It aligns the halo streams (Ω_b 31.0 from them).
+  - Hercules matched (169 km/s, A +0.244 vs +0.231); Kawata hot-star peaks on i4:1R / 4:1R / 4:3R plus the CR dip; no OLR peak.
+  - Sirius (a cold group) is not reproduced.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
