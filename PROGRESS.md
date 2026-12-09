@@ -15024,7 +15024,7 @@ OLR box 250 < |v_R| < 330.)
   hot-disc-only parts of the existing runs (free: a re-analysis, which population makes each chevron); a younger bar (age −2 Gyr).
 
 
-## 2026-12-09 (late night) — Spiral-arm parameter search with the ADOPTED bar, aimed at the Sirius/Horn POSITION and SIGN (LAUNCHED 23:58, ~7.5 h)
+## 2026-12-09 (late night) — Spiral-arm parameter search with the ADOPTED bar, aimed at the Sirius/Horn POSITION and SIGN (LAUNCHED 23:38, ~7.5 h)
 
 **User:** "I will not worry about the strength of the feature we see for now because of the limitation of the test-particle simulation.
 However, I would say the position and sign are fairly important. I thought we already did the halo chevron test with different
