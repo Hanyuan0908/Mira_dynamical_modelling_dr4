@@ -90,7 +90,7 @@ def spiral_function(m, pitch_deg, Rmin, Rmax):
     return fn
 
 
-def spiral_potential(axi, H, b, mode, Om_bar):
+def spiral_potential(axi, H, b, mode, Om_bar, sig_scale=1.0):
     m = mode["m"]
     Rmin = max(resonance_radius(axi, Om_bar, 2, "CR"), resonance_radius(axi, mode["Om"], m, "ILR"))
     Rmax = resonance_radius(axi, mode["Om"], m, "OLR")
@@ -105,7 +105,7 @@ def spiral_potential(axi, H, b, mode, Om_bar):
                     for a_ in ang])
     F = ssl.family_files("mw")
     bary = agama.Potential(file=str(F["baryon_axi"]))
-    Sig_b = np.trapezoid(bary.density(np.column_stack([np.full(len(zz), R0), np.zeros(len(zz)), zz])), zz)
+    Sig_b = sig_scale * np.trapezoid(bary.density(np.column_stack([np.full(len(zz), R0), np.zeros(len(zz)), zz])), zz)   # x v_c^2 for a rescaled model
     amp = mode["contrast"] / (0.5 * (Sig.max() - Sig.min()) / Sig_b)
     # pattern: arms at R0 at psi = psi_sun + phase at t_now, rotating at Omega_s; growth over one spiral rotation (half, then plateau)
     T = 2 * np.pi / mode["Om"]

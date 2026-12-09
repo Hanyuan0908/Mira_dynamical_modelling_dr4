@@ -15023,6 +15023,52 @@ OLR box 250 < |v_R| < 330.)
 - **Proposed next runs (not started; ~30 min each, hot disc + halo):** Ω_b 31 with η 0.001 and 0.003 (positions); the halo-only and
   hot-disc-only parts of the existing runs (free: a re-analysis, which population makes each chevron); a younger bar (age −2 Gyr).
 
+
+## 2026-12-09 (late night) — Spiral-arm parameter search with the ADOPTED bar, aimed at the Sirius/Horn POSITION and SIGN (LAUNCHED 23:58, ~7.5 h)
+
+**User:** "I will not worry about the strength of the feature we see for now because of the limitation of the test-particle simulation.
+However, I would say the position and sign are fairly important. I thought we already did the halo chevron test with different
+deceleration rate. Check if we have the results of that already. Are we not running the spiral arm test for Sirius feature? If not,
+we should run it."
+
+**Halo deceleration test, already done:** the scan of the entry above (η 0 / 0.001 / 0.002 / 0.003 at Ω_b 32.91, finished 23:05).
+Before it only constant-vs-η-0.003 pairs existed (Hunter+24 32.94, Sormani+22 35.04, adopted η 0.003); no other η run is on disk.
+For POSITION and SIGN (strengths set aside, Decision (user)):
+- **Sign:** every slowing run makes both streams inward, as DR4. The constant bar has no net inward OLR excess (−0.013), so its Beret
+  sign is not established.
+- **Position:** with any deceleration the Beret lies +8…+20 km/s above DR4 at R ≤ 9.25 (smaller |v_R|), Iphicles +8…+13 on average;
+  the offset does not shrink from η 0.003 to 0.001. The constant bar's Iphicles matches at R ≤ 8.25 (−14…+13) but is 20–54 km/s too
+  low at R > 8.5.
+- Not yet tried: η < 0.001, or a lower present Ω_b (the calibrated-offset result: ≈ 31 with η 0.003).
+
+**Spiral test so far:** only the 10 hand-picked Khalil-type variants on the OLD Hunter+24 bar (entry "Spiral arms added …"). The
+proper fit was proposed, not started. Now launched.
+
+**Search** (`scripts/spiral_arm_parameter_search_with_adopted_bar.py`, chain `scripts/run_spiral_arm_parameter_search.sh`, memory-guard
+watchdog on; outputs `~/mira_dr4_runs/spiral_arm_parameter_search_adopted_bar/{evals/NNNN.npz, evals.csv, run.log}`):
+- Bar: adopted model, slowing (η 0.003, Ω_i 60): the configuration that reproduces Hercules.
+- Spirals: Khalil et al. / Cox & Gómez m = 2 and m = 3 modes; 8 parameters. `spiral_arms_with_final_bar_local_and_disc_vR.spiral_potential`
+  gained `sig_scale` (Σ_baryon(R0) × v_c² for the rescaled model).
+  - m = 2: Ω_s 10–35, contrast 0–0.40, phase 0–180°, pitch 5–20°;
+  - m = 3: Ω_s 17–35 (below ~15.4 its ILR lies outside R0, so the contrast at the Sun is undefined), contrast 0–0.30, phase 0–120°,
+    pitch 5–25°.
+- Observables (backward integration in the full time-dependent potential): the local A(v_φ) at the Sun and the median v_R at 30 disc
+  points, for two cold-disc DFs on the same orbits (σ_R(R0) 40 as before, and 25 km/s, because Sirius/Horn lives in vertically cold
+  stars).
+- **Score (position and sign; amplitude-free):** (1 − r_local[130–300]) + (1 − r_local[220–300], the Sirius/Horn region) + (1 − r_disc),
+  r = Pearson correlation with DR4. Every evaluation's profiles and medians are saved, so other scores can be applied afterwards.
+- Design: 2 baselines + 512 scrambled-Sobol points + 128 refinement points around the 8 best. ~0.6–0.8 min per evaluation.
+
+**Baselines** (σ_R 40; DR4: A_Sirius/Horn −0.287, A_Hercules +0.231):
+
+| model | A Sirius/Horn | A Hercules | r_local | r_Sirius-region | r_disc | score |
+|---|---|---|---|---|---|---|
+| adopted bar only | +0.082 | +0.230 | +0.38 | +0.68 | +0.14 | 1.80 |
+| adopted bar + Khalil fiducial m = 2 + m = 3 | **−0.029** | +0.247 | +0.66 | +0.89 | −0.06 | 1.51 |
+
+- Check: bar-only Sirius/Horn +0.082 equals the earlier adopted-model backward integration (+0.082).
+- With our ADOPTED bar, Khalil's fiducial spirals already turn Sirius/Horn slightly inward (−0.029; with the old Hunter+24 bar +0.088).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
