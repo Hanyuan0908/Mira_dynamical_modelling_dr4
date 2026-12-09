@@ -12522,6 +12522,11 @@ run for Sormani+22.
 | 10.0 | 190 (+→−), 218 (−→+), 275 (+→−) | **216 / 218** | 163 / 153 | 259 / 257 |
 
 - **4:1 OLR: confirmed.** At R 8–10 the line lies on the inward → outward (−→+) sign change within 0–5 km/s, in both models.
+  > **WITHDRAWN as support for the pattern speed (2026-12-09; user: "the 4:1 resonance actually can't explain that because the
+  > inward-outward asymmetry of 4:1 in the solar neighbourhood should be opposite to the observed signature").** The position match
+  > stands, but the Hunter+24 slowing-bar test particles give the OPPOSITE sign of the v_R asymmetry in the Sirius / Horn region,
+  > which the 4:1 curve crosses: model +0.090 ± 0.007 (outward) against DR4 −0.099 (inward). See the 2026-12-09 entry
+  > "Hunter+24 slowing bar against Gaia DR4".
 - **CR:** the line lies inside the outward (Hercules) band, below its upper edge (+→−):
   - Hunter+24 by 3–16 km/s at R 7–9 (3 at R = 9);
   - Sormani+22 by 14–31 km/s.
@@ -14344,6 +14349,112 @@ consider that bar has a 25deg inlcination?"
 - **Plots:** `scripts/plot_solar_neighbourhood_resonances_data_vs_test_particles.py --prep / --plot`. The DR4 cache holds 1,783,658
   stars within 300 pc.
 
+
+## 2026-12-09 — Hunter+24 slowing bar (final fit, Ω_b 32.94) against Gaia DR4 in the solar neighbourhood: Hercules reproduced; the 4:1 region has the OPPOSITE asymmetry; the low-L_z streams sit 23–24 km/s too low in |v_R|; the inner chevrons and the ⟨v_R⟩ bands between CR and OLR are not reproduced. Kawata et al. (2021) remake: the strongest hot-star L_z peak falls in the 4:1R band
+
+**User, while this ran:**
+- The figures were unreadable: blank panels, small labels. Redone: only rows with data, panel sizes that keep the house fonts,
+  one colour bar per column, mathtext labels.
+- "the 4:1 resonances actually can't explain that because the inward-outward asymmetry of 4:1 in the solar neighbourhood should be
+  opposite to the observed signature. Check that."
+- "in the R-vR chevron, there are two more chevrons inside those two you marked and we can't explain that."
+- "check if you can make the plots in Kawata et al. 2021 to explain all the signatures we see"
+- "and for the halo, if this paper this morning can help explain things: arXiv:2612.13698".
+
+**Run:** Hunter+24 slowing done (09:51 → 11:14; 1.2M orbits in 82 min, slower than the 50 min estimated). 5,708,698 stacked samples;
+backward integration 34k + 71k orbits in 1 min. Sormani+22 slowing and both constant-bar runs follow (chain, ~85 min each).
+
+**Figures** (`plot_solar_neighbourhood_resonances_data_vs_test_particles.py --plot`):
+- `figures/solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_hunter24_final_fit_constant_and_slowing_bar.png` (Chiba et al.
+  2021 Fig. 1 layout);
+- `figures/solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` (Dillamore Fig. 4);
+- `figures/low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` (Dillamore Fig. 6);
+- `figures/solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png` (profiles); numbers in
+  `results/solar_neighbourhood_resonance_feature_profiles.{json,txt}`.
+
+**(1) The 4:1 sign check** (fractional asymmetry A = [n(v_R > 0) − n(v_R < 0)] / sum):
+
+| sample | box | DR4 | Hunter+24 slowing bar |
+|---|---|---|---|
+| Dillamore volume (hot disc + halo DFs in the model) | L_z/R0 200–270, 20 < \|v_R\| < 130 | **−0.099** (12,438,848 stars) | **+0.090 ± 0.007** (31,144 samples, 161,124 particles; particle bootstrap) |
+| within 300 pc / at the Sun (cold disc, backward integration) | v_φ 240–265, \|v_R\| < 150 | **−0.298** (457,178 stars) | **+0.092** |
+
+- **The user is right.** The bar model puts an OUTWARD excess where DR4 has the inward Sirius / Horn excess. The model's exact 4:1
+  curve crosses v_R = 0 at L_z/R0 ≈ 255, inside this box.
+- In the model, the significant excess at L_z/R0 120–260 lies along the 4:1–OLR arcs at v_R ≈ +150 to +270.
+- The model's asymmetry in the box is not split by resonance (4:1 vs OLR). The trapping-region code could do it.
+- The 2026-12-06 "4:1 OLR: confirmed" is WITHDRAWN as support for the pattern speed (marked there).
+
+**(2) Hercules:** reproduced. The local asymmetry against v_φ peaks at 163 (model) against 169 km/s (DR4), from the profile at
+v_φ < 230.
+
+**(3) Low-L_z streams** (Dillamore et al. 2025 recipe; model bootstrap over particles):
+
+| R [kpc] | 6.25 | 6.75 | 7.25 | 7.75 | 8.25 | 8.75 | 9.25 | 9.75 |
+|---|---|---|---|---|---|---|---|---|
+| Iphicles DR4 | −203 | −191 | −172 | −160 | −148 | −117 | −71 | −79 |
+| Iphicles model | −186 | −170 | −159 | −130 | −113 | −76 | −75 | −41 |
+| Beret DR4 | −326 | −320 | −307 | −296 | −285 | −273 | −260 | −233 |
+| Beret model | −305 | −290 | −278 | −271 | −258 | −247 | −235 | −225 |
+
+- **The model makes both inward streams, but at smaller |v_R|:**
+  - Iphicles, model − DR4 at R ≤ 8.25: +17 / +21 / +13 / +30 / +35, mean +23 km/s;
+  - Beret: +21 / +30 / +29 / +25 / +27 / +26 / +25 / +8, mean +24 km/s.
+- **Amplitudes** (inward fraction excess, 0 < L_z < 500):
+  - CR box (R 7–9, 120 < |v_R| < 200): DR4 +0.277, model +0.110;
+  - OLR box (250–330): DR4 +0.069, model +0.373.
+- *Hypothesis, untested:* a lower Ω_b would move the model streams onto the data. The 2026-12-06 track slopes in this potential
+  (−8.1 km/s per km/s/kpc for CR, −4.6 for OLR) suggest ~30 (CR) and ~28 (OLR). Test: the same run at a lower Ω_b (~85 min each).
+
+**(4) The inner chevrons** (inward fraction excess, 0 < L_z < 500):
+
+| box | DR4 | model |
+|---|---|---|
+| R 4–5.5, 40 < \|v_R\| < 110 | +0.074 (16,863 stars) | −0.002 (25,130 samples) |
+| R 5.5–7, 20 < \|v_R\| < 90 | +0.076 (14,488 stars) | −0.012 (17,826 samples) |
+
+- **The slowing bar, whose potential includes the m = 4, 6, 8 harmonics, does not make the inner chevrons.** The 2026-12-06
+  hypothesis (m = 6 resonances at r = −1/3, −1/6) is not supported by this model.
+
+**(5) ⟨v_R⟩(L_z) at |φ − φ☉| < 5° (Friske & Schönrich wave):**
+- DR4 changes sign at L_z 1720, 1854, 1906, 2173 kpc km/s.
+- The model is positive from 1000 to ~2300, then negative (sign changes 2304–2442).
+- So the bar alone does not reproduce the alternating bands between CR and OLR.
+
+**(6) Kawata et al. (2021) remake** (`scripts/kawata2021_action_space_resonances_gaia_dr4.py --extract / --plot`):
+- **Data:** DR4 RV, RUWE < 1.4, ϖ/σ > 5, 4 < R < 12 kpc, all azimuths: 59,791,960 stars. Radius weighting by drawing ≤ 150k per bin
+  of 64 → 9,341,111 stars.
+- **Actions and frequencies** in each azimuthally averaged potential.
+- **Figures:** `figures/kawata2021_style_angular_momentum_radial_action_gaia_dr4_{hunter24,sormani22}_final_fit.png` and
+  `figures/kawata2021_style_angular_momentum_distribution_of_hot_stars_gaia_dr4_{hunter24,sormani22}_final_fit.png`; numbers in
+  `results/kawata2021_action_space_resonances_gaia_dr4.txt`.
+- **Hunter+24 (Ω_b 32.94 = 1.18 Ω₀; Kawata: 1.16 Ω₀ or 1.45 Ω₀),** hot stars (0.03 < J_R/L_z,0 < 0.1; 2,141,409 stars):
+
+  | resonance band | L_z/L_z,0 | what the hot-star distribution does there |
+  |---|---|---|
+  | 4:1R | 0.965–1.073 | **strongest peak, 1.068** |
+  | 4:3R | 1.421–1.509 | weak peak, 1.466 |
+  | OLR | 1.209–1.304 | shoulder only |
+  | CR | 0.657–0.787 | bump at 0.708 (Kawata: a dip); nearest dip 0.796, at the band edge |
+
+- **Sormani+22 (Ω_b 35.04):** hot peaks at 0.342, 0.448, 0.676, 0.822, 1.040. The 1.040 peak falls in its 4:1R band (0.928–1.060);
+  the 0.676 peak is in its CR band.
+- **Caveat:** Kawata et al. themselves found two pattern speeds (34 and 42) that fit equally well, so this is a consistency check,
+  not a measurement.
+
+**(7) arXiv:2612.13698 (Zhu, Shen, …, Belokurov), read for the halo:**
+- Method: DR3 RVS + XP [Fe/H]; low |L_z| < 500 chevrons in spherical (r, v_r); noise-debiased causticality C.
+- Results: prograde asymmetric (C 0.54 ± 0.02), retrograde symmetric (0.10 ± 0.08); the asymmetry is in metal-rich (−1 to −0.25)
+  stars, C ≈ 0.8.
+- Simulations: mergers give symmetric chevrons; only a bar starting at 80 and slowing with η ≈ 0.003 gives asymmetric ones; a steady
+  bar gives almost none.
+- **Relevance:** the inner chevrons are asymmetric in DR4 (+0.07). By that paper's argument this points to bar trapping, but our bar
+  (starting at 60) does not make them.
+- *Hypothesis, untested:* a bar that started faster (80, as Zhu et al. and Dillamore et al. 2024) sweeps stars from further in.
+- **Metallicity test needs care:** our download's `mh` is the DR4 "consolidated" [M/H] (DR4 AP paper Sect. 3.3: from GSP-Phot,
+  GSP-Spec, …; `ap_origin` says which). We did not download `ap_origin`, and Zhu et al. avoid GSP-Phot. A metal-poor / metal-rich
+  split needs `ap_origin` (a WSDB query for the ~300k low-L_z stars) or XP metallicities.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14614,7 +14725,7 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - **Inner chevrons:** two (tips ~5.3 and ~7.3 kpc). Not the ILR; identity open (m = 6 / m = 4 harmonics or phase mixing; test
     proposed).
   - **Disc:**
-    - the 4:1 OLR line lies on the ⟨v_R⟩ sign change at R 8–10 (both models);
+    - the 4:1 OLR line lies on the ⟨v_R⟩ sign change at R 8–10 (both models); **but WITHDRAWN as support (2026-12-09): the bar model gives the opposite sign there**;
     - Hercules lies inside the CR pocket;
     - the backward-integration model (Hunter+24) reproduces Hercules and the inward low-L_z stream, not Sirius / Horn;
     - Sormani+22 is too chaotic for backward integration.
@@ -14651,6 +14762,13 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - symmetrised (done 2026-12-08 21:36): v_c free + prior Ω_b 32.91 (31.71–34.04), v_c scale 1.03; no m0 + prior 31.47.
 - **Solar-neighbourhood resonance test of the final fits (2026-12-09, running):** test-particle remakes of Chiba et al. (2021) Fig. 1
   and Dillamore et al. (2025) Figs. 4 / 6 for Hunter+24 and Sormani+22, constant and slowing bar.
+  Hunter+24 slowing done:
+  - Hercules reproduced;
+  - 4:1 / Sirius-Horn region has the opposite sign (model +0.09, DR4 −0.10);
+  - low-L_z streams 23–24 km/s too low in |v_R| (a lower Ω_b? untested);
+  - inner chevrons and the ⟨v_R⟩ bands not reproduced.
+
+  Kawata remake: the strongest hot-star peak is in the 4:1R band.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
