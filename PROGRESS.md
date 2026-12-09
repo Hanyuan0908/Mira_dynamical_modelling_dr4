@@ -14605,6 +14605,45 @@ rotation curve in Dillamore et al. 2025 help?"
 - Figure: `figures/spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png`; numbers in
   `results/spiral_arms_with_final_bar.{csv,txt}`.
 
+
+## 2026-12-09 — Sormani+22's circular speed is 239.3 km/s at R0 (rising) and does NOT make the halo streams support Ω_b 35: in its own potential they give 30.5–31.5 (CR 31.3–32.9, OLR 28.7). In units of Ω₀ the two Mira fits agree (1.18 vs 1.20 Ω₀)
+
+**User:** "What's the Vc for Sormani et al. 2022? Does it support the measured pattern speed of 35?"
+
+**Rotation curves** (azimuthally averaged potentials; `halo_stream_peaks_pattern_speed_rotation_curve_scan.axi_potential`):
+
+| potential | v_c at R = 6 / 8.178 / 10 / 20 kpc | d ln v_c / d ln R at R0 |
+|---|---|---|
+| Hunter+24 | 227.6 / **228.8** / 226.4 / 208.4 | −0.024 |
+| **Sormani+22** | 228.8 / **239.3** / 238.3 / 196.2 | **+0.056** |
+| Dillamore+25 NFW fit | 230.2 / 233.1 / 231.8 / 216.0 | −0.001 |
+| Hunter+24 × 1.03 | 234.4 / 235.7 / 233.2 / 214.7 | −0.024 |
+
+**References:**
+- Eilers et al. (2019) 229 km/s and GRAVITY 236.9 km/s, as quoted by Dillamore et al. (2025).
+- Our standard frame implies 247.4 − 12.24 = 235.2 km/s (the Sun's total v_φ minus Schönrich et al.'s peculiar V).
+- So Sormani+22 is 2–10 km/s above all three, and its rotation curve is still rising at R0 while falling fastest at 20 kpc.
+
+**Halo streams in the Sormani+22 potential** (calibrated-offset method, entry above):
+
+| calibration | CR stream | OLR stream | joint (χ²) |
+|---|---|---|---|
+| H24-sim offsets | 32.85 | 28.71 | 31.5 (11.4) |
+| S22-sim offsets (self-consistent) | 31.32 | 28.73 | 30.5 (15.0) |
+
+- **Not 35.** The two streams disagree by 2.6–4.1 km/s/kpc, and χ² is 11–15, against 3.0 for Dillamore's curve.
+- *Hypothesis, untested:* the OLR stream's eccentric orbits reach R ~ 12–20 kpc, where Sormani+22 falls fastest (196 km/s at 20
+  kpc), so that stream wants a low Ω_b.
+- **Direct check with the forward test particles:**
+  - Sormani+22 slowing at 35.04: model − DR4 peaks are Iphicles +27 / +15 / +22 / +23 / +69 (mean +31.2) and Beret mean +22.8 km/s;
+  - Hunter+24 at 32.94: +23.2 and +23.9.
+  - Both bars are too fast for the halo streams.
+
+**The two Mira fits in units of Ω₀ = v_c(R0)/R0:**
+- Hunter+24 32.94 / 27.98 = 1.18 Ω₀; Sormani+22 35.04 / 29.26 = 1.20 Ω₀ (CR radii 6.95 and 6.66 kpc, entry 2026-12-08).
+- So the 35 vs 33 difference is mostly the 4.6% higher v_c.
+- *Scaling estimate, untested:* Sormani+22's bar at the frame-implied v_c of 235.2 would sit at ~35.04 × 235.2 / 239.3 = 34.4.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

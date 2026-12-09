@@ -54,6 +54,9 @@ def axi_potential(variant):
     h24 = agama.Potential(fixed, bary)
     if variant == "hunter24":
         return h24
+    if variant == "sormani22":
+        import resonance_check_gaia_dr4 as rc
+        return rc.axi(rc.MODELS["sormani22"])                       # Sormani+22 family, bar_frac 0: fixed + axisymmetrised baryons
     if variant == "hunter24_vc103":
         return agama.Potential(potential=h24, scale=[1.03 ** 2, 1.0])
     if variant == "dillamore_nfw":
@@ -121,7 +124,7 @@ def predicted(variant, Om, delta):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--omegas", type=float, nargs="+", default=list(np.arange(24, 40.01, 0.5)))
-    ap.add_argument("--variants", nargs="+", default=["hunter24", "hunter24_vc103", "dillamore_nfw"])
+    ap.add_argument("--variants", nargs="+", default=["hunter24", "hunter24_vc103", "dillamore_nfw", "sormani22"])
     a = ap.parse_args()
     prof = json.load(open(RESULTS_DIR / "solar_neighbourhood_resonance_feature_profiles.json"))["data"]["stream_peaks"]
     dat = {l: np.array(prof[l]) for l in ("iphicles", "beret")}
@@ -162,7 +165,8 @@ def main():
     set_style()
     fig, ax = plt.subplots(1, 3, figsize=(19, 5.4), layout="constrained")
     cols = {"hunter24": BLUE_RAMP[5], "hunter24_vc103": BLUE_RAMP[3], "dillamore_nfw": ACCENT}
-    labs = {"hunter24": "Hunter+24 ($v_c$ 229)", "hunter24_vc103": "Hunter+24 × 1.03 ($v_c$ 236)", "dillamore_nfw": "Dillamore+25 NFW fit ($v_c$ 233)"}
+    cols["sormani22"] = "#2a9d5c"
+    labs = {"sormani22": "Sormani+22 ($v_c$ 239)", "hunter24": "Hunter+24 ($v_c$ 229)", "hunter24_vc103": "Hunter+24 × 1.03 ($v_c$ 236)", "dillamore_nfw": "Dillamore+25 NFW fit ($v_c$ 233)"}
     for a_, col, ttl in zip(ax, ("mean_model_minus_data_iphicles", "mean_model_minus_data_beret", "chi2"),
                             ("CR stream (Iphicles), R ≤ 8.5 kpc", "OLR stream (Beret)", "both streams")):
         for (cal, v), d in df.groupby(["calibration", "variant"], sort=False):
