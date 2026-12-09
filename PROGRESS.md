@@ -14972,6 +14972,57 @@ bar … we should be able to make educated guesses and some principle proof to s
 4. **Populations:** a multi-age disc DF in the test particles, to predict how each signature scales with J_z.
 5. **External (Sgr):** impulsive-perturbation test particles; heavier, later.
 
+
+## 2026-12-09 (night) — Deceleration scan of the adopted model (Ω_b 32.91 today): NO deceleration rate reproduces the halo chevrons. A constant bar puts the (weak, noisy) peaks near DR4 on average but makes almost no OLR chevron; any slowing (η 0.001–0.003) makes strong chevrons at |v_R| 10–18 km/s too small (Beret), with the CR/OLR strength ratio inverted
+
+**User:** "Run a few test particle simulations with pattern speed of 32.9 as we find with different deceleration rate, and see if one
+can match the solar neighbourhood halo chevron well."
+
+**Set-up** (`scripts/solar_neighbourhood_resonances_test_particles.py`, new options `--eta`, `--age-t`; chain
+`scripts/run_adopted_model_deceleration_scan.sh`; outputs `~/mira_dr4_runs/solar_neighbourhood_resonance_test_particles/hunter24_vcfit_{constant,slowing_eta0.001,slowing_eta0.002}.npz`):
+- Adopted model (Hunter+24, v_c × 1.026, chain medians), Dillamore et al. hot disc + halo DFs, 400,000 each, no cold disc.
+- **Bar age fixed:** present = t 7.072 kpc/(km/s) (the η = 0.003 run's). The initial pattern speed is solved so that every history
+  reaches 32.914 then: Ω_i 38.74 (η 0.001), 47.08 (0.002), 60.00 (0.003). Constant bar: grown over 2, steady 4 (present t 6.0).
+- Check: Ω_b at the median stacking snapshot 32.914 in all four runs; window ranges 32.914 (constant), 32.75–33.08, 32.59–33.24,
+  32.43–33.41.
+- First launch crashed at once (`KeyError: 'cold'` when a population is switched off); fixed (labels fixed per population) and
+  smoke-tested before relaunch (21:30 → 23:05; 32, 35, 27 min).
+- Comparison (`scripts/halo_chevrons_deceleration_scan_vs_dr4.py`): the same peak finder on model and DR4, NO offsets; cuts
+  0 < L_z < 500, |φ − φ☉| < 15°, |z| < 2; DR4 zero-point corrected, ϖ/σ > 10. Iphicles uses R ≤ 8.5 (as Dillamore), Beret all R.
+- Figure: `figures/halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4.png`; numbers in
+  `results/halo_chevrons_deceleration_scan_vs_dr4.json`.
+
+| run | Iphicles mean (rms) | Beret mean (rms) | χ² (13 peaks) | CR chevron (DR4 +0.277) | OLR chevron (DR4 +0.069) |
+|---|---|---|---|---|---|
+| constant bar | +0.0 (9.8) | −0.8 (21.2) | 9.4 | +0.081 | −0.013 |
+| η = 0.001 | +12.8 (14.3) | +10.4 (12.9) | 102.1 | +0.128 | +0.213 |
+| η = 0.002 | +8.2 (13.2) | +12.6 (14.1) | 106.4 | +0.170 | +0.335 |
+| η = 0.003 | +11.6 (12.5) | +14.1 (15.5) | 134.0 | +0.153 | +0.392 |
+
+(offsets model − DR4 in km/s; positive = smaller |v_R| than DR4; chevron = inward-fraction excess at 7 < R < 9, CR box 120 < |v_R| < 200,
+OLR box 250 < |v_R| < 330.)
+
+**Per bin** (R 6.25 … 9.75), model − DR4:
+- constant: Iphicles −14, −7, 0, +8, +13, −20, −54, −52; Beret +4, +40, −38, −1, +8, +7, −6, −20 (peak errors 11–28 km/s).
+- η 0.001: Beret +10, +9, +14, +18, +16, +16, +8, −8. η 0.002: +10, +16, +14, +16, +16, +17, +15, −3. η 0.003: +14, +17, +16, +16,
+  +18, +20, +14, −2.
+
+**Reading:**
+- **The constant bar's low χ² is NOT a match.** Its chevrons are weak, so the peak errors are large; the per-bin offsets scatter by
+  ±40 km/s (Beret rms 21) and average to ~0. It has essentially no OLR chevron (−0.013 vs DR4 +0.069), a CR chevron 3.4× too weak
+  (0.081 vs 0.277), and its Iphicles at R > 9 sits 52–54 km/s below DR4.
+- **Any deceleration (η ≥ 0.001)** makes clear chevrons, but the Beret lies +8…+20 km/s above DR4 in every bin at R ≤ 9.25, for all three
+  η. The offset is NOT proportional to η: already +10.4 at η 0.001 (cause not established; test: η 0.0003 and a different bar age).
+- **The chevron strengths are wrong for every η:** DR4 has CR/OLR = 4.0 (strong Iphicles, weak Beret); the slowing runs have 0.4–0.6
+  (OLR 3–6× too strong, CR 1.6–2.2× too weak).
+- **Conclusion:** at Ω_b 32.91 with this bar (length ∝ Ω_0/Ω_b(t)), this bar age and these DFs, no deceleration rate in 0–0.003
+  reproduces the halo chevrons, in position and strength together.
+- *Hypotheses, untested:* (1) positions: the earlier calibrated-offset result (η 0.003 → Ω_b ≈ 31) says a lower present Ω_b with
+  deceleration would move the peaks onto DR4; (2) strengths: the CR/OLR ratio depends on the population (hot disc vs halo mix; Zhu
+  et al. 2026: metal-rich heated in-situ stars) and on the bar's history (age, growth, initial Ω_b), not only on η.
+- **Proposed next runs (not started; ~30 min each, hot disc + halo):** Ω_b 31 with η 0.001 and 0.003 (positions); the halo-only and
+  hot-disc-only parts of the existing runs (free: a re-analysis, which population makes each chevron); a younger bar (age −2 Gyr).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15180,6 +15231,36 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 
 ## Next steps
+
+### Current status and next steps (2026-12-09, night) — solar-neighbourhood test of the adopted bar model
+
+**Task** (user, 2026-12-09): verify the Mira-fitted pattern speed with the solar-neighbourhood resonance structure, by remaking
+Chiba, Friske & Schönrich (2021) Fig. 1, Dillamore et al. (2025) Figs. 4 and 6, and Kawata et al. (2021) with our model; then work
+out what is needed beyond the bar. Model: the ADOPTED v_c-rescaled Hunter+24 fit (Decision (user) 2026-12-09): Ω_b 32.91
+(31.71–34.04), v_c(R0) 234.8, Ω_b = 1.146 Ω₀.
+
+**What matches** (entries of 2026-12-09):
+- Hercules, slowing bar: peak v_φ 169 (DR4 169), A +0.244 (DR4 +0.231); it lies on the CR line in action space.
+- Kawata-style hot-star L_z peaks in the i4:1R, 4:1R and 4:3R bands, a dip in the CR band (no peak at the OLR).
+- Ω_b/Ω₀ = 1.15 lies within the published local estimates (Dillamore 1.12, Kawata 1.16, Chiba 1.22).
+
+**What does not match:**
+- Sirius/Horn: DR4 −0.29, every bar model +0.01…+0.16; no Ω_b 26–45 (constant or slowing) and none of 10 Khalil-type spiral variants
+  makes it inward (best +0.03).
+- The v_R sign of the 4:1R and OLR bands is opposite (inward fraction 4:1R DR4 0.533 vs model 0.415; OLR 0.371 vs 0.628).
+- The ⟨v_R⟩(L_z) wave and the many parallel action-space ridges (spacing 0.05–0.1 L_z,0); the model is ~+5 km/s too outward at R 7–9.
+- Halo chevrons: no deceleration rate 0–0.003 at Ω_b 32.91 matches position and strength together (entry above); the inner chevrons
+  are not made by the bar (m ≤ 8).
+- Data-only principle test: Sirius/Horn lives in vertically cold stars (trough −0.52 → −0.20 over J_z terciles); Hercules and the
+  wave persist in hot stars.
+
+**Left to do (proposed, not started; user to choose):**
+1. Halo chevrons: Ω_b 31 with η 0.001 / 0.003; population split of the existing runs; a younger bar (~30 min per run).
+2. Self-gravity vs rigid bar in the isolated N-body (~1 h analysis + 40 min test particles).
+3. Spiral fit with our bar (Khalil-type modes; ~12 h overnight).
+4. Metallicity split of the DR4 chevrons (needs `ap_origin`/XP [M/H]; VPN for WSDB).
+5. A multi-age disc DF, to predict how each signature fades with J_z.
+6. Paper: present the local comparison as a consistency check on positions, with the bar-only failures stated.
 
 ### Current status and next steps (2026-12-05, night) — DR4 Mira bar modelling
 

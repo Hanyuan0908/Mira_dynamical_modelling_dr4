@@ -67,24 +67,22 @@ def main():
             d = (np.array(q[key]) - np.array(dpk[key]))[use[key]]
             e2 = (np.array(q[f"{key}_err"]) ** 2 + np.array(dpk[f"{key}_err"]) ** 2)[use[key]]
             row[f"mean_offset_{key}"] = float(np.nanmean(d))
+            row[f"rms_offset_{key}"] = float(np.sqrt(np.nanmean(d ** 2)))   # per-bin scatter: a noisy chevron can average to ~0
             chi2 += float(np.nansum(d ** 2 / np.maximum(e2, 1.0)))
             row[f"n_missing_{key}"] = int(np.sum(~np.isfinite(d)))
         row["chi2"] = chi2
         out[lab] = row
         panels.append((lab, R, v, q))
-        print(f"{lab}: {m.sum():,} samples; mean model - DR4: Iphicles {row['mean_offset_iphicles']:+.1f}, Beret {row['mean_offset_beret']:+.1f} km/s; "
+        print(f"{lab}: {m.sum():,} samples; mean (rms) model - DR4: Iphicles {row['mean_offset_iphicles']:+.1f} ({row['rms_offset_iphicles']:.1f}), "
+              f"Beret {row['mean_offset_beret']:+.1f} ({row['rms_offset_beret']:.1f}) km/s; "
               f"chi2 {chi2:.1f} (13 peaks); CR box {row['cr_box']:+.3f} (DR4 {out['DR4']['cr_box']:+.3f}), OLR box {row['olr_box']:+.3f} "
               f"(DR4 {out['DR4']['olr_box']:+.3f})", flush=True)
     json.dump(out, open(RESULTS_DIR / "halo_chevrons_deceleration_scan_vs_dr4.json", "w"), indent=1, default=float)
-    n = len(panels) + 1
-    ncol = 3
-    nrow = int(np.ceil(n / ncol))
-    fig, ax = plt.subplots(nrow, ncol, figsize=(19, 5.6 * nrow), layout="constrained", squeeze=False)
-    axf = ax.ravel()
-    for a in axf[n:]:
-        a.set_axis_off()
+    fig = plt.figure(figsize=(24, 10.8), layout="constrained")
+    top, bot = fig.subfigures(2, 1, height_ratios=[1.12, 1.0])
+    axm = top.subplots(1, len(panels), sharey=True)
     ims = []
-    for a, (lab, R, v, q) in zip(axf, panels):
+    for a, (lab, R, v, q) in zip(axm, panels):
         A = amap(R, v)
         ims.append(a.imshow(A.T, origin="lower", aspect="auto", cmap="RdBu_r", vmin=-0.012, vmax=0.012, extent=[RB[0], RB[-1], VB[0], VB[-1]]))
         if q is not None:
@@ -92,23 +90,46 @@ def main():
             a.errorbar(q["R"], q["beret"], yerr=q["beret_err"], fmt="s", color=INK, ms=6, capsize=2, mfc="none")
         a.plot(dpk["R"], dpk["iphicles"], "o", color="#2a9d5c", ms=7, mfc="none", mew=1.8, label="Gaia DR4 peaks")
         a.plot(dpk["R"], dpk["beret"], "s", color="#2a9d5c", ms=7, mfc="none", mew=1.8)
-        ttl = lab if q is None else (f"{lab}: Iphicles {out[lab]['mean_offset_iphicles']:+.1f}, Beret {out[lab]['mean_offset_beret']:+.1f} km/s, "
-                                     f"$\\chi^2$ {out[lab]['chi2']:.0f}")
-        a.set(xlabel="R [kpc]", ylabel=r"$v_R$ [km s$^{-1}$]", xlim=(RB[0], RB[-1]), ylim=(-400, 40))
+        if q is None:
+            ttl = "Gaia DR4\n(circles: Iphicles / CR; squares: Beret / OLR)"
+        else:
+            o = out[lab]
+            ttl = (f"{lab}: model − DR4, mean (rms) [km s$^{{-1}}$]\nIphicles {o['mean_offset_iphicles']:+.1f} ({o['rms_offset_iphicles']:.0f}), "
+                   f"Beret {o['mean_offset_beret']:+.1f} ({o['rms_offset_beret']:.0f})")
+        a.set(xlabel="R [kpc]", xlim=(RB[0], RB[-1]), ylim=(-400, 40))
         a.set_title(ttl, fontsize=12)
         a.legend(fontsize=9.5, loc="upper left")
-    a = axf[len(panels)]
-    rows = [(out[lab]["eta"], out[lab]) for lab, _, _ in RUNS if lab in out]
-    et = np.array([r[0] for r in rows])
-    a.plot(et, [r[1]["mean_offset_iphicles"] for r in rows], "o-", color=ACCENT, lw=2, label="Iphicles (CR stream), mean model − DR4")
-    a.plot(et, [r[1]["mean_offset_beret"] for r in rows], "s-", color=BLUE_RAMP[5], lw=2, label="Beret (OLR stream), mean model − DR4")
+    axm[0].set_ylabel(r"$v_R$ [km s$^{-1}$]")
+    top.colorbar(ims[0], ax=axm.tolist(), location="bottom", shrink=0.5, aspect=50, pad=0.02,
+                 label=r"$[n(v_R) - n(-v_R)]$ / column total, smoothed 10 km s$^{-1}$ (same scale in every map)")
+    axs = bot.subplots(1, 3)
+    labs = [lab for lab, _, _ in RUNS if lab in out]
+    x = np.arange(len(labs))
+    xt = ["constant" if out[l]["eta"] == 0 else f"{out[l]['eta']:g}" for l in labs]
+    cI, cB = ACCENT, BLUE_RAMP[5]
+    for a, kind, yl, ttl in ((axs[0], "mean_offset", r"mean peak offset, model − DR4 [km s$^{-1}$]", "(a) mean offset of the stream peaks"),
+                             (axs[1], "rms_offset", r"rms peak offset, model − DR4 [km s$^{-1}$]", "(b) per-bin scatter of the offset")):
+        a.plot(x, [out[l][f"{kind}_iphicles"] for l in labs], "o-", color=cI, lw=2, ms=8, label=r"Iphicles (CR stream, $R \leq 8.5$ kpc)")
+        a.plot(x, [out[l][f"{kind}_beret"] for l in labs], "s-", color=cB, lw=2, ms=8, label="Beret (OLR stream)")
+        if kind == "mean_offset":
+            a.axhline(0, color=INK, lw=1)
+        else:
+            a.set_ylim(0, 1.12 * max(max(out[l]["rms_offset_iphicles"], out[l]["rms_offset_beret"]) for l in labs))
+        a.set(xticks=x, xticklabels=xt, xlabel=r"bar deceleration $\eta$ ($\Omega_b$ today 32.91)", ylabel=yl)
+        a.set_title(ttl, fontsize=12)
+        a.legend(fontsize=10, loc="upper left" if kind == "mean_offset" else "lower right")
+    a = axs[2]
+    a.plot(x, [out[l]["cr_box"] for l in labs], "o-", color=cI, lw=2, ms=8, label=r"CR box ($120 < |v_R| < 200$), model")
+    a.plot(x, [out[l]["olr_box"] for l in labs], "s-", color=cB, lw=2, ms=8, label=r"OLR box ($250 < |v_R| < 330$), model")
+    a.axhline(out["DR4"]["cr_box"], color=cI, lw=1.6, ls="--", label=f"CR box, Gaia DR4 ({out['DR4']['cr_box']:+.3f})")
+    a.axhline(out["DR4"]["olr_box"], color=cB, lw=1.6, ls="--", label=f"OLR box, Gaia DR4 ({out['DR4']['olr_box']:+.3f})")
     a.axhline(0, color=INK, lw=1)
-    a.set(xlabel=r"bar deceleration rate $\eta$ ($\Omega_b$ today 32.91, bar age fixed)", ylabel=r"mean peak offset [km s$^{-1}$]")
-    a.legend(fontsize=10, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False)
-    a.set_title("which deceleration matches?", fontsize=12)
-    fig.colorbar(ims[0], ax=axf[:len(panels)].tolist(), location="bottom", shrink=0.6, aspect=40, pad=0.01,
-                 label=r"$[n(v_R) - n(-v_R)]$ / column total, smoothed 10 km s$^{-1}$")
-    fig.suptitle(r"Halo chevrons ($0 < L_z < 500$): adopted model ($v_c$ × 1.026, $\Omega_b$ 32.91) with different bar deceleration vs Gaia DR4", fontsize=14)
+    a.set(xticks=x, xticklabels=xt, xlabel=r"bar deceleration $\eta$ ($\Omega_b$ today 32.91)",
+          ylabel=r"chevron strength $(n_{in} - n_{out}) / (n_{in} + n_{out})$")
+    a.set_title(r"(c) chevron strength at $7 < R < 9$ kpc", fontsize=12)
+    a.legend(fontsize=9.5, loc="upper left")
+    fig.suptitle(r"Halo chevrons ($0 < L_z < 500$, $|\phi - \phi_\odot|$ < 15°, $|z|$ < 2 kpc): adopted model ($v_c$ × 1.026, $\Omega_b$ 32.91 today, "
+                 r"hot disc + halo) with different bar deceleration vs Gaia DR4", fontsize=14)
     savefig(fig, "halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4")
 
 
