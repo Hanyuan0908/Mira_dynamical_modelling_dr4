@@ -1,0 +1,24 @@
+                    model  history   Omega  A_hercules  A_sirius_horn   corr
+                 Gaia DR4              NaN      +0.231         -0.287 +1.000
+Hunter+24 final bar shape constant +26.000      +0.039         +0.080 -0.614
+Hunter+24 final bar shape constant +28.000      +0.044         +0.083 -0.500
+Hunter+24 final bar shape constant +30.000      +0.046         +0.096 -0.603
+Hunter+24 final bar shape constant +32.000      +0.077         +0.088 -0.179
+Hunter+24 final bar shape constant +33.000      +0.100         +0.091 +0.092
+Hunter+24 final bar shape constant +34.000      +0.142         +0.099 +0.276
+Hunter+24 final bar shape constant +36.000      +0.197         +0.158 +0.167
+Hunter+24 final bar shape constant +38.000      +0.213         +0.277 -0.287
+Hunter+24 final bar shape constant +40.000      +0.138         +0.308 -0.518
+Hunter+24 final bar shape constant +42.000      +0.135         -0.017 +0.295
+Hunter+24 final bar shape constant +45.000      +0.312         +0.005 +0.471
+Hunter+24 final bar shape  slowing +26.000      +0.016         +0.109 -0.456
+Hunter+24 final bar shape  slowing +28.000      +0.109         +0.150 -0.166
+Hunter+24 final bar shape  slowing +30.000      +0.149         +0.151 -0.091
+Hunter+24 final bar shape  slowing +32.000      +0.232         +0.130 +0.590
+Hunter+24 final bar shape  slowing +33.000      +0.327         +0.118 +0.494
+Hunter+24 final bar shape  slowing +34.000      +0.333         +0.178 +0.470
+Hunter+24 final bar shape  slowing +36.000      +0.418         +0.152 +0.710
+Hunter+24 final bar shape  slowing +38.000      +0.293         +0.028 +0.576
+Hunter+24 final bar shape  slowing +40.000      +0.049         -0.029 -0.045
+Hunter+24 final bar shape  slowing +42.000      +0.193         -0.035 +0.261
+Hunter+24 final bar shape  slowing +45.000      +0.296         -0.019 +0.431

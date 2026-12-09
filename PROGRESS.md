@@ -14455,6 +14455,60 @@ v_φ < 230.
   GSP-Spec, …; `ap_origin` says which). We did not download `ap_origin`, and Zhu et al. avoid GSP-Phot. A metal-poor / metal-rich
   split needs `ap_origin` (a WSDB query for the ~300k low-L_z stars) or XP metallicities.
 
+
+## 2026-12-09 — Can ONE bar pattern speed explain the local v_R asymmetries? No: a scan of Ω_b 26–45 (Hunter+24 final bar shape, constant and slowing) never makes the inward Sirius/Horn excess (most negative −0.035, DR4 −0.287); Hercules matches at Ω_b ≈ 32 (slowing bar). The literature's answer is spiral arms: slow density-wave modes (Khalil et al.: m = 2 at 13.1, m = 3 at 16.4 km/s/kpc) or transient winding spirals (Hunt et al. 2019)
+
+**User:** "Is it possible to explain all these vR asymmetric signatures with one pattern speed or one model? If not, what do we need?
+Spiral arms with what pattern speed?"
+
+**Scan** (`scripts/bar_pattern_speed_scan_local_vR_asymmetry.py`):
+- Model: backward integration at the Sun, cold Chiba et al. disc DF, Hunter+24 final bar shape (φ_b 23.56, S 1.105, bar_frac 1.100).
+- Ω_b ∈ {26, 28, 30, 32, 33, 34, 36, 38, 40, 42, 45}, constant (2 + 4 Gyr) or slowing (60 → Ω_b, η 0.003).
+- Statistic: A = [n(v_R > 0) − n(v_R < 0)] / n over |v_R| < 150, against DR4 within 300 pc (1,783,658 stars).
+- Outputs: `results/bar_pattern_speed_scan_local_vR_asymmetry.{csv,txt}`,
+  `figures/bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png`.
+
+| | A Hercules (v_φ 140–210) | A Sirius/Horn (v_φ 240–265) | correlation of A(v_φ) with DR4 (130–300) |
+|---|---|---|---|
+| **Gaia DR4** | **+0.231** | **−0.287** | — |
+| constant, Ω_b 26 / 30 / 33 / 36 / 38 / 40 / 42 / 45 | +0.04 / +0.05 / +0.10 / +0.20 / +0.21 / +0.14 / +0.14 / +0.31 | +0.08 / +0.10 / +0.09 / +0.16 / +0.28 / +0.31 / −0.02 / +0.01 | −0.61 / −0.60 / +0.09 / +0.17 / −0.29 / −0.52 / +0.30 / +0.47 |
+| slowing, Ω_b 26 / 30 / 32 / 33 / 36 / 38 / 40 / 42 / 45 | +0.02 / +0.15 / **+0.23** / +0.33 / +0.42 / +0.29 / +0.05 / +0.19 / +0.30 | +0.11 / +0.15 / +0.13 / +0.12 / +0.15 / +0.03 / −0.03 / −0.04 / −0.02 | −0.46 / −0.09 / +0.59 / +0.49 / **+0.71** / +0.58 / −0.05 / +0.26 / +0.43 |
+
+- **No single bar pattern speed makes the inward Sirius/Horn excess.** The model asymmetry there is positive at every Ω_b ≤ 38 and only
+  reaches −0.02 to −0.04 at Ω_b ≥ 40 (slowing). Even there it is far from DR4's −0.29, and Hercules is then lost.
+- **Hercules alone points to our value:** with the slowing bar, A_Hercules = +0.232 at Ω_b = 32 against DR4 +0.231. The best
+  whole-profile correlation is at 36 (+0.71); 32: +0.59.
+  - Caveats: the cold-disc DF (σ_R 40) sets the amplitudes; the bar shape is held at the final fit; constant-bar profiles are noisier
+    (chaotic orbits).
+- **The H24 slowing test particles also miss** the inner low-L_z chevrons and the ⟨v_R⟩ bands between CR and OLR (entry above).
+
+**Literature** (LaTeX sources read):
+- **Khalil et al. (arXiv:2411.12800), bar + spirals fitted to Gaia DR3 in-plane velocities by backward integration:**
+  - bar only, best Ω_b = 37: Sirius is an 11% DECREASE at v_R = −12 (v_φ 250–260) against a ~25% increase in the data. "Never" does a
+    bar-only model recover the lower Hercules peak (v_φ ≈ 160) together with the Hat.
+  - fiducial bar (37) + m = 2 spiral at **13.1 km/s/kpc** (25% local contrast; Crux-Scutum, Local, Outer arms) + m = 3 spiral at
+    **16.4 km/s/kpc** (9%; Carina-Sagittarius, Perseus). The median-v_R map improves "strikingly"; Sirius becomes +5% (data 25%).
+- **Hunt et al. (2019):**
+  - "bar only models simply cannot account for all the observed structure";
+  - a bar + TRANSIENT WINDING spirals (no single pattern speed: corotating at all radii) reproduces the Horn and the multiple Hercules
+    components, at particular phase-mixing times;
+  - quasi-static density-wave spirals (0.56 and 0.92 Ω₀ ≈ 16, 27 km/s/kpc) "make significantly less impact".
+- **Dillamore et al. (2025):** their slowing-bar simulation misses Sirius, the Horn and part of the Hat; they point to spirals.
+- **Kawata et al. (2021):** transient spirals wash out the cold stars' velocity features; kinematically hot stars keep the bar
+  resonances.
+
+**Answer to the user:**
+- One bar cannot explain all the signatures.
+- The cold-disc asymmetries around v_φ 240–265 (Sirius/Horn) and the ⟨v_R⟩ bands need an additional perturber. The literature
+  candidates are:
+  - slow density-wave spirals, m = 2 at ~13 and m = 3 at ~16 km/s/kpc (Khalil et al.);
+  - transient winding spirals with no single pattern speed (Hunt et al.).
+- Neither fully reproduces Sirius.
+- *Hypothesis, untested:* spirals barely affect the low-L_z, kinematically hot stars. The inner halo chevrons then need the bar's
+  history (e.g. a faster initial Ω_b, Zhu et al. 2026) or phase-mixed debris (metallicity split; needs `ap_origin`).
+- **Proposed test:** add Khalil et al.'s fiducial spiral modes to our final bar fits and redo the local comparison. Backward
+  integration at the Sun takes minutes; forward runs ~85 min each.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
