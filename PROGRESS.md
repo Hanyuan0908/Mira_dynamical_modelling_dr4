@@ -14819,6 +14819,39 @@ slowing`, 14:17–14:57, 5,590,907 stacked samples):
   Sirius/Horn excess is absent.
 - **Fig. 6 remake:** the CR and OLR chevrons follow their tracks; no inner chevrons.
 
+
+## 2026-12-09 (evening) — Check of the low-L_z stream peaks: the same definition for data and model, and each set lies on its own asymmetry ridge; the model ridges lie above DR4 (Beret +14…+20 km/s), and in DR4 the Beret falls ON the exact OLR orbit while the simulated ridge sits ~16 km/s above it
+
+**User:** "The green point in the radial chevron plot doesn't seem to agree to the black point either. Are you sure you are plotting the
+chevron points with the same definition? … your resonance point doesn't seem to agree to the radial asymmetry in the simulation
+perfectly too."
+
+**Script:** `scripts/check_stream_peaks_on_radial_phase_space.py`.
+- Figure: `figures/check_low_Lz_stream_peaks_on_radial_phase_space_dr4_vs_adopted_model.png`.
+- **Same definition:** both sets come from `plot_solar_neighbourhood_resonances_data_vs_test_particles.stream_peaks` with identical cuts
+  (0 < L_z < 500, |φ − φ☉| < 15°, |z| < 2, 0.5 kpc R bins, 10 km/s Gaussian KDE of n(v_R) − n(−v_R), the most prominent peak in
+  Dillamore et al.'s regions).
+- The figure overlays them on the antisymmetric (R, v_R) maps, smoothed by the KDE width, with the region boundaries and the exact
+  resonant orbits (adopted potential, L_z = 250).
+
+**Results:**
+- **In both maps the peaks trace the asymmetry ridges,** so the peak finder does what it should.
+- **The green–black gap is real:**
+  - Iphicles, model − DR4: +4 / +11 / +11 / +14 / +18 km/s (R 6.25–8.25); consistent within the errors at 8.75–9.75;
+  - Beret: +14 … +20 km/s.
+- **Peak − exact track:**
+
+  | | DR4 | simulation |
+  |---|---|---|
+  | Beret − OLR | −2 / −1 / −0 / −1 / −2 / −2 / 0 / +16 km/s | +20 / +16 / +16 / +15 / +16 / +18 / +14 / +14 |
+  | Iphicles − CR (R ≤ 8.25) | +24 / +17 / +17 / +9 / −1 | +28 / +28 / +28 / +23 / +17 |
+
+- **The simulated ridges are offset from their own exact resonant orbits** (the Dillamore et al. effect). Their simulation calibration
+  gives ~+11 (OLR) and ~+18 (CR) km/s at R = 8 (prior means m_l R + c_l); ours is somewhat larger.
+- *Hypothesis, untested:* the offset depends on the bar's deceleration and strength and on the DF. Either the true Ω_b is lower (≈ 31,
+  where offset + track meets the data; calibrated estimate, entry above), or the real offset is smaller than in our simulation. Varying
+  η and the DF in the simulation would tell them apart (~40 min per run).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
