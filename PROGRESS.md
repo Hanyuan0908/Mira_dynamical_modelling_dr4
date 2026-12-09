@@ -14542,7 +14542,9 @@ rotation curve in Dillamore et al. 2025 help?"
 | Hunter+24 (229), H24-sim offsets | 30.13 | 27.81 | **29.0** (χ² 6.6) |
 | Hunter+24 × 1.03 (236) | 31.74 | 30.59 | **31.0** (3.5) |
 | Dillamore+25 NFW (233.1) | 31.17 | 30.47 | **31.0** (3.0) |
-| the same three, S22-sim offsets | 28.56 / 29.67… | 27.83 / 30.48… | 28.5 / 30.5 / 30.0 (χ² 10.5 / 9.9 / 9.5) |
+| Hunter+24 (229), S22-sim offsets | 28.56 | 27.83 | 28.5 (10.5) |
+| Hunter+24 × 1.03 (236), S22-sim offsets | 30.20 | 30.60 | 30.5 (9.9) |
+| Dillamore+25 NFW (233.1), S22-sim offsets | 29.67 | 30.48 | 30.0 (9.5) |
 
 - **In the Hunter+24 rotation curve, the halo streams want a lower Ω_b (29.0) than our Mira fit (32.94).** The two streams disagree
   there (30.1 vs 27.8).
