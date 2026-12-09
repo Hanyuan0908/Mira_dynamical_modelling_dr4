@@ -14644,6 +14644,37 @@ rotation curve in Dillamore et al. 2025 help?"
 - So the 35 vs 33 difference is mostly the 4.6% higher v_c.
 - *Scaling estimate, untested:* Sormani+22's bar at the frame-implied v_c of 235.2 would sit at ~35.04 × 235.2 / 239.3 = 34.4.
 
+
+## 2026-12-09 (afternoon) — All four test-particle runs done (Hunter+24 / Sormani+22 × constant / slowing bar): the remake figures are complete. No run gives the inward Sirius/Horn excess; Hercules is best placed by Hunter+24 slowing (163 vs DR4 169 km/s)
+
+**Chain** `run_solar_neighbourhood_resonances_test_particles.sh`:
+- Hunter+24 slowing 09:51–11:14, Sormani+22 slowing –11:48, Hunter+24 constant –12:47, Sormani+22 constant –13:20.
+- 1.2M orbits each (400k cold, 400k hot, 400k halo) plus backward integration at the Sun.
+
+**Figure fix:** the ⟨v_R⟩(L_z, φ) maps are now smoothed by 1 pixel (summed v_R and counts, then divided), for data and model alike. The
+model rows were pixel-noisy (±15 km/s) at 25 kpc km/s × 1°.
+
+| run | local A max (v_φ < 230) | A Sirius/Horn, 300 pc / at the Sun | A Sirius/Horn, Dillamore volume (L_z/R0 200–270) | Iphicles / Beret model − DR4 |
+|---|---|---|---|---|
+| **Gaia DR4** | **169** | **−0.298** | **−0.099** | — |
+| Hunter+24 constant | 211 | +0.091 | +0.067 ± 0.005 | — |
+| Hunter+24 slowing | **163** | +0.092 | +0.090 ± 0.007 | +23.2 / +23.9 |
+| Sormani+22 constant | 199 | +0.159 | +0.131 ± 0.005 | — |
+| Sormani+22 slowing | 205 | +0.123 | +0.188 ± 0.007 | +31.2 / +22.8 |
+
+- **No bar model, constant or slowing, gives the inward Sirius/Horn excess.**
+- **⟨v_R⟩(L_z) at φ☉ ± 5°:**
+  - DR4 changes sign at 1720 / 1854 / 1906 / 2173;
+  - Sormani+22 slowing has a negative dip at 1770–1846 (near DR4's first negative band), then +34 km/s at 1950–2300 where DR4 is
+    negative;
+  - the other runs stay positive up to 2300–2500.
+- **Figures:**
+  - `figures/solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{hunter24,sormani22}_final_fit_constant_and_slowing_bar.png`;
+  - `figures/solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png`;
+  - `figures/low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png`;
+  - `figures/solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png`;
+  - numbers in `results/solar_neighbourhood_resonance_feature_profiles.{json,txt}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14722,6 +14753,14 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
 | `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_<variant>.png` | Hunter+24 bar4 + v_c-scale library, plain: scheme B vs without <v_φ> m0, 5-parameter (or v_c = 1) corners, with and without the potential-bar prior (2026-12-08) |
+| `solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{hunter24,sormani22}_final_fit_constant_and_slowing_bar.png` | Chiba et al. (2021) Fig. 1 remake: DR4 vs our final bars, constant and slowing (2026-12-09) |
+| `solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` | Dillamore et al. (2025) Fig. 4 remake (2026-12-09) |
+| `low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` | Dillamore et al. (2025) Fig. 6 remake (2026-12-09) |
+| `solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png` | local v_R asymmetry, ⟨v_R⟩(L_z), low-L_z stream peaks: DR4 vs the four runs (2026-12-09) |
+| `kawata2021_style_*_gaia_dr4_{hunter24,sormani22}_final_fit.png` | Kawata et al. (2021) remake: hot-star L_z distribution with resonance bands (2026-12-09) |
+| `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
+| `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
+| `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
 | `dr4_x1_apocentres_final_posterior_draws_{mw,sormani22}.png` | filtered x1 R_apo histograms of the 12 final-posterior draws per family, p98 / p99 / p99.5 (2026-12-08) |
 | `dr4_posterior_without_vphi_m0_{hunter24,sormani22}.png` | DR4 posteriors with scheme B vs without <v_φ> m0, plain library, regular grid, full corners (2026-12-07) |
 | `dr4_vphi_m0_signature_slow_vs_fast.png` | DR4 Miras' mean rotation per ring vs the best slow / fast models of each family, and the residuals (2026-12-07) |
@@ -14958,6 +14997,10 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
   - inner chevrons and the ⟨v_R⟩ bands not reproduced.
 
   Kawata remake: the strongest hot-star peak is in the 4:1R band.
+  All four runs done (13:20):
+  - no bar gives the inward Sirius/Horn excess;
+  - halo streams want Ω_b ≈ 29 (H24 rotation curve) or ≈ 31 (v_c 233–236), and 30.5–31.5 in Sormani+22's own potential (v_c 239.3);
+  - Khalil-type spirals (10 variants) do not fix Sirius/Horn; a proper spiral fit (~12 h) is proposed.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).

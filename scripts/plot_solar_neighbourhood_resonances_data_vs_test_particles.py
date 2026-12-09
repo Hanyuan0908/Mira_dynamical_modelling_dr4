@@ -229,7 +229,8 @@ def plot():
             if h is None:
                 n = np.histogram2d(C["loc_vR"], C["loc_vphi"], bins=e_loc)[0]
                 nJ = np.histogram2d(C[f"loc_Jphi_{k}"], C[f"loc_Jr_{k}"], bins=jb)[0]
-                mv = np.where(C["lzphi_n"] >= 20, C["lzphi_s"] / np.maximum(C["lzphi_n"], 1), np.nan)
+                sm_n, sm_s = gaussian_filter(C["lzphi_n"], 1.0), gaussian_filter(C["lzphi_s"], 1.0)   # same 1-pixel smoothing as the model rows
+                mv = np.where(sm_n >= 20, sm_s / np.maximum(sm_n, 1e-9), np.nan)
                 name = "Gaia DR4"
             else:
                 sim, bw = load_sim(k, h)
@@ -240,6 +241,7 @@ def plot():
                 nw = np.histogram2d(Lzm, pm, bins=(LZB, PHB))[0]
                 sw = np.histogram2d(Lzm, pm, bins=(LZB, PHB), weights=w * vRm)[0]
                 ww = np.histogram2d(Lzm, pm, bins=(LZB, PHB), weights=w)[0]
+                nw, sw, ww = gaussian_filter(nw, 1.0), gaussian_filter(sw, 1.0), gaussian_filter(ww, 1.0)   # 1-pixel smoothing (sums, then divide)
                 mv = np.where((nw >= 20) & (ww > 0), sw / np.where(ww > 0, ww, 1), np.nan)
                 name = f"{LABEL[k]}, {HLAB[h]}"
             a = ax[i, 0]
@@ -269,7 +271,7 @@ def plot():
         ax[0, 0].legend(loc="lower right", fontsize=11)
         for j, (lab, ttl) in enumerate(((r"$f(v_R, v_\phi)$ / max", "velocity plane, within 300 pc"),
                                         (r"$f(J_\phi, J_R)$ / max", "action plane, within 300 pc"),
-                                        (MVR_LAB, r"mean $v_R$ against $L_z$ and azimuth"))):
+                                        (MVR_LAB, r"mean $v_R$ against $L_z$ and azimuth (1-pixel smoothing)"))):
             fig.colorbar(ims[j], ax=ax[:, j], location="bottom", shrink=0.85, aspect=35, pad=0.01, label=lab)
             ax[0, j].set_title(ttl, fontsize=13)
         fig.suptitle(f"{LABEL[k]} final fit ($\\Omega_b$ = {fit['Omega']:.1f} km s$^{{-1}}$ kpc$^{{-1}}$) vs Gaia DR4, as Chiba et al. (2021) Fig. 1",
