@@ -276,28 +276,31 @@ def plot(names):
     cols = [BLUE_RAMP[6], ACCENT, "#2a9d5c", BLUE_RAMP[3], "#8e44ad", "#c0392b"]
     for nm, col in zip(names, cols):
         if f"prof::{nm}" in z.files:
-            a0.plot(z["vphi"], z[f"prof::{nm}"], color=col, lw=1.8, label=f"{nm} (Sirius/Horn {df.loc[nm, 'A_sirius_horn']:+.2f})")
+            a0.plot(z["vphi"], z[f"prof::{nm}"], color=col, lw=1.8,
+                    label=f"{nm} (Sirius/Horn {df.loc[nm, 'A_sirius_horn']:+.2f}; disc median $v_R$ rms {df.loc[nm, 'rms_median_vR']:.1f})")
     a0.axhline(0, color=INK_2, lw=0.8)
     a0.axvspan(140, 210, color=ACCENT, alpha=0.07, lw=0)
     a0.axvspan(240, 265, color=BLUE_RAMP[4], alpha=0.12, lw=0)
     a0.set(xlabel=r"$v_\phi$ [km s$^{-1}$]", ylabel=r"$[n(v_R>0) - n(v_R<0)] / n$", xlim=(100, 340), ylim=(-0.6, 0.8),
            title=r"local $v_R$ asymmetry at the Sun (shaded: Hercules, Sirius/Horn; DR4 Sirius/Horn = " + f"{np.nanmean(z['data_prof'][(z['vphi'] > 240) & (z['vphi'] < 265)]):+.2f})")
-    a0.legend(fontsize=10, loc="upper right")
+    a0.legend(fontsize=10, loc="lower left")
     a1 = fig.add_subplot(gs[0, 2])
     for nm, col in zip(names, cols):
         if f"med::{nm}" in z.files:
-            a1.plot(z["data_median"], z[f"med::{nm}"], "o", color=col, ms=5, label=f"{nm}: rms {df.loc[nm, 'rms_median_vR']:.1f}")
+            a1.plot(z["data_median"], z[f"med::{nm}"], "o", color=col, ms=5)
     lim = 12
     a1.plot([-lim, lim], [-lim, lim], color=INK_2, lw=0.8)
     a1.set(xlim=(-lim, lim), ylim=(-lim, lim), xlabel=r"DR4 median $v_R$ [km s$^{-1}$]", ylabel=r"model median $v_R$ [km s$^{-1}$]",
-           title="30 disc points (R 6–11 kpc, ±20°)")
-    a1.legend(fontsize=8.5, loc="upper left")
+           title="30 disc points (R 6–11 kpc, ±20°); colours as left")
+    axs = []
     for j, nm in enumerate([None] + names[:2]):
         a = fig.add_subplot(gs[1, j])
+        axs.append(a)
         v = z["data_median"] if nm is None else z[f"med::{nm}"]
         sc = a.scatter(pts[:, 1], pts[:, 0], c=v, cmap="RdBu_r", vmin=-10, vmax=10, s=420, marker="s")
-        a.set(xlabel=r"$\phi - \phi_\odot$ [deg]", ylabel="R [kpc]", xlim=(-25, 25), ylim=(5.4, 11.6), title="Gaia DR4" if nm is None else nm)
-        fig.colorbar(sc, ax=a, label=r"median $v_R$ [km s$^{-1}$]")
+        a.set(xlabel=r"$\phi - \phi_\odot$ [deg]", ylabel="R [kpc]", xlim=(-25, 25), ylim=(5.4, 11.6),
+              title="Gaia DR4: median $v_R$" if nm is None else nm)
+    fig.colorbar(sc, ax=axs, location="right", shrink=0.9, label=r"median $v_R$ [km s$^{-1}$]")
     savefig(fig, "spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR")
 
 

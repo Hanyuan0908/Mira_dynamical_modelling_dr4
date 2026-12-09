@@ -14556,6 +14556,55 @@ rotation curve in Dillamore et al. 2025 help?"
 - Figure: `figures/halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png`; numbers in
   `results/halo_stream_peaks_pattern_speed_rotation_curve_scan.{csv,txt}`.
 
+
+## 2026-12-09 — Spiral arms added to the final Hunter+24 bar (Khalil et al. 2024 modes): none of 10 spiral variants turns the Sirius/Horn asymmetry inward (best +0.03, DR4 −0.29); the disc median-v_R map improves only from 6.5 to 5.7–5.8 km/s rms; every model is ~+5 km/s too positive at R 7–9. The spiral that is needed is NOT found by this coarse scan
+
+**User:** "Add spiral arm in and see what spiral arm do we need."
+
+**Model** (`scripts/spiral_arms_with_final_bar_local_and_disc_vR.py --test / --run / --plot`):
+- **Bar:** the Hunter+24 final fit (Ω_b 32.94, φ_b 23.56, S 1.105, bar_frac 1.100), slowing as Dillamore et al.
+- **Spirals:** Khalil et al. (arXiv:2411.12800) Cox & Gómez modes (h = 0.13 kpc).
+  - Amplitude set by the LOCAL SURFACE-DENSITY CONTRAST Σ_s / Σ_baryon(R0): m = 2 24.9%, m = 3 9.3%, which gives 201 and 74 (km/s)²
+    (4.5% and 1.6% of the radial force near R0).
+  - Cut-offs: Khalil's rule in our potential, smoothed with tanh over 0.5 kpc. m = 2: 6.9–25.7 kpc (theirs 6.6–26.4); m = 3: 7.4–18.5
+    (8.0–19.6).
+  - Growth over one spiral rotation (half, then plateau).
+- **Checks** (`--test`):
+  - CylSpline vs analytic: max error 0.0016 of 1.67;
+  - arms at R0 today at +47.8° (m = 2) and +81.7° (m = 3), as specified;
+  - spirals are zero before their growth.
+- **Observables** (backward integration, cold Chiba et al. disc):
+  - the local A(v_φ) at the Sun;
+  - the MEDIAN v_R at 30 points (R 6–11, φ − φ☉ = −20…+20°, z = 0) against DR4 medians within 0.25 kpc and |z| < 0.5 (from the
+    all-azimuth sample of the Kawata remake; 2,336–100,907 stars per point, errors 0.2–1.0 km/s).
+  - These are Khalil et al.'s objective and our two local signatures.
+
+**Results** (DR4: A_Hercules +0.231, A_Sirius/Horn −0.287):
+
+| model | A Hercules | A Sirius/Horn | local correlation | disc median v_R rms [km/s] |
+|---|---|---|---|---|
+| bar only | +0.306 | +0.119 | +0.46 | 6.52 |
+| bar + Khalil m = 2 (13.1, 24.9%, 47.8°, 8.1°) | +0.355 | **+0.033** | **+0.68** | 6.93 |
+| bar + Khalil m = 2 + m = 3 (fiducial) | +0.328 | +0.088 | +0.64 | 5.83 |
+| m = 2 at Ω_s 18 / 23 / 28 | +0.36 / +0.33 / +0.36 | +0.20 / +0.08 / +0.14 | +0.57 / +0.58 / +0.55 | 6.78 / 9.16 / 9.13 |
+| m = 2 at phase 0 / 90 / 135° | +0.32 / +0.26 / +0.27 | +0.26 / +0.10 / +0.11 | +0.20 / +0.54 / +0.48 | 7.60 / **5.75** / 7.39 |
+| m = 2 at contrast ×0.5 / ×2 | +0.35 / +0.36 | +0.07 / +0.16 | +0.61 / +0.57 | 5.76 / 9.08 |
+
+- **No tested spiral makes Sirius/Horn inward.** Khalil's m = 2 moves it furthest, from +0.12 to +0.03.
+- **The disc map improves only from 6.5 to 5.7–5.8 km/s rms;** the data errors are 0.2–1 km/s.
+- **The main residual is shared by every model:** the median v_R is +4 to +8 km/s at R 6–9 for all azimuths. DR4 has ≈ 0 at R 8 and
+  −2 to −5 at R 9.
+- **At R 10–11 the fiducial spirals give an azimuthal gradient of the observed sign** (high at −20°, low at +20°), but weaker.
+- **Khalil's spiral parameters were fitted with THEIR bar (37 km/s/kpc, a constant bar, a different potential),** so they need not
+  transfer to our bar.
+- *Hypothesis, untested:* the +5 km/s offset at R 7–9 comes from the slowing bar's strong outward Hercules response, uncompensated
+  by an inward Sirius/Horn group.
+- **What is needed:** a real fit of the spiral parameters (Ω_s, contrast, phase, pitch per mode, as Khalil with differential
+  evolution) with our bar. At ~1.5 min per backward-integration evaluation, ~500 evaluations ≈ 12 h; not started. Alternatively
+  transient winding spirals (Hunt et al. 2019), which this model family does not contain.
+- Figure: `figures/spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png`; numbers in
+  `results/spiral_arms_with_final_bar.{csv,txt}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
