@@ -304,9 +304,23 @@ def test():
               f"{np.sum((np.abs(rows[:, 0] - R0) < 1) & (np.abs(rows[:, 1]) < 15) & (np.abs(rows[:, 2]) < 2) & (pid >= 3000))}")
 
 
-def run(k, history, n_cold, n_hot):
+def omega_i_for_age(Om0, eta, t_target):
+    """Initial pattern speed such that a bar decelerating at eta (Dillamore et al. 2024 eq. C3) reaches Om0 at t_target (fixed bar age)."""
+    from scipy.optimize import brentq
+    global ETA, OMEGA_I
+    e0, o0 = ETA, OMEGA_I
+
+    def f(oi):
+        globals()["ETA"], globals()["OMEGA_I"] = eta, oi
+        return t_fiducial(Om0, "slowing") - t_target
+    oi = brentq(f, Om0 * 1.0001, 200.0)
+    globals()["ETA"], globals()["OMEGA_I"] = e0, o0
+    return oi
+
+
+def run(k, history, n_cold, n_hot, tag=""):
     OUT.mkdir(parents=True, exist_ok=True)
-    log_f = open(OUT / f"{k}_{history}.log", "a")
+    log_f = open(OUT / f"{k}_{history}{tag}.log", "a")
 
     def log(s):
         print(s, flush=True)
@@ -317,13 +331,14 @@ def run(k, history, n_cold, n_hot):
     t0 = time.time()
     S = sample(k, n_cold, n_hot)
     log(f"sampled in {time.time() - t0:.0f} s")
-    ic = np.vstack([S[n] for n in ("cold", "hot", "halo")])
-    pop = np.concatenate([np.full(len(S[n]), i, np.int8) for i, n in enumerate(("cold", "hot", "halo"))])
+    names = [n for n in ("cold", "hot", "halo") if n in S]                 # a population can be switched off (n = 0)
+    ic = np.vstack([S[n] for n in names])
+    pop = np.concatenate([np.full(len(S[n]), {"cold": 0, "hot": 1, "halo": 2}[n], np.int8) for n in names])   # labels fixed
     rows, pid, snap, t_snap = integrate(pot, H, b, ic, history, log=log)
-    np.savez(OUT / f"{k}_{history}.npz", rows=rows, pid=pid, snap=snap, pop=pop[pid], t_snap=t_snap, cols=np.array(["R", "dphi_deg", "z", "vR", "vphi", "vz"]),
-             pops=np.array(["cold", "hot", "halo"]), n_pop=np.array([len(S[n]) for n in ("cold", "hot", "halo")]), history=history,
+    np.savez(OUT / f"{k}_{history}{tag}.npz", rows=rows, pid=pid, snap=snap, pop=pop[pid], t_snap=t_snap, cols=np.array(["R", "dphi_deg", "z", "vR", "vphi", "vz"]),
+             pops=np.array(["cold", "hot", "halo"]), n_pop=np.array([len(S[n]) if n in S else 0 for n in ("cold", "hot", "halo")]), history=history,
              omega_at_snap=omega_t(t_snap, b["Omega"], history), **{f"fit_{a}": v for a, v in b.items()}, R0=R0, eta=ETA, omega_i=OMEGA_I)
-    log(f"saved {len(rows):,} samples -> {OUT / f'{k}_{history}.npz'} ({(time.time() - t0) / 60:.1f} min total)")
+    log(f"saved {len(rows):,} samples -> {OUT / f'{k}_{history}{tag}.npz'} ({(time.time() - t0) / 60:.1f} min total); eta {ETA}, Omega_i {OMEGA_I:.2f}")
 
 
 def main():
@@ -336,11 +351,20 @@ def main():
     ap.add_argument("--backward", action="store_true")
     ap.add_argument("--n-cold", type=int, default=400_000)
     ap.add_argument("--n-hot", type=int, default=400_000)
+    ap.add_argument("--eta", type=float, default=None, help="deceleration rate; with --age-t the initial pattern speed is solved for")
+    ap.add_argument("--age-t", type=float, default=None, help="fiducial (present-day) time in kpc/(km/s) to keep fixed when changing eta")
     a = ap.parse_args()
     if a.test:
         test()
     if a.run:
-        run(a.model, a.history, a.n_cold, a.n_hot)
+        tag = ""
+        if a.eta is not None:
+            global ETA, OMEGA_I
+            Om0 = fit(a.model)["Omega"]
+            OMEGA_I = omega_i_for_age(Om0, a.eta, a.age_t) if a.age_t else OMEGA_I
+            ETA = a.eta
+            tag = f"_eta{a.eta:g}"
+        run(a.model, a.history, a.n_cold, a.n_hot, tag=tag)
     if a.backward:
         OUT.mkdir(parents=True, exist_ok=True)
         backward(a.model, a.history)
