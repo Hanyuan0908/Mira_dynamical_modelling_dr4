@@ -48,7 +48,8 @@ RB, PB = np.arange(4, 13.01, 0.25), np.arange(-15, 15.01, 1.0)             # rew
 VB_D = (np.arange(-420, 421, 10), np.arange(-150, 401, 10))                # Dillamore n(v_R, L_z / R0)
 RB6, VB6 = np.arange(4, 14.01, 0.25), np.arange(-420, 421, 10)              # Dillamore Fig. 6
 HIST = {"constant": "constant bar", "slowing": "slowing bar (η = 0.003)"}
-COL_MODEL = {("hunter24", "constant"): BLUE_RAMP[3], ("hunter24", "slowing"): BLUE_RAMP[6], ("sormani22", "constant"): "#e8a36b",
+COL_MODEL = {("hunter24_vcfit", "constant"): "#7fbf9a", ("hunter24_vcfit", "slowing"): "#2a9d5c",
+             ("hunter24", "constant"): BLUE_RAMP[3], ("hunter24", "slowing"): BLUE_RAMP[6], ("sormani22", "constant"): "#e8a36b",
              ("sormani22", "slowing"): ACCENT}
 
 
@@ -67,7 +68,7 @@ def prep():
     del D
     out["loc_vR"], out["loc_vphi"], out["loc_Lz"] = L[:, 7], L[:, 8], L[:, 9]
     for k in tp.FITS:
-        act = agama.ActionFinder(rc.axi(rc.MODELS[k]))(L[:, :6], actions=True)
+        act = agama.ActionFinder(tp.axi_potential(k))(L[:, :6], actions=True)
         out[f"loc_Jr_{k}"], out[f"loc_Jphi_{k}"] = act[:, 0], -act[:, 2]
     print(f"300 pc: {len(L):,} stars", flush=True)
     Q = f["rvphi"]
@@ -98,9 +99,8 @@ def prep():
 
 def resonance_lines(k):
     """Exact resonances of model k's azimuthally averaged potential at Omega_0: r(v_R, v_phi) at the Sun; L_z of circular orbits."""
-    mo = dict(rc.MODELS[k])
     Om = tp.fit(k)["Omega"]
-    pot = rc.axi(mo)
+    pot = tp.axi_potential(k)
     af = agama.ActionFinder(pot)
     vr_g, vp_g = np.linspace(-420, 420, 211), np.linspace(-250, 420, 168)
     VR, VP = np.meshgrid(vr_g, vp_g, indexing="ij")
@@ -184,7 +184,7 @@ VR_LAB, VP_LAB = r"$v_R$ [km s$^{-1}$]", r"$v_\phi$ [km s$^{-1}$]"
 LZ_LAB, JR_LAB = r"$L_z$ [kpc km s$^{-1}$]", r"$J_R$ [kpc km s$^{-1}$]"
 DPHI_LAB = r"$\phi - \phi_\odot$ [deg]"
 MVR_LAB = r"$\langle v_R \rangle$ [km s$^{-1}$]"
-LABEL = {"hunter24": "Hunter+24", "sormani22": "Sormani+22"}
+LABEL = {"hunter24": "Hunter+24", "sormani22": "Sormani+22", "hunter24_vcfit": "adopted: Hunter+24, $v_c$ × 1.026"}
 HLAB = {"constant": "constant bar", "slowing": r"slowing bar ($\eta$ = 0.003)"}
 
 
@@ -280,7 +280,7 @@ def plot():
         plt.close(fig)
 
     # ---------------- (2) Dillamore et al. (2025) Fig. 4 layout ----------------
-    rows = [None] + [k for k in tp.FITS if "slowing" in runs[k]]
+    rows = [None] + [k for k in ("hunter24_vcfit", "hunter24", "sormani22") if k in tp.FITS and "slowing" in runs[k]]
     ext = [VB_D[0][0], VB_D[0][-1], VB_D[1][0], VB_D[1][-1]]
     if len(rows) > 1:
         fig, ax = plt.subplots(len(rows), 3, figsize=(15, 4.3 * len(rows) + 1.0), layout="constrained", squeeze=False)

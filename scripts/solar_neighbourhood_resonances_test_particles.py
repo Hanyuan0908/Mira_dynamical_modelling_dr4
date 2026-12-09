@@ -52,7 +52,11 @@ from common import RESULTS_DIR
 agama.setUnits(mass=1, length=1, velocity=1)
 OUT = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / "solar_neighbourhood_resonance_test_particles"
 R0 = rc.STANDARD_FRAME["R0"]
-FITS = {"hunter24": dict(galaxy="mw", label="Hunter+24", chain="h24"), "sormani22": dict(galaxy="sormani22", label="Sormani+22", chain="s22")}
+FITS = {"hunter24": dict(galaxy="mw", label="Hunter+24", chain="h24"), "sormani22": dict(galaxy="sormani22", label="Sormani+22", chain="s22"),
+        # ADOPTED model (Decision (user) 2026-12-09): Hunter+24 bar4 + v_c library, v_c free + potential-bar prior, symmetrised; the whole
+        # potential is scaled by vc^2 as in the Mira fit (dr4_h24_bar4_vc_search.py)
+        "hunter24_vcfit": dict(galaxy="mw", label="Hunter+24, v_c × 1.026 (adopted)",
+                               chain_file="gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy")}
 T1, T2, T_STEADY = 2.0, 3.0, 4.0                     # kpc/(km/s) (= 0.978 Gyr)
 OMEGA_I, ETA = 60.0, 0.003
 WINDOW = {"slowing": (0.15, 31), "constant": (0.30, 31)}     # half-width [kpc/(km/s)], number of snapshots
@@ -63,9 +67,21 @@ LZ_MIN_COLD = 600.0              # cold-disc stars with L_z < 600 kpc km/s are d
 
 
 def fit(k):
+    if "chain_file" in FITS[k]:
+        m = np.median(np.load(RESULTS_DIR / FITS[k]["chain_file"]), 0)       # columns Omega, phi_b, S, bar_frac, vc_scale
+        return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=float(m[4]))
     c = np.load(RESULTS_DIR / f"potential_bar_prior_chain_dr4_{FITS[k]['chain']}_potbar_prior_0p7_to_1p3.npy")
     m = np.median(c, 0)
-    return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]))
+    return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=1.0)
+
+
+def axi_potential(k):
+    """The family's azimuthally averaged member (fixed + axisymmetrised baryons), times vc^2 for the v_c-scaled model."""
+    mo, b = FITS[k], fit(k)
+    F = ssl.family_files(mo["galaxy"])
+    fixed = agama.Potential(str(ssl.galaxy_info(mo["galaxy"])["pot_dir"] / "fixed.ini"))
+    axi = agama.Potential(fixed, agama.Potential(file=str(F["baryon_axi"])))
+    return axi if b["vc"] == 1.0 else agama.Potential(potential=axi, scale=[b["vc"] ** 2, 1.0])
 
 
 def omega_t(t, Om0, history):
@@ -101,10 +117,10 @@ def history_tables(Om0, history):
 def potentials(k, history):
     mo, b = FITS[k], fit(k)
     F = ssl.family_files(mo["galaxy"])
-    fixed = agama.Potential(str(ssl.galaxy_info(mo["galaxy"])["pot_dir"] / "fixed.ini"))
-    axi = agama.Potential(fixed, agama.Potential(file=str(F["baryon_axi"])))
-    diff = agama.Potential(agama.Potential(file=str(F["baryon_full"]), scale=[b["f"] * b["S"], b["S"]]),
-                           agama.Potential(file=str(F["baryon_axi"]), scale=[-b["f"] * b["S"], b["S"]]))
+    axi = axi_potential(k)
+    q = b["vc"] ** 2                                                     # v_c scaling of the bar term too (whole potential x vc^2)
+    diff = agama.Potential(agama.Potential(file=str(F["baryon_full"]), scale=[q * b["f"] * b["S"], b["S"]]),
+                           agama.Potential(file=str(F["baryon_axi"]), scale=[-q * b["f"] * b["S"], b["S"]]))
     bar = agama.Potential(type="CylSpline", potential=diff, mmax=8, symmetry="triaxial", **ssl.NBODY_GRID)
     H = history_tables(b["Omega"], history)
     # AGAMA scale=[M, L] gives (M / L) Phi(x / L), so M = beta L keeps the amplitude: beta Phi_bar(x / L) (checked in --test)

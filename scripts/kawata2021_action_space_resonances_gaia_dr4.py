@@ -44,7 +44,7 @@ RES = [("i4:1R", -0.25, "#3b6fb6"), ("CR", 0.0, "#2bb3c0"), ("4:1R", 0.25, "#e88
        ("1:1R", 1.0, "#7f7f7f")]
 
 
-def chunk_xv(p):
+def chunk_xv(p, return_poe=False):
     d = pq.read_table(p, columns=COLS).to_pandas()
     pc = d.parallax - d.tentative_parallax_bias
     m = (d.astrometry_origin == "all_source_astrometry") & (d.ruwe < 1.4) & (pc / d.parallax_error > 5) & (pc > 0)
@@ -53,7 +53,9 @@ def chunk_xv(p):
                                                    d.pmra.values, d.pmdec.values)
     observe.FRAME = dict(galcen_distance=rc.STANDARD_FRAME["R0"], z_sun=rc.Z_SUN, galcen_v_sun=rc.STANDARD_FRAME["vsun"])
     xv = np.column_stack(observe.to_galactocentric(np.degrees(l), np.degrees(b), 1.0 / pc, pml, pmb, d.radial_velocity.values))
-    return xv[np.isfinite(xv).all(1)]
+    poe = (pc / d.parallax_error.values).astype(np.float32)
+    ok = np.isfinite(xv).all(1)
+    return (xv[ok], poe[ok]) if return_poe else xv[ok]
 
 
 def extract():
@@ -66,22 +68,24 @@ def extract():
     prob = np.minimum(1.0, N_PER_BIN / np.maximum(counts, 1))
     print("pass 1: stars per bin min / median / max", counts.min(), np.median(counts), counts.max(), flush=True)
     rng = np.random.default_rng(11)
-    keep = []
+    keep, keep_poe = [], []
     for p in parts:                                               # pass 2: draw at most N_PER_BIN per bin
-        xv = chunk_xv(p)
+        xv, poe = chunk_xv(p, return_poe=True)
         R = np.hypot(xv[:, 0], xv[:, 1])
         ib = np.digitize(R, R_EDGES) - 1
         ok = (ib >= 0) & (ib < len(counts))
         sel = ok & (rng.random(len(R)) < prob[np.clip(ib, 0, len(counts) - 1)])
         keep.append(xv[sel])
+        keep_poe.append(poe[sel])
     xv = np.vstack(keep)
+    poe = np.concatenate(keep_poe)                                 # parallax S/N, for stricter cuts (draw is uniform in poe within a bin)
     R = np.hypot(xv[:, 0], xv[:, 1])
     ib = np.digitize(R, R_EDGES) - 1
     n_drawn = np.bincount(ib, minlength=len(counts)).astype(float)
     w = 1.0 / n_drawn[ib]                                          # each radial bin carries the same total weight (Kawata)
-    out = dict(xv=xv.astype(np.float32), w=w, counts=counts, n_drawn=n_drawn)
+    out = dict(xv=xv.astype(np.float32), w=w, counts=counts, n_drawn=n_drawn, poe=poe)
     for k in tp.FITS:
-        pot = rc.axi(rc.MODELS[k])
+        pot = tp.axi_potential(k)
         af = agama.ActionFinder(pot)
         act, fr = af(xv, actions=True, frequencies=True)
         out[f"Jr_{k}"], out[f"Jz_{k}"], out[f"Lz_{k}"] = act[:, 0], act[:, 1], -act[:, 2]     # prograde L_z > 0
@@ -125,6 +129,8 @@ def plot():
     w = z["w"]
     lines = []
     for k in tp.FITS:
+        if f"Lz_{k}" not in z.files:
+            continue
         Om = tp.fit(k)["Omega"]
         vc0 = float(z[f"vc0_{k}"])
         R0 = rc.STANDARD_FRAME["R0"]

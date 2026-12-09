@@ -14740,6 +14740,85 @@ which agrees quite good, right? Where is Sirius on that plot."
   - Sirius/Horn (model +0.01 to +0.08 against −0.36);
   - the model spike of +0.57 at v_φ ≈ 283 (DR4 ≈ 0).
 
+
+## 2026-12-09 (late afternoon) — Adopted model against the disc's action space: strict parallax cuts, separatrix bands, and the v_R sign across each resonance. The 4:1 and OLR structures have the OPPOSITE v_R sign in model and data; the action space has many parallel ridges (spacing ~0.05–0.1 L_z,0), so line positions alone cannot pin the resonances. Dillamore remakes now include the adopted model
+
+**User:**
+- "let's make the JR-Lz plot with a more strict parallax cut and see whether our model can predict the location of resonances" (they
+  withdrew the age-cut idea: "hot" in Kawata et al. means OLD, kinematically hot stars).
+- "can you draw the separatrix band like Chiba et al. did" and "4:1 resonances matches a structure but again that structure has vR
+  asymmetry opposite between the prediction and measurement, right?"
+- "You haven't remade Dillamore plots with this model, right?" (correct; now done).
+
+**(1) Strict parallax cuts** (`scripts/action_space_ridges_vs_adopted_model_resonances.py`):
+- The Kawata sample was re-extracted with parallax S/N stored (`kawata2021_action_space_resonances_gaia_dr4.py`, now saving `poe`, with
+  actions in all three potentials): 9,341,110 (ϖ/σ > 5) / 7,280,288 (> 10) / 4,413,030 (> 20) stars, radius weights recomputed per cut.
+- **First test REJECTED:** I picked contrast peaks per J_R row and found 62–84% of rows "within 0.02" of a resonance line. But that gave
+  ~31 peaks per row, mostly pixel noise at J_R > 0.05, so any line is near one by chance.
+- **Replacement test:** the 1-pixel-smoothed unsharp-mask contrast, averaged ALONG each resonance line at J_R/L_z,0 < 0.06, against the
+  same line shifted by ΔL_z/L_z,0 = −0.15…+0.15 (the null):
+
+  | line | ϖ/σ > 5 | > 10 | > 20 |
+  |---|---|---|---|
+  | 4:1R | +0.0033 (z +2.8) | +0.0035 (+2.3) | +0.0023 (+1.7) |
+  | CR | −0.011 (z −2.0) | −0.013 (−2.3) | −0.015 (−2.3), a trough |
+  | OLR | z −1.4 | −1.2 | −0.9 |
+  | 4:3R | z +0.7 | +1.5 | +1.8 |
+
+  (i4:1R sits at the data's inner edge; unreliable.)
+- **The contrast maps show many PARALLEL diagonal ridges,** spacing ~0.05–0.1 L_z,0 (100–190 kpc km/s). So the profiles oscillate and any
+  line falls within ~0.035 of a ridge.
+- In the ϖ/σ > 20 profiles: 4:1R sits on the high-L_z flank of a ridge (crest ~0.03 lower); CR in a trough (Kawata's "CR dip"); OLR
+  next to a deep trough at +0.035; 4:3R on a crest. Line positions alone do not identify which ridges are resonant.
+
+**(2) Separatrix bands** (`scripts/action_space_separatrix_bands_adopted_model.py`), Chiba et al. pendulum approximation, steady bar:
+- Ψ_lm(J) = ⟨Φ_bar e^{−i(lθ_R + mθ_φ)}⟩ over 64 × 64 angles with AGAMA's ActionMapper (Torus Machine), checked:
+  - round trip J within 0.05 kpc km/s;
+  - frequencies within 0.004 km/s/kpc of ActionFinder.
+- G = ∂(lΩ_R + mΩ_φ)/∂J_s; half-width ΔJ_s = 2√(2|Ψ|/|G|); edges at the line ± (m, l) ΔJ_s.
+- **Half-widths in L_z/L_z,0 (J_R ≈ 0 → 0.12):** CR 0.22 (|Ψ| 400–440 (km/s)²); 4:1R 0.023 → 0.056 (|Ψ| 6 → 34); OLR 0.031 → 0.089
+  (|Ψ| 12 → 95); 4:3R 0.013 → 0.020; 1:1R 0.03 → 0.04.
+- **Check** (12 slow-angle phases, 4 Gyr in the steady barred potential), trapped fraction at offsets −1.2 / −0.8 / 0 / +0.8 / +1.2 ΔJ_s:
+  CR 0.17 / 0.50 / 0.83 / 0.17 / 0.00; 4:1R 0.00 / 0.33 / 0.33 / 0.00 / 0.00; OLR — / 0.17 / 0.67 / 0.50 / 0.00. The edges are right to
+  ~±20%.
+- Drawn as dashed maximum-libration lines. A shaded version was too cluttered: CR's ±0.22 overlaps i4:1R and 4:1R.
+- Figure: `figures/gaia_dr4_action_space_ridges_vs_adopted_model_resonances_parallax_cuts.png`; numbers in
+  `results/action_space_separatrix_bands_adopted_model.{npz,txt}` and `results/action_space_ridges_vs_adopted_model_resonances.json`.
+
+**(3) The v_R sign across each resonance** (`scripts/resonance_band_vR_sign_data_vs_adopted_model.py`):
+- Inward fraction (radius-weighted, J_R/L_z,0 < 0.06, |φ − φ☉| < 25°).
+- DR4: ϖ/σ > 10. Model: the adopted slowing-bar cold-disc test particles, 4 < R < 12, |z| < 1.
+- Figure: `figures/resonance_band_inward_fraction_gaia_dr4_vs_adopted_model.png`; numbers in
+  `results/resonance_band_vR_sign_data_vs_adopted_model.json`.
+
+| band | DR4 | adopted model | mean over \|Δ\| < 0.15, DR4 / model | shape correlation (mean-subtracted) |
+|---|---|---|---|---|
+| CR | 0.485 (3,298,946) | 0.394 (923,663) | 0.467 / 0.388 | −0.72 |
+| **4:1R** | **0.533 (inward)** | **0.415 (outward)** | 0.518 / 0.411 | +0.32 |
+| **OLR** | **0.371 (outward)** | **0.628 (inward)** | 0.432 / 0.521 | −0.81 |
+
+- **The user is right about the 4:1:** the structure at the 4:1 resonance is inward-dominated in DR4 and outward in the model. The
+  OLR band has the opposite sign too.
+- The model is also more outward than DR4 everywhere by ~0.05–0.15 (the ~+5 km/s median-v_R offset at R 6–9 found with the spiral
+  models). Even with that removed, the 4:1 profile shapes agree only weakly (+0.32), and the CR and OLR shapes are anti-correlated.
+
+**(4) Adopted model, forward test particles** (`solar_neighbourhood_resonances_test_particles.py --model hunter24_vcfit --history
+slowing`, 14:17–14:57, 5,590,907 stacked samples):
+- `FITS` gained `hunter24_vcfit` (chain medians of the bar4 + v_c fit; the whole potential × v_c²). Check: at t_f the potential equals
+  v_c² × the trial potential to 2.4e-4 in force; v_c(R0) 234.81.
+- **Halo streams, model − DR4 peak v_R:**
+  - Iphicles (R ≤ 8.25): +4 / +11 / +11 / +14 / +18, mean **+11.6 km/s** (Hunter+24 at v_c 229: +23.2);
+  - Beret: mean **+14.1** (was +23.9);
+  - consistent with the calibrated best of Ω_b ≈ 31 for this rotation curve.
+- **Local asymmetry peak:** v_φ 169 km/s (DR4 169).
+- **Figures** (adopted model in the first model row):
+  - `figures/solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png`;
+  - `figures/low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png`;
+  - `figures/solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_hunter24_vcfit_final_fit_constant_and_slowing_bar.png`.
+- **Fig. 4 remake:** the model's significant excesses are outward (Hercules; the 4:1 / OLR arcs at v_R +150…+280). The inward
+  Sirius/Horn excess is absent.
+- **Fig. 6 remake:** the CR and OLR chevrons follow their tracks; no inner chevrons.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
