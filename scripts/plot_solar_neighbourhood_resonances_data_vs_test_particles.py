@@ -1,0 +1,444 @@
+"""Gaia DR4 against the test-particle simulations of our two FINAL bar fits (solar_neighbourhood_resonances_test_particles.py), drawn as
+the figures of Chiba, Friske & Schoenrich (2021, Fig. 1) and Dillamore et al. (2025, Figs. 4 and 6), plus 1D profiles that turn the
+comparison into numbers (user, 2026-12-09: "remake the figure in their paper to verify our pattern speed ... in Hunter+24 and Sormani+22
+potential (both with bar strength prior)").
+
+--prep   caches the DR4 inputs (from resonance_check_gaia_dr4.py extract; standard solar frame R0 8.178, v_sun (11.1, 247.4, 7.25)):
+         stars within 300 pc of the Sun (the 'disc' sample: d < 1.5 kpc, |z| < 1, parallax/error > 5) with their actions in each
+         model's azimuthally averaged potential; <v_R>(L_z, phi) and n(R, phi) of the 'rvphi' sample (|phi - phi_sun| < 15 deg, |z| < 0.5,
+         4 < R < 13, parallax/error > 5); n(v_R, L_z/R0) of the Dillamore volume (|R - R0| < 1, |phi - phi_sun| < 15 deg, |z| < 2,
+         parallax/error > 10); R, v_R of the low-L_z sample (0 < L_z < 500, same cuts). -> $RUNS/.../gaia_dr4_cache.npz
+--plot   figures:
+  (1) figures/solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_<model>_final_fit_constant_and_slowing_bar.png
+      Chiba et al. (2021) Fig. 1 layout. Rows: DR4; constant bar; slowing bar (eta 0.003). Columns: f(v_R, v_phi) within 300 pc (model:
+      backward integration at the Sun, cold disc); f(J_phi, J_R) within 300 pc (actions in the model's azimuthally averaged potential;
+      model: the same velocity grid weighted by f); <v_R>(L_z, phi - phi_sun) (model: forward cold disc, |z| < 0.5, 4 < R < 13, reweighted
+      in (R, phi) cells to the DR4 sample's spatial distribution, as Chiba et al. applied the Gaia distance selection). Lines as theirs:
+      CR solid, OLR dashed (exact resonances of the azimuthally averaged potential; vertical lines: circular orbits).
+  (2) figures/solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png
+      Dillamore et al. (2025) Fig. 4 layout. Rows: DR4; Hunter+24 slowing; Sormani+22 slowing (hot disc + halo DFs). Columns: n(v_R, L_z/R0);
+      the antisymmetric part n(v_R) - n(-v_R), positive part; pixels with one-sided binomial p < 0.01 (their test). Dashed: exact
+      resonances CR, 4:1 OLR, OLR, 1:1 (as their Fig. 5).
+  (3) figures/low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png
+      Dillamore et al. (2025) Fig. 6 layout: 0 < L_z < 500, column-normalised n(R, v_R) and its antisymmetric part; CR / OLR tracks at L_z 250.
+  (4) figures/solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png
+      (a) local fractional v_R asymmetry against v_phi within 300 pc (|v_R| < 150); (b) <v_R> against L_z at |phi - phi_sun| < 5 deg;
+      (c) peaks of the low-L_z inward streams (Iphicles, Beret; Dillamore et al. 2025 Sect. 6.1 recipe) against R. Numbers ->
+      results/solar_neighbourhood_resonance_feature_profiles.{json,txt}.
+"""
+import argparse
+import json
+
+import numpy as np
+import agama
+from scipy.ndimage import gaussian_filter
+from scipy.stats import binom
+
+import resonance_check_gaia_dr4 as rc
+import resonance_check_stream_peaks_gaia_dr4 as sp
+import solar_neighbourhood_resonances_test_particles as tp
+from common import RESULTS_DIR, set_style, savefig, INK, INK_2, ACCENT, BLUE_RAMP
+
+agama.setUnits(mass=1, length=1, velocity=1)
+R0 = tp.R0
+CACHE = tp.OUT / "gaia_dr4_cache.npz"
+COLS = ["x", "y", "z", "vx", "vy", "vz", "R", "vR", "vphi", "Lz", "mh", "poe"]
+LZB, PHB = np.arange(800, 3000.1, 25), np.arange(-15, 15.01, 1.0)          # <v_R>(L_z, phi) bins
+RB, PB = np.arange(4, 13.01, 0.25), np.arange(-15, 15.01, 1.0)             # reweighting cells (R, phi)
+VB_D = (np.arange(-420, 421, 10), np.arange(-150, 401, 10))                # Dillamore n(v_R, L_z / R0)
+RB6, VB6 = np.arange(4, 14.01, 0.25), np.arange(-420, 421, 10)              # Dillamore Fig. 6
+HIST = {"constant": "constant bar", "slowing": "slowing bar (η = 0.003)"}
+COL_MODEL = {("hunter24", "constant"): BLUE_RAMP[3], ("hunter24", "slowing"): BLUE_RAMP[6], ("sormani22", "constant"): "#e8a36b",
+             ("sormani22", "slowing"): ACCENT}
+
+
+def dphi_rot(x, y):
+    return -np.degrees(np.angle(np.exp(1j * (np.arctan2(y, x) - np.pi))))     # positive in the direction of rotation (data frame)
+
+
+def prep():
+    f = np.load(rc.DIR / "local_hunter24.npz")                               # standard frame (the file name is historical)
+    c = list(f["cols"])
+    assert c == COLS
+    out = {}
+    D = f["disc"]
+    d = np.sqrt((D[:, 0] + R0) ** 2 + D[:, 1] ** 2 + (D[:, 2] - rc.Z_SUN) ** 2)
+    L = D[d < 0.3].astype(np.float64)
+    del D
+    out["loc_vR"], out["loc_vphi"], out["loc_Lz"] = L[:, 7], L[:, 8], L[:, 9]
+    for k in tp.FITS:
+        act = agama.ActionFinder(rc.axi(rc.MODELS[k]))(L[:, :6], actions=True)
+        out[f"loc_Jr_{k}"], out[f"loc_Jphi_{k}"] = act[:, 0], -act[:, 2]
+    print(f"300 pc: {len(L):,} stars", flush=True)
+    Q = f["rvphi"]
+    ph = dphi_rot(Q[:, 0], Q[:, 1])
+    out["lzphi_n"] = np.histogram2d(Q[:, 9], ph, bins=(LZB, PHB))[0]
+    out["lzphi_s"] = np.histogram2d(Q[:, 9], ph, bins=(LZB, PHB), weights=Q[:, 7])[0]
+    out["rphi_n"] = np.histogram2d(Q[:, 6], ph, bins=(RB, PB))[0]
+    out["n_rvphi"] = len(Q)
+    near = np.abs(ph) < 5
+    out["lz_prof_n"] = np.histogram(Q[near, 9], bins=LZB)[0]
+    out["lz_prof_s"] = np.histogram(Q[near, 9], bins=LZB, weights=Q[near, 7])[0]
+    del Q
+    print("rvphi done", flush=True)
+    H = f["halo"]
+    out["dill_n"] = np.histogram2d(H[:, 7], H[:, 9] / R0, bins=VB_D)[0]
+    out["n_dill"] = len(H)
+    del H
+    F6 = f["fig6"]
+    out["f6_R"], out["f6_vR"] = F6[:, 6], F6[:, 7]
+    np.savez(CACHE, **out)
+    print(f"cached -> {CACHE}", flush=True)
+
+
+def resonance_lines(k):
+    """Exact resonances of model k's azimuthally averaged potential at Omega_0: r(v_R, v_phi) at the Sun; L_z of circular orbits."""
+    mo = dict(rc.MODELS[k])
+    Om = tp.fit(k)["Omega"]
+    pot = rc.axi(mo)
+    af = agama.ActionFinder(pot)
+    vr_g, vp_g = np.linspace(-420, 420, 211), np.linspace(-250, 420, 168)
+    VR, VP = np.meshgrid(vr_g, vp_g, indexing="ij")
+    xv = np.column_stack([np.full(VR.size, -R0), np.zeros(VR.size), np.full(VR.size, 0.0), -VR.ravel(), VP.ravel(), np.zeros(VR.size)])
+    r, act = rc.ratio(af, xv, Om)
+    Rc_ = np.linspace(2, 20, 3601)
+    vc_ = np.sqrt(-pot.force(np.column_stack([Rc_, 0 * Rc_, 0 * Rc_]))[:, 0] * Rc_)
+    Om_c = vc_ / Rc_
+    kap = np.sqrt(Rc_ * np.gradient(Om_c ** 2, Rc_) + 4 * Om_c ** 2)
+    rr_c = -(Om_c - Om) / kap
+    Lres = {}
+    for name, rv in (("CR", 0.0), ("4:1 OLR", 0.25), ("OLR", 0.5), ("1:1", 1.0)):
+        j = np.flatnonzero(np.sign(rr_c[:-1] - rv) != np.sign(rr_c[1:] - rv))
+        if len(j):
+            Lres[name] = float(np.interp(rv, rr_c[j[0]:j[0] + 2], (Rc_ * vc_)[j[0]:j[0] + 2]))
+    Rg = np.linspace(4, 14, 201)
+    tracks = {n: sp.track(pot, af, R0, Om, rv, Rg) for n, rv in (("CR", 0.0), ("OLR", 0.5))}
+    return dict(VR=VR, VP=VP, r=r.reshape(VR.shape), Jr=act[:, 0].reshape(VR.shape), Jphi=-act[:, 2].reshape(VR.shape), Lres=Lres, Rg=Rg,
+                tracks=tracks, Omega=Om, vc=float(np.sqrt(-pot.force([R0, 0, 0])[0] * R0)))
+
+
+def load_sim(k, h):
+    p = tp.OUT / f"{k}_{h}.npz"
+    b = tp.OUT / f"{k}_{h}_backward_at_sun.npz"
+    return (np.load(p) if p.exists() else None), (np.load(b) if b.exists() else None)
+
+
+def frac_asym_profile(n_vR_vphi):
+    """n has axes (v_R, v_phi) on a grid symmetric in v_R: (n(v_R > 0) - n(v_R < 0)) / total, per v_phi."""
+    nv = n_vR_vphi.shape[0]
+    pos = n_vR_vphi[nv // 2 + 1:].sum(0) if nv % 2 else n_vR_vphi[nv // 2:].sum(0)
+    neg = n_vR_vphi[:nv // 2].sum(0)
+    tot = pos + neg
+    return np.where(tot > 0, (pos - neg) / np.where(tot > 0, tot, 1), np.nan)
+
+
+def zero_crossings(x, y):
+    s = np.flatnonzero(np.isfinite(y[:-1]) & np.isfinite(y[1:]) & (np.sign(y[:-1]) != np.sign(y[1:])))
+    return [float(x[j] - y[j] * (x[j + 1] - x[j]) / (y[j + 1] - y[j])) for j in s]
+
+
+def stream_peaks(R, vR, pid=None, nboot=100, seed=5):
+    rng = np.random.default_rng(seed)
+    res = dict(R=[], n=[], iphicles=[], iphicles_err=[], beret=[], beret_err=[])
+    for lo, hi in zip(sp.R_EDGES[:-1], sp.R_EDGES[1:]):
+        m = (R >= lo) & (R < hi)
+        Rc = 0.5 * (lo + hi)
+        bnd = [40 * (Rc - R0) - 50, 25 * (Rc - R0) - 240, 25 * (Rc - R0) - 330]
+        v = vR[m].astype(float)
+        if pid is not None:                                                  # bootstrap over PARTICLES (stacked snapshots are correlated)
+            u, inv = np.unique(pid[m], return_inverse=True)
+            order = np.argsort(inv)
+            starts = np.searchsorted(inv[order], np.arange(len(u)))
+            ends = np.append(starts[1:], len(order))
+        est = {"iphicles": [], "beret": []}
+        for it in range(nboot + 1):
+            if it == 0:
+                vv = v
+            elif pid is None:
+                vv = v[rng.integers(0, len(v), len(v))]
+            else:
+                pick = rng.integers(0, len(u), len(u))
+                vv = v[np.concatenate([order[starts[j]:ends[j]] for j in pick])]
+            aa = sp.kde_antisym(vv, sp.VG)
+            est["iphicles"].append(sp.peak_in(sp.VG, aa, bnd[1], bnd[0]))
+            est["beret"].append(sp.peak_in(sp.VG, aa, bnd[2], bnd[1]))
+        res["R"].append(Rc)
+        res["n"].append(int(m.sum()))
+        for s in ("iphicles", "beret"):
+            arr = np.array(est[s][1:])
+            res[s].append(float(est[s][0]))
+            res[f"{s}_err"].append(float(np.nanstd(arr)))
+    return res
+
+
+def plot():
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LogNorm
+    set_style()
+    C = np.load(CACHE)
+    RL = {k: resonance_lines(k) for k in tp.FITS}
+    summary = {}
+    # ---------------- (1) Chiba et al. (2021) Fig. 1 layout, one figure per model ----------------
+    for k in tp.FITS:
+        lab, fit, L = tp.FITS[k]["label"], tp.fit(k), RL[k]
+        fig, ax = plt.subplots(3, 3, figsize=(20, 17), layout="constrained")
+        rows = [("Gaia DR4", None)] + [(f"{lab} fit, {HIST[h]}", h) for h in ("constant", "slowing")]
+        for i, (title, h) in enumerate(rows):
+            sim, bw = (None, None) if h is None else load_sim(k, h)
+            # column 1: f(v_R, v_phi) within 300 pc
+            a = ax[i, 0]
+            if h is None:
+                vr_g, vp_g = np.arange(-150, 150.01, 3.0), np.arange(100, 350.01, 3.0)
+                e = (np.append(vr_g - 1.5, vr_g[-1] + 1.5), np.append(vp_g - 1.5, vp_g[-1] + 1.5))
+                n = np.histogram2d(C["loc_vR"], C["loc_vphi"], bins=e)[0]
+                cap = f"{len(C['loc_vR']):,} stars within 300 pc"
+            elif bw is not None:
+                vr_g, vp_g = bw["fine_vR"], bw["fine_vphi"]
+                e = (np.append(vr_g - 1.5, vr_g[-1] + 1.5), np.append(vp_g - 1.5, vp_g[-1] + 1.5))
+                n = bw["fine_f_cold"]
+                cap = "backward integration at the Sun (cold disc)"
+            else:
+                a.set_axis_off()
+                continue
+            nn = n / np.nanmax(n)
+            im = a.imshow(np.ma.masked_less_equal(nn, 0).T, origin="lower", extent=[e[0][0], e[0][-1], e[1][0], e[1][-1]], aspect="auto",
+                          cmap="Greys", norm=LogNorm(3e-3, 1))
+            fig.colorbar(im, ax=a, label="f(v_R, v_φ) / max")
+            a.contour(L["VR"], L["VP"], L["r"], levels=[0.0], colors=[ACCENT], linewidths=1.6, linestyles="-")
+            a.contour(L["VR"], L["VP"], L["r"], levels=[0.5], colors=[BLUE_RAMP[5]], linewidths=1.6, linestyles="--")
+            a.set(xlim=(-150, 150), ylim=(100, 350), xlabel="v_R [km/s]", ylabel="v_φ [km/s]", title=f"{title}\n{cap}")
+            # column 2: f(J_phi, J_R) within 300 pc
+            a = ax[i, 1]
+            jb = (np.arange(800, 2900.1, 30.0), np.arange(0, 300.1, 6.0))
+            if h is None:
+                nJ = np.histogram2d(C[f"loc_Jphi_{k}"], C[f"loc_Jr_{k}"], bins=jb)[0]
+            else:
+                nJ = np.histogram2d(bw["fine_Jphi_now"].ravel(), bw["fine_Jr_now"].ravel(), bins=jb, weights=bw["fine_f_cold"].ravel())[0]
+                nJ = gaussian_filter(nJ, 0.7)                                # the 3 km/s pixel grid aliases on the action bins
+            im = a.imshow(np.ma.masked_less_equal(nJ / nJ.max(), 0).T, origin="lower", extent=[jb[0][0], jb[0][-1], jb[1][0], jb[1][-1]],
+                          aspect="auto", cmap="Greys", norm=LogNorm(3e-3, 1))
+            fig.colorbar(im, ax=a, label="f(J_φ, J_R) / max")
+            half = L["VR"] >= 0
+            for rv, col, ls in ((0.0, ACCENT, "-"), (0.5, BLUE_RAMP[5], "--")):
+                a.tricontour(L["Jphi"][half], L["Jr"][half], L["r"][half], levels=[rv], colors=[col], linewidths=1.6, linestyles=ls)
+            a.set(xlim=(800, 2900), ylim=(0, 300), xlabel="J_φ = L_z [kpc km/s]", ylabel="J_R [kpc km/s]",
+                  title=f"{title}: actions in the azimuthally averaged {lab} potential")
+            # column 3: <v_R>(L_z, phi - phi_sun)
+            a = ax[i, 2]
+            if h is None:
+                mv = np.where(C["lzphi_n"] >= 20, C["lzphi_s"] / np.maximum(C["lzphi_n"], 1), np.nan)
+                cap = f"{int(C['n_rvphi']):,} stars, |z| < 0.5, 4 < R < 13 kpc"
+            elif sim is not None:
+                rw = sim["rows"]
+                m = (sim["pop"] == 0) & (np.abs(rw[:, 2]) < 0.5) & (rw[:, 0] > 4) & (rw[:, 0] < 13) & (np.abs(rw[:, 1]) < 15)
+                Rm, pm, vRm, Lzm = rw[m, 0], rw[m, 1], rw[m, 3], rw[m, 0] * rw[m, 4]
+                nmod = np.histogram2d(Rm, pm, bins=(RB, PB))[0]
+                w_cell = np.where(nmod > 0, C["rphi_n"] / np.maximum(nmod, 1), 0.0)
+                iR = np.clip(np.digitize(Rm, RB) - 1, 0, len(RB) - 2)
+                iP = np.clip(np.digitize(pm, PB) - 1, 0, len(PB) - 2)
+                w = w_cell[iR, iP]
+                nw = np.histogram2d(Lzm, pm, bins=(LZB, PHB))[0]
+                sw = np.histogram2d(Lzm, pm, bins=(LZB, PHB), weights=w * vRm)[0]
+                ww = np.histogram2d(Lzm, pm, bins=(LZB, PHB), weights=w)[0]
+                mv = np.where((nw >= 20) & (ww > 0), sw / np.where(ww > 0, ww, 1), np.nan)
+                cap = f"forward cold disc, {m.sum():,} stacked samples, reweighted to the DR4 (R, φ) distribution"
+            else:
+                a.set_axis_off()
+                continue
+            im = a.imshow(mv.T, origin="lower", extent=[LZB[0], LZB[-1], PHB[0], PHB[-1]], aspect="auto", cmap="RdBu_r", vmin=-20, vmax=20)
+            fig.colorbar(im, ax=a, label="⟨v_R⟩ [km/s] (red: outward)")
+            for name, col, ls in (("CR", ACCENT, "-"), ("OLR", BLUE_RAMP[5], "--")):
+                if name in L["Lres"]:
+                    a.axvline(L["Lres"][name], color=col, ls=ls, lw=1.6)
+            a.set(xlim=(LZB[0], LZB[-1]), xlabel="L_z [kpc km/s]", ylabel="φ − φ☉ [deg] (positive: direction of rotation, towards the bar)",
+                  title=f"{title}\n{cap}")
+        fig.suptitle(f"Solar-neighbourhood resonance structure, as Chiba, Friske & Schönrich (2021) Fig. 1: Gaia DR4 (standard solar frame) vs the "
+                     f"{lab} FINAL fit (Ω_b = {fit['Omega']:.2f} km/s/kpc, φ_b = {fit['phi_b']:.1f}°, S = {fit['S']:.2f}, bar_frac = {fit['f']:.2f}; "
+                     f"v_c(R0) = {L['vc']:.0f} km/s)\nsolid: corotation, dashed: OLR (exact resonances of the azimuthally averaged potential; "
+                     f"vertical lines: circular orbits, L_z CR {L['Lres'].get('CR', np.nan):.0f}, OLR {L['Lres'].get('OLR', np.nan):.0f})",
+                     fontsize=12, x=0.01, ha="left")
+        savefig(fig, f"solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{k}_final_fit_constant_and_slowing_bar")
+        plt.close(fig)
+
+    # ---------------- (2) Dillamore et al. (2025) Fig. 4 layout ----------------
+    fig, ax = plt.subplots(3, 3, figsize=(20, 17), layout="constrained")
+    ext = [VB_D[0][0], VB_D[0][-1], VB_D[1][0], VB_D[1][-1]]
+    rows = [("Gaia DR4", None)] + [(f"{tp.FITS[k]['label']} final fit, slowing bar", k) for k in tp.FITS]
+    for i, (title, k) in enumerate(rows):
+        if k is None:
+            n = C["dill_n"]
+            cap = f"{int(C['n_dill']):,} stars (ϖ/σ > 10)"
+        else:
+            sim, _ = load_sim(k, "slowing")
+            if sim is None:
+                for a in ax[i]:
+                    a.set_axis_off()
+                continue
+            rw = sim["rows"]
+            m = (sim["pop"] >= 1) & (np.abs(rw[:, 0] - R0) < 1) & (np.abs(rw[:, 1]) < 15) & (np.abs(rw[:, 2]) < 2)
+            n = np.histogram2d(rw[m, 3], rw[m, 0] * rw[m, 4] / R0, bins=VB_D)[0]
+            cap = f"hot disc + halo (Dillamore DFs), {m.sum():,} stacked samples"
+        im = ax[i, 0].imshow(np.ma.masked_equal(n, 0).T, origin="lower", extent=ext, aspect="auto", cmap="Greys", norm=LogNorm(1, n.max()))
+        fig.colorbar(im, ax=ax[i, 0], label="per 10 × 10 km/s")
+        A = np.clip(n - n[::-1, :], 0, None)
+        im = ax[i, 1].imshow(np.ma.masked_equal(A, 0).T, origin="lower", extent=ext, aspect="auto", cmap="Greys", norm=LogNorm(1, max(A.max(), 2)))
+        fig.colorbar(im, ax=ax[i, 1], label="n(v_R) − n(−v_R), positive part")
+        p = binom.sf(n - 1, n + n[::-1, :], 0.5)
+        im = ax[i, 2].imshow(np.ma.masked_where(p >= 0.01, -np.log10(np.clip(p, 1e-30, 1))).T, origin="lower", extent=ext, aspect="auto",
+                             cmap="Greys", vmin=0, vmax=12)
+        fig.colorbar(im, ax=ax[i, 2], label="−log10 p where p < 0.01 (one-sided binomial, excess over the mirror bin)")
+        kk = k or "hunter24"
+        for a in ax[i, 1:]:
+            for (name, rv), col in zip((("CR", 0.0), ("4:1 OLR", 0.25), ("OLR", 0.5), ("1:1", 1.0)), (ACCENT, BLUE_RAMP[3], BLUE_RAMP[5], "#2a9d5c")):
+                a.contour(RL[kk]["VR"], RL[kk]["VP"], RL[kk]["r"], levels=[rv], colors=[col], linewidths=1.3, linestyles="--")
+                a.plot([], [], "--", color=col, label=name)
+            a.legend(frameon=False, fontsize=9, loc="upper left")
+        for a, t in zip(ax[i], ("n(v_R, L_z / R0)", "antisymmetric part", "significance (p < 0.01)")):
+            a.set(xlabel="v_R [km/s]", ylabel="L_z / R0 [km/s]", xlim=(-420, 420), ylim=(-150, 400), title=f"{title}: {t}\n{cap}")
+    fig.suptitle("Local velocity space as Dillamore et al. (2025) Fig. 4: |R − R0| < 1 kpc, |φ − φ☉| < 15°, |z| < 2 kpc; Gaia DR4 vs test particles in our "
+                 "final fits with a slowing bar (η = 0.003, Ω_b 60 → fit value). Dashed: exact resonances (DR4 row: Hunter+24 lines)",
+                 fontsize=12, x=0.01, ha="left")
+    savefig(fig, "solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits")
+    plt.close(fig)
+
+    # ---------------- (3) Dillamore et al. (2025) Fig. 6 layout + stream peaks ----------------
+    fig, ax = plt.subplots(3, 2, figsize=(16, 17), layout="constrained")
+    peaks = {"data": stream_peaks(C["f6_R"], C["f6_vR"])}
+    for i, (title, k) in enumerate(rows):
+        if k is None:
+            R6, v6 = C["f6_R"], C["f6_vR"]
+            cap = f"{len(R6):,} stars"
+        else:
+            sim, _ = load_sim(k, "slowing")
+            if sim is None:
+                for a in ax[i]:
+                    a.set_axis_off()
+                continue
+            rw = sim["rows"]
+            Lz = rw[:, 0] * rw[:, 4]
+            m = (sim["pop"] >= 1) & (Lz > 0) & (Lz < 500) & (np.abs(rw[:, 1]) < 15) & (np.abs(rw[:, 2]) < 2)
+            R6, v6 = rw[m, 0], rw[m, 3]
+            peaks[f"{k}_slowing"] = stream_peaks(R6, v6, pid=sim["pid"][m])
+            cap = f"hot disc + halo, {m.sum():,} stacked samples"
+        h6 = np.histogram2d(R6, v6, bins=(RB6, VB6))[0]
+        hn = h6 / np.maximum(h6.sum(1, keepdims=True), 1)
+        im = ax[i, 0].imshow(hn.T, origin="lower", extent=[RB6[0], RB6[-1], VB6[0], VB6[-1]], aspect="auto", cmap="Greys",
+                             vmax=np.percentile(hn[hn > 0], 99))
+        fig.colorbar(im, ax=ax[i, 0], label="column-normalised density")
+        A6 = (h6 - h6[:, ::-1]) / np.maximum(h6.sum(1, keepdims=True), 1)
+        lim = np.percentile(np.abs(A6[h6 > 0]), 99)
+        im = ax[i, 1].imshow(A6.T, origin="lower", extent=[RB6[0], RB6[-1], VB6[0], VB6[-1]], aspect="auto", cmap="RdBu_r", vmin=-lim, vmax=lim)
+        fig.colorbar(im, ax=ax[i, 1], label="[n(v_R) − n(−v_R)] / column total (red: excess)")
+        kk = k or "hunter24"
+        for name, col in (("CR", ACCENT), ("OLR", BLUE_RAMP[5])):
+            for a in ax[i]:
+                a.plot(RL[kk]["Rg"], RL[kk]["tracks"][name], "--", color=col, lw=1.4, label=f"{name} at L_z = 250 ({tp.FITS[kk]['label']})")
+        pk = peaks["data"]
+        ax[i, 1].plot(pk["R"], pk["iphicles"], "o", mfc="none", mec=INK, ms=6, label="DR4 stream peaks")
+        ax[i, 1].plot(pk["R"], pk["beret"], "s", mfc="none", mec=INK, ms=6)
+        if k is not None:
+            q = peaks[f"{k}_slowing"]
+            ax[i, 1].plot(q["R"], q["iphicles"], "o", color=ACCENT, ms=5, label="model stream peaks")
+            ax[i, 1].plot(q["R"], q["beret"], "s", color=BLUE_RAMP[5], ms=5)
+        ax[i, 1].legend(frameon=False, fontsize=9, loc="upper right")
+        for a, t in zip(ax[i], ("column-normalised n(R, v_R)", "antisymmetric part")):
+            a.set(xlabel="R [kpc]", ylabel="v_R [km/s]", xlim=(RB6[0], RB6[-1]), ylim=(-420, 420), title=f"{title}: {t}\n{cap}")
+    fig.suptitle("Low angular momentum radial phase space as Dillamore et al. (2025) Fig. 6: 0 < L_z < 500 kpc km/s, |φ − φ☉| < 15°, |z| < 2 kpc; "
+                 "Gaia DR4 vs our final fits with a slowing bar", fontsize=12, x=0.01, ha="left")
+    savefig(fig, "low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits")
+    plt.close(fig)
+
+    # ---------------- (4) profiles with numbers ----------------
+    fig, ax = plt.subplots(1, 3, figsize=(22, 6.6), layout="constrained")
+    vr_g, vp_g = np.arange(-150, 150.01, 3.0), np.arange(100, 350.01, 3.0)
+    e = (np.append(vr_g - 1.5, vr_g[-1] + 1.5), np.append(vp_g - 1.5, vp_g[-1] + 1.5))
+    nd = np.histogram2d(C["loc_vR"], C["loc_vphi"], bins=e)[0]
+    prof = {"data": frac_asym_profile(nd)}
+    ax[0].plot(vp_g, gaussian_filter(prof["data"], 1), color=INK, lw=2.2, label="Gaia DR4 (300 pc)")
+    nLz = C["lz_prof_n"]
+    lzc = 0.5 * (LZB[1:] + LZB[:-1])
+    mvd = np.where(nLz >= 50, C["lz_prof_s"] / np.maximum(nLz, 1), np.nan)
+    ax[1].plot(lzc, mvd, color=INK, lw=2.2, label="Gaia DR4")
+    summary["data"] = dict(asym_vphi_zero_crossings=zero_crossings(vp_g, gaussian_filter(np.nan_to_num(prof["data"]), 1)),
+                           asym_vphi_max=float(vp_g[np.nanargmax(gaussian_filter(np.nan_to_num(prof["data"]), 1) * (vp_g < 230))]),
+                           vR_Lz_zero_crossings=zero_crossings(lzc, mvd), stream_peaks=peaks["data"])
+    for k in tp.FITS:
+        for h in ("constant", "slowing"):
+            sim, bw = load_sim(k, h)
+            key = f"{k}_{h}"
+            col = COL_MODEL[(k, h)]
+            ls = "-" if h == "slowing" else ":"
+            row = {}
+            if bw is not None:
+                pr = frac_asym_profile(bw["fine_f_cold"])
+                ax[0].plot(bw["fine_vphi"], pr, ls, color=col, lw=1.6, label=f"{tp.FITS[k]['label']}, {HIST[h]}")
+                row.update(asym_vphi_zero_crossings=zero_crossings(bw["fine_vphi"], pr),
+                           asym_vphi_max=float(bw["fine_vphi"][np.nanargmax(np.nan_to_num(pr) * (bw["fine_vphi"] < 230))]))
+            if sim is not None:
+                rw = sim["rows"]
+                m = (sim["pop"] == 0) & (np.abs(rw[:, 2]) < 0.5) & (rw[:, 0] > 4) & (rw[:, 0] < 13) & (np.abs(rw[:, 1]) < 5)
+                Lzm = rw[m, 0] * rw[m, 4]
+                nmod = np.histogram2d(rw[m, 0], rw[m, 1], bins=(RB, PB))[0]
+                w_cell = np.where(nmod > 0, C["rphi_n"] / np.maximum(nmod, 1), 0.0)
+                w = w_cell[np.clip(np.digitize(rw[m, 0], RB) - 1, 0, len(RB) - 2), np.clip(np.digitize(rw[m, 1], PB) - 1, 0, len(PB) - 2)]
+                nn = np.histogram(Lzm, bins=LZB)[0]
+                sw = np.histogram(Lzm, bins=LZB, weights=w * rw[m, 3])[0]
+                ww = np.histogram(Lzm, bins=LZB, weights=w)[0]
+                mvm = np.where((nn >= 50) & (ww > 0), sw / np.where(ww > 0, ww, 1), np.nan)
+                ax[1].plot(lzc, mvm, ls, color=col, lw=1.6, label=f"{tp.FITS[k]['label']}, {HIST[h]}")
+                row.update(vR_Lz_zero_crossings=zero_crossings(lzc, mvm))
+            if f"{key}" in peaks:
+                row["stream_peaks"] = peaks[key]
+            summary[key] = row
+    for k in tp.FITS:
+        if f"{k}_slowing" in peaks:
+            q = peaks[f"{k}_slowing"]
+            ax[2].errorbar(np.array(q["R"]) + (0.04 if k == "sormani22" else -0.04), q["iphicles"], yerr=q["iphicles_err"], fmt="o",
+                           color=COL_MODEL[(k, "slowing")], ms=5, capsize=2, label=f"{tp.FITS[k]['label']} slowing: CR stream (Iphicles)")
+            ax[2].errorbar(np.array(q["R"]) + (0.04 if k == "sormani22" else -0.04), q["beret"], yerr=q["beret_err"], fmt="s",
+                           color=COL_MODEL[(k, "slowing")], ms=5, capsize=2, mfc="none", label=f"{tp.FITS[k]['label']} slowing: OLR stream (Beret)")
+    q = peaks["data"]
+    ax[2].errorbar(q["R"], q["iphicles"], yerr=q["iphicles_err"], fmt="o", color=INK, ms=6, capsize=2, label="DR4: Iphicles")
+    ax[2].errorbar(q["R"], q["beret"], yerr=q["beret_err"], fmt="s", color=INK, ms=6, capsize=2, mfc="none", label="DR4: Beret")
+    ax[0].axhline(0, color=INK_2, lw=0.8)
+    ax[1].axhline(0, color=INK_2, lw=0.8)
+    for k, ls in (("hunter24", "-"), ("sormani22", "--")):
+        for name, col in (("CR", ACCENT), ("OLR", BLUE_RAMP[5])):
+            if name in RL[k]["Lres"]:
+                ax[1].axvline(RL[k]["Lres"][name], color=col, ls=ls, lw=1.0, alpha=0.7)
+    ax[0].set(xlabel="v_φ [km/s]", ylabel="[n(v_R > 0) − n(v_R < 0)] / n, |v_R| < 150 km/s", xlim=(100, 350),
+              title="(a) local v_R asymmetry within 300 pc (Hercules: outward at low v_φ)")
+    ax[1].set(xlabel="L_z [kpc km/s]", ylabel="⟨v_R⟩ [km/s]", xlim=(LZB[0], LZB[-1]),
+              title="(b) ⟨v_R⟩ against L_z at |φ − φ☉| < 5°, |z| < 0.5 (vertical: circular-orbit CR / OLR; solid H24, dashed S22)")
+    ax[2].set(xlabel="R [kpc]", ylabel="v_R of the antisymmetric peak [km/s]", xlim=(5.8, 10.2),
+              title="(c) low-L_z inward streams (Dillamore et al. 2025 recipe)")
+    for a in ax:
+        a.legend(frameon=False, fontsize=8.5)
+    fig.suptitle("Solar-neighbourhood resonance features, Gaia DR4 vs the final Hunter+24 / Sormani+22 bar fits (test particles; solid: slowing bar, "
+                 "dotted: constant bar)", fontsize=12, x=0.01, ha="left")
+    savefig(fig, "solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits")
+    plt.close(fig)
+    json.dump(summary, open(RESULTS_DIR / "solar_neighbourhood_resonance_feature_profiles.json", "w"), indent=1, default=float)
+    with open(RESULTS_DIR / "solar_neighbourhood_resonance_feature_profiles.txt", "w") as fo:
+        for key, row in summary.items():
+            line = f"{key}: " + "; ".join(f"{a} {np.round(v, 1) if not isinstance(v, dict) else ''}" for a, v in row.items() if a != "stream_peaks")
+            if "stream_peaks" in row:
+                q = row["stream_peaks"]
+                line += f"; Iphicles {np.round(q['iphicles'], 0)}; Beret {np.round(q['beret'], 0)} (R {q['R']})"
+            print(line)
+            fo.write(line + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--prep", action="store_true")
+    ap.add_argument("--plot", action="store_true")
+    a = ap.parse_args()
+    if a.prep:
+        prep()
+    if a.plot:
+        plot()
+
+
+if __name__ == "__main__":
+    main()

@@ -14255,6 +14255,95 @@ consider that bar has a 25deg inlcination?"
 - **With the potential-bar prior,** Ω_b = 30.2–33.7 in all four (metric × v_c) variants. φ_b = 23–24.5, well inside the widened box.
 - **Mock check** of the no-m0 metric and of the v_c nuisance still needs the drive.
 
+
+## 2026-12-08 (night, logged 2026-12-09) — Hunter+24 bar4 + v_c-scale library, SYMMETRISED posteriors: as the plain library, with tighter errors. With v_c free and the potential-bar prior, Ω_b 32.91 (31.71–34.04), unimodal, v_c scale 1.03 ± 0.01
+
+**Run:**
+- Chain `run_dr4_h24_bar4_vc.sh`, steps 6–7, done 2026-12-08 21:36: symmetrised re-score 1024 / 1024, 41 symmetrised jitter runs.
+- T1 (symmetrised) at idx 973:
+  - 0.3 kpc rings: B 8.17, no m0 8.91;
+  - geo20: B 7.78, no m0 6.83.
+- Outputs:
+  - `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/{evals_sym.csv,chi2_jitter_sym.csv,posterior_summary_sym.json}`;
+  - `figures/dr4_mira_hunter24_bar4_vc_symmetrised_library_corner_regular_grid_{vc_scale_free,vc_scale_free_with_potential_bar_prior,vc_scale_fixed_at_1,vc_scale_fixed_at_1_with_potential_bar_prior}.png`.
+
+**Posteriors, symmetrised library, 0.3 kpc rings (16 / 50 / 84%):**
+
+| metric | v_c scale | Ω_b | φ_b | S | bar_frac | v_c scale | Ω < 30 / f < 0.7 |
+|---|---|---|---|---|---|---|---|
+| B | free | 31.35 (25.39–33.47), bimodal | 23.9 | 1.18 | 0.90 (0.53–1.15) | 1.02 (1.01–1.03) | 0.42 / 0.34 |
+| B + potential-bar prior | free | **32.91 (31.71–34.04)**, unimodal | 24.1 | 1.17 | 1.07 (0.94–1.23) | 1.03 (1.02–1.04) | 0.02 / 0 |
+| B | = 1 | 25.45 (24.05–31.46) | 23.7 | 1.16 | 0.55 | — | 0.80 / 0.72 |
+| B + potential-bar prior | = 1 | 33.01 (31.40–34.57) | 23.4 | 1.11 | 1.08 | — | 0.04 / 0 |
+| no m0 | free | 28.95 (25.41–32.72) | 24.5 | 1.15 | 0.82 | 1.03 (0.99–1.08) | 0.59 / 0.36 |
+| no m0 + potential-bar prior | free | **31.47 (28.11–33.82)** | 24.3 | 1.11 | 1.07 | 1.02 (0.97–1.06) | 0.32 / 0 |
+| no m0 | = 1 | 28.51 (24.93–31.68) | 24.0 | 1.11 | 0.92 | — | 0.66 / 0.23 |
+| no m0 + potential-bar prior | = 1 | 30.64 (28.23–32.50) | 23.8 | 1.08 | 1.11 | — | 0.39 / 0 |
+
+(geo20, v_c free: B 30.74 (25.40–33.41); no m0 28.28 (25.29–31.67).)
+
+- **Same picture as the plain library** (entry 2026-12-08 evening):
+  - <v_φ> m0 pins v_c at +2–3%;
+  - with the potential-bar prior, Ω_b = 30.6–33.0 in all four variants.
+- **Symmetrisation narrows the prior-constrained intervals:** B, v_c free + prior 31.38–34.27 (plain) → 31.71–34.04.
+- **Hunter+24 with the potential-bar prior agrees with the 832-point final posterior:** 32.91 here, against 32.94 (30.91–34.69) on
+  2026-12-07 evening.
+
+
+## 2026-12-09 — Verifying the final pattern speeds with the solar-neighbourhood resonance structure: test-particle remakes of Chiba, Friske & Schönrich (2021) Fig. 1 and Dillamore et al. (2025) Figs. 4 and 6 (LAUNCHED; results in the next entry)
+
+**User:**
+- "If we fit the pattern speed correctly at the inner disk, it should be capable to explain the resonance structure in the solar
+  neighbourhood ... remake the figure in their paper to verify our pattern speed".
+- Then: "in Hunter+24 and Sormani+22 potential (both with bar strength prior) ... following Dillamore+25 and Chiba & Schönrich et
+  al. 2021".
+
+**Papers' figures and recipes** (read from the arXiv sources):
+- **Chiba, Friske & Schönrich (2021) Fig. 1.** Rows: Gaia DR2 (ϖ/σ > 5); a constant bar at Ω_p 35; a rapidly slowing bar (η = 0.004,
+  80 → 35). Columns: f(v_R, v_φ) and f(J_φ, J_R) within s < 0.3 kpc; ⟨v_R⟩(L_z, φ). Lines: CR solid, OLR dashed.
+  - Model: 2D quadrupole in a flat rotation curve (v_c 235); Dehnen (1999) DF, σ_R 40 km/s at R0, R_Σ 2.5, R_σ = R0.
+  - Bar grown over 2 Gyr (Dehnen 2000); R_b / R_CR constant as it slows.
+  - Their Hercules-asymmetry posterior: η = 0.0036 ± 0.0011.
+- **Dillamore et al. (2025) Figs. 4 / 6.**
+  - Simulation: the axisymmetrised Hunter+24 potential plus its bar harmonics. Grown over t1 = 2 kpc/(km/s); then Dillamore et al.
+    (2024) eq. C3: 60 km/s/kpc, smooth onset to t2 ≈ 3, then η = 0.003. The bar length scales as Ω₀ / Ω_b(t); fiducial snapshot at
+    Ω_b = 32.5 (t ≈ 7.2).
+  - Tracers: an Exponential disc (J_φ0 500, J_r0 800, J_z0 200) and a DoublePowerLaw halo (J0 500, slopes 1 / 4, h_r 0.2, h_z 2.5),
+    in equal masses.
+  - Fig. 4: n(v_R, L_z/R0), its antisymmetric part, binomial p < 0.01, in |R − R0| < 1, |φ − φ☉| < π/12, |z| < 2.
+  - Fig. 6: (R, v_R) at 0 < L_z < 500.
+
+**Our version** (`scripts/solar_neighbourhood_resonances_test_particles.py`; chain `run_solar_neighbourhood_resonances_test_particles.sh`):
+- **Bars = the FINAL fits** (DR4 Miras, frame fixed, regular grid, symmetrised χ², ±30% potential-bar prior). Chain medians of
+  `results/potential_bar_prior_chain_dr4_{h24,s22}_potbar_prior_0p7_to_1p3.npy`:
+  - Hunter+24: Ω_b 32.94, φ_b 23.56°, S 1.105, bar_frac 1.100;
+  - Sormani+22: Ω_b 35.04, φ_b 22.75°, S 1.355, bar_frac 0.986.
+- **Potential:** Φ_axi (the family's azimuthally averaged member) + β(t) · Φ_bar(R(t) x / L(t)), where
+  Φ_bar = bar_frac [Φ_bary_full(x/S) − Φ_bary_axi(x/S)] (mmax-8 CylSpline) is rotated by α(t) = ∫Ω_b dt.
+  - Constant bar: Ω₀ throughout; snapshot at t = 6 kpc/(km/s) (2 growth + 4 steady).
+  - Slowing bar: the Dillamore et al. recipe above (η 0.003, from 60). Fiducial t: Hunter+24 7.06 (6.91 Gyr), Sormani+22 6.46.
+- **Tracers** (in equilibrium in Φ_axi):
+  - "cold": Chiba et al. disc as a QuasiIsothermal, R_disk 2.5, σ_R 40 km/s at R0 with R_σ = R0, H 0.3. 400k with L_z ≥ 600 kpc km/s
+    kept. The dropped 36% start inside the ILR region: corotation sat at L_z ≈ 870 when the bar was at 60 km/s/kpc and only moves
+    outward.
+  - "hot" and "halo": Dillamore's DFs, 400k each.
+- **Observation:**
+  - The Sun at R0 8.178, φ_b behind the bar's major axis (near end at l > 0). The bar-symmetric point is used too.
+  - Snapshots are stacked in a window around the fiducial time: 31 snapshots, ±0.15 kpc/(km/s) for the slowing bar (Ω_b 33.44 →
+    32.46 for Hunter+24), ±0.30 for the constant bar.
+  - The 300 pc panels use BACKWARD integration at the Sun (Dehnen 2000) in the same time-dependent potential, with f = DF(actions at
+    t = 0), coarse-grained 2 × 2 per pixel. Forward, only 15 of 3000 cold orbits land within 300 pc over 31 snapshots.
+- **Checks** (`--test`):
+  - time-dependent potential at the fiducial time vs the fitted trial potential: max |ΔF|/|F| 2.4e-4;
+  - scale / rotation modifiers reproduce β Φ_bar(x / L) to ≤ 8e-5 (km/s)², against an amplitude of ~5600;
+  - bar along x at the fiducial time;
+  - AGAMA "Exponential" equals Dillamore's formula up to a constant (retrograde part included);
+  - cold disc near R0: σ_R 40.5, ⟨v_φ⟩ 211 km/s.
+- **Cost:** at accuracy 1e-6, cold 2.5 (L_z > 600), hot 3.0, halo 1.9 ms per orbit (15 threads); 1e-8 costs twice as much, and a
+  merged axisymmetric expansion gains nothing. Four runs × ~50 min, launched 09:51.
+- **Plots:** `scripts/plot_solar_neighbourhood_resonances_data_vs_test_particles.py --prep / --plot`. The DR4 cache holds 1,783,658
+  stars within 300 pc.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -14559,7 +14648,9 @@ The dated entries of 2026-12-03 to 2026-12-05 above hold the details. Branch: `t
 - **Hunter+24 bar4 + v_c scale (1024 points, 2026-12-08):**
   - plain posteriors done: m0 pins v_c at 1.02 ± 0.01; without m0, Ω_b 27–28;
   - with the potential-bar prior, Ω_b 30.2–33.7;
-  - symmetrised re-score running, ~05:00 on 2026-12-09.
+  - symmetrised (done 2026-12-08 21:36): v_c free + prior Ω_b 32.91 (31.71–34.04), v_c scale 1.03; no m0 + prior 31.47.
+- **Solar-neighbourhood resonance test of the final fits (2026-12-09, running):** test-particle remakes of Chiba et al. (2021) Fig. 1
+  and Dillamore et al. (2025) Figs. 4 / 6 for Hunter+24 and Sormani+22, constant and slowing bar.
 **Other open items:**
 - **Orbital frequencies / r_apo / r_peri are missing from the DR4 libraries** (built without `--freq-snap`); dense pass at
   selected points or a full re-run — user decision (entry "GAP", 2026-12-05).
