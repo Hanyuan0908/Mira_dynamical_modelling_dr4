@@ -59,8 +59,30 @@ def measure(only=None):
     return out
 
 
-POE_CUT = {"local300": 5.0, "local1kpc": 5.0, "dillamore": 10.0, "fig6": 10.0, "rvphi": 5.0}   # the samples' documented parallax/error cuts
+POE_CUT = {"local300": 5.0, "local1kpc": 5.0, "dillamore": 10.0, "fig6": 10.0, "rvphi": 5.0, "kawata10": 10.0}   # the samples' documented parallax/error cuts
                                                                           # (resonance_check_gaia_dr4.extract: poe > 5; halo/fig6 base > 10)
+
+
+def measure_kawata10():
+    """The action-space sample (kawata2021_action_space_resonances_gaia_dr4 extract; radius-weighted draw) at parallax/error > 10 and
+    |phi - phi_sun| < 25 deg, as in resonance_band_vR_sign_data_vs_adopted_model.py."""
+    import kawata2021_action_space_resonances_gaia_dr4 as K
+    z = np.load(K.OUT / "sample.npz")
+    xv, poe = z["xv"], z["poe"].astype(float)
+    x, y, zz = xv[:, 0].astype(float), xv[:, 1].astype(float), xv[:, 2].astype(float)
+    dphi = np.degrees(np.angle(np.exp(1j * (np.arctan2(y, x) - np.pi))))
+    m = (poe > 10) & (np.abs(dphi) < 25)
+    d = np.sqrt((x[m] + R0) ** 2 + y[m] ** 2 + (zz[m] - rc.Z_SUN) ** 2)
+    poe = poe[m]
+    idx = np.digitize(d, DB) - 1
+    med = [float(np.median(1.0 / poe[idx == i])) if (idx == i).sum() >= 100 else None for i in range(len(DB) - 1)]
+    out = json.load(open(OUTJ))
+    out["kawata10"] = dict(edges=DB.tolist(), median_frac_error=med, n=[int((idx == i).sum()) for i in range(len(DB) - 1)], poe_min=10.0,
+                           median_frac_error_all=float(np.median(1.0 / poe)), n_total=int(len(d)), median_distance=float(np.median(d)))
+    json.dump(out, open(OUTJ, "w"), indent=1)
+    o = out["kawata10"]
+    print(f"kawata10: {o['n_total']:,} stars, median d {o['median_distance']:.2f} kpc, median sigma/parallax {o['median_frac_error_all']:.4f}; " +
+          ", ".join(f"{DB[i]:g}-{DB[i + 1]:g}: {v:.3f}" for i, v in enumerate(med) if v is not None), flush=True)
 
 
 def profile(sample):

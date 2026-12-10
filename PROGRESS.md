@@ -15674,6 +15674,40 @@ resonances best with our pattern speed."
 - **Not established:** whether the disc / halo tension reflects a real outer-curve problem, the halo DF / slowing history (the halo
   offsets depend on η), or Ω_b.
 
+
+## 2026-12-10 (evening) — Test 2 RESULT: forward bar + slow m = 2 spiral (#69, #254) vs the bar alone, every model scattered by the DR4 distance errors. The spiral brings the 4:1R band's inward fraction to DR4's (0.51–0.53 vs 0.53; bar 0.42) but not its profile shape (corr ≈ 0); CR and OLR stay wrong (OLR 0.61 vs 0.37); the halo streams barely move (Beret +14.5); the ⟨v_R⟩(L_z) wave is not reproduced (corr −0.15…+0.01) and the outward offset grows (+7 → +10…+11 km/s)
+
+**Runs** (`scripts/run_bar_plus_spiral_forward_test_particles.sh`):
+- #69: 15:20 → 17:13, 5,985,805 samples. #254: 17:13 → 17:54, 6,057,142 samples.
+- Cold disc, hot disc and halo at 400k each; the three windows as planned.
+
+**Comparisons** (`scripts/bar_plus_spiral_forward_comparisons.py`):
+- Models scattered first with the matching DR4 profile: 'fig6' for the halo streams, 'rvphi' for ⟨v_R⟩(L_z), and the new 'kawata10'
+  for the band test (the action-space sample at ϖ/σ > 10, |φ − φ☉| < 25°: 6,663,422 stars, median d 2.09 kpc, median fractional error
+  3.8%, 7.5% at 6–8 kpc).
+- Figure: `figures/bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png`; numbers in
+  `results/bar_plus_spiral_forward_comparisons.json`.
+
+| | bar only | bar + #69 | bar + #254 | DR4 |
+|---|---|---|---|---|
+| halo Iphicles mean (rms) | +18.4 (25.7) | +14.6 (24.8) | +10.2 (22.3) | — |
+| halo Beret mean (rms) | +14.9 (16.2) | +14.5 (16.0) | +14.4 (15.8) | — |
+| CR / OLR chevron box | +0.142 / +0.385 | +0.135 / +0.346 | +0.140 / +0.321 | +0.277 / +0.069 |
+| ⟨v_R⟩(L_z) corr (1400–2600), mean offset | −0.24, +6.9 | −0.15, +9.9 | +0.01, +11.1 | — |
+| band inward CR / 4:1R / OLR | 0.393 / 0.419 / 0.631 | 0.392 / 0.511 / 0.614 | 0.365 / 0.531 / 0.610 | 0.485 / 0.533 / 0.371 |
+| band profile shape corr CR / 4:1R / OLR | −0.69 / +0.32 / −0.86 | −0.60 / −0.06 / −0.49 | −0.48 / −0.02 / −0.41 | — |
+
+- ⟨v_R⟩(L_z) sign changes: DR4 at 1720, 1854, 1906, 2173. Bar only has none between 940 and 2363; #69 at 2383, 2673; #254 at 2243,
+  2280, 2377, …
+- The scatter changes the bar-only band fractions very little (unscattered 0.394 / 0.415 / 0.628).
+- **Reading:**
+  - The slow spiral fixes the 4:1R band only on average (its profile is flat at ~0.52 where DR4 peaks inward at −0.05 and turns outward
+    at +0.06).
+  - CR stays too outward and OLR inward (opposite to DR4).
+  - The spirals add outward ⟨v_R⟩ at L_z 1000–1700, making the disc offset larger.
+  - Conclusion of the local test: the slow spiral is needed for Sirius/Horn (sign and position; previous entries), but this bar + rigid
+    m = 2 spiral does not explain the action-space v_R pattern, the ⟨v_R⟩(L_z) wave or the halo-stream positions.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15778,6 +15812,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `pattern_speed_scan_bar_plus_spiral_local_vR_asymmetry_features_vs_gaia_dr4.png` | local A(v_φ) at the Sun for Ω_b 32.9–37, bar only and bar + #69 spiral, vs DR4 with its sign changes (2026-12-10) |
 | `spiral_arm_focused_m2_search_sirius_horn_vs_parameters.png` | focused m = 2-only spiral search: A_Sirius/Horn vs Ω_s, arm phase (Local arm marked), pitch, contrast; colour = disc v_R rms (2026-12-10) |
 | `rotation_curves_literature_and_resonance_feature_offsets.png` | 12 literature rotation curves in our frame; disc vs halo rms of the resonance-feature positions at Ω_b 32.91; offsets per feature (2026-12-10) |
+| `bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png` | forward bar vs bar + #69 / #254 spiral (scattered): halo stream peaks, <v_R>(L_z), v_R sign across CR / 4:1R / OLR bands (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
