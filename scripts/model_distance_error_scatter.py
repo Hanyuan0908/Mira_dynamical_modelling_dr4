@@ -33,15 +33,17 @@ def _set_frame():
     observe.FRAME = dict(galcen_distance=R0, z_sun=rc.Z_SUN, galcen_v_sun=rc.STANDARD_FRAME["vsun"])
 
 
-def measure():
+def measure(only=None):
     f = np.load(rc.DIR / "local_hunter24.npz")
-    out = {}
-    for name, key in (("local300", "disc"), ("dillamore", "halo"), ("fig6", "fig6"), ("rvphi", "rvphi")):
+    out = json.load(open(OUTJ)) if (only and OUTJ.exists()) else {}
+    for name, key in (("local300", "disc"), ("local1kpc", "disc"), ("dillamore", "halo"), ("fig6", "fig6"), ("rvphi", "rvphi")):
+        if only and name not in only:
+            continue
         A = f[key]
         d = np.sqrt((A[:, 0].astype(float) + R0) ** 2 + A[:, 1].astype(float) ** 2 + (A[:, 2].astype(float) - rc.Z_SUN) ** 2)
         poe = A[:, 11].astype(float)
-        if name == "local300":
-            m = d < 0.3
+        if name in ("local300", "local1kpc"):
+            m = d < (0.3 if name == "local300" else 1.0)
             d, poe = d[m], poe[m]
         del A
         idx = np.digitize(d, DB) - 1
@@ -57,7 +59,7 @@ def measure():
     return out
 
 
-POE_CUT = {"local300": 5.0, "dillamore": 10.0, "fig6": 10.0, "rvphi": 5.0}   # the samples' documented parallax/error cuts
+POE_CUT = {"local300": 5.0, "local1kpc": 5.0, "dillamore": 10.0, "fig6": 10.0, "rvphi": 5.0}   # the samples' documented parallax/error cuts
                                                                           # (resonance_check_gaia_dr4.extract: poe > 5; halo/fig6 base > 10)
 
 

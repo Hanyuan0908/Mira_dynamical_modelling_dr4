@@ -15404,7 +15404,7 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
   `results/local_velocity_plane_islands_bar_plus_spiral_with_dr4_distance_errors.json`.
 
 
-## 2026-12-10 (afternoon) — Dillamore Fig. 4 volume (|R − R0| < 1 kpc) with the model's islands as contours on the DR4 panels: the adopted bar alone (scattered by the DR4 distance errors) covers 58% of DR4's significant-excess pixels (outward 71%, inward 40%) with purity 25%; bar + spiral rows follow when their runs finish
+## [SUPERSEDED — not what was asked; see the next entry] 2026-12-10 (afternoon) — Dillamore Fig. 4 volume (|R − R0| < 1 kpc) with the model's islands as contours on the DR4 panels: the adopted bar alone (scattered by the DR4 distance errors) covers 58% of DR4's significant-excess pixels (outward 71%, inward 40%) with purity 25%; bar + spiral rows follow when their runs finish
 
 **User:** "Okay, make a 1 kpc version, and overlay the contour of the model to the data like in Figure 4 in Dillamore+2025."
 - Dillamore et al.'s Fig. 4 shows data and simulation separately; their Fig. 5 overlays separatrices on the data. Here the MODEL's
@@ -15429,6 +15429,75 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
   - The model's hot-disc + halo islands are much broader than DR4's: an inward region over L_z/R0 −150…100 at v_R −400…−50, and an
     outward one at v_R 50–350, L_z/R0 100–360. So 3/4 of the model-island area is not DR4-significant.
 - The bar + spiral rows (#69, #254) are added automatically when `hunter24_vcfit_slowing_spiral{69,254}_m2.npz` exist (test 2).
+
+
+## 2026-12-10 (afternoon) — The 1 kpc version of the local v_R–v_φ plane, with the model islands as contours on DR4 (the figure the user asked for). Island signs agree over 84% of DR4's asymmetric area with bar + spiral (#69, #254), 65% with the bar alone; DR4's inward islands 59–60% vs 7%
+
+**User:** "What did you draw??? Does your contour have any similarity to the velocity panel you showed me??"
+- **The previous entry's figure was not what was asked.** It used Dillamore's full Fig. 4 range (v_R ±420, L_z/R0 −150…400) and forward
+  test particles including the hot disc and halo. Its blue hot + halo islands dominated, and nothing tied the contours to the cold-disc
+  velocity panel the user had seen. I did not check the contours against that panel before showing it. Marked SUPERSEDED above.
+
+**Redone** (`scripts/local_velocity_plane_1kpc_data_with_model_contours.py`):
+- Same models and population as the 300 pc velocity panel: bar only, bar + #69, bar + #254 (m = 2); cold disc σ_R 40; backward
+  integration.
+- **Volume:** heliocentric distance < 1 kpc; y axis L_z/R0 (= v_φ at the Sun; Dillamore's choice).
+- **Data:** DR4 'disc' sample (ϖ/σ > 5, |z| < 1), 17,253,288 stars.
+- **Model:**
+  - 32 positions drawn from these stars (R 7.22–9.10 kpc, φ − φ☉ −5.7…+6.1°), each f normalised and averaged;
+  - 100,000 Monte-Carlo stars per position, scattered by the DR4 1 kpc sample's distance errors (median 1.0%; new profile 'local1kpc'
+    in `model_distance_error_scatter`);
+  - all stars pass its ϖ/σ > 5 cut.
+- **Contours:** the model's fractional asymmetry at +0.15 (solid / orange) and −0.15 (dashed), on the DR4 antisymmetric part
+  (Dillamore Fig. 4 style), on the DR4 signed asymmetry, and on the model's own map (where they enclose its red / blue islands, as a
+  check).
+- Figure: `figures/local_velocity_plane_1kpc_gaia_dr4_with_model_island_contours.png`; numbers in
+  `results/local_velocity_plane_1kpc_model_islands.json`.
+
+**Island sign agreement** (density-weighted, v_R > 0, |A_DR4| > 0.1):
+
+| model | all | DR4-inward islands | DR4-outward islands |
+|---|---|---|---|
+| bar only | 0.65 (unscattered 0.64) | 0.07 | 0.99 |
+| bar + #69 spiral | 0.84 (0.84) | 0.59 | 0.99 |
+| bar + #254 spiral | 0.84 (0.84) | 0.60 | 0.99 |
+
+- These are the same as the 300 pc version (0.64 / 0.85 / 0.87).
+- **Matched by the spiral models:** the inward Sirius/Horn island (v_R −60…0, L_z/R0 230–265) lies inside their islands; Hercules
+  (v_R 0–100, L_z/R0 150–210) and the outward island at v_R 0–30, L_z/R0 225–235 do too.
+- **Missed:** the inward band at L_z/R0 ≈ 205–225 (inside the models' outward Hercules island). The models' outermost arcs (L_z/R0 >
+  280, |v_R| > 50) lie outside the data's footprint.
+
+
+## 2026-12-10 (afternoon) — "Is CR too high in v_φ, and the OLR too?" Feature positions of the local asymmetry: the models' outward region ends 27 km/s too high (237 vs 210) and the upper Sirius edge / OLR-region peak sit 12–15 km/s too high (280 vs 268; 283–286 vs 271); the Hercules peaks (169) and the #69 Sirius trough (250) are in place
+
+**User:** "The pattern still doesn't agree well, right? It seems CR is too high up in vphi, and so does the bar OLR."
+
+**Measured** (A(v_φ) at the Sun, 300 pc, cold disc; sign changes; maxima > 0.05; minima < −0.05; 140 < v_φ < 300):
+
+| | sign changes | maxima | minima |
+|---|---|---|---|
+| DR4 | 210, 223, 237, 268, 279 | 169, 196, 229, 271 | 217 (−0.11), 250 (−0.36) |
+| bar only | none | 145, 169, 187, 223, 265, 283 | none |
+| bar + #69 (m = 2 only) | 237, 280 | 154, 169, 190, 223, 286 | 250 (−0.43), 277 |
+| bar + #254 (m = 2 only) | 238, 280, 292, 295 | 172, 202, 217, 286 | 256 (−0.53), 271 |
+
+**Reading:**
+- **The user is right in part:**
+  - the end of the outward (Hercules) region is 27–28 km/s too high (237–238 vs 210);
+  - the upper Sirius edge (280 vs 268) and the next outward peak (283–286 vs 271; the Hat / OLR region at this Ω_b) are 12–15 km/s too
+    high.
+- **Not a uniform shift:**
+  - the Hercules peaks agree (169 / 187–202 vs 169 / 196) and the #69 Sirius trough agrees (250);
+  - at the low end the models LACK DR4's narrow inward dip at 217 and run on to their bump at 223 (DR4's at 229).
+- *Hypothesis, untested:* a pattern speed ~5% higher (~34.5, L_res ∝ 1/Ω_b) would lower the OLR-region features by ~12–15 km/s.
+
+**Test running:** `scripts/pattern_speed_scan_bar_plus_spiral_local_features.py`.
+- Ω_b 32.91 / 34 / 35 / 36 / 37 with everything else as adopted, bar only and bar + #69.
+- Feature positions against DR4.
+
+**Also:** the 1 kpc figure was re-rendered with the corrected colour-bar title ("red: excess at that v_R"); numbers unchanged
+(0.65 / 0.84 / 0.84).
 
 ## Figure index (Test 1b, N-body, perfect mock)
 
@@ -15529,7 +15598,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png` | local v_R–v_φ plane at the Sun (Dillamore Fig. 4 style + signed asymmetry): DR4 vs bar only vs bar + #69 / #254 spirals, island sign agreement (2026-12-10) |
 | `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4_with_dr4_distance_errors.png` | the deceleration scan with the models scattered by the DR4 low-L_z sample's distance errors (2026-12-10) |
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png` | the local v_R–v_φ plane with the models scattered by the DR4 300 pc sample's distance errors (2026-12-10) |
-| `dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png` | Dillamore Fig. 4 volume: DR4 antisymmetric part and significance with each model's islands as contours (cold disc, hot disc + halo); coverage / purity (2026-12-10) |
+| `dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png` (SUPERSEDED) | Dillamore Fig. 4 volume: DR4 antisymmetric part and significance with each model's islands as contours (cold disc, hot disc + halo); coverage / purity (2026-12-10) |
+| `local_velocity_plane_1kpc_gaia_dr4_with_model_island_contours.png` | the local v_R–(L_z/R0) plane within 1 kpc: DR4 with the bar / bar + spiral model islands as contours (cold disc, scattered by distance errors), and the models' own maps (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
