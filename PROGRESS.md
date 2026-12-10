@@ -15138,6 +15138,70 @@ speed."
 **Not changed (no resonance lines):** the profiles figure, the spiral figures, the J_z figure and the deceleration-scan maps.
 **Left as they were:** the older McMillan17 / N-body E–L_z example plots (2026-12-07), which do not use our measurement.
 
+
+## 2026-12-10 (morning) — Spiral search RESULT: a SLOW two-armed spiral (Ω_s 10.1–11.6 km/s/kpc) with an arm crossing R0 0–40° ahead of the Sun reproduces Sirius/Horn's position and sign together with our bar (4 of 642 models reach DR4's −0.29; two put the trough exactly at DR4's v_φ 250). No faster spiral does. The disc median-v_R map is not improved
+
+**Run** (entry 2026-12-09 late night): 642 evaluations (2 baselines + 512 Sobol + 128 refinement), none invalid, 23:38 → 09:50.
+**Analysis:** `scripts/spiral_arm_parameter_search_analysis.py`. Results: `results/spiral_arm_search_adopted_bar_summary.{json,txt}`.
+**Figures:**
+- `figures/spiral_arm_search_adopted_bar_sirius_horn_solutions_local_asymmetry_and_disc_median_vR.png`
+- `figures/spiral_arm_search_adopted_bar_sirius_horn_against_spiral_parameters.png`
+- `figures/spiral_arm_search_adopted_bar_face_on_arms_of_sirius_horn_solutions_vs_reid2019.png`
+
+**Selection:** the Sirius/Horn sign itself, A (v_φ 240–265, σ_R 40 cold disc), against DR4 (−0.287). The search's combined score is
+NOT used: its best point keeps A = −0.01.
+
+**Counts** (642):
+- A < 0: 75;
+- A < −0.1: 11;
+- A < −0.2: 6;
+- A ≤ −0.287 (DR4 level): 4.
+
+**Baselines:** adopted bar only +0.082; bar + Khalil et al. fiducial −0.029.
+
+| solution | A Sirius/Horn (σ_R 25) | trough v_φ (DR4 250) | A Hercules (DR4 +0.231) | r local | r disc (rms) | m = 2: Ω_s, contrast, phase, pitch | m = 3: Ω_s, contrast |
+|---|---|---|---|---|---|---|---|
+| #254 | −0.357 (−0.446) | **250** | +0.365 | +0.88 | +0.15 (9.6) | 10.57, 0.21, 2.4°, 16.4° | 22.7, 0.16 |
+| #69 | −0.304 (−0.421) | **253** | +0.341 | +0.85 | +0.31 (8.0) | 10.13, 0.14, 12.1°, 14.1° | 25.8, 0.04 |
+| #318 | −0.405 (−0.517) | 259 | +0.327 | +0.77 | −0.18 (10.4) | 10.33, 0.32, 27.7°, 11.4° | 29.2, 0.14 |
+| #30 | −0.365 (−0.421) | 259 | +0.360 | +0.62 | +0.48 (14.6) | 11.55, 0.39, 40.1°, 16.0° | 21.0, 0.21 |
+
+(Bar only: r disc +0.14, rms 7.7 km/s.)
+
+**What decides it:**
+- **m = 2 pattern speed:** every DR4-level solution has Ω_s 10.1–11.6. No model with Ω_s ≥ 13 (564 of them) gets below −0.25;
+  only 0.7% reach −0.1.
+- **Arm phase,** among slow non-weak m = 2 spirals (Ω_s < 13, contrast > 0.1; 58 models):
+  - arms 0–60° ahead of the Sun give the inward solutions (4 of 19);
+  - arms 60–150° ahead make Sirius/Horn strongly OUTWARD (up to +0.72).
+  - So the phase sets the sign; it is necessary, not sufficient (pitch and contrast matter too).
+- **m = 3:** its parameters differ widely among the solutions (contrast 0.04–0.21). #69 has almost none, so m = 3 is not needed.
+
+**Resonances of these m = 2 patterns** (adopted potential: Ω_0 28.71, κ_0 40.12):
+- ILR 5.3–6.5 kpc, CR 18.7–21.0, OLR 29–33.
+- (Ω_0 − Ω_s)/κ_0 = 0.43–0.46 at the Sun, so the Sun lies just outside the spiral's ILR (0.5).
+- *Hypothesis, untested:* the Sirius/Horn response comes from the spiral's ILR region.
+
+**Arms vs Reid et al. (2019)** (Table 2 read from the paper's source, arXiv:1910.03357; same β convention):
+- The Local arm crosses R0 at β ≈ 11.8° (β_kink 9°, R_kink 8.26, ψ 11.4°).
+- #69's arm crosses at 12.1° (pitch 14.1°) and runs along the Local arm near the Sun. #254's arm crosses at 2.4°.
+- These model arms are potential minima of a global m = 2 pattern. The second arm and the large-scale geometry do not trace Reid's
+  Perseus / Sgr-Car / Sct-Cen arms.
+
+**Not fixed by these spirals:**
+- DR4's dip at v_φ ≈ 215 (models +0.15…+0.35 at 210–235).
+- A positive peak at v_φ 270–300 (+0.4–0.55) that DR4 does not show.
+- The disc median-v_R map: #69 rms 8.0 and #254 rms 9.6 against 7.7 with the bar only; the +5…+12 km/s outward offset at R 6–8 remains.
+
+**Caveats:**
+- The solutions sit at the LOWER EDGE of the m = 2 box (10). Ω_s 8.87–10 is valid (Sun still outside the ILR cut-off) but was not
+  searched.
+- The refinement stage refined around the combined score, not around these solutions.
+- Amplitudes are not the target (Decision (user) 2026-12-09: position and sign).
+
+**Proposed next (not started):** a focused search, m = 2 Ω_s 8.9–14, phase 0–60°, pitch 8–20°, contrast 0.05–0.4, m = 3 free.
+About 200 evaluations at ~0.65 min ≈ 2.2 h.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15229,6 +15293,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `low_Lz_stream_peaks_dr4_zero_point_and_dillamore_dr3_model.png` | DR4 stream peaks with and without the parallax zero-point correction vs Dillamore et al.'s DR3 fit (2026-12-09) |
 | `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4.png` | adopted model at Ω_b 32.91 with η = 0 / 0.001 / 0.002 / 0.003 vs DR4: maps, mean and rms peak offsets, chevron strengths (2026-12-09) |
 | `local_vR_signatures_by_vertical_action_gaia_dr4.png` | DR4 local v_R asymmetry and ⟨v_R⟩(L_z) in J_z terciles (data-only principle test) (2026-12-09) |
+| `spiral_arm_search_adopted_bar_sirius_horn_solutions_local_asymmetry_and_disc_median_vR.png` | spiral search with the adopted bar: the 4 DR4-level Sirius/Horn solutions, local asymmetry and disc median v_R (2026-12-10) |
+| `spiral_arm_search_adopted_bar_sirius_horn_against_spiral_parameters.png` | A_Sirius/Horn of all 642 spiral models against each of the 8 spiral parameters (2026-12-10) |
+| `spiral_arm_search_adopted_bar_face_on_arms_of_sirius_horn_solutions_vs_reid2019.png` | face-on arms (potential minima) of the solutions vs Reid et al. (2019) arms, with the bar (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
@@ -15377,7 +15444,12 @@ out what is needed beyond the bar. Model: the ADOPTED v_c-rescaled Hunter+24 fit
 - Data-only principle test: Sirius/Horn lives in vertically cold stars (trough −0.52 → −0.20 over J_z terciles); Hercules and the
   wave persist in hot stars.
 
+**Spirals (2026-12-10):** a slow m = 2 spiral (Ω_s 10–11.6) with an arm 0–40° ahead of the Sun reproduces Sirius/Horn's
+position and sign with our bar; the disc median-v_R map is not improved; Ω_s 8.9–10 not yet searched. All resonance figures carry the
+Ω_b 16–84% band.
+
 **Left to do (proposed, not started; user to choose):**
+0. Focused spiral search, Ω_s 8.9–14, phase 0–60° (~2.2 h).
 1. Halo chevrons: Ω_b 31 with η 0.001 / 0.003; population split of the existing runs; a younger bar (~30 min per run).
 2. Self-gravity vs rigid bar in the isolated N-body (~1 h analysis + 40 min test particles).
 3. Spiral fit with our bar (Khalil-type modes; ~12 h overnight).

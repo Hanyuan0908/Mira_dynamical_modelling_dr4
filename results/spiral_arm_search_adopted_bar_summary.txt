@@ -1,0 +1,9 @@
+642 evaluations; DR4 A_Sirius/Horn -0.287, A_Hercules +0.231, trough at v_phi 250
+counts: A_Sirius/Horn < 0.0: 75, A_Sirius/Horn < -0.1: 11, A_Sirius/Horn < -0.2: 6, A_Sirius/Horn < -0.2866773889337377: 4
+Omega_0 28.71, kappa_0 40.12; bar CR 7.13 kpc; m = 2 pattern with ILR at R0: 8.65; lowest valid (Sun 0.3 kpc outside the ILR): 8.87; search box m = 2 Omega_s 10-35
+baseline bar only: A_Sirius/Horn +0.082, A_Hercules +0.230, r_local +0.38, r_disc +0.14
+baseline Khalil fiducial m=2 + m=3: A_Sirius/Horn -0.029, A_Hercules +0.247, r_local +0.66, r_disc -0.06
+solution 254: A_Sirius/Horn -0.357 (sigma_R 25: -0.446), trough at 250 (DR4 250), A_Hercules +0.365, r_local +0.88, r_disc +0.15 (rms 9.6); m = 2: Omega_s 10.57, contrast 0.209, phase 2.4, pitch 16.4, ILR 6.06 / CR 20.20 / OLR 31.81 kpc, (Omega_0 - Omega_s)/kappa_0 0.452; m = 3: Omega_s 22.74, contrast 0.163, phase 83.3, pitch 15.2
+solution 69: A_Sirius/Horn -0.304 (sigma_R 25: -0.421), trough at 253 (DR4 250), A_Hercules +0.341, r_local +0.85, r_disc +0.31 (rms 8.0); m = 2: Omega_s 10.13, contrast 0.144, phase 12.1, pitch 14.1, ILR 6.46 / CR 20.99 / OLR 33.05 kpc, (Omega_0 - Omega_s)/kappa_0 0.463; m = 3: Omega_s 25.81, contrast 0.039, phase 98.4, pitch 16.5
+solution 318: A_Sirius/Horn -0.405 (sigma_R 25: -0.517), trough at 259 (DR4 250), A_Hercules +0.327, r_local +0.77, r_disc -0.18 (rms 10.4); m = 2: Omega_s 10.33, contrast 0.320, phase 27.7, pitch 11.4, ILR 6.27 / CR 20.61 / OLR 32.45 kpc, (Omega_0 - Omega_s)/kappa_0 0.458; m = 3: Omega_s 29.19, contrast 0.137, phase 69.1, pitch 24.3
+solution 30: A_Sirius/Horn -0.365 (sigma_R 25: -0.421), trough at 259 (DR4 250), A_Hercules +0.360, r_local +0.62, r_disc +0.48 (rms 14.6); m = 2: Omega_s 11.55, contrast 0.390, phase 40.1, pitch 16.0, ILR 5.30 / CR 18.67 / OLR 29.39 kpc, (Omega_0 - Omega_s)/kappa_0 0.428; m = 3: Omega_s 21.04, contrast 0.212, phase 17.2, pitch 14.8
