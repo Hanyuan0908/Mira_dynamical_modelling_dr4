@@ -15342,6 +15342,48 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
     DR4 does not show.
 - The full Dillamore Fig. 4 (volume |R − R0| < 1 kpc, hot disc + halo) follows from test 2.
 
+
+## 2026-12-10 (midday) — Rule (user): every model-vs-DR4 comparison scatters the model by the sample's distance errors. Error profiles measured; the halo-chevron comparison redone with scattered models: conclusions unchanged
+
+**User:** "When you make the comparison plot, remember to scatter the median distance error of the sample to the model." (Memory:
+`feedback-scatter-model-by-distance-error`.)
+
+**Implementation** (`scripts/model_distance_error_scatter.py`):
+- Median fractional parallax error (1/poe) of each DR4 comparison sample in heliocentric-distance bins.
+- `scatter_rows(rows, sample)`:
+  1. model rows → standard-frame heliocentric (l, b, d, μ, v_los);
+  2. parallax scattered with σ = f(d)/d, where f(d) is the sample's median fractional error;
+  3. the sample's ϖ/σ cut applied;
+  4. back to R, φ, z, v_R, v_φ.
+- Proper motions and v_los are kept unscattered (distance errors only, as asked).
+- Check: the round trip without scatter is exact (max error 0 in all six columns).
+- Numbers in `results/dr4_comparison_samples_median_fractional_distance_error.json`:
+
+| DR4 sample | stars | median d [kpc] | median σ_ϖ/ϖ | by distance |
+|---|---|---|---|---|
+| within 300 pc (local plane) | 1,783,656 | 0.22 | 0.25% | 0.1 / 0.2 / 0.3% at 0–0.1 / 0.1–0.2 / 0.2–0.3 kpc |
+| Dillamore Fig. 4 volume | 30,809,203 | 0.93 | 1.5% | 1.0% at 0.5–0.75 → 4.9% at 2.5–3 kpc |
+| low-L_z (chevrons; ϖ/σ > 10) | 287,978 | 3.31 | 5.7% | 1.7% at 0.75–1 → 8.2% at 5–6 kpc |
+| ⟨v_R⟩(L_z, φ) maps | 37,327,830 | 1.15 | 2.0% | 2.0% at 1–1.25 → 12.1% at 5–6 kpc |
+
+- **The local velocity plane (300 pc) is essentially unaffected** (0.25%, i.e. ≲ 0.5 km/s); the entry above stands.
+
+**Halo chevrons redone with scattered models** (`halo_chevrons_deceleration_scan_vs_dr4.py --distance-errors`):
+- Figure: `figures/halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4_with_dr4_distance_errors.png`; numbers in
+  `results/halo_chevrons_deceleration_scan_vs_dr4_with_dr4_distance_errors.json`.
+
+| run | Iphicles mean (rms), unscattered → scattered | Beret mean (rms), unscattered → scattered | CR / OLR chevron (scattered; DR4 +0.277 / +0.069) |
+|---|---|---|---|
+| constant | +0.0 (9.8) → −0.4 (8.5) | −0.8 (21.2) → −4.5 (11.7) | +0.082 / −0.012 |
+| η 0.001 | +12.8 (14.3) → +14.2 (15.8) | +10.4 (12.9) → +11.2 (13.5) | +0.124 / +0.219 |
+| η 0.002 | +8.2 (13.2) → +6.8 (12.6) | +12.6 (14.1) → +13.5 (15.2) | +0.159 / +0.330 |
+| η 0.003 | +11.6 (12.5) → +18.4 (25.7; one bin jumps to another ridge) | +14.1 (15.5) → +14.9 (16.2) | +0.142 / +0.385 |
+
+- The conclusions of the deceleration scan are unchanged: slowing bars put the Beret 11–15 km/s above DR4.
+- The ϖ/σ > 10 cut removes almost no model particles (341,218 → 341,094 for the constant bar).
+- *Hypothesis, untested:* the effect is small because, within 15° of the Sun–GC line, v_R comes mostly from v_los; a distance error
+  mainly smears R.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15439,6 +15481,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `spiral_arm_search_examples_of_searched_spiral_geometries_face_on.png` | gallery: 18 searched slow m = 2 spiral geometries across arm phase, coloured by the Sirius/Horn sign (2026-12-10) |
 | `spiral_arm_search_face_on_arms_of_qualitative_sirius_horn_solutions.png` | the 11 qualitative Sirius/Horn solutions face-on with the mode-ablation results; A vs the arm nearest the Sun (2026-12-10) |
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png` | local v_R–v_φ plane at the Sun (Dillamore Fig. 4 style + signed asymmetry): DR4 vs bar only vs bar + #69 / #254 spirals, island sign agreement (2026-12-10) |
+| `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4_with_dr4_distance_errors.png` | the deceleration scan with the models scattered by the DR4 low-L_z sample's distance errors (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

@@ -39,8 +39,12 @@ def amap(R, v):
     return (h - h[:, ::-1]) / np.maximum(h.sum(1, keepdims=True), 1)
 
 
-def main():
+def main(scatter=False):
+    """scatter: scatter each model by the DR4 low-L_z sample's median fractional distance error vs distance (model_distance_error_scatter,
+    sample 'fig6', its parallax/error > 10 cut applied to the scattered model) BEFORE the cuts (user, 2026-12-10)."""
     import matplotlib.pyplot as plt
+    import model_distance_error_scatter as MS
+    sfx = "_with_dr4_distance_errors" if scatter else ""
     set_style()
     C = np.load(P.CACHE)
     Rd, vd = C["f6_R"].astype(float), C["f6_vR"].astype(float)
@@ -56,10 +60,18 @@ def main():
             continue
         sim = np.load(p)
         rw = sim["rows"]
+        pidv = sim["pid"]
+        pre = sim["pop"] >= 1
+        if scatter:
+            Lz0 = rw[:, 0] * rw[:, 4]
+            pre &= (Lz0 > -300) & (Lz0 < 800) & (np.abs(rw[:, 1]) < 20) & (np.abs(rw[:, 2]) < 2.5)   # superset before scattering
+            rw2, kp = MS.scatter_rows(rw[pre], "fig6")
+            rw, pidv = rw2[kp], pidv[pre][kp]
+            pre = np.ones(len(rw), bool)
         Lz = rw[:, 0] * rw[:, 4]
-        m = (sim["pop"] >= 1) & (Lz > 0) & (Lz < 500) & (np.abs(rw[:, 1]) < 15) & (np.abs(rw[:, 2]) < 2)
+        m = pre & (Lz > 0) & (Lz < 500) & (np.abs(rw[:, 1]) < 15) & (np.abs(rw[:, 2]) < 2)
         R, v = rw[m, 0].astype(float), rw[m, 3].astype(float)
-        q = P.stream_peaks(R, v, pid=sim["pid"][m], nboot=50)
+        q = P.stream_peaks(R, v, pid=pidv[m], nboot=50)
         row = dict(eta=eta, omega_i=float(sim["omega_i"]) if "omega_i" in sim.files else None, n=int(m.sum()), peaks=q,
                    cr_box=box_excess(R, v, 7, 9, 120, 200), olr_box=box_excess(R, v, 7, 9, 250, 330))
         chi2 = 0.0
@@ -77,7 +89,7 @@ def main():
               f"Beret {row['mean_offset_beret']:+.1f} ({row['rms_offset_beret']:.1f}) km/s; "
               f"chi2 {chi2:.1f} (13 peaks); CR box {row['cr_box']:+.3f} (DR4 {out['DR4']['cr_box']:+.3f}), OLR box {row['olr_box']:+.3f} "
               f"(DR4 {out['DR4']['olr_box']:+.3f})", flush=True)
-    json.dump(out, open(RESULTS_DIR / "halo_chevrons_deceleration_scan_vs_dr4.json", "w"), indent=1, default=float)
+    json.dump(out, open(RESULTS_DIR / f"halo_chevrons_deceleration_scan_vs_dr4{sfx}.json", "w"), indent=1, default=float)
     fig = plt.figure(figsize=(24, 10.8), layout="constrained")
     top, bot = fig.subfigures(2, 1, height_ratios=[1.12, 1.0])
     axm = top.subplots(1, len(panels), sharey=True)
@@ -129,9 +141,12 @@ def main():
     a.set_title(r"(c) chevron strength at $7 < R < 9$ kpc", fontsize=12)
     a.legend(fontsize=9.5, loc="upper left")
     fig.suptitle(r"Halo chevrons ($0 < L_z < 500$, $|\phi - \phi_\odot|$ < 15°, $|z|$ < 2 kpc): adopted model ($v_c$ × 1.026, $\Omega_b$ 32.91 today, "
-                 r"hot disc + halo) with different bar deceleration vs Gaia DR4", fontsize=14)
-    savefig(fig, "halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4")
+                 r"hot disc + halo) with different bar deceleration vs Gaia DR4" +
+                 ("\nmodels scattered by the DR4 sample's median fractional distance error vs distance (median 5.7%) and cut at "
+                  r"$\varpi/\sigma_\varpi$ > 10, as the data" if scatter else ""), fontsize=14)
+    savefig(fig, f"halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4{sfx}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(scatter="--distance-errors" in sys.argv)
