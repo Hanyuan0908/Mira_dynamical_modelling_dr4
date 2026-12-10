@@ -15879,6 +15879,66 @@ My recommendation (opinion): A then B. Awaiting the user's decision.
 - These are not the same numbers as the heliocentric 1 kpc cold-disc plane (65% / 84%): different volume, models (forward,
   all populations, vs backward cold disc) and metric (pixels in both v_R halves vs density-weighted v_R > 0).
 
+
+## 2026-12-11 — Decision (user): match TWO targets first, the v_R–v_φ (L_z/R0) plane in the 1 kpc volume and the halo R–v_R streams. Measured: the models' disc features sit 12–18 km/s too high in L_z/R0 (a faster bar); the halo streams sit 11–18 km/s inside DR4 in |v_R| (a slower bar at η 0.003). Proposed: an (Ω_b, η) grid
+
+**User:**
+- "all resonances prediction seems to be larger than the data … that actually hint for a faster bar, right? But … the halo resonance
+  structure has model prediction to be inside the observed structure, requiring a slower pattern speed."
+- "I don't think changing rotation curve would help here because these two opposite results were obtained consistently under the same
+  rotation curve."
+- "deceleration can change the size of resonance pocket but why it can move the resonance structure? Is there a deceleration rate that
+  can make the halo and disk resonances agree to the same pattern speed?"
+- **Decision (user):** "instead of trying to match all the features at once, we first match the vR-vphi space (in 1 kpc volume), and the
+  R-vR pattern in the halo. These two are the most prominent and direct features we should match."
+
+**Measured: L_z/R0 shift of the disc features** (`scripts/dillamore_fig4_full_plane_feature_shift_vs_dr4.py`).
+- Method: the signed-asymmetry maps of the full-plane figure; model shifted in 10 km/s steps; correlation with DR4; parabolic peak.
+
+| model | disc (L_z/R0 150–330): corr at 0 → best shift (corr) | halo/hot (0–150): corr at 0 → best shift |
+|---|---|---|
+| bar alone | +0.33 → +12 km/s (+0.36) | +0.84 → 0 |
+| bar + #69 | +0.40 → +14 (+0.46) | +0.84 → +3 |
+| bar + #254 | +0.44 → +18 (+0.55) | +0.82 → +4 |
+
+- The user is right about the disc: the model features sit 12–18 km/s too high in L_z/R0.
+- From the 300 pc profile:
+  - the Hercules PEAK is in place (169 vs 169);
+  - the upper edge of the outward region is +27 (237 vs 210);
+  - the OLR-side peak is +12 / +15 (283 / 286 vs 271).
+  - The OLR-side peak reaches DR4 at Ω_b 35–36 (with η 0.003); the upper edge does not move up to Ω_b 36.
+- Halo: in this volume the low-L_z region needs no L_z shift. The halo mismatch is in |v_R| of the stream peaks:
+  - η 0.003, scattered: Iphicles +18.4, Beret +14.9 km/s (model − DR4 > 0 = smaller |v_R|, inside DR4);
+  - η 0.001–0.002: Beret +11…+14;
+  - offset-calibrated estimate at η 0.003: Ω_b ≈ 31.
+
+**Rotation curve (the user is right).**
+- At fixed Ω_b a change of v_c acts like a change of Ω_b/Ω₀ (L_OLR ∝ v_c²/Ω_b; 2% in v_c ≈ 4–5% in Ω_b), on disc and halo alike.
+- Lowering the outer curve helps the disc and hurts the halo (Poder+23: disc rms 3.5, halo 20.1); raising it does the opposite
+  (Ablimit+20: 11.8 / 10.2).
+- None of the 13 curves fixes both.
+- To first order it is degenerate with Ω_b, so it cannot resolve opposite pulls (only curve shapes beyond those 13 remain untested).
+
+**Deceleration (answer to the user's question).**
+- The exact resonance (the frequency condition) is set by today's Ω_b and the potential; η does not move it.
+- What moves is where the stars that make the feature sit. Measured at the same Ω_b today (32.91):
+  - Hercules peak at 214 (constant bar) vs 169 (η 0.003);
+  - halo stream peak − exact orbit: OLR 0 vs +14…+16, CR +3 vs +25 (2026-12-09 entries).
+- Published explanation, not dissected in our runs: Chiba, Friske & Schönrich (2021), the "tilted pendulum". In the frame moving with a
+  sweeping resonance, the deceleration adds a constant torque to the pendulum of trapped orbits. This shrinks the trapping region,
+  shifts the stable point in slow angle (so at a fixed position relative to the bar the trapped stars appear at different v_R, v_φ),
+  and makes the density inside the island lopsided (stars dragged from smaller radii).
+- **Is there an η that reconciles disc and halo at one Ω_b? Unknown.**
+  - Existing runs cover η 0 / 0.001 / 0.002 / 0.003 only at Ω_b 32.91 and only with hot disc + halo; the cold disc only at η 0.003.
+  - At 32.91: halo positions ≈ 0 for a constant bar, but its chevrons are too weak (CR box +0.08 vs +0.28, OLR −0.01 vs +0.07);
+    +11…+15 for any η ≥ 0.001.
+
+**Proposed (not started; awaiting the user):** the (Ω_b, η) grid scored only on the two targets.
+- T1: L_z/R0 shift (0 wanted) and sign agreement in the 1 kpc full plane.
+- T2: Iphicles / Beret peak offsets (0 wanted) with a CR chevron present.
+- Grid: Ω_b today {31, 32.9, 35} × η {0, 0.0015, 0.003}, bar age fixed, Ω_i solved, bar alone, all three populations. 8 new forward
+  runs (~40 min each, ~5.5 h, one chain under the memory guard, caffeinate). Then refine around the best point.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
