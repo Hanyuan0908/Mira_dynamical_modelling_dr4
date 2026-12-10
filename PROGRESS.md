@@ -15531,6 +15531,61 @@ DR4: sign changes 210, 223, 237, 268, 279; maxima 169, 196, 229, 271; minima 217
 - **Not established:** whether Ω_b ≈ 35–36 with a re-fitted spiral matches Sirius, Hercules and the OLR feature at once; and whether the
   slowing history (here coupled to Ω_b through the bar age) rather than Ω_b moves the OLR feature.
 
+
+## 2026-12-10 (afternoon) — The deceleration rate and the outer rotation curve: what the local resonance structure can and cannot constrain at our Ω_b
+
+**User:**
+- "But do you mean at this pattern speed, we can fit for the deceleration rate from the solar neighbourhood resonance structure?"
+- "For OLR, we also need independent constraints for the rotation curve, right? We can't constrain the Vc outside the bar region."
+
+**Deceleration rate** (literature read from the papers' sources):
+- Chiba, Friske & Schönrich (2021) fixed Ω_p = 35 from Hercules' position, then fitted η from Hercules' v_R asymmetry
+  B (v_φ 100–210, B_DR2 = 0.225). B follows η/A, so they used a bar-strength prior (from SBM15). Result: ⟨η⟩ = 0.0036, median 0.0039,
+  σ_η 0.0011. They caution that spirals modify this.
+- Dillamore et al. (2025) assumed η = 0.003 (60 → ~30 km/s/kpc), Ω_b 32.5 at t ≈ 7.2 Gyr; not fitted.
+
+**Our situation at Ω_b 32.91:**
+- Our Mira fit gives the bar strength independently (S 1.17, bar_frac 1.07), which breaks Chiba's B ∝ η/A degeneracy.
+- But our features already pull apart:
+
+| feature | constant bar | slowing bar | DR4 |
+|---|---|---|---|
+| Hercules peak (v_φ), A | 214, +0.087 | η 0.003: 169, +0.244 | 169, +0.231 |
+| Beret mean offset [km/s] | −0.8 (chevron weak) | η 0.001–0.003: +10…+15 | 0 |
+
+- Hercules wants deceleration; the halo streams want little or none. η < 0.001 is untested.
+- Caveats: the constant run has a different bar age (6.0 vs 7.07); the slowing runs fix the age through Ω_i.
+- **Proposed (not started):**
+  - local features at η = 0 … 0.005, bar age fixed, bar and bar + #69, backward integration (~20 min);
+  - halo forward runs for η 0.0005 / 0.004 / 0.005 (~1.5 h).
+
+**Rotation curve** (the user is right; computed for the adopted model):
+- The Mira likelihood uses R < 6 kpc.
+- v_c(R) of the adopted model: 230.3 / 233.5 / 234.9 / 234.8 / 234.0 / 232.4 / 230.4 / 228.2 km/s at R 5 / 6 / 7 / 8.178 / 9 / 10 / 11 / 12
+  (slope at R0 −0.69 km/s/kpc). Beyond ~6 kpc this is Hunter+24's shape × 1.026, extrapolated; at R0 it agrees with the solar-motion
+  value (247.4 − 12.2 ≈ 235).
+- Circular-orbit resonances at Ω_b 32.91: CR R 7.14 kpc (L_z/R0 205); OLR R 11.61 kpc (L_z/R0 325).
+
+| change | CR L_z/R0 | OLR L_z/R0 |
+|---|---|---|
+| v_c × 0.98 | 197 | 314 |
+| v_c × 1.02 | 214 | 337 |
+| Ω_b 34.5 | 195 | 313 |
+| Ω_b 35.5 | 189 | 306 |
+| power law through v_c(R0), slope −3 | 210 | 318 |
+| slope −1.7 | 208 | 331 |
+| slope 0 | 205 | 350 |
+| slope +1 | 203 | 363 |
+
+- A 2% lower outer v_c moves the OLR as much as a 5% higher Ω_b (L_OLR ∝ v_c²/Ω_b); the outer slope moves it by ~20 km/s.
+- So the OLR-region feature constrains Ω_b and the outer rotation curve TOGETHER, as the halo streams do (Ω_b 29 at v_c 229, 31 at
+  233–236). The 12–15 km/s OLR offset could be Ω_b ≈ 35 or v_c(10–12 kpc) ~5 km/s below the Hunter+24 extrapolation.
+- **Proposed (not started):**
+  - measure v_c(R), 6–14 kpc, from the DR4 RV sample (Jeans equation, same frame and cuts; ~2–3 h), or adopt a published Gaia curve
+    (values not checked yet);
+  - refit the outer potential to it, keeping the Mira-constrained inner region;
+  - redo the CR/OLR feature positions and the halo streams, then the Ω_b / η question.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
