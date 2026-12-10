@@ -15976,40 +15976,51 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 ## Next steps
 
-### Current status and next steps (2026-12-09, night) — solar-neighbourhood test of the adopted bar model
+### Current status and next steps (2026-12-10, evening) — CONSENSUS on the solar-neighbourhood resonance structure (this session)
 
-**Task** (user, 2026-12-09): verify the Mira-fitted pattern speed with the solar-neighbourhood resonance structure, by remaking
-Chiba, Friske & Schönrich (2021) Fig. 1, Dillamore et al. (2025) Figs. 4 and 6, and Kawata et al. (2021) with our model; then work
-out what is needed beyond the bar. Model: the ADOPTED v_c-rescaled Hunter+24 fit (Decision (user) 2026-12-09): Ω_b 32.91
-(31.71–34.04), v_c(R0) 234.8, Ω_b = 1.146 Ω₀.
+**Task:** test the adopted Mira bar model with the local resonance structure in Gaia DR4. Model: Ω_b 32.91 (31.71–34.04), v_c(R0) 234.8,
+Ω_b/Ω₀ 1.15. The tests use positions and signs only, not amplitudes (Decision (user)); every model is scattered by the DR4 distance
+errors.
 
-**What matches** (entries of 2026-12-09):
-- Hercules, slowing bar: peak v_φ 169 (DR4 169), A +0.244 (DR4 +0.231); it lies on the CR line in action space.
-- Kawata-style hot-star L_z peaks in the i4:1R, 4:1R and 4:3R bands, a dip in the CR band (no peak at the OLR).
-- Ω_b/Ω₀ = 1.15 lies within the published local estimates (Dillamore 1.12, Kawata 1.16, Chiba 1.22).
+**Agrees (positions):**
+- Ω_b/Ω₀ = 1.15 lies within the local literature estimates (Dillamore 1.12, Kawata 1.16, Chiba 1.22).
+- Hercules, with the slowing bar (η 0.003): peak at v_φ 169 vs DR4 169.
+- Kawata hot-star L_z peaks fall in the i4:1R / 4:1R / 4:3R bands, with a dip at CR. This is weak evidence: the action space has ridges
+  every 0.05–0.1 L_z,0.
+- Sirius/Horn (inward, v_φ ≈ 250) ONLY with a slow m = 2 spiral:
+  - Ω_s ≈ 10–11 km/s/kpc, an arm 10° (−11…+29°) ahead of the Sun, i.e. on Reid et al.'s Local arm (11.8°);
+  - the bar alone gives the wrong sign (+0.08 vs −0.29);
+  - Sirius/Horn sits in vertically cold stars, Hercules persists in hot ones (J_z test).
 
-**What does not match:**
-- Sirius/Horn: DR4 −0.29, every bar model +0.01…+0.16; no Ω_b 26–45 (constant or slowing) and none of 10 Khalil-type spiral variants
-  makes it inward (best +0.03).
-- The v_R sign of the 4:1R and OLR bands is opposite (inward fraction 4:1R DR4 0.533 vs model 0.415; OLR 0.371 vs 0.628).
-- The ⟨v_R⟩(L_z) wave and the many parallel action-space ridges (spacing 0.05–0.1 L_z,0); the model is ~+5 km/s too outward at R 7–9.
-- Halo chevrons: no deceleration rate 0–0.003 at Ω_b 32.91 matches position and strength together (entry above); the inner chevrons
-  are not made by the bar (m ≤ 8).
-- Data-only principle test: Sirius/Horn lives in vertically cold stars (trough −0.52 → −0.20 over J_z terciles); Hercules and the
-  wave persist in hot stars.
+**Does NOT agree:**
+- ⟨v_R⟩(L_z) along the solar azimuth: no model (bar, or bar + spiral) matches it (corr ≤ +0.38); the models are 11–13 km/s too outward.
+  (A "dip at the right position" claimed in the previous reply is WITHDRAWN: ~1 km/s against −8.)
+- The inward band between Hercules and Sirius (v_φ 210–225): missing in every model.
+- The OLR-region features are 12–15 km/s too high in v_φ.
+- v_R sign in action space: CR too outward (0.36–0.39 vs 0.49), OLR opposite (0.61 vs 0.37); 4:1R right only on average with the
+  spiral.
+- Halo chevrons: positions off (slowing bars: Beret +10…+15 km/s; a constant bar: weak, noisy chevrons). Spirals do not change them. The
+  inner chevrons are unexplained.
 
-**Spirals (2026-12-10):** a slow m = 2 spiral (Ω_s 10–11.6) with an arm 0–40° ahead of the Sun reproduces Sirius/Horn's
-position and sign with our bar; the disc median-v_R map is not improved; Ω_s 8.9–10 not yet searched. All resonance figures carry the
-Ω_b 16–84% band.
+**Why the local structure cannot pin Ω_b:**
+- The OLR and halo positions depend on Ω_b, on v_c beyond 6 kpc (not constrained by the Miras) and on the deceleration together.
+- The disc features prefer v_c(10 / 12 kpc) ≈ 227–228 / 223–224; the halo streams prefer higher curves. No literature curve satisfies
+  both.
+- Hercules wants deceleration; the halo streams want little.
+- The OLR feature alone would favour Ω_b ≈ 35–36 at our v_c, or our Ω_b with a ~2% lower outer v_c.
 
-**Left to do (proposed, not started; user to choose):**
-0. Focused spiral search, Ω_s 8.9–14, phase 0–60° (~2.2 h).
-1. Halo chevrons: Ω_b 31 with η 0.001 / 0.003; population split of the existing runs; a younger bar (~30 min per run).
-2. Self-gravity vs rigid bar in the isolated N-body (~1 h analysis + 40 min test particles).
-3. Spiral fit with our bar (Khalil-type modes; ~12 h overnight).
-4. Metallicity split of the DR4 chevrons (needs `ap_origin`/XP [M/H]; VPN for WSDB).
-5. A multi-age disc DF, to predict how each signature fades with J_z.
-6. Paper: present the local comparison as a consistency check on positions, with the bar-only failures stated.
+**Consensus:**
+- The local structure is CONSISTENT with our Ω_b in resonance positions (Hercules, the L_z peaks), but cannot confirm or sharpen it.
+- A bar + rigid slow spiral explains Hercules and Sirius/Horn qualitatively.
+- It does not explain the ⟨v_R⟩(L_z) wave, the CR / OLR v_R signs, the 210–225 inward band or the halo-chevron positions.
+- For the paper: a consistency check on positions, with the failures stated.
+
+**Open (not started):**
+- rotation-curve choice (needs a joint disc + halo criterion);
+- η scan at fixed Ω_b;
+- joint Ω_b + spiral refit;
+- transient spirals / self-gravity (N-body);
+- metallicity split of the chevrons.
 
 ### Current status and next steps (2026-12-05, night) — DR4 Mira bar modelling
 
