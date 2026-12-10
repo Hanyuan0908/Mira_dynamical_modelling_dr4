@@ -15824,6 +15824,61 @@ results only; no new runs.
 
 My recommendation (opinion): A then B. Awaiting the user's decision.
 
+
+## 2026-12-11 — Dillamore et al. (2025) Fig. 4 over its FULL plane in its 1 kpc volume, Gaia DR4 and the models side by side (bar alone, bar + #69, bar + #254; cold + hot disc + halo). Signs in DR4's significant pixels: disc (L_z/R0 ≥ 150) 64% → 77–78% with the spiral; halo/hot (< 150) 87–91%
+
+**User:** "Can you expand the solar neighbourhood vR vphi plane to 1kpc as in Dillamore et al. 2025?"
+- The 1 kpc cold-disc plane already existed (2026-12-10 afternoon), so I asked which they meant.
+- Answer: "Dillamore's full range" (v_R ±420, L_z/R0 −150…400), DR4 and the models side by side.
+
+**Script:** `scripts/dillamore_fig4_full_plane_gaia_dr4_vs_bar_and_spiral_models.py`.
+- Figure: `figures/dillamore_fig4_full_plane_1kpc_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_side_by_side.png`.
+- Numbers: `results/dillamore_fig4_full_plane_gaia_dr4_vs_models.json`.
+
+**Volume:** Dillamore's: |R − R0| < 1, |φ − φ☉| < 15°, |z| < 2, ϖ/σ > 10. DR4 30,809,203 stars (the cached `dill_n` and the `halo` array).
+
+**Models:** the forward test particles of the three runs, all populations.
+- Like-for-like steps:
+  - (1) scattered by the volume's DR4 distance errors and cut at ϖ/σ > 10 ('dillamore' profile);
+  - (2) each population reweighted to DR4's spatial distribution in R (0.25 kpc) × φ (3°) × |z| (0.25 kpc) cells. No DR4 stars fall
+    in cells empty of model particles;
+  - (3) the population mix fitted to DR4's symmetric density (log least squares, pixels ≥ 50 stars).
+- Fitted mix (cold / hot / halo):
+  - bar 0.968 / 0.021 / 0.011;
+  - #69 0.956 / 0.030 / 0.014;
+  - #254 0.959 / 0.025 / 0.017.
+- Log-density rms 1.06 / 1.25 / 1.27: the model velocity distribution is broader than DR4's, and its density shows the resonant arcs
+  sharply.
+- Particles in the volume: bar 620,112; #69 687,346; #254 721,855.
+
+**Columns:**
+- (1) density;
+- (2) antisymmetric part (Dillamore's);
+- (3) −log10 p where p < 0.01 (DR4 binomial; models a normal test on weighted counts);
+- (4) signed asymmetry A, 1-pixel smoothed, all rows inside DR4's footprint (smoothed density > 3e-4 of max).
+- A first version masked column 4 by each map's own p < 0.01; it was replaced before showing, because DR4 has ~40× more stars than
+  the models have particles.
+- Dashed lines: CR / 4:1 OLR / OLR / 1:1 of the adopted potential at the Sun, shaded over Ω_b 16–84%.
+
+**Sign agreement** (DR4 pixels with p < 0.01 and |A| > 0.1; the model's smoothed A inside its own footprint):
+
+| model | disc L_z/R0 ≥ 150 (330 px): covered / agree / star-weighted | halo/hot < 150 (302 px): covered / agree / star-weighted |
+|---|---|---|
+| bar alone | 0.83 / 0.64 / 0.39 | 0.96 / 0.91 / 0.99 |
+| bar + #69 | 0.84 / 0.77 / 0.65 | 0.98 / 0.89 / 0.99 |
+| bar + #254 | 0.85 / 0.78 / 0.66 | 0.99 / 0.87 / 0.99 |
+
+**Reading:**
+- Hercules (outward, L_z/R0 ~120–220, v_R 50–150) has the right sign in every model; the model island extends higher, to ~230.
+- At L_z/R0 ~210–280, DR4 is inward (red at v_R < 0): Sirius/Horn and the 4:1 region. The bar alone has the opposite sign. The spirals
+  add only a thin inward band near 250–280, which is why the disc agreement rises from 64% to 77–78%.
+- The models' strongest feature, the outward arcs at |v_R| 150–300, L_z/R0 200–330 (4:1 / OLR), is weak in DR4 and of the opposite sign
+  at L_z/R0 ~250–300.
+- The halo/hot region (Iphicles inward at v_R −200…−100, L_z/R0 0–100) has the right sign (87–91%), but the models' excess is too weak
+  to be significant with ~0.7 M particles (column 3).
+- These are not the same numbers as the heliocentric 1 kpc cold-disc plane (65% / 84%): different volume, models (forward,
+  all populations, vs backward cold disc) and metric (pixels in both v_R halves vs density-weighted v_R > 0).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15930,6 +15985,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `rotation_curves_literature_and_resonance_feature_offsets.png` | 12 literature rotation curves in our frame; disc vs halo rms of the resonance-feature positions at Ω_b 32.91; offsets per feature (2026-12-10) |
 | `bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png` | forward bar vs bar + #69 / #254 spiral (scattered): halo stream peaks, <v_R>(L_z), v_R sign across CR / 4:1R / OLR bands (2026-12-10) |
 | `solar_neighbourhood_signatures_explained_and_unexplained_by_adopted_bar_and_spiral.png` | ONE-PAGE SUMMARY: scorecard of every local signature (bar alone vs bar + slow m = 2 spiral) + nine evidence panels; web version https://claude.ai/artifact/PYjqRFGWGw7fArpeRUbXXD (2026-12-11) |
+| `dillamore_fig4_full_plane_1kpc_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_side_by_side.png` | Dillamore Fig. 4 volume (|R − R0| < 1 kpc) over the full plane: DR4 and bar / bar + #69 / bar + #254 side by side (density, antisymmetric part, significance, signed A); models scattered, spatially reweighted, population mix fitted (2026-12-11) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

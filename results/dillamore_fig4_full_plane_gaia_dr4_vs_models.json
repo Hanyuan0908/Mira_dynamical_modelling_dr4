@@ -1,0 +1,117 @@
+{
+ "n_dr4": 30809203,
+ "models": {
+  "adopted bar alone (slowing)": {
+   "populations": {
+    "cold disc": {
+     "particles": 316676,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "hot disc": {
+     "particles": 236437,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "halo": {
+     "particles": 66999,
+     "dr4_fraction_in_empty_cells": 0.0
+    }
+   },
+   "fitted_fraction": {
+    "cold disc": 0.9677919098999657,
+    "hot disc": 0.021420858551769277,
+    "halo": 0.010787231548265056
+   },
+   "log_density_rms": 1.0633048341782172,
+   "n_significant_pixels": 389,
+   "sign_agreement": {
+    "halo_hot_Lz_below_150": {
+     "dr4_pixels": 302,
+     "model_covers": 0.9602649006622517,
+     "sign_agree": 0.9103448275862069,
+     "sign_agree_star_weighted": 0.9941639285279661
+    },
+    "disc_Lz_150_up": {
+     "dr4_pixels": 330,
+     "model_covers": 0.8303030303030303,
+     "sign_agree": 0.635036496350365,
+     "sign_agree_star_weighted": 0.38773557087610705
+    }
+   }
+  },
+  "bar + spiral #69 (m = 2, 10.1)": {
+   "populations": {
+    "cold disc": {
+     "particles": 360132,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "hot disc": {
+     "particles": 256636,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "halo": {
+     "particles": 70578,
+     "dr4_fraction_in_empty_cells": 0.0
+    }
+   },
+   "fitted_fraction": {
+    "cold disc": 0.9556212597747025,
+    "hot disc": 0.030321391570491355,
+    "halo": 0.014057348654806108
+   },
+   "log_density_rms": 1.249779956583607,
+   "n_significant_pixels": 423,
+   "sign_agreement": {
+    "halo_hot_Lz_below_150": {
+     "dr4_pixels": 302,
+     "model_covers": 0.9801324503311258,
+     "sign_agree": 0.8918918918918919,
+     "sign_agree_star_weighted": 0.9923405582905459
+    },
+    "disc_Lz_150_up": {
+     "dr4_pixels": 330,
+     "model_covers": 0.8424242424242424,
+     "sign_agree": 0.7697841726618705,
+     "sign_agree_star_weighted": 0.6539569058010661
+    }
+   }
+  },
+  "bar + spiral #254 (m = 2, 10.6)": {
+   "populations": {
+    "cold disc": {
+     "particles": 391362,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "hot disc": {
+     "particles": 259909,
+     "dr4_fraction_in_empty_cells": 0.0
+    },
+    "halo": {
+     "particles": 70584,
+     "dr4_fraction_in_empty_cells": 0.0
+    }
+   },
+   "fitted_fraction": {
+    "cold disc": 0.9585684529847499,
+    "hot disc": 0.02457605240728484,
+    "halo": 0.01685549460796522
+   },
+   "log_density_rms": 1.2699290366064453,
+   "n_significant_pixels": 403,
+   "sign_agreement": {
+    "halo_hot_Lz_below_150": {
+     "dr4_pixels": 302,
+     "model_covers": 0.9933774834437086,
+     "sign_agree": 0.8733333333333333,
+     "sign_agree_star_weighted": 0.9911031934407858
+    },
+    "disc_Lz_150_up": {
+     "dr4_pixels": 330,
+     "model_covers": 0.8545454545454545,
+     "sign_agree": 0.7801418439716312,
+     "sign_agree_star_weighted": 0.6627719886602006
+    }
+   }
+  }
+ },
+ "DR4_significant_pixels": 478
+}
