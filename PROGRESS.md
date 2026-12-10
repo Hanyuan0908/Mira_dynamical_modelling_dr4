@@ -15939,6 +15939,39 @@ My recommendation (opinion): A then B. Awaiting the user's decision.
 - Grid: Ω_b today {31, 32.9, 35} × η {0, 0.0015, 0.003}, bar age fixed, Ω_i solved, bar alone, all three populations. 8 new forward
   runs (~40 min each, ~5.5 h, one chain under the memory guard, caffeinate). Then refine around the best point.
 
+
+## 2026-12-11 (00:42) — (Ω_b, η) grid of the adopted bar for the two targets: LAUNCHED (user: "go ahead")
+
+**Engine change:** `scripts/solar_neighbourhood_resonances_test_particles.py --omega X` sets today's pattern speed. Bar shape, angle and
+v_c stay at the adopted fit. With `--eta` and `--age-t`, Ω_i is solved so the bar reaches X at the same age.
+- Smoke test (7,000 orbits each, deleted afterwards):
+  - Ω 35, η 0.003: window Ω 35.56 / 35.00 / 34.46, Ω_i 67.32, fit φ_b 24.05, S 1.173, bar_frac 1.066, v_c 1.026;
+  - constant bar, Ω 31: 31.0 throughout. In a constant run's npz the saved `eta` / `omega_i` (0.003 / 60) are the module defaults and
+    are not used.
+
+**Chain:** `scripts/run_omega_eta_grid_adopted_bar.sh`, started 00:41:54 under caffeinate, memory gate before each run, watchdog
+(`memory_guard.sh watch`, 20 / 35%).
+- Order:
+  - Ω 35 / η 0.003;
+  - Ω 31 / η 0.003;
+  - Ω 32.914 constant and η 0.0015;
+  - Ω 31 constant and η 0.0015;
+  - Ω 35 constant and η 0.0015.
+- Each run: 400k cold + 400k hot + 400k halo, bar alone. Output: `hunter24_vcfit_<history>[_eta<η>]_grid_omega<Ω>.npz`.
+- Ω 32.914 / η 0.003 is the existing adopted run (`hunter24_vcfit_slowing.npz`).
+- Expected ~25–35 min per run (smoke timing), done ~05:00.
+- **Log slip:** sourcing `memory_guard.sh` overwrote the chain's `LOG` variable, so its start/end lines and the engine output go to
+  `~/mira_dr4_runs/memory_guard.log`. The per-run `.log` files are unaffected. The script will be fixed after the chain (a running bash
+  script must not be edited).
+
+**Scoring:** `scripts/omega_eta_grid_two_target_scores.py`.
+- T1, 1 kpc full plane: disc best L_z/R0 shift, sign agreement.
+- T2, halo streams: Iphicles / Beret mean offsets, CR / OLR chevron strengths.
+- `dillamore_fig4_full_plane_feature_shift_vs_dr4.py` was refactored into `best_shift()` (the model footprint now shifts with the
+  model).
+- Check on the existing point (Ω 32.914, η 0.003): disc shift +12.5 km/s (corr +0.33 → +0.36), sign agreement disc 0.64 / halo 0.91,
+  Iphicles +18.4, Beret +14.9, CR / OLR +0.142 / +0.385. This reproduces the earlier numbers.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

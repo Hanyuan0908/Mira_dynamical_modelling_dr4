@@ -66,10 +66,14 @@ LZ_MIN_COLD = 600.0              # cold-disc stars with L_z < 600 kpc km/s are d
                                  # inside the ILR region; corotation sat at L_z ~ 870 when the bar was at 60 km/s/kpc and only moves out
 
 
+OMEGA_OVERRIDE = None    # --omega: today's pattern speed for the (Omega_b, eta) grid (user, 2026-12-11); bar shape and v_c stay at the fit
+
+
 def fit(k):
     if "chain_file" in FITS[k]:
         m = np.median(np.load(RESULTS_DIR / FITS[k]["chain_file"]), 0)       # columns Omega, phi_b, S, bar_frac, vc_scale
-        return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=float(m[4]))
+        return dict(Omega=float(m[0]) if OMEGA_OVERRIDE is None else float(OMEGA_OVERRIDE), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]),
+                    vc=float(m[4]))
     c = np.load(RESULTS_DIR / f"potential_bar_prior_chain_dr4_{FITS[k]['chain']}_potbar_prior_0p7_to_1p3.npy")
     m = np.median(c, 0)
     return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=1.0)
@@ -434,7 +438,11 @@ def main():
     ap.add_argument("--age-t", type=float, default=None, help="fiducial (present-day) time in kpc/(km/s) to keep fixed when changing eta")
     ap.add_argument("--spiral", action="append", default=[], help="m,Omega_s,contrast,phase_deg,pitch_deg (rigid spiral mode; repeatable)")
     ap.add_argument("--tag", default="", help="suffix of the output file names")
+    ap.add_argument("--omega", type=float, default=None, help="today's pattern speed (overrides the fit's; bar shape and v_c unchanged)")
     a = ap.parse_args()
+    if a.omega is not None:
+        global OMEGA_OVERRIDE
+        OMEGA_OVERRIDE = a.omega
     if a.test:
         test()
     if a.run:
