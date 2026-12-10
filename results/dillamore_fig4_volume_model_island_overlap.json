@@ -1,0 +1,15 @@
+{
+ "DR4_significant_pixels": 478,
+ "level": 0.1,
+ "models": {
+  "adopted bar only (slowing)": {
+   "n_in_volume": 620112,
+   "coverage": 0.5753138075313807,
+   "purity": 0.246415770609319,
+   "coverage_cold disc": 0.25313807531380755,
+   "coverage_hot disc + halo": 0.5230125523012552,
+   "coverage_inward": 0.40096618357487923,
+   "coverage_outward": 0.7084870848708487
+  }
+ }
+}

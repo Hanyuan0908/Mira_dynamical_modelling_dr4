@@ -57,13 +57,17 @@ def measure():
     return out
 
 
+POE_CUT = {"local300": 5.0, "dillamore": 10.0, "fig6": 10.0, "rvphi": 5.0}   # the samples' documented parallax/error cuts
+                                                                          # (resonance_check_gaia_dr4.extract: poe > 5; halo/fig6 base > 10)
+
+
 def profile(sample):
     o = json.load(open(OUTJ))[sample]
     e = np.array(o["edges"])
     c = 0.5 * (e[1:] + e[:-1])
     v = np.array([np.nan if x is None else x for x in o["median_frac_error"]])
     ok = np.isfinite(v)
-    return c[ok], v[ok], o["poe_min"]
+    return c[ok], v[ok], POE_CUT[sample]
 
 
 def scatter_rows(rows, sample, seed=11):

@@ -15403,6 +15403,33 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
 - Figure: `figures/local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png`; numbers in
   `results/local_velocity_plane_islands_bar_plus_spiral_with_dr4_distance_errors.json`.
 
+
+## 2026-12-10 (afternoon) — Dillamore Fig. 4 volume (|R − R0| < 1 kpc) with the model's islands as contours on the DR4 panels: the adopted bar alone (scattered by the DR4 distance errors) covers 58% of DR4's significant-excess pixels (outward 71%, inward 40%) with purity 25%; bar + spiral rows follow when their runs finish
+
+**User:** "Okay, make a 1 kpc version, and overlay the contour of the model to the data like in Figure 4 in Dillamore+2025."
+- Dillamore et al.'s Fig. 4 shows data and simulation separately; their Fig. 5 overlays separatrices on the data. Here the MODEL's
+  islands are overlaid as asked.
+
+**Script:** `scripts/dillamore_fig4_volume_data_with_model_contours.py`.
+- Figure: `figures/dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png`; numbers in
+  `results/dillamore_fig4_volume_model_island_overlap.json`.
+- **Volume:** |R − R0| < 1, |φ − φ☉| < 15°, |z| < 2; (v_R, L_z/R0) in 10 km/s bins; DR4 ϖ/σ > 10.
+- **Data panels:** antisymmetric part (positive) and one-sided binomial p < 0.01 (DR4: 1,186 significant pixels).
+- **Models:** forward test particles, scattered by the volume's distance errors before the selection (median 1.5%, ϖ/σ > 10 —
+  `model_distance_error_scatter`, whose ϖ/σ cut is now the documented one, POE_CUT, not the 0.1st percentile).
+- **Islands:** fractional asymmetry of the 1-pixel-smoothed counts > +0.1 and density > 1% of max, drawn separately for the cold disc
+  (orange) and the hot disc + halo (blue).
+
+**Adopted bar alone** (620,112 particles in the volume):
+- coverage of DR4's significant excess: 0.58 (inward v_R < 0: 0.40; outward: 0.71; cold-disc islands 0.25, hot + halo 0.52);
+- purity 0.25.
+- Level dependence (coverage / purity): 0.05 → 0.65 / 0.23; 0.1 → 0.58 / 0.25; 0.2 → 0.37 / 0.25; 0.3 → 0.28 / 0.26.
+- **Read:**
+  - Iphicles and Hercules lie inside model islands. DR4's inward Sirius/Horn island (v_R −170…−10, L_z/R0 200–290) does not (as before).
+  - The model's hot-disc + halo islands are much broader than DR4's: an inward region over L_z/R0 −150…100 at v_R −400…−50, and an
+    outward one at v_R 50–350, L_z/R0 100–360. So 3/4 of the model-island area is not DR4-significant.
+- The bar + spiral rows (#69, #254) are added automatically when `hunter24_vcfit_slowing_spiral{69,254}_m2.npz` exist (test 2).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15502,6 +15529,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png` | local v_R–v_φ plane at the Sun (Dillamore Fig. 4 style + signed asymmetry): DR4 vs bar only vs bar + #69 / #254 spirals, island sign agreement (2026-12-10) |
 | `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4_with_dr4_distance_errors.png` | the deceleration scan with the models scattered by the DR4 low-L_z sample's distance errors (2026-12-10) |
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png` | the local v_R–v_φ plane with the models scattered by the DR4 300 pc sample's distance errors (2026-12-10) |
+| `dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png` | Dillamore Fig. 4 volume: DR4 antisymmetric part and significance with each model's islands as contours (cold disc, hot disc + halo); coverage / purity (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
