@@ -1,0 +1,17 @@
+# Feng, Huang, Zhang & Liu 2025/26 (MNRAS, accepted); arXiv:2512.21780, Table 1 (label Table1).
+# 903 classical Cepheids, Gaia DR3 PM+RV, Gaia PW distances; radial Jeans eq. with asymmetric-drift correction; wedge +-30 deg about anticentre, |Z|<0.5 kpc.
+# R_sun=8.275 kpc, Z_sun=0.025 kpc, (V_R,V_phi,V_Z)_sun=(11.1,250.2,7.9) km/s. Errors: bootstrap (100 resamples), statistical only;
+# systematics: <1% from R0/Sgr A* PM, up to ~3% from azimuthal wedge choice (Sec. 3.3). Dip at 10-11 kpc and bump at 13-14 kpc noted by authors.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+6.58,242.92,1.25,1.25
+7.49,239.31,1.33,1.33
+8.48,236.54,0.86,0.86
+9.50,232.36,1.32,1.32
+10.52,229.97,1.13,1.13
+11.42,233.57,1.39,1.39
+12.50,233.38,1.30,1.30
+13.50,237.05,1.53,1.53
+14.46,237.11,1.31,1.31
+15.21,237.00,2.22,2.22
+15.88,231.03,1.95,1.95
+17.58,224.03,1.91,1.91

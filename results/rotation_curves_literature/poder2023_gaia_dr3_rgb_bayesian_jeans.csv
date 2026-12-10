@@ -1,0 +1,13 @@
+# Poder, Benito, Pata, Kipper, Ramler, Hutsi et al. 2023, A&A 676, A134; arXiv:2309.02895, Table 1 (label tab:circvel).
+# Bayesian radial Jeans/asymmetric-drift model, ~0.6 million Gaia DR3 RGB stars, GSP-Phot distances, parallax/error>20. R0 free in [7.8,8.5] (marginalised);
+# R column computed by the authors for R0=8.277 kpc from bin median x=R/R0. Errors = 16th/84th percentiles, include R0 and tracer-morphology uncertainties.
+# z0=25 pc, v_sun=(11.1, 251.5, 8.59) km/s scaled with R0. Extra columns: x=R/R0, asymmetric drift v_a and its sigma.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms,x_R_over_R0,v_a_kms,sigma_va_kms
+5.5,221.3,6.5,5.7,0.66,3.3,6.1
+6.5,231.0,6.9,6.0,0.79,2.8,6.5
+7.5,234.6,7.1,6.1,0.91,2.9,6.6
+8.5,232.7,7.1,6.1,1.03,3.1,6.6
+9.5,229.8,7.1,6.1,1.15,3.5,6.6
+10.5,231.2,7.0,6.2,1.27,4.6,6.6
+11.5,230.6,6.3,6.1,1.39,6.4,6.2
+13.0,227.5,6.5,5.8,1.57,7.2,6.4

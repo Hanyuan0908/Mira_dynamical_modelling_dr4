@@ -15608,6 +15608,72 @@ DR4: sign changes 210, 223, 237, 268, 279; maxima 169, 196, 229, 271; minima 217
 - **Disc median v_R:** median rms of the inward models 12.4 km/s (min 6.0) against 7.7 for the bar alone; r_disc median 0.18 (max 0.40).
   The best disc-map model (#187, r 0.40, rms 7.0) has only a weak Sirius signal (−0.15, arm at 36°).
 
+
+## 2026-12-10 (evening) — Literature Milky Way rotation curves vs the resonances at our Ω_b 32.91: the DISC features prefer an outer curve ~2% below the adopted one (Poder+23, Zavada+26, Mróz+19: v_c(10/12 kpc) ≈ 227.5/223.5; disc rms 3.5–6.9 vs 9.6), the HALO streams prefer higher curves (Ablimit+20, Jiao+26: halo rms 10–11 vs 12.9). No curve fixes both; the end of the outward region (+24…+40) is fixed by none
+
+**User:** "Let's adopt the most up-to-date rotation curve of the MW. See how much the literature agrees, and which one agrees with the
+resonances best with our pattern speed."
+
+**Literature** (background agent; every number from the papers' LaTeX tables or the authors' data file, none digitised; files copied to
+`results/rotation_curves_literature/`: 15 CSVs, `summary.json`, and `frames_checked.json` with the frames I checked):
+- 13 curves with tables: Eilers+19 (1810.09466), Mróz+19 (1810.02131, 773 Cepheids → binned 0.5 kpc), Ablimit+20 (2004.13768; 3D
+  velocities used), Zhou+23 (2212.10393), H.-F. Wang+23 (2211.05668; from 9.5 kpc), Sylos Labini+23 DR3+ (2302.01379; combined Eilers +
+  Wang, mixed frames, NOT used), Jiao+23 (2309.00048; re-analysis of Wang), Poder+23 (2309.02895), Ou+24 (2303.12838), Feng+25
+  (2512.21780), Zavada+26 (2611.21042), Jiao+26 (2609.30364; re-analysis of Ou), Berlanas+26 (2610.32537; their polynomial evaluated).
+- **No Gaia DR4 rotation curve has been published yet** (searched 2026-12-10).
+- Without tables: Koop+24, Fedorov+25 (229.63 ± 0.30, −2.29), Beordo+24, Sylos Labini+24, Horta+26, Z.-L. Wang+26.
+- **Agreement** (as published):
+  - v_c near R0 ranges 228.9 (Eilers) to 237.2 (Jiao+26);
+  - at 10–12 kpc, two groups: ~220–226 (Eilers, Wang, Jiao+23) and ~227–235 (others); spread ~20 km/s at 14 kpc;
+  - quoted slopes −1.3…−2.3 km/s/kpc for most, +0.4 (Poder), −3.8 (Berlanas OB stars).
+- Frames: R0 8.09–8.34, v_φ,☉ 244.7–251.5. Shifting to ours (8.178, 247.4) moves the curves by −4…+3 km/s.
+- In our frame the literature median is v_c(10 / 12 kpc) = 229.0 / 225.6; adopted 232.4 / 228.2 (+1.5% / +1.2%, upper side).
+
+**Method:**
+- `scripts/rotation_curve_outer_correction.py`: a spherical correction potential leaves the adopted model unchanged inside 6 kpc and makes
+  v_c follow a curve beyond 7.5 kpc (cosine blend; curves starting at 9.5 kpc blended 8–9.5). Beyond the curve's range the ratio
+  v_new / v_adopted is held.
+  - A held Δv² first made L_c non-monotonic at ~37 kpc: ActionFinder failed. Fixed.
+  - Check: v_c reproduces each target to < 0.02 km/s inside its range.
+- New hook `tp.OUTER_CORRECTION` (default None; nothing else changes).
+- `scripts/rotation_curve_literature_vs_resonances.py`, for each curve as published and in our frame, at Ω_b 32.91 (bar, η 0.003, bar
+  age as adopted):
+  - circular CR / OLR;
+  - local A(v_φ) features from backward integration (bar + #69 spiral);
+  - halo-stream means (exact tracks + offset calibrated on the adopted η 0.003 forward run).
+- Figure: `figures/rotation_curves_literature_and_resonance_feature_offsets.png`; numbers in
+  `results/rotation_curve_literature_vs_resonances.json`.
+
+**Result** (our frame; offsets model − DR4 in km/s; disc = Hercules peak, Sirius trough, Sirius upper edge, OLR-region peak):
+
+| curve | v_c 10 / 12 | OLR L_z/R0 | disc rms | halo rms | Herc / Sirius / upper / OLR | Iphicles / Beret |
+|---|---|---|---|---|---|---|
+| Poder+23 | 227.3 / 223.9 | 314.8 | **3.5** | 20.1 | 0 / −3 / +2 / +6 | +19.8 / +20.4 |
+| Zavada+26 | 228.3 / 223.9 | 313.8 | **5.6** | 16.1 | −9 / 0 / +3 / +6 | +16.5 / +15.6 |
+| Mróz+19 | 227.5 / 223.3 | 312.6 | 6.9 | 13.9 | +3 / +12 / +2 / +6 | +17.2 / +9.7 |
+| Ou+24 | 229.8 / 226.8 | 322.6 | 7.7 | 17.2 | 0 / −6 / +8 / +12 | +16.2 / +18.2 |
+| Eilers+19 | 227.4 / 224.4 | 316.3 | 8.4 | 20.5 | −15 / −3 / −3 / +6 | +19.4 / +21.5 |
+| **adopted** | 232.4 / 228.2 | 325.1 | 9.6 | 12.9 | 0 / 0 / +12 / +15 | +11.6 / +14.1 |
+| Berlanas+26 | 230.1 / 228.5 | 325.6 | 9.9 | 12.9 | | |
+| Feng+25 | 229.6 / 231.3 | 344.1 | 10.5 | 12.0 | | |
+| Jiao+23 | 219.5 / 220.3 | 308.1 | 11.7 | 26.8 | | |
+| Zhou+23 | 233.8 / 229.6 | 328.2 | 11.8 | 11.9 | | |
+| Ablimit+20 | 233.0 / 231.1 | 335.7 | 11.8 | **10.2** | | |
+| H.-F. Wang+23 | 219.0 / 220.1 | 307.7 | 11.9 | 27.5 | | |
+| Jiao+26 | 234.6 / 231.4 | 333.7 | 12.9 | **10.7** | | |
+
+- **Disc:** curves with v_c(10 / 12) ≈ 227–228 / 223–224 (OLR L_z/R0 ≈ 313–315) put the OLR-region peak within 6 km/s and the Sirius
+  upper edge within 2–3 km/s, with Hercules and the Sirius trough in place (Poder+23 best).
+  - Much lower curves (Wang, Jiao+23: 219–220) overshoot.
+  - Eilers moves Hercules to −15.
+- **Halo:** rms falls as v_c(10) rises (correlation −0.93). Higher curves (Jiao+26, Ablimit+20, Zhou+23) are best.
+- **No curve fixes both.** The trade-off is the Ω_b–v_c coupling (the OLR position scales with v_c²/Ω_b). The end of the outward
+  region is 24–40 km/s too high in every model (the missing inward dip, not a rotation-curve effect).
+- **Most up-to-date curves:** among the 2026 ones, Zavada+26 is the best for the disc (5.6 / 16.1); Jiao+26 the best for the halo but
+  the worst for the disc (12.9 / 10.7).
+- **Not established:** whether the disc / halo tension reflects a real outer-curve problem, the halo DF / slowing history (the halo
+  offsets depend on η), or Ω_b.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15711,6 +15777,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `local_velocity_plane_1kpc_gaia_dr4_with_model_island_contours.png` | the local v_R–(L_z/R0) plane within 1 kpc: DR4 with the bar / bar + spiral model islands as contours (cold disc, scattered by distance errors), and the models' own maps (2026-12-10) |
 | `pattern_speed_scan_bar_plus_spiral_local_vR_asymmetry_features_vs_gaia_dr4.png` | local A(v_φ) at the Sun for Ω_b 32.9–37, bar only and bar + #69 spiral, vs DR4 with its sign changes (2026-12-10) |
 | `spiral_arm_focused_m2_search_sirius_horn_vs_parameters.png` | focused m = 2-only spiral search: A_Sirius/Horn vs Ω_s, arm phase (Local arm marked), pitch, contrast; colour = disc v_R rms (2026-12-10) |
+| `rotation_curves_literature_and_resonance_feature_offsets.png` | 12 literature rotation curves in our frame; disc vs halo rms of the resonance-feature positions at Ω_b 32.91; offsets per feature (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

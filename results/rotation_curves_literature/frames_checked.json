@@ -1,0 +1,14 @@
+{
+ "eilers2019_apogee_dr2_rgb_jeans": [8.122, 245.8],
+ "mroz2019_cepheids_gaia_dr2": [8.09, 245.9],
+ "ablimit2020_cepheids_3dvelocity": [8.122, 244.74],
+ "zhou2023_lamost_apogee_lrgb_jeans": [8.122, 245.6],
+ "wang2023_gaia_dr3_lucy_inversion_jeans": [8.34, 250.24],
+ "jiao2023_gaia_dr3_keplerian_decline": [8.34, 250.24],
+ "poder2023_gaia_dr3_rgb_bayesian_jeans": [8.277, 251.5],
+ "ou2024_apogee_dr17_gaia_dr3_rgb_jeans": [8.178, 247.3],
+ "feng2025_cepheids_gaia_dr3_jeans": [8.275, 250.2],
+ "zavada2026_gaia_dr3_rvs_rotation_plus_constant_drift": [8.178, 248.5],
+ "jiao2026_apogee_gaia_dr3_selfconsistent_jeans": [8.178, 247.3],
+ "berlanas2026_ob_stars_alsiii_gaia_dr3_chebyshev_evaluated": [8.178, 247.21]
+}

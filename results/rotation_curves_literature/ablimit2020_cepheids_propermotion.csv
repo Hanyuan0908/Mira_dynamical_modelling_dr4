@@ -1,0 +1,19 @@
+# Ablimit, Zhao, Flynn & Bird 2020, ApJL 895, L12; arXiv:2004.13768, Table 1, left half ("Proper motion method", 591 Cepheids, mu_l only).
+# Paper calls the 3D-velocity method the more reliable one; this PM curve is lower (Vc(R0)=222.91+-2.08). Symmetric sigma_Vc as tabulated.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+4.2,234.11,3.96,3.96
+4.8,241.24,2.75,2.75
+5.6,246.45,2.61,2.61
+6.5,244.43,3.49,3.49
+7.5,242.69,7.35,7.35
+8.5,213.65,1.91,1.91
+9.5,206.04,2.03,2.03
+10.5,207.26,2.21,2.21
+11.5,213.31,2.39,2.39
+12.5,210.75,2.37,2.37
+13.5,211.49,2.38,2.38
+14.5,214.88,2.49,2.49
+15.5,219.08,2.58,2.58
+16.5,212.45,2.49,2.49
+17.5,210.62,2.62,2.62
+18.5,211.14,2.42,2.42

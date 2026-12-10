@@ -1,0 +1,23 @@
+# Ablimit, Zhao, Flynn & Bird 2020, ApJL 895, L12; arXiv:2004.13768, Table 1, right half ("3D velocity method", cleaned sample of 963 Cepheids).
+# Gaia DR2 proper motions + Gaia DR2/LAMOST DR6 radial velocities; mid-IR PL distances. R0 = 8.122 kpc; Schoenrich+10 (U,V,W)_sun.
+# Symmetric error sigma_Vc as tabulated (statistical). Note the 17.04 kpc bin has sigma = 0.30 km/s as printed.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+4.56,230.15,7.15,7.15
+5.32,234.93,8.01,8.01
+6.11,237.41,5.97,5.97
+6.97,236.21,4.67,4.67
+7.78,234.02,3.77,3.77
+8.59,232.51,2.68,2.68
+9.33,231.42,2.17,2.17
+10.11,231.61,1.99,1.99
+10.88,229.08,1.95,1.95
+11.67,226.93,2.04,2.04
+12.36,226.61,1.55,1.55
+13.04,225.63,2.11,2.11
+13.86,226.36,1.61,1.61
+14.61,225.87,2.21,2.21
+15.42,226.13,2.09,2.09
+16.26,223.29,2.56,2.56
+17.04,219.46,0.30,0.30
+17.87,210.68,2.72,2.72
+18.62,216.15,4.76,4.76

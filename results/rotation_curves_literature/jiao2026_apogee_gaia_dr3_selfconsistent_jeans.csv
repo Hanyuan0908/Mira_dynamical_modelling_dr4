@@ -1,0 +1,23 @@
+# Jiao, Hammer, Akib, Yang & H. Wang 2026 (ApJ); arXiv:2609.30364v3, Table 1 (deluxetable tab:rc_values, "Final MW RC measurements").
+# Re-analysis of the Ou+2024 APOGEE DR17/Gaia DR3 RGB sample with kinematic cleaning, tracer density measured from the same stars (double exponential, 12.5<R<21 kpc).
+# R_sun=8.178 kpc, z_sun=20.8 pc, (vx,vy,vz)_sun=(5.1,247.3,7.8) km/s. e_Vc includes statistical + total systematic (table note a).
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+6.60,236.43,2.69,2.69
+7.78,239.82,3.53,3.53
+8.21,237.20,6.31,6.31
+9.41,233.16,2.99,2.99
+10.43,234.61,4.39,4.39
+11.43,232.00,3.01,3.01
+12.43,232.80,4.54,4.54
+13.41,229.43,4.70,4.70
+14.40,224.20,3.22,3.22
+15.42,221.68,2.56,2.56
+16.44,219.74,4.87,4.87
+17.45,215.42,5.03,5.03
+18.48,212.79,8.38,8.38
+19.45,203.57,5.66,5.66
+20.41,195.44,5.75,5.75
+21.28,196.68,6.49,6.49
+22.01,187.96,9.18,9.18
+23.41,188.32,11.89,11.89
+25.53,175.07,16.86,16.86

@@ -1,0 +1,7 @@
+# Berlanas, Pantaleoni Gonzalez & Maiz Apellaniz 2026 (submitted to A&A); arXiv:2610.32537v1, Table 5 (tab:rgb_comparison), column "This work".
+# Only 3 tabulated points; the full curve is a degree-4 Chebyshev polynomial (Table 2) -> see berlanas2026_ob_stars_alsiii_gaia_dr3_chebyshev_evaluated.csv.
+# Proper-motion-only fit (no RVs, no Jeans) of 14,017 ALS III OB stars; R0=8.178 kpc, Z0=20 pc fixed; solar motion fitted. Errors = bootstrap 1 sigma.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+8.2,236.2,1.1,1.1
+9.25,232.2,0.9,0.9
+10.25,230.0,0.9,0.9

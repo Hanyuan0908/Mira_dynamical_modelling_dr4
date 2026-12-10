@@ -1,0 +1,28 @@
+# EVALUATED BY US (not tabulated, not digitised): degree-4 Chebyshev curve of Berlanas+2026, arXiv:2610.32537v1, Table 2 coefficients
+# V0..V4 = 224.62, 14.03, -13.88, 10.61, -3.51 km/s, Eq. (poly): u = (2R-17)/9 on 4<R<13 kpc; evaluated only on the significant range 5.5-11 kpc (paper).
+# Check: reproduces quoted Vc(8.178)=236.3, Table 5 values 236.2/232.2/230.0 at 8.2/9.25/10.25 kpc, and dVc/dR(R0)=-3.81.
+# No per-point errors: coefficients are correlated (max corr 0.94) and the covariance is not published; paper quotes +-1.1 km/s at R0 and ~0.9 at 9-10 kpc.
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+5.50,228.88,,
+5.75,232.39,,
+6.00,235.03,,
+6.25,236.91,,
+6.50,238.14,,
+6.75,238.82,,
+7.00,239.04,,
+7.25,238.88,,
+7.50,238.43,,
+7.75,237.75,,
+8.00,236.91,,
+8.25,235.97,,
+8.50,234.99,,
+8.75,234.01,,
+9.00,233.07,,
+9.25,232.21,,
+9.50,231.45,,
+9.75,230.81,,
+10.00,230.32,,
+10.25,229.97,,
+10.50,229.77,,
+10.75,229.72,,
+11.00,229.80,,

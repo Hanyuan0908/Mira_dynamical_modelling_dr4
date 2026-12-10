@@ -84,13 +84,19 @@ def omega_interval(k, q=(16.0, 50.0, 84.0)):
     return tuple(float(v) for v in np.percentile(c[:, 0], q))
 
 
+OUTER_CORRECTION = None   # optional spherical potential added to the axisymmetric part (rotation-curve tests,
+                          # rotation_curve_outer_correction.py); None = the fitted model unchanged
+
+
 def axi_potential(k):
-    """The family's azimuthally averaged member (fixed + axisymmetrised baryons), times vc^2 for the v_c-scaled model."""
+    """The family's azimuthally averaged member (fixed + axisymmetrised baryons), times vc^2 for the v_c-scaled model
+    (+ OUTER_CORRECTION if set)."""
     mo, b = FITS[k], fit(k)
     F = ssl.family_files(mo["galaxy"])
     fixed = agama.Potential(str(ssl.galaxy_info(mo["galaxy"])["pot_dir"] / "fixed.ini"))
     axi = agama.Potential(fixed, agama.Potential(file=str(F["baryon_axi"])))
-    return axi if b["vc"] == 1.0 else agama.Potential(potential=axi, scale=[b["vc"] ** 2, 1.0])
+    out = axi if b["vc"] == 1.0 else agama.Potential(potential=axi, scale=[b["vc"] ** 2, 1.0])
+    return out if OUTER_CORRECTION is None else agama.Potential(out, OUTER_CORRECTION)
 
 
 def omega_t(t, Om0, history):

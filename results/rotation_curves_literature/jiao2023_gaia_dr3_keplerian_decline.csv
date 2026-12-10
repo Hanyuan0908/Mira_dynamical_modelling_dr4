@@ -1,0 +1,22 @@
+# Jiao, Hammer, H. Wang, J. Wang, Amram, Chemin et al. 2023, A&A 678, A208; arXiv:2309.00048, Table 3 (label tab:rc_z3).
+# Re-analysis of the H.-F. Wang+2023 Gaia DR3 (Lucy inversion) data with Jeans eq.; R0 = 8.34 kpc (footnote to Eq. 6).
+# sigma_Vc = statistical and systematic added in quadrature (Sec. 2.3/Sec. 4: "error bars account for systematic uncertainties").
+R_kpc,vc_kms,err_lo_kms,err_hi_kms
+9.5,221.75,3.17,3.17
+10.5,223.32,3.02,3.02
+11.5,220.72,3.47,3.47
+12.5,222.92,3.19,3.19
+13.5,224.16,3.48,3.48
+14.5,221.60,4.20,4.20
+15.5,218.79,4.75,4.75
+16.5,216.38,4.96,4.96
+17.5,213.48,6.13,6.13
+18.5,209.17,4.42,4.42
+19.5,206.25,4.63,4.63
+20.5,202.54,4.40,4.40
+21.5,197.56,4.62,4.62
+22.5,197.00,3.81,3.81
+23.5,191.62,12.95,12.95
+24.5,187.12,8.06,8.06
+25.5,181.44,19.58,19.58
+26.5,175.68,24.68,24.68
