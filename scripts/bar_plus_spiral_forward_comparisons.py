@@ -125,6 +125,8 @@ def main():
             ok = np.isfinite(pdd[b]) & np.isfinite(pm[b])
             r["band_inward"][b]["shape_corr_with_DR4"] = float(np.corrcoef(pdd[b][ok] - pdd[b][ok].mean(), pm[b][ok] - pm[b][ok].mean())[0, 1])
         r["band_profiles"] = {b: pm[b].tolist() for b in pm}
+        r["stream_peaks"] = q                                         # per-R peaks (for the summary figure)
+        r["vR_Lz_profile"] = mv.tolist()
         out["models"][lab] = r
         print(f"{lab}: halo mean Iphicles {r['halo_mean_iphicles']:+.1f} (rms {r['halo_rms_iphicles']:.1f}), Beret {r['halo_mean_beret']:+.1f} "
               f"(rms {r['halo_rms_beret']:.1f}); CR / OLR box {r['cr_box']:+.3f} / {r['olr_box']:+.3f} (DR4 {d_cr:+.3f} / {d_olr:+.3f}) | <v_R>(L_z): "
@@ -134,6 +136,9 @@ def main():
     print("DR4 <v_R>(L_z) sign changes:", np.round(out["DR4"]["vR_Lz_zero_crossings"], 0).tolist())
     for lab in prof_m:
         print(f"  {lab}: sign changes {np.round(out['models'][lab]['vR_Lz_zero_crossings'], 0).tolist()}")
+    out["DR4"]["vR_Lz_profile"] = mvd.tolist()
+    out["DR4"]["band_profiles"] = {b: pdd[b].tolist() for b in pdd}
+    out["Lz_centres"], out["band_offsets"] = LZC.tolist(), RB.DEL.tolist()
     json.dump(out, open(RESULTS_DIR / "bar_plus_spiral_forward_comparisons.json", "w"), indent=1, default=float)
     # ---- figure
     fig, ax = plt.subplots(2, 3, figsize=(21, 11), layout="constrained")

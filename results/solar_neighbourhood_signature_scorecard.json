@@ -1,0 +1,311 @@
+{
+ "rows": [
+  {
+   "group": "Local velocity plane at the Sun (cold disc, within 300 pc unless stated)"
+  },
+  {
+   "signature": "Hercules: outward excess, $v_\\phi$ 140–210",
+   "dr4": "peak at $v_\\phi$ 169, A +0.23",
+   "bar": {
+    "status": "yes",
+    "text": "peak 169, A +0.24 (slowing bar; a constant bar puts it at 214)"
+   },
+   "spiral": {
+    "status": "yes",
+    "text": "peak 169"
+   },
+   "source": "PROGRESS.md 2026-12-09 (afternoon) adopted model; PROGRESS.md 2026-12-10 pattern-speed scan"
+  },
+  {
+   "signature": "Sirius/Horn: inward excess, $v_\\phi$ 240–265",
+   "dr4": "box mean A −0.29, trough 250",
+   "bar": {
+    "status": "no",
+    "text": "A +0.08; no $\\Omega_b$ in 26–45 makes it inward"
+   },
+   "spiral": {
+    "status": "yes",
+    "text": "A −0.30, trough 250 (#69); forward runs −0.12 / −0.15"
+   },
+   "source": "PROGRESS.md 2026-12-09 scan; PROGRESS.md 2026-12-10 spiral search + forward check"
+  },
+  {
+   "signature": "Inward band at $v_\\phi$ 210–225",
+   "dr4": "sign change at 210, minimum 217 (A −0.11)",
+   "bar": {
+    "status": "no",
+    "text": "outward throughout, no sign change"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "outward up to 237; no dip at 217"
+   },
+   "source": "PROGRESS.md 2026-12-10 feature positions"
+  },
+  {
+   "signature": "Outward peak near the bar's OLR",
+   "dr4": "peak at 271",
+   "bar": {
+    "status": "partly",
+    "text": "sign right, position 283 (+12 km/s)"
+   },
+   "spiral": {
+    "status": "partly",
+    "text": "sign right, position 286 (+15 km/s)"
+   },
+   "source": "PROGRESS.md 2026-12-10 feature positions"
+  },
+  {
+   "signature": "Island signs in the 1 kpc $v_R$–$v_\\phi$ plane",
+   "dr4": "islands with |A| > 0.1",
+   "bar": {
+    "status": "partly",
+    "text": "65% agree; DR4's inward islands only 7%"
+   },
+   "spiral": {
+    "status": "partly",
+    "text": "84% agree; DR4's inward islands 59–60%"
+   },
+   "source": "PROGRESS.md 2026-12-10 (afternoon) 1 kpc plane"
+  },
+  {
+   "group": "Disc beyond the Sun: actions and $\\langle v_R \\rangle$ (R 4–13 kpc)"
+  },
+  {
+   "signature": "Hot-star $L_z$ peaks (Kawata+21 test)",
+   "dr4": "peaks 0.36, 1.05, 1.46; dip 0.78 $L_{z,0}$",
+   "bar": {
+    "status": "partly",
+    "text": "in the i4:1R, 4:1R, 4:3R bands, CR dip; no OLR peak; weak test"
+   },
+   "spiral": {
+    "status": "nt",
+    "text": "—"
+   },
+   "source": "PROGRESS.md 2026-12-09 (afternoon) adopted model"
+  },
+  {
+   "signature": "$v_R$ sign in the CR band",
+   "dr4": "inward fraction 0.49",
+   "bar": {
+    "status": "no",
+    "text": "0.39 (too outward)"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "0.39 / 0.36"
+   },
+   "source": "PROGRESS.md 2026-12-10 (evening) test 2"
+  },
+  {
+   "signature": "$v_R$ sign in the 4:1R band",
+   "dr4": "0.53 (inward)",
+   "bar": {
+    "status": "no",
+    "text": "0.42 (outward)"
+   },
+   "spiral": {
+    "status": "partly",
+    "text": "0.51 / 0.53; profile shape corr -0.06 / -0.02"
+   },
+   "source": "PROGRESS.md 2026-12-10 (evening) test 2"
+  },
+  {
+   "signature": "$v_R$ sign in the OLR band",
+   "dr4": "0.37 (outward)",
+   "bar": {
+    "status": "no",
+    "text": "0.63 (inward)"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "0.61 / 0.61 (inward)"
+   },
+   "source": "PROGRESS.md 2026-12-10 (evening) test 2"
+  },
+  {
+   "signature": "$\\langle v_R \\rangle(L_z)$ wave along $\\phi_\\odot$",
+   "dr4": "sign changes 1720, 1854, 1906, 2173",
+   "bar": {
+    "status": "no",
+    "text": "corr +0.11; +10.9 km/s too outward"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "corr +0.27 / +0.38; +12.7 / +13.0 km/s"
+   },
+   "source": "PROGRESS.md 2026-12-10 (evening) correction to test 2"
+  },
+  {
+   "signature": "Disc median $v_R$ map (R 6–11, ±20°)",
+   "dr4": "≈ 0 at R 8; −2 to −5 at R 9",
+   "bar": {
+    "status": "no",
+    "text": "rms 7.7 km/s (DR4 errors 0.2–1 km/s)"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "Sirius-inward models: rms 12.4 (best 6.0)"
+   },
+   "source": "PROGRESS.md 2026-12-09 spirals; PROGRESS.md 2026-12-10 focused search"
+  },
+  {
+   "group": "Halo ($0 < L_z < 500$) and the outer potential"
+  },
+  {
+   "signature": "Halo stream positions (Iphicles CR, Beret OLR)",
+   "dr4": "DR4 = Dillamore+25 DR3 fit to 1–4 km/s",
+   "bar": {
+    "status": "no",
+    "text": "η 0.001–0.003: Beret +11 to +15 km/s; constant bar ≈ 0, weak chevrons"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "unchanged: Beret +14.5 / +14.4 km/s"
+   },
+   "source": "PROGRESS.md 2026-12-09 (night) η scan; PROGRESS.md 2026-12-10 test 2"
+  },
+  {
+   "signature": "Chevron strengths, CR / OLR box",
+   "dr4": "+0.28 / +0.07",
+   "bar": {
+    "status": "no",
+    "text": "η > 0: +0.12…+0.16 / +0.22…+0.38; constant +0.08 / -0.01"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "+0.14 / +0.35 and +0.14 / +0.32"
+   },
+   "source": "PROGRESS.md 2026-12-09 (night) η scan; PROGRESS.md 2026-12-10 test 2"
+  },
+  {
+   "signature": "Inner chevrons (R 4–7)",
+   "dr4": "+0.07 / +0.08",
+   "bar": {
+    "status": "no",
+    "text": "none (Hunter+24 run −0.00 / −0.01; adopted: none seen)"
+   },
+   "spiral": {
+    "status": "nt",
+    "text": "—"
+   },
+   "source": "PROGRESS.md 2026-12-09 Hunter+24 slowing bar"
+  },
+  {
+   "signature": "One outer rotation curve for disc and halo",
+   "dr4": "13 published curves",
+   "bar": {
+    "status": "no",
+    "text": "disc wants $v_c$(10 / 12 kpc) ≈ 227.5 / 223.5 (−2%); halo wants ≥ adopted"
+   },
+   "spiral": {
+    "status": "no",
+    "text": "same tension (curves tested with bar + #69)"
+   },
+   "source": "PROGRESS.md 2026-12-10 (evening) rotation curves"
+  }
+ ],
+ "status_counts_spiral": {
+  "yes": 2,
+  "partly": 3,
+  "no": 8,
+  "nt": 2
+ },
+ "feature_positions_vs_omega": {
+  "Omega": [
+   32.91,
+   34.0,
+   35.0,
+   36.0,
+   37.0
+  ],
+  "olr_peak": [
+   283.0,
+   277.0,
+   274.0,
+   268.0,
+   262.0
+  ],
+  "Omega_spiral": [
+   32.91,
+   34.0,
+   35.0,
+   36.0,
+   37.0
+  ],
+  "end_outward": [
+   237.59455582368767,
+   239.39969885245043,
+   236.95891909099205,
+   249.32783742274177,
+   220.3276061192376
+  ]
+ },
+ "rotation_curves_disc_halo_rms": [
+  {
+   "curve": "adopted (Hunter+24 × 1.026)",
+   "disc_rms": 9.599617831568448,
+   "halo_rms": 12.924310910064026
+  },
+  {
+   "curve": "Eilers+19",
+   "disc_rms": 8.384261873423062,
+   "halo_rms": 20.463775216618362
+  },
+  {
+   "curve": "Mróz+19",
+   "disc_rms": 6.915298362628434,
+   "halo_rms": 13.929356697961502
+  },
+  {
+   "curve": "Ablimit+20",
+   "disc_rms": 11.802430357527063,
+   "halo_rms": 10.166159935959925
+  },
+  {
+   "curve": "Zhou+23",
+   "disc_rms": 11.7997155232625,
+   "halo_rms": 11.879519094206406
+  },
+  {
+   "curve": "H.-F. Wang+23",
+   "disc_rms": 11.867567478190585,
+   "halo_rms": 27.54410913284423
+  },
+  {
+   "curve": "Jiao+23",
+   "disc_rms": 11.708702109806456,
+   "halo_rms": 26.755544758006003
+  },
+  {
+   "curve": "Poder+23",
+   "disc_rms": 3.4927331606996925,
+   "halo_rms": 20.061308173653106
+  },
+  {
+   "curve": "Ou+24",
+   "disc_rms": 7.730713683894637,
+   "halo_rms": 17.212372020338346
+  },
+  {
+   "curve": "Feng+25",
+   "disc_rms": 10.528527354489192,
+   "halo_rms": 12.002706361509764
+  },
+  {
+   "curve": "Zavada+26",
+   "disc_rms": 5.6209649950636535,
+   "halo_rms": 16.07044306756966
+  },
+  {
+   "curve": "Jiao+26",
+   "disc_rms": 12.909403929048567,
+   "halo_rms": 10.711182389560282
+  },
+  {
+   "curve": "Berlanas+26",
+   "disc_rms": 9.945677510927595,
+   "halo_rms": 12.867787132991115
+  }
+ ]
+}

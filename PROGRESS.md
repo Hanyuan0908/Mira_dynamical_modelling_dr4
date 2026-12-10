@@ -15745,6 +15745,85 @@ The sign is right; the amplitude is weaker than backward integration (−0.30 / 
 - Panels (a) and (c) are unchanged.
 - Figure re-made: `figures/bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png`.
 
+
+## 2026-12-11 (00:10) — Summary figure and web page: which solar-neighbourhood signatures the adopted bar (alone, and with the slow m = 2 spiral) explains. Bar alone: 1 yes, 3 partly, 11 no; bar + spiral: 2 yes, 3 partly, 8 no, 2 not tested
+
+**User:** "Make one big figure and website to summarise, what signatures are explained in our model and which signature can't be
+explained. It is time to combine of pieces information together to decide the next move." (then: re-read everything first; finish the
+figure and the website.)
+
+**Script:** `scripts/solar_neighbourhood_signatures_summary_figure.py` (`--web-panels DIR` also saves each panel). It re-plots saved
+results only; no new runs.
+- `scripts/bar_plus_spiral_forward_comparisons.py` now also stores the ⟨v_R⟩(L_z) curves, the per-R model stream peaks and the DR4
+  band profiles in its JSON. Re-run: numbers identical to the entry above.
+
+**Outputs:**
+- Figure: `figures/solar_neighbourhood_signatures_explained_and_unexplained_by_adopted_bar_and_spiral.png` (scorecard + nine
+  panels).
+- Scorecard: `results/solar_neighbourhood_signature_scorecard.json` (every row with its source entry).
+- Web page (private artifact): https://claude.ai/artifact/PYjqRFGWGw7fArpeRUbXXD. It holds the same scorecard, each panel with its
+  explanation, the common pattern of the failures, labelled hypotheses, and next-move options with costs.
+
+**Scorecard** (model vs DR4; YES = position and sign):
+
+| signature | DR4 | bar alone | bar + slow m = 2 spiral |
+|---|---|---|---|
+| Hercules | peak 169, A +0.23 | YES (169, +0.24; slowing needed) | YES (169) |
+| Sirius/Horn | −0.29, trough 250 | NO (+0.08) | YES (−0.30, 250; forward −0.12 / −0.15) |
+| inward band v_φ 210–225 | sign change 210, min 217 | NO | NO (outward to 237) |
+| OLR-side outward peak | 271 | PARTLY (283) | PARTLY (286) |
+| 1 kpc island signs | — | PARTLY (65%; inward 7%) | PARTLY (84%; inward 59–60%) |
+| Kawata hot-star L_z peaks | 0.36, 1.05, 1.46; dip 0.78 | PARTLY (weak test) | not tested |
+| CR band inward fraction | 0.49 | NO (0.39) | NO (0.39 / 0.36) |
+| 4:1R band | 0.53 | NO (0.42) | PARTLY (0.51 / 0.53; shape corr −0.06 / −0.02) |
+| OLR band | 0.37 | NO (0.63) | NO (0.61 / 0.61) |
+| ⟨v_R⟩(L_z) wave | sign changes 1720, 1854, 1906, 2173 | NO (corr +0.11; +10.9) | NO (+0.27 / +0.38; +12.7 / +13.0) |
+| disc median v_R map | ≈ 0 at R 8 | NO (rms 7.7) | NO (Sirius-inward models rms 12.4, best 6.0) |
+| halo stream positions | — | NO (η > 0: Beret +11…+15; constant: weak) | NO (Beret +14.5 / +14.4) |
+| chevron strengths CR / OLR | +0.28 / +0.07 | NO | NO |
+| inner chevrons | +0.07 / +0.08 | NO (none) | not tested |
+| one outer rotation curve | 13 curves | NO (disc −2%, halo ≥ adopted) | NO |
+
+**Panels:**
+- (a) local A(v_φ);
+- (b) Sirius/Horn vs Ω_s for both searches: none of the 564 broad-search models with Ω_s ≥ 13 goes below −0.25 (minimum exactly
+  −0.250);
+- (c) J_z terciles: Sirius ×2.6, Hercules ×1.3;
+- (d) feature positions vs Ω_b: OLR-side peak 283 / 277 / 274 / 268 / 262 at 32.91 / 34 / 35 / 36 / 37; end of the outward region
+  (bar + #69) 238 / 239 / 237 / 249 / 220;
+- (e) ⟨v_R⟩(L_z);
+- (f) band inward fractions;
+- (g) halo stream offsets vs η (scattered; the constant bar's per-bin offsets run −49…+12 km/s);
+- (h) chevron strengths vs η;
+- (i) disc vs halo rms for the 13 curves. The best compromise, Ablimit+20 11.8 / 10.2 and Zhou+23 11.8 / 11.9, still leaves ~12 km/s.
+
+**Corrections made while checking the scorecard against the logs:**
+- the inner-chevron numbers (−0.00 / −0.01) are from the Hunter+24 run, not the adopted model;
+- the "+4…+8 km/s at R 6–9" median-v_R offset was measured on Hunter+24 models, so it is not attributed to the adopted bar.
+
+**Common pattern (measured):**
+- only the two strongest features of the Sun's own velocity plane are explained; every test spanning a range of radii fails;
+- features above Hercules sit 12–27 km/s too high in v_φ;
+- the models are too outward along φ☉;
+- disc and halo pull opposite ways in deceleration and in the outer rotation curve.
+
+**Hypotheses (untested):**
+- H1: Ω_b–η–age degeneracy;
+- H2: a rigid-model limit (self-gravity needed);
+- H3: the outer potential;
+- H4: halo population mix.
+
+**Next-move options (none started):**
+- A: N-body self-consistency check (~1 h + 40 min);
+- B: (Ω_b, η) grid (~3 h);
+- C: joint Ω_b + spiral refit at 34–36 (~4–5 h);
+- D: DR4 rotation curve (2–3 h);
+- E: halo metallicity split (WSDB `ap_origin`);
+- F: faster single-mode spirals (~2.5 h each);
+- G: stop and write.
+
+My recommendation (opinion): A then B. Awaiting the user's decision.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15850,6 +15929,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `spiral_arm_focused_m2_search_sirius_horn_vs_parameters.png` | focused m = 2-only spiral search: A_Sirius/Horn vs Ω_s, arm phase (Local arm marked), pitch, contrast; colour = disc v_R rms (2026-12-10) |
 | `rotation_curves_literature_and_resonance_feature_offsets.png` | 12 literature rotation curves in our frame; disc vs halo rms of the resonance-feature positions at Ω_b 32.91; offsets per feature (2026-12-10) |
 | `bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png` | forward bar vs bar + #69 / #254 spiral (scattered): halo stream peaks, <v_R>(L_z), v_R sign across CR / 4:1R / OLR bands (2026-12-10) |
+| `solar_neighbourhood_signatures_explained_and_unexplained_by_adopted_bar_and_spiral.png` | ONE-PAGE SUMMARY: scorecard of every local signature (bar alone vs bar + slow m = 2 spiral) + nine evidence panels; web version https://claude.ai/artifact/PYjqRFGWGw7fArpeRUbXXD (2026-12-11) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
@@ -15977,6 +16057,10 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 ## Next steps
 
 ### Current status and next steps (2026-12-10, evening) — CONSENSUS on the solar-neighbourhood resonance structure (this session)
+
+**Summary (2026-12-11):** `figures/solar_neighbourhood_signatures_explained_and_unexplained_by_adopted_bar_and_spiral.png` and the
+web page https://claude.ai/artifact/PYjqRFGWGw7fArpeRUbXXD. Next-move options A–G are listed there and in the 2026-12-11 entry;
+the user's decision is pending.
 
 **Task:** test the adopted Mira bar model with the local resonance structure in Gaia DR4. Model: Ω_b 32.91 (31.71–34.04), v_c(R0) 234.8,
 Ω_b/Ω₀ 1.15. The tests use positions and signs only, not amplitudes (Decision (user)); every model is scattered by the DR4 distance
