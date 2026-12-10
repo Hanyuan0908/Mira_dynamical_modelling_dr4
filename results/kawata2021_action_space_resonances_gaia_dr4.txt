@@ -1,41 +1,61 @@
-hunter24 hot: i4:1R band L_z/L_z0 0.275-0.411
-hunter24 hot: CR band L_z/L_z0 0.657-0.787
-hunter24 hot: 4:1R band L_z/L_z0 0.965-1.073
-hunter24 hot: OLR band L_z/L_z0 1.209-1.304
-hunter24 hot: 4:3R band L_z/L_z0 1.421-1.509
-hunter24 hot: 1:1R band L_z/L_z0 1.611-1.675
-hunter24 hot: $0.03 < J_R/L_{z,0} < 0.1$: 2,141,409 stars; KDE peaks at L_z/L_z0 [0.362, 0.408, 0.444, 0.574, 0.708, 0.866, 1.068, 1.466]; dips at [0.406, 0.41, 0.536, 0.59, 0.796, 0.936, 1.434]
-hunter24 cold: i4:1R band L_z/L_z0 0.317-0.449
-hunter24 cold: CR band L_z/L_z0 0.811-0.824
-hunter24 cold: 4:1R band L_z/L_z0 1.093-1.105
-hunter24 cold: OLR band L_z/L_z0 1.322-1.332
-hunter24 cold: 4:3R band L_z/L_z0 1.527-1.539
-hunter24 cold: $0.01 < J_R/L_{z,0} < 0.02$: 2,024,735 stars; KDE peaks at L_z/L_z0 [0.666, 0.776, 0.86, 1.012, 1.038, 1.128, 1.198]; dips at [0.668, 0.836, 0.894, 1.034, 1.04, 1.19]
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: i4:1R band L_z/L_z0 0.275-0.411
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: CR band L_z/L_z0 0.657-0.787
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:1R band L_z/L_z0 0.965-1.073
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: OLR band L_z/L_z0 1.209-1.304
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:3R band L_z/L_z0 1.421-1.509
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 1:1R band L_z/L_z0 1.611-1.675
-hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 791,212 stars; KDE peaks at L_z/L_z0 [0.362, 0.44, 0.744, 0.848, 0.9, 1.052, 1.476, 1.508]; dips at [0.4, 0.594, 0.8, 0.898, 0.904, 1.418, 1.5]
-sormani22 hot: i4:1R band L_z/L_z0 0.212-0.320
-sormani22 hot: CR band L_z/L_z0 0.583-0.723
-sormani22 hot: 4:1R band L_z/L_z0 0.928-1.060
-sormani22 hot: OLR band L_z/L_z0 1.158-1.265
-sormani22 hot: 4:3R band L_z/L_z0 1.318-1.408
-sormani22 hot: 1:1R band L_z/L_z0 1.448-1.528
-sormani22 hot: $0.03 < J_R/L_{z,0} < 0.1$: 1,977,211 stars; KDE peaks at L_z/L_z0 [0.342, 0.448, 0.676, 0.822, 1.04]; dips at [0.382, 0.476, 0.762, 0.866]
-sormani22 cold: i4:1R band L_z/L_z0 0.273-0.323
-sormani22 cold: CR band L_z/L_z0 0.750-0.766
-sormani22 cold: 4:1R band L_z/L_z0 1.084-1.099
-sormani22 cold: OLR band L_z/L_z0 1.285-1.298
-sormani22 cold: 4:3R band L_z/L_z0 1.428-1.440
-sormani22 cold: 1:1R band L_z/L_z0 1.551-1.551
-sormani22 cold: $0.01 < J_R/L_{z,0} < 0.02$: 2,098,418 stars; KDE peaks at L_z/L_z0 [0.74, 0.822, 1.018, 1.19]; dips at [0.796, 0.852, 1.092]
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: i4:1R band L_z/L_z0 0.212-0.320
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: CR band L_z/L_z0 0.583-0.723
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:1R band L_z/L_z0 0.928-1.060
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: OLR band L_z/L_z0 1.158-1.265
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:3R band L_z/L_z0 1.318-1.408
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 1:1R band L_z/L_z0 1.448-1.528
-sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 720,654 stars; KDE peaks at L_z/L_z0 [0.342, 0.424, 0.526, 0.536, 0.54, 0.706, 0.804, 1.032, 1.4, 1.41, 1.444, 1.45, 1.476]; dips at [0.372, 0.524, 0.53, 0.538, 0.546, 0.764, 0.854, 1.358, 1.404, 1.422, 1.448, 1.468]
+hunter24 hot: i4:1R band L_z/L_z0 0.276-0.411; with the Omega_b 16-84% 0.244-0.455
+hunter24 hot: CR band L_z/L_z0 0.657-0.787; with the Omega_b 16-84% 0.609-0.846
+hunter24 hot: 4:1R band L_z/L_z0 0.965-1.073; with the Omega_b 16-84% 0.907-1.136
+hunter24 hot: OLR band L_z/L_z0 1.209-1.304; with the Omega_b 16-84% 1.150-1.373
+hunter24 hot: 4:3R band L_z/L_z0 1.421-1.509; with the Omega_b 16-84% 1.360-1.588
+hunter24 hot: 1:1R band L_z/L_z0 1.611-1.675; with the Omega_b 16-84% 1.545-1.719
+hunter24 hot: $0.03 < J_R/L_{z,0} < 0.1$: 2,141,395 stars; KDE peaks at L_z/L_z0 [0.362, 0.408, 0.444, 0.574, 0.708, 0.866, 1.068, 1.466]; dips at [0.406, 0.41, 0.536, 0.59, 0.796, 0.936, 1.434]
+hunter24 cold: i4:1R band L_z/L_z0 0.317-0.449; with the Omega_b 16-84% 0.317-0.495
+hunter24 cold: CR band L_z/L_z0 0.811-0.824; with the Omega_b 16-84% 0.764-0.882
+hunter24 cold: 4:1R band L_z/L_z0 1.093-1.105; with the Omega_b 16-84% 1.043-1.167
+hunter24 cold: OLR band L_z/L_z0 1.322-1.332; with the Omega_b 16-84% 1.268-1.400
+hunter24 cold: 4:3R band L_z/L_z0 1.527-1.539; with the Omega_b 16-84% 1.465-1.539
+hunter24 cold: $0.01 < J_R/L_{z,0} < 0.02$: 2,024,728 stars; KDE peaks at L_z/L_z0 [0.666, 0.776, 0.86, 1.012, 1.038, 1.128, 1.198]; dips at [0.668, 0.836, 0.894, 1.034, 1.04, 1.19]
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: i4:1R band L_z/L_z0 0.276-0.411; with the Omega_b 16-84% 0.244-0.455
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: CR band L_z/L_z0 0.657-0.787; with the Omega_b 16-84% 0.609-0.846
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:1R band L_z/L_z0 0.965-1.073; with the Omega_b 16-84% 0.907-1.136
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: OLR band L_z/L_z0 1.209-1.304; with the Omega_b 16-84% 1.150-1.373
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:3R band L_z/L_z0 1.421-1.509; with the Omega_b 16-84% 1.360-1.588
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 1:1R band L_z/L_z0 1.611-1.675; with the Omega_b 16-84% 1.545-1.719
+hunter24 hot and $0.005 < J_z/L_{z,0} < 0.02$: 791,205 stars; KDE peaks at L_z/L_z0 [0.362, 0.44, 0.744, 0.848, 0.9, 1.052, 1.476, 1.508]; dips at [0.4, 0.594, 0.8, 0.898, 0.904, 1.418, 1.5]
+sormani22 hot: i4:1R band L_z/L_z0 0.212-0.320; with the Omega_b 16-84% 0.212-0.372
+sormani22 hot: CR band L_z/L_z0 0.583-0.723; with the Omega_b 16-84% 0.550-0.833
+sormani22 hot: 4:1R band L_z/L_z0 0.929-1.060; with the Omega_b 16-84% 0.894-1.152
+sormani22 hot: OLR band L_z/L_z0 1.158-1.265; with the Omega_b 16-84% 1.129-1.344
+sormani22 hot: 4:3R band L_z/L_z0 1.318-1.408; with the Omega_b 16-84% 1.292-1.487
+sormani22 hot: 1:1R band L_z/L_z0 1.448-1.528; with the Omega_b 16-84% 1.424-1.598
+sormani22 hot: $0.03 < J_R/L_{z,0} < 0.1$: 1,977,216 stars; KDE peaks at L_z/L_z0 [0.342, 0.448, 0.676, 0.822, 1.04]; dips at [0.382, 0.476, 0.762, 0.866]
+sormani22 cold: i4:1R band L_z/L_z0 0.273-0.323; with the Omega_b 16-84% 0.273-0.323
+sormani22 cold: CR band L_z/L_z0 0.750-0.766; with the Omega_b 16-84% 0.716-0.874
+sormani22 cold: 4:1R band L_z/L_z0 1.084-1.099; with the Omega_b 16-84% 1.054-1.187
+sormani22 cold: OLR band L_z/L_z0 1.285-1.298; with the Omega_b 16-84% 1.260-1.376
+sormani22 cold: 4:3R band L_z/L_z0 1.428-1.440; with the Omega_b 16-84% 1.403-1.521
+sormani22 cold: 1:1R band L_z/L_z0 1.551-1.551; with the Omega_b 16-84% 1.522-1.551
+sormani22 cold: $0.01 < J_R/L_{z,0} < 0.02$: 2,098,381 stars; KDE peaks at L_z/L_z0 [0.74, 0.822, 1.018, 1.19]; dips at [0.796, 0.852, 1.09]
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: i4:1R band L_z/L_z0 0.212-0.320; with the Omega_b 16-84% 0.212-0.372
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: CR band L_z/L_z0 0.583-0.723; with the Omega_b 16-84% 0.550-0.833
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:1R band L_z/L_z0 0.929-1.060; with the Omega_b 16-84% 0.894-1.152
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: OLR band L_z/L_z0 1.158-1.265; with the Omega_b 16-84% 1.129-1.344
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:3R band L_z/L_z0 1.318-1.408; with the Omega_b 16-84% 1.292-1.487
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 1:1R band L_z/L_z0 1.448-1.528; with the Omega_b 16-84% 1.424-1.598
+sormani22 hot and $0.005 < J_z/L_{z,0} < 0.02$: 720,651 stars; KDE peaks at L_z/L_z0 [0.342, 0.424, 0.526, 0.536, 0.54, 0.706, 0.804, 1.032, 1.4, 1.41, 1.444, 1.45, 1.476]; dips at [0.372, 0.524, 0.532, 0.538, 0.546, 0.764, 0.854, 1.358, 1.404, 1.422, 1.448, 1.468]
+hunter24_vcfit hot: i4:1R band L_z/L_z0 0.288-0.429; with the Omega_b 16-84% 0.275-0.456
+hunter24_vcfit hot: CR band L_z/L_z0 0.687-0.812; with the Omega_b 16-84% 0.656-0.847
+hunter24_vcfit hot: 4:1R band L_z/L_z0 0.992-1.099; with the Omega_b 16-84% 0.955-1.135
+hunter24_vcfit hot: OLR band L_z/L_z0 1.240-1.333; with the Omega_b 16-84% 1.202-1.373
+hunter24_vcfit hot: 4:3R band L_z/L_z0 1.456-1.540; with the Omega_b 16-84% 1.415-1.586
+hunter24_vcfit hot: 1:1R band L_z/L_z0 1.673-1.677; with the Omega_b 16-84% 1.621-1.677
+hunter24_vcfit hot: $0.03 < J_R/L_{z,0} < 0.1$: 2,080,860 stars; KDE peaks at L_z/L_z0 [0.36, 0.432, 0.688, 0.838, 1.046]; dips at [0.4, 0.584, 0.778, 0.888]
+hunter24_vcfit cold: i4:1R band L_z/L_z0 0.321-0.463; with the Omega_b 16-84% 0.321-0.490
+hunter24_vcfit cold: CR band L_z/L_z0 0.836-0.849; with the Omega_b 16-84% 0.805-0.882
+hunter24_vcfit cold: 4:1R band L_z/L_z0 1.118-1.130; with the Omega_b 16-84% 1.086-1.167
+hunter24_vcfit cold: OLR band L_z/L_z0 1.350-1.360; with the Omega_b 16-84% 1.314-1.401
+hunter24_vcfit cold: 4:3R band L_z/L_z0 1.560-1.565; with the Omega_b 16-84% 1.518-1.565
+hunter24_vcfit cold: $0.01 < J_R/L_{z,0} < 0.02$: 2,055,351 stars; KDE peaks at L_z/L_z0 [0.644, 0.754, 0.836, 1.108, 1.194]; dips at [0.656, 0.812, 0.87, 1.13]
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: i4:1R band L_z/L_z0 0.288-0.429; with the Omega_b 16-84% 0.275-0.456
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: CR band L_z/L_z0 0.687-0.812; with the Omega_b 16-84% 0.656-0.847
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:1R band L_z/L_z0 0.992-1.099; with the Omega_b 16-84% 0.955-1.135
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: OLR band L_z/L_z0 1.240-1.333; with the Omega_b 16-84% 1.202-1.373
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: 4:3R band L_z/L_z0 1.456-1.540; with the Omega_b 16-84% 1.415-1.586
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: 1:1R band L_z/L_z0 1.673-1.677; with the Omega_b 16-84% 1.621-1.677
+hunter24_vcfit hot and $0.005 < J_z/L_{z,0} < 0.02$: 767,142 stars; KDE peaks at L_z/L_z0 [0.354, 0.426, 0.716, 0.818, 0.878, 1.028, 1.428, 1.464]; dips at [0.39, 0.584, 0.778, 0.876, 0.88, 1.384, 1.462]

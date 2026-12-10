@@ -75,6 +75,15 @@ def fit(k):
     return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=1.0)
 
 
+def omega_interval(k, q=(16.0, 50.0, 84.0)):
+    """Percentiles of Omega_b in model k's own posterior chain: the measurement error drawn as a band on every resonance plot
+    (user, 2026-12-09). For the adopted model Omega_b and v_c are uncorrelated (r = 0.006) and Omega_b / v_c spans the same interval
+    (31.67-34.08 vs 31.71-34.04), so the band is drawn by varying Omega_b at the fitted v_c."""
+    c = np.load(RESULTS_DIR / FITS[k]["chain_file"]) if "chain_file" in FITS[k] else \
+        np.load(RESULTS_DIR / f"potential_bar_prior_chain_dr4_{FITS[k]['chain']}_potbar_prior_0p7_to_1p3.npy")
+    return tuple(float(v) for v in np.percentile(c[:, 0], q))
+
+
 def axi_potential(k):
     """The family's azimuthally averaged member (fixed + axisymmetrised baryons), times vc^2 for the v_c-scaled model."""
     mo, b = FITS[k], fit(k)

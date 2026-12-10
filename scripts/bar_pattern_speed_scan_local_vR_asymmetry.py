@@ -111,6 +111,9 @@ def plot(df, Ad, prof):
     ax[2].axhline(d0.A_hercules, color=ACCENT, lw=2.4, alpha=0.5, label="DR4 Hercules")
     ax[2].axhline(d0.A_sirius_horn, color=BLUE_RAMP[5], lw=2.4, alpha=0.5, label="DR4 Sirius/Horn")
     ax[2].axhline(0, color="0.5", lw=0.8)
+    oms = tp.omega_interval("hunter24")                               # the measurement for this bar (Hunter+24 final fit), 16 / 50 / 84 %
+    ax[2].axvspan(oms[0], oms[2], color="0.5", alpha=0.18, lw=0, label=f"measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})")
+    ax[2].axvline(oms[1], color="0.4", ls=":", lw=1.4)
     ax[2].set(xlabel=r"$\Omega_b$ [km s$^{-1}$ kpc$^{-1}$]", ylabel="mean asymmetry in the range", title="bar-only scan",
               ylim=(-0.36, 0.62))
     ax[2].legend(fontsize=9, ncol=2, loc="upper left")

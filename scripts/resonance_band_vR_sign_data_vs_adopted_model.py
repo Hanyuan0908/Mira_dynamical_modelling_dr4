@@ -52,6 +52,28 @@ def stats(Lz, Jr, vR, w, SB, L0):
     return out, prof
 
 
+def resonance_shift(axi, L0, oms):
+    """Mean shift (J_R/L_z0 < 0.06) of each resonance's L_z when Omega_b moves to its 84% and 16% values (the measured 16-84% interval;
+    user, 2026-12-09: error bands on every resonance plot); same method as the separatrix bands (ActionMapper frequencies, J_z = 1)."""
+    import action_space_separatrix_bands_adopted_model as SBM
+    am = agama.ActionMapper(axi)
+    jr = np.linspace(0.002, 0.06, 12) * L0
+    jp = np.linspace(0.15, 1.9, 701) * L0
+    out = {}
+    for nm, l, m in RES:
+        pos = np.full((3, len(jr)), np.nan)
+        for i, Om in enumerate(oms):
+            for j, Jr in enumerate(jr):
+                fr = SBM.freq(am, np.full(len(jp), Jr), jp)
+                f = l * fr[:, 0] + m * (fr[:, 2] - Om)
+                c = np.flatnonzero(np.isfinite(f[:-1]) & np.isfinite(f[1:]) & (np.sign(f[:-1]) != np.sign(f[1:])))
+                if len(c):
+                    k = c[0]
+                    pos[i, j] = (jp[k] - f[k] * (jp[k + 1] - jp[k]) / (f[k + 1] - f[k])) / L0
+        out[nm] = [float(np.nanmean(pos[2] - pos[1])), float(np.nanmean(pos[0] - pos[1]))]
+    return out
+
+
 def main():
     SB = np.load(RESULTS_DIR / "action_space_separatrix_bands_adopted_model.npz")
     axi = tp.axi_potential(KEY)
@@ -80,7 +102,12 @@ def main():
         sd[nm]["shape_correlation_with_model"] = float(np.corrcoef(a_, b_)[0, 1])
         print(f"{nm}: profile mean inward fraction over |Delta| < 0.15: DR4 {sd[nm]['profile_mean']:.3f}, model {sm[nm]['profile_mean']:.3f}; "
               f"correlation of the mean-subtracted profiles {sd[nm]['shape_correlation_with_model']:+.2f}", flush=True)
-    res = dict(data=sd, model=sm, n_data=int(m.sum()), n_model=int(ms.sum()), Lz0=L0, Delta=DEL.tolist(),
+    oms = tp.omega_interval(KEY)
+    shift = resonance_shift(axi, L0, oms)
+    print(f"resonance shift over the measured Omega_b 16-84% ({oms[0]:.2f}-{oms[2]:.2f}), Delta L_z/L_z0 (84%, 16%): "
+          + "; ".join(f"{nm} {v[0]:+.3f} / {v[1]:+.3f}" for nm, v in shift.items()), flush=True)
+    res = dict(data=sd, model=sm, n_data=int(m.sum()), n_model=int(ms.sum()), Lz0=L0, Delta=DEL.tolist(), omega_interval=oms,
+               resonance_shift_over_omega_interval=shift,
                profiles_data={k: v.tolist() for k, v in pd_.items()}, profiles_model={k: v.tolist() for k, v in pm.items()})
     json.dump(res, open(RESULTS_DIR / "resonance_band_vR_sign_data_vs_adopted_model.json", "w"), indent=1)
     for nm, _, _ in RES:
@@ -98,9 +125,18 @@ def main():
         rows = SB[nm][np.isfinite(SB[nm][:, 4])]
         hw = np.median(mm_ * rows[rows[:, 0] / L0 < 0.06, 4] / L0)
         a.axvspan(-hw, hw, color=cols[nm], alpha=0.12, lw=0)
+        a.plot(shift[nm], [0.05, 0.05], "-", color=cols[nm], lw=3.5, solid_capstyle="butt", transform=a.get_xaxis_transform(),
+               label=f"resonance position over the measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})")
+        a.plot([0], [0.05], "|", color=INK, ms=12, mew=2, transform=a.get_xaxis_transform())
         a.set(xlabel=r"$(L_z - L_{z,\mathrm{res}}(J_R)) / L_{z,0}$", title=f"{nm}: band inward fraction DR4 {sd[nm]['f_in_band']:.2f}, model {sm[nm]['f_in_band']:.2f}")
-        a.legend(fontsize=10, loc="upper left")
+    from matplotlib.lines import Line2D
+    ax[0].legend(handles=[Line2D([], [], color=INK, lw=2.2, label="Gaia DR4"),
+                          Line2D([], [], color="0.45", lw=2.2, ls="--", label="adopted model (test particles); colour = resonance"),
+                          Line2D([], [], color="0.45", lw=3.5, label=f"resonance position over the measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})")],
+                 fontsize=10, loc="upper left")
     ax[0].set_ylabel(r"inward fraction $\sum w\,[v_R<0] / \sum w$")
+    lo_, hi_ = ax[0].get_ylim()
+    ax[0].set_ylim(lo_ - 0.18 * (hi_ - lo_), hi_ + 0.12 * (hi_ - lo_))       # room for the Omega_b bar (bottom) and legend (top)
     fig.suptitle(r"$v_R$ sign across the resonances in action space ($J_R/L_{z,0}$ < 0.06, $|\phi-\phi_\odot|$ < 25°); shaded: separatrix half-width "
                  "(steady bar)", fontsize=13)
     savefig(fig, "resonance_band_inward_fraction_gaia_dr4_vs_adopted_model")

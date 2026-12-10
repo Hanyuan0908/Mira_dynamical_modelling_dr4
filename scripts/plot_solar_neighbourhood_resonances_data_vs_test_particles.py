@@ -97,9 +97,10 @@ def prep():
     print(f"cached -> {CACHE}", flush=True)
 
 
-def resonance_lines(k):
-    """Exact resonances of model k's azimuthally averaged potential at Omega_0: r(v_R, v_phi) at the Sun; L_z of circular orbits."""
-    Om = tp.fit(k)["Omega"]
+def resonance_lines(k, Om=None):
+    """Exact resonances of model k's azimuthally averaged potential at Omega_0: r(v_R, v_phi) at the Sun; L_z of circular orbits.
+    Om: pattern speed (default: the fit's median; the 16 / 84 % values of tp.omega_interval give the error bands)."""
+    Om = tp.fit(k)["Omega"] if Om is None else Om
     pot = tp.axi_potential(k)
     af = agama.ActionFinder(pot)
     vr_g, vp_g = np.linspace(-420, 420, 211), np.linspace(-250, 420, 168)
@@ -203,12 +204,19 @@ def model_lzphi(sim, C, phi_max=15.0):
     return Lzm, pm, vRm, w, int(m.sum())
 
 
+def omega_band(lo, hi, rv):
+    """1 where the resonance r = rv lies for SOME Omega_b in the measured 16-84% interval (r is linear in Omega_b), else 0."""
+    return ((np.fmin(lo, hi) <= rv) & (np.fmax(lo, hi) >= rv)).astype(float)
+
+
 def plot():
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
     set_style()
     C = np.load(CACHE)
     RL = {k: resonance_lines(k) for k in tp.FITS}
+    OMS = {k: tp.omega_interval(k) for k in tp.FITS}                 # measured Omega_b 16 / 50 / 84 % (user, 2026-12-09: error bands)
+    RLE = {k: (resonance_lines(k, OMS[k][0]), resonance_lines(k, OMS[k][2])) for k in tp.FITS}
     runs = {k: available(k) for k in tp.FITS}
     print("available runs:", runs, flush=True)
     summary = {}
@@ -221,7 +229,7 @@ def plot():
     for k in tp.FITS:
         if not runs[k]:
             continue
-        fit, L = tp.fit(k), RL[k]
+        fit, L, Le = tp.fit(k), RL[k], RLE[k]
         rows = [None] + runs[k]
         fig, ax = plt.subplots(len(rows), 3, figsize=(15, 4.3 * len(rows) + 1.0), layout="constrained", squeeze=False)
         ims = [None, None, None]
@@ -247,6 +255,8 @@ def plot():
             a = ax[i, 0]
             ims[0] = a.imshow(np.ma.masked_less_equal(n / np.nanmax(n), 0).T, origin="lower", aspect="auto", cmap="Greys",
                               extent=[e_loc[0][0], e_loc[0][-1], e_loc[1][0], e_loc[1][-1]], norm=LogNorm(3e-3, 1))
+            for rv, col in ((0.0, ACCENT), (0.5, BLUE_RAMP[5])):          # measured Omega_b 16-84%
+                a.contourf(L["VR"], L["VP"], omega_band(Le[0]["r"], Le[1]["r"], rv), levels=[0.5, 1.5], colors=[col], alpha=0.25)
             a.contour(L["VR"], L["VP"], L["r"], levels=[0.0], colors=[ACCENT], linewidths=1.8, linestyles="-")
             a.contour(L["VR"], L["VP"], L["r"], levels=[0.5], colors=[BLUE_RAMP[5]], linewidths=1.8, linestyles="--")
             a.set(xlim=(-150, 150), ylim=(100, 350), xlabel=VR_LAB, ylabel=VP_LAB)
@@ -257,6 +267,8 @@ def plot():
             half = ((L["VR"] >= 0) & np.isfinite(L["Jphi"]) & np.isfinite(L["Jr"]) & np.isfinite(L["r"]) & (L["Jphi"] > 600)
                     & (L["Jphi"] < 3100) & (L["Jr"] < 400))
             for rv, col, ls in ((0.0, ACCENT, "-"), (0.5, BLUE_RAMP[5], "--")):
+                a.tricontourf(L["Jphi"][half], L["Jr"][half], omega_band(Le[0]["r"], Le[1]["r"], rv)[half], levels=[0.5, 1.5], colors=[col],
+                              alpha=0.25)
                 a.tricontour(L["Jphi"][half], L["Jr"][half], L["r"][half], levels=[rv], colors=[col], linewidths=1.8, linestyles=ls)
             a.set(xlim=(800, 2900), ylim=(0, 200), xlabel=r"$J_\phi$ [kpc km s$^{-1}$]", ylabel=JR_LAB)
             tag(a, name)
@@ -264,6 +276,8 @@ def plot():
             ims[2] = a.imshow(mv.T, origin="lower", aspect="auto", cmap="RdBu_r", vmin=-15, vmax=15, extent=[LZB[0], LZB[-1], PHB[0], PHB[-1]])
             for nm, col, ls in (("CR", ACCENT, "-"), ("OLR", BLUE_RAMP[5], "--")):
                 a.axvline(L["Lres"][nm], color=col, ls=ls, lw=1.8)
+                for e_ in (0, 1):                                         # Omega_b 16-84% edges: thin lines (a fill is invisible on this map)
+                    a.axvline(Le[e_]["Lres"][nm], color=col, ls=ls, lw=0.9, alpha=0.9)
             a.set(xlim=(1000, 2900), ylim=(-15, 15), xlabel=LZ_LAB, ylabel=DPHI_LAB)
             tag(a, name)
         ax[0, 0].plot([], [], "-", color=ACCENT, lw=1.8, label="corotation")
@@ -271,11 +285,11 @@ def plot():
         ax[0, 0].legend(loc="lower right", fontsize=11)
         for j, (lab, ttl) in enumerate(((r"$f(v_R, v_\phi)$ / max", "velocity plane, within 300 pc"),
                                         (r"$f(J_\phi, J_R)$ / max", "action plane, within 300 pc"),
-                                        (MVR_LAB, r"mean $v_R$ against $L_z$ and azimuth (1-pixel smoothing)"))):
+                                        (MVR_LAB, r"mean $v_R$ against $L_z$ and azimuth (1-pixel smoothing); thin: $\Omega_b$ 16–84%"))):
             fig.colorbar(ims[j], ax=ax[:, j], location="bottom", shrink=0.85, aspect=35, pad=0.01, label=lab)
             ax[0, j].set_title(ttl, fontsize=13)
-        fig.suptitle(f"{LABEL[k]} final fit ($\\Omega_b$ = {fit['Omega']:.1f} km s$^{{-1}}$ kpc$^{{-1}}$) vs Gaia DR4, as Chiba et al. (2021) Fig. 1",
-                     fontsize=14)
+        fig.suptitle(f"{LABEL[k]} final fit ($\\Omega_b$ = {fit['Omega']:.1f} km s$^{{-1}}$ kpc$^{{-1}}$) vs Gaia DR4, as Chiba et al. (2021) Fig. 1; "
+                     f"shaded: the resonances over the measured $\\Omega_b$ 16–84% ({OMS[k][0]:.1f}–{OMS[k][2]:.1f})", fontsize=14)
         savefig(fig, f"solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{k}_final_fit_constant_and_slowing_bar")
         plt.close(fig)
 
@@ -306,6 +320,8 @@ def plot():
                 if k is not None:
                     for (nm, rv), col in zip((("CR", 0.0), ("4:1 OLR", 0.25), ("OLR", 0.5), ("1:1", 1.0)),
                                              (ACCENT, BLUE_RAMP[3], BLUE_RAMP[5], "#2a9d5c")):
+                        a.contourf(RL[k]["VR"], RL[k]["VP"], omega_band(RLE[k][0]["r"], RLE[k][1]["r"], rv), levels=[0.5, 1.5], colors=[col],
+                                   alpha=0.18)
                         a.contour(RL[k]["VR"], RL[k]["VP"], RL[k]["r"], levels=[rv], colors=[col], linewidths=1.5, linestyles="--")
                 a.set(xlabel=VR_LAB, ylabel=r"$L_z / R_0$ [km s$^{-1}$]", xlim=(-420, 420), ylim=(-150, 400))
                 tag(a, name)
@@ -317,8 +333,8 @@ def plot():
                                         (r"$-\log_{10} p$ where $p$ < 0.01", "significance of the excess"))):
             fig.colorbar(ims[j], ax=ax[:, j], location="bottom", shrink=0.85, aspect=35, pad=0.01, label=lab)
             ax[0, j].set_title(ttl, fontsize=13)
-        fig.suptitle(r"Local velocity space ($|R - R_0|$ < 1 kpc, $|\phi - \phi_\odot|$ < 15°, $|z|$ < 2 kpc), as Dillamore et al. (2025) Fig. 4",
-                     fontsize=14)
+        fig.suptitle(r"Local velocity space ($|R - R_0|$ < 1 kpc, $|\phi - \phi_\odot|$ < 15°, $|z|$ < 2 kpc), as Dillamore et al. (2025) Fig. 4; "
+                     r"shaded: each fit's resonances over its measured $\Omega_b$ 16–84%", fontsize=14)
         savefig(fig, "solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits")
         plt.close(fig)
 
@@ -348,6 +364,7 @@ def plot():
             for a in ax[i]:
                 if k is not None:
                     for nm, col in (("CR", ACCENT), ("OLR", BLUE_RAMP[5])):
+                        a.fill_between(RL[k]["Rg"], RLE[k][0]["tracks"][nm], RLE[k][1]["tracks"][nm], color=col, alpha=0.22, lw=0)
                         a.plot(RL[k]["Rg"], RL[k]["tracks"][nm], "--", color=col, lw=1.6)
                 a.set(xlabel="R [kpc]", ylabel=VR_LAB, xlim=(RB6[0], RB6[-1]), ylim=(-420, 420))
                 tag(a, name)
@@ -357,7 +374,8 @@ def plot():
         for j, (lab, ttl) in enumerate((("column-normalised density", r"$n(R, v_R)$"), (r"$[n(v_R) - n(-v_R)]$ / column total", "antisymmetric part"))):
             fig.colorbar(ims[j], ax=ax[:, j], location="bottom", shrink=0.85, aspect=30, pad=0.01, label=lab)
             ax[0, j].set_title(ttl, fontsize=13)
-        fig.suptitle(r"$0 < L_z < 500$ kpc km s$^{-1}$, as Dillamore et al. (2025) Fig. 6", fontsize=14)
+        fig.suptitle(r"$0 < L_z < 500$ kpc km s$^{-1}$, as Dillamore et al. (2025) Fig. 6; shaded: each fit's tracks over its measured $\Omega_b$ 16–84%",
+                     fontsize=14)
         savefig(fig, "low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits")
         plt.close(fig)
 

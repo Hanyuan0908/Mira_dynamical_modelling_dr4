@@ -42,6 +42,8 @@ def main():
     Rg = np.linspace(5.5, 10.5, 101)
     Om = tp.fit(KEY)["Omega"]
     tracks = {nm: sp.track(pot, af, tp.R0, Om, r, Rg) for nm, r in (("CR", 0.0), ("OLR", 0.5))}
+    oms = tp.omega_interval(KEY)                                      # measured Omega_b 16 / 84 % (user, 2026-12-09: error bands)
+    tr_err = {nm: [sp.track(pot, af, tp.R0, oms[i], r, Rg) for i in (0, 2)] for nm, r in (("CR", 0.0), ("OLR", 0.5))}
     fig, ax = plt.subplots(1, 2, figsize=(16, 6.4), layout="constrained", sharey=True)
     for a, (k, (R, v, pid)) in zip(ax, samples.items()):
         A = antisym_map(R, v)
@@ -52,7 +54,8 @@ def main():
             slope = 40 if c_ == 50 else 25
             a.plot(Rc, slope * (Rc - tp.R0) - c_, ls, color="0.35", lw=1.2)
         for nm, col in (("CR", ACCENT), ("OLR", BLUE_RAMP[5])):
-            a.plot(Rg, tracks[nm], "--", color=col, lw=1.6, label=f"exact {nm} orbit, $L_z$ = 250")
+            a.fill_between(Rg, tr_err[nm][0], tr_err[nm][1], color=col, alpha=0.22, lw=0)
+            a.plot(Rg, tracks[nm], "--", color=col, lw=1.6, label=f"exact {nm} orbit, $L_z$ = 250 (shaded: $\\Omega_b$ {oms[0]:.1f}–{oms[2]:.1f})")
         q = peaks[k]
         a.errorbar(q["R"], q["iphicles"], yerr=q["iphicles_err"], fmt="o", color=INK, ms=7, capsize=2, label="peaks found (this sample)")
         a.errorbar(q["R"], q["beret"], yerr=q["beret_err"], fmt="s", color=INK, ms=7, capsize=2, mfc="none")

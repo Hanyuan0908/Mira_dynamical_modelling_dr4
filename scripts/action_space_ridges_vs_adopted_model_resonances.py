@@ -48,8 +48,18 @@ def main():
     SB_RES = [("i4:1R", -1, 4), ("CR", 0, 2), ("4:1R", 1, 4), ("OLR", 1, 2), ("4:3R", 3, 4), ("1:1R", 2, 2)]
     R = np.hypot(xv[:, 0], xv[:, 1])
     ib = np.clip(np.digitize(R, K.R_EDGES) - 1, 0, len(K.R_EDGES) - 2)
-    lines = {nm: K.resonance_Lz(Lz, Jr, r, z["w"], LZB, JRB, rv) for nm, rv, _ in K.RES}
-    out = dict(model=tp.fit(KEY), vc_R0=vc0, Lz0=L0, cuts={})
+    oms = tp.omega_interval(KEY)                                      # measured Omega_b 16 / 50 / 84 % (user, 2026-12-09: error bands)
+    lerr = K.resonance_lines_with_error(Lz, Jr, z[f"Omphi_{KEY}"], z[f"OmR_{KEY}"], z["w"], LZB, JRB, oms)
+    lines = {nm: v[1] for nm, v in lerr.items()}
+    # how far each line moves (mean over the tested rows J_R/L_z0 < 0.06) across the Omega_b 16-84% interval
+    shift_err = {}
+    for nm, _, _ in K.RES:
+        rows = np.isfinite(lines[nm]) & (JRC < 0.06)
+        shift_err[nm] = [float(np.nanmean((lerr[nm][2] - lines[nm])[rows])), float(np.nanmean((lerr[nm][0] - lines[nm])[rows]))] \
+            if rows.sum() >= 5 else None
+    print("line shift across the Omega_b 16-84% interval " + f"({oms[0]:.2f}-{oms[2]:.2f}), Delta L_z/L_z0 (at 84%, at 16%): " +
+          "; ".join(f"{nm} {v[0]:+.3f} / {v[1]:+.3f}" for nm, v in shift_err.items() if v), flush=True)
+    out = dict(model=tp.fit(KEY), omega_interval=oms, line_shift_over_omega_interval=shift_err, vc_R0=vc0, Lz0=L0, cuts={})
     ims = [None, None]
     DEL = np.arange(-0.15, 0.1501, 0.005)
     fig, ax = plt.subplots(len(CUTS), 3, figsize=(22, 5.0 * len(CUTS) + 0.8), layout="constrained", squeeze=False,
@@ -107,6 +117,12 @@ def main():
             for nm, rv, col in K.RES:
                 ok = np.isfinite(lines[nm]) & ((JRC > 0.02) if nm == "i4:1R" else True)
                 aa.plot(lines[nm][ok], JRC[ok], "-", color=col, lw=2.0, label=nm if (i == 0 and aa is a) else None)
+                oke = ok & np.isfinite(lerr[nm][0]) & np.isfinite(lerr[nm][2])
+                if aa is a:                                               # measured Omega_b 16-84%: shaded on the density
+                    aa.fill_betweenx(JRC[oke], lerr[nm][2][oke], lerr[nm][0][oke], color=col, alpha=0.22, lw=0)
+                else:                                                     # thin edges on the contrast map (fills would bias the colours)
+                    for e_ in (0, 2):
+                        aa.plot(lerr[nm][e_][oke], JRC[oke], "-", color=col, lw=0.9)
             aa.set(xlim=(0.2, 1.8), ylim=(0, 0.12), xlabel=r"$L_z / L_{z,0}$", ylabel=r"$J_R / L_{z,0}$")
             aa.text(0.02, 0.96, f"$\\varpi/\\sigma_\\varpi$ > {cut}: {int(m.sum()):,} stars", transform=aa.transAxes, va="top", fontsize=12,
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.6", lw=0.6, alpha=0.9))
@@ -116,16 +132,25 @@ def main():
                 a3.plot(DEL, prof[nm], "-", color=col, lw=2.0, label=f"{nm} (z = {stats[nm]['z_on_line']:+.1f})")
         a3.axvline(0, color=INK, lw=1)
         a3.axhline(0, color="0.5", lw=0.8)
+        ny = 0
+        for nm, rv, col in K.RES:                                         # line shift across the measured Omega_b 16-84%
+            if nm in prof and shift_err.get(nm):
+                yy = 0.96 - 0.045 * ny
+                a3.plot(shift_err[nm], [yy, yy], "-", color=col, lw=3.0, solid_capstyle="butt", transform=a3.get_xaxis_transform())
+                a3.plot([0], [yy], "|", color=col, ms=10, mew=2, transform=a3.get_xaxis_transform())
+                ny += 1
         a3.set(xlabel=r"shift of the resonance line, $\Delta L_z / L_{z,0}$", ylabel=r"mean contrast along the line ($J_R/L_{z,0}$ < 0.06)",
                xlim=(DEL[0], DEL[-1]))
+        a3.set_ylim(top=a3.get_ylim()[1] + 0.45 * (a3.get_ylim()[1] - a3.get_ylim()[0]))   # room for the error bars at the top
         a3.legend(fontsize=9.5, loc="lower left")
         print(f"parallax/error > {cut}: {int(m.sum()):,} stars; " + "; ".join(
             f"{nm}: on-line {st['contrast_on_line']:+.4f} (null {st['null_mean']:+.4f} +- {st['null_std']:.4f}, z {st['z_on_line']:+.1f}), "
             f"best shift within 0.03: {st['best_offset_within_0p03']:+.3f}" for nm, st in stats.items()), flush=True)
     ax[0, 0].legend(loc="upper right", fontsize=10, ncol=2)
-    ax[0, 0].set_title("radius-weighted density; dashed: separatrix (maximum libration), steady bar", fontsize=13)
-    ax[0, 1].set_title("contrast (unsharp mask); dotted: $J_R$ limit of the test", fontsize=13)
-    ax[0, 2].set_title("contrast along each line vs a shifted line", fontsize=13)
+    ax[0, 0].set_title("radius-weighted density; dashed: separatrix (maximum libration), steady bar;\n"
+                       f"shaded: the resonance at the measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})", fontsize=13)
+    ax[0, 1].set_title("contrast (unsharp mask); thin lines: $\\Omega_b$ 16–84%;\ndotted: $J_R$ limit of the test", fontsize=13)
+    ax[0, 2].set_title("contrast along each line vs a shifted line;\nbars at the top: line shift over the measured $\\Omega_b$ 16–84%", fontsize=13)
     fig.colorbar(ims[0], ax=ax[:, 0], location="bottom", shrink=0.8, aspect=35, pad=0.01, label="density / max")
     fig.colorbar(ims[1], ax=ax[:, 1], location="bottom", shrink=0.8, aspect=35, pad=0.01,
                  label=r"$\log_{10} n - \log_{10}(n \ast G)$")

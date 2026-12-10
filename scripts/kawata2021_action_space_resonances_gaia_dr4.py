@@ -121,6 +121,46 @@ def resonance_Lz(Lz, Jr, r, w, lzb, jrb, rv):
     return out
 
 
+def resonance_Lz_nearest(Lz, Jr, r, lzb, jrb, rv, ref):
+    """As resonance_Lz, but per J_R bin the crossing NEAREST to ref (the median-Omega_b line) instead of the first one: the median of r
+    can cross a value more than once (e.g. near the data's inner edge), and the first crossing then belongs to a different structure."""
+    out = np.full(len(jrb) - 1, np.nan)
+    lc = 0.5 * (lzb[1:] + lzb[:-1])
+    for j in range(len(jrb) - 1):
+        if not np.isfinite(ref[j]):
+            continue
+        m = (Jr >= jrb[j]) & (Jr < jrb[j + 1]) & np.isfinite(r)
+        if m.sum() < 200:
+            continue
+        idx = np.digitize(Lz[m], lzb) - 1
+        med = np.array([np.median(r[m][idx == i]) if (idx == i).sum() >= 20 else np.nan for i in range(len(lzb) - 1)])
+        s = np.flatnonzero(np.isfinite(med[:-1]) & np.isfinite(med[1:]) & (np.sign(med[:-1] - rv) != np.sign(med[1:] - rv)))
+        if len(s):
+            c = lc[s] + (rv - med[s]) * (lc[s + 1] - lc[s]) / (med[s + 1] - med[s])
+            out[j] = c[np.argmin(np.abs(c - ref[j]))]
+    return out
+
+
+def resonance_lines_with_error(Lz, Jr, OmPhi, OmR, w, lzb, jrb, omegas):
+    """{resonance: array (len(omegas), n_JR)}: the resonance L_z per J_R bin at each Omega_b in omegas (the 16/50/84% of the fit,
+    tp.omega_interval) -- the measurement error drawn as a band on every resonance plot (user, 2026-12-09). The median line is
+    resonance_Lz (unchanged); each edge line takes, per J_R bin, the crossing nearest to the median line; an edge further from it than
+    max(0.05, 3 x the expected shift L_z |dOmega| / Omega) (L_z,res ~ 1 / Omega_b) is an edge artefact and is masked (a fixed 0.1 cut
+    removed Sormani+22's genuine lower CR edge: its 16% value is 3.2 below the median, a ~0.09 L_z,0 shift)."""
+    mid = len(omegas) // 2
+    rs = [(Om - OmPhi) / OmR for Om in omegas]
+    out = {}
+    for nm, rv, _ in RES:
+        ref = resonance_Lz(Lz, Jr, rs[mid], w, lzb, jrb, rv)
+        v = np.array([ref if i == mid else resonance_Lz_nearest(Lz, Jr, rs[i], lzb, jrb, rv, ref) for i in range(len(omegas))])
+        for i in range(len(omegas)):
+            if i != mid:
+                thr = np.maximum(0.05, 3.0 * np.abs(ref) * abs(omegas[i] - omegas[mid]) / omegas[mid])
+                v[i][~np.isfinite(ref) | (np.abs(v[i] - ref) > thr)] = np.nan
+        out[nm] = v
+    return out
+
+
 def plot():
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
@@ -132,13 +172,14 @@ def plot():
         if f"Lz_{k}" not in z.files:
             continue
         Om = tp.fit(k)["Omega"]
+        oms = tp.omega_interval(k)                                     # 16 / 50 / 84 % of the fit
         vc0 = float(z[f"vc0_{k}"])
         R0 = rc.STANDARD_FRAME["R0"]
         L0, Om0 = R0 * vc0, vc0 / R0
         Lz, Jr, Jz = z[f"Lz_{k}"] / L0, z[f"Jr_{k}"] / L0, z[f"Jz_{k}"] / L0
-        r = (Om - z[f"Omphi_{k}"]) / z[f"OmR_{k}"]
         lzb, jrb = np.linspace(0.2, 1.8, 161), np.linspace(0, 0.12, 49)
-        res_lines = {nm: resonance_Lz(Lz, Jr, r, w, lzb, jrb, rv) for nm, rv, _ in RES}
+        res_err = resonance_lines_with_error(Lz, Jr, z[f"Omphi_{k}"], z[f"OmR_{k}"], w, lzb, jrb, oms)
+        res_lines = {nm: v[1] for nm, v in res_err.items()}
         jc = 0.5 * (jrb[1:] + jrb[:-1])
         # ---- Fig. 5: L_z - J_R, radius weighted ----
         fig, ax = plt.subplots(1, 1, figsize=(9, 6.2), layout="constrained")
@@ -148,10 +189,12 @@ def plot():
         fig.colorbar(im, ax=ax, label="radius-weighted density / max")
         for nm, rv, col in RES:
             ax.plot(res_lines[nm], jc, "-", color=col, lw=2.0, label=nm)
+            ok = np.isfinite(res_err[nm][0]) & np.isfinite(res_err[nm][2])
+            ax.fill_betweenx(jc[ok], res_err[nm][2][ok], res_err[nm][0][ok], color=col, alpha=0.22, lw=0)
         ax.set(xlabel=r"$L_z / L_{z,0}$", ylabel=r"$J_R / L_{z,0}$", xlim=(0.2, 1.8), ylim=(0, 0.12))
         ax.legend(loc="upper right", fontsize=11)
-        ax.set_title(f"Gaia DR4, 4 < R < 12 kpc, radius-weighted; {tp.FITS[k]['label']} final fit, $\\Omega_b$ = {Om:.1f} = {Om / Om0:.2f} $\\Omega_0$",
-                     fontsize=12)
+        ax.set_title(f"Gaia DR4, 4 < R < 12 kpc, radius-weighted; {tp.FITS[k]['label']} final fit, $\\Omega_b$ = {Om:.1f} = {Om / Om0:.2f} $\\Omega_0$\n"
+                     f"shaded: the resonance at the measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})", fontsize=12)
         savefig(fig, f"kawata2021_style_angular_momentum_radial_action_gaia_dr4_{k}_final_fit")
         plt.close(fig)
         # ---- Fig. 6 and 7: L_z KDEs of hot / cold stars, and L_z - J_z of hot stars ----
@@ -169,9 +212,14 @@ def plot():
             for nm, rv, col in RES:
                 v = res_lines[nm][mband]
                 v = v[np.isfinite(v)]
+                ve = res_err[nm][[0, 2]][:, mband]
+                ve = ve[np.isfinite(ve)]
+                if len(ve):
+                    a.axvspan(ve.min(), ve.max(), color=col, alpha=0.10, lw=0)
                 if len(v):
                     a.axvspan(v.min(), v.max(), color=col, alpha=0.25, lw=0)
-                    lines.append(f"{k} {lab.split(':')[0]}: {nm} band L_z/L_z0 {v.min():.3f}-{v.max():.3f}")
+                    lines.append(f"{k} {lab.split(':')[0]}: {nm} band L_z/L_z0 {v.min():.3f}-{v.max():.3f}; with the Omega_b 16-84% "
+                                 f"{np.min(np.append(ve, v)):.3f}-{np.max(np.append(ve, v)):.3f}")
             pk = grid[1:-1][(kde[1:-1] > kde[:-2]) & (kde[1:-1] > kde[2:])]
             dp = grid[1:-1][(kde[1:-1] < kde[:-2]) & (kde[1:-1] < kde[2:])]
             lines.append(f"{k} {lab}: {int(m.sum()):,} stars; KDE peaks at L_z/L_z0 {np.round(pk, 3).tolist()}; dips at {np.round(dp, 3).tolist()}")
@@ -190,7 +238,8 @@ def plot():
         ax[-1].set(xlim=(0.2, 1.8), xlabel=r"$L_z / L_{z,0}$", ylabel=r"$J_z / L_{z,0}$")
         ax[-1].set_title(r"hot stars ($0.03 < J_R/L_{z,0} < 0.1$); pink: the $J_z$ range of the panel above", fontsize=12)
         fig.suptitle(f"As Kawata et al. (2021) Figs. 6-7: Gaia DR4, {tp.FITS[k]['label']} final fit, $\\Omega_b$ = {Om:.1f} km s$^{{-1}}$ kpc$^{{-1}}$ "
-                     f"= {Om / Om0:.2f} $\\Omega_0$ ($L_{{z,0}}$ = {L0:.0f} kpc km s$^{{-1}}$)", fontsize=13)
+                     f"= {Om / Om0:.2f} $\\Omega_0$ ($L_{{z,0}}$ = {L0:.0f} kpc km s$^{{-1}}$)\ndark: resonance band over the $J_R$ range at the median "
+                     f"$\\Omega_b$; light: extended by the measured $\\Omega_b$ 16–84% ({oms[0]:.1f}–{oms[2]:.1f})", fontsize=13)
         savefig(fig, f"kawata2021_style_angular_momentum_distribution_of_hot_stars_gaia_dr4_{k}_final_fit")
         plt.close(fig)
     with open(RESULTS_DIR / "kawata2021_action_space_resonances_gaia_dr4.txt", "w") as fo:

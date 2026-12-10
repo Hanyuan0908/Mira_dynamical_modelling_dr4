@@ -125,7 +125,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--omegas", type=float, nargs="+", default=list(np.arange(24, 40.01, 0.5)))
     ap.add_argument("--variants", nargs="+", default=["hunter24", "hunter24_vc103", "dillamore_nfw", "sormani22"])
+    ap.add_argument("--replot", action="store_true", help="re-draw the figure from the saved CSV")
     a = ap.parse_args()
+    if a.replot:
+        plot(pd.read_csv(RESULTS_DIR / "halo_stream_peaks_pattern_speed_rotation_curve_scan.csv"))
+        return
     prof = json.load(open(RESULTS_DIR / "solar_neighbourhood_resonance_feature_profiles.json"))["data"]["stream_peaks"]
     dat = {l: np.array(prof[l]) for l in ("iphicles", "beret")}
     err = {l: np.array(prof[f"{l}_err"]) for l in ("iphicles", "beret")}
@@ -161,8 +165,13 @@ def main():
     with open(RESULTS_DIR / "halo_stream_peaks_pattern_speed_rotation_curve_scan.txt", "w") as fo:
         fo.write("\n".join(lines) + "\n")
     print("\n".join(lines))
+    plot(df)
+
+
+def plot(df):
     import matplotlib.pyplot as plt
     set_style()
+    oms = tp.omega_interval("hunter24_vcfit")                         # our measurement (adopted model), 16 / 50 / 84 %
     fig, ax = plt.subplots(1, 3, figsize=(19, 5.4), layout="constrained")
     cols = {"hunter24": BLUE_RAMP[5], "hunter24_vc103": BLUE_RAMP[3], "dillamore_nfw": ACCENT}
     cols["sormani22"] = "#2a9d5c"
@@ -175,11 +184,15 @@ def main():
                     label=f"{labs[v]}, {'H24' if cal == 'hunter24' else 'S22'}-sim offsets")
         if col != "chi2":
             a_.axhline(0, color=INK, lw=1)
-        a_.axvline(tp.fit("hunter24")["Omega"], color="0.5", ls=":", lw=1.2)
+        a_.axvspan(oms[0], oms[2], color="0.5", alpha=0.18, lw=0)
+        a_.axvline(oms[1], color="0.4", ls=":", lw=1.4)
         a_.set(xlabel=r"$\Omega_b$ [km s$^{-1}$ kpc$^{-1}$]", title=ttl,
                ylabel=(r"mean predicted − DR4 peak $v_R$ [km s$^{-1}$]" if col != "chi2" else r"$\chi^2$ (13 peaks)"))
     ax[2].set_yscale("log")
     ax[0].legend(fontsize=9)
+    from matplotlib.patches import Patch
+    ax[1].legend(handles=[Patch(color="0.5", alpha=0.35, label=f"our measurement (adopted model):\n$\\Omega_b$ = {oms[1]:.1f}, 16–84% {oms[0]:.1f}–{oms[2]:.1f}")],
+                 fontsize=10, loc="upper left")
     savefig(fig, "halo_stream_peaks_vs_pattern_speed_and_rotation_curve")
 
 

@@ -15069,6 +15069,75 @@ watchdog on; outputs `~/mira_dr4_runs/spiral_arm_parameter_search_adopted_bar/{e
 - Check: bar-only Sirius/Horn +0.082 equals the earlier adopted-model backward integration (+0.082).
 - With our ADOPTED bar, Khalil's fiducial spirals already turn Sirius/Horn slightly inward (−0.029; with the old Hunter+24 bar +0.088).
 
+
+## 2026-12-10 (00:00–02:00) — Every resonance plot now carries the measured Ω_b error (16–84%) as a band
+
+**User:** "I think we should include an error bar on all the resonant plots representing our measurement error on the bar pattern
+speed."
+
+**Definition:**
+- Each model's own posterior chain, Ω_b 16 / 50 / 84 % (`tp.omega_interval`, new in
+  `scripts/solar_neighbourhood_resonances_test_particles.py`):
+  - adopted: 31.71 / 32.91 / 34.04;
+  - Hunter+24 final fit: 30.91 / 32.94 / 34.69;
+  - Sormani+22 final fit: 31.85 / 35.04 / 36.16.
+- Resonances drawn at the 16% and 84% values with v_c fixed at the fit's median.
+  - Check (adopted chain, 24,000 samples): corr(Ω_b, v_c) = 0.006.
+  - Ω_b × (1.026/v_c), which sets the resonance radii in the adopted potential, spans 31.67–34.08, against 31.71–34.04 for Ω_b
+    alone. So the v_c uncertainty adds nothing visible.
+
+**How the band is drawn, per figure:**
+- **Kawata L_z–J_R planes:** shaded between the edge lines.
+- **Kawata L_z distributions:** dark = band over the J_R range at the median Ω_b; light = extended by the Ω_b interval.
+- **Velocity and action planes** (Chiba, Dillamore Fig. 4): shaded where the resonance falls for some Ω_b in the interval.
+- **⟨v_R⟩(L_z, φ) maps:** thin edge lines (a fill is invisible on that colour map).
+- **(R, v_R) tracks** (Dillamore Fig. 6, stream check): shaded between the tracks.
+- **Profile figures** (ridge shift test, v_R sign): a horizontal bar of the line shift.
+- **Ω_b scans:** vertical band of the measurement.
+
+**Edge lines** (`kawata2021_action_space_resonances_gaia_dr4.resonance_lines_with_error`):
+- Per J_R row, the crossing NEAREST to the median line is used; the median line itself is unchanged.
+- An edge further than max(0.05, 3 × L_z |ΔΩ|/Ω) from the median line is masked as an edge artefact.
+- Two earlier versions were wrong and were replaced:
+  - the first crossing gave a spurious i4:1R spike at J_R ≈ 0.021;
+  - a fixed 0.1 cut removed Sormani+22's genuine lower CR edge, whose true shift is ~0.09.
+
+**Numbers** (resonance positions are unchanged; only the bands are new):
+
+| item | value |
+|---|---|
+| Line shift over the adopted 16–84% (mean J_R/L_z,0 < 0.06), ΔL_z/L_z,0 at 84% / 16% | i4:1R −0.014 / +0.021; CR −0.030 / +0.035; 4:1R −0.033 / +0.037; OLR −0.036 / +0.041; 4:3R −0.041 / +0.046 |
+| Same with the separatrix method (v_R-sign figure) | CR −0.030 / +0.034; 4:1R −0.033 / +0.037; OLR −0.036 / +0.041 |
+| Adopted, hot-star bands (median Ω_b → with 16–84%) | CR 0.687–0.812 → 0.655–0.847; 4:1R 0.992–1.099 → 0.955–1.135; OLR 1.240–1.333 → 1.202–1.373 |
+| Sormani+22, hot-star CR band | 0.583–0.723 → 0.550–0.833 |
+
+- The ridge test's best shifts (4:1R −0.025…−0.030, CR +0.025; entry 2026-12-09 late afternoon) lie INSIDE the measured Ω_b
+  interval. So the 4:1R crest ~0.03 below the line is consistent with our Ω_b error; its v_R sign is still opposite.
+- Unchanged checks: band inward fractions (DR4 / model) CR 0.485 / 0.394, 4:1R 0.533 / 0.415, OLR 0.371 / 0.628; ridge z-values
+  as before.
+
+**Scripts edited:**
+- `kawata2021_action_space_resonances_gaia_dr4.py`;
+- `adopted_vc_rescaled_model_disc_resonances.py`;
+- `action_space_ridges_vs_adopted_model_resonances.py`;
+- `resonance_band_vR_sign_data_vs_adopted_model.py`;
+- `plot_solar_neighbourhood_resonances_data_vs_test_particles.py` (`resonance_lines(k, Om)`, `omega_band`);
+- `check_stream_peaks_on_radial_phase_space.py`;
+- `halo_stream_peaks_pattern_speed_rotation_curve_scan.py` (new `--replot`);
+- `bar_pattern_speed_scan_local_vR_asymmetry.py`.
+
+**Figures rebuilt** (all checked):
+- Kawata remakes for all three fits, and the adopted-model pair;
+- the ridges figure;
+- the v_R-sign figure;
+- the stream-peak check;
+- the Chiba remakes for all three fits;
+- the Dillamore Figs. 4 and 6 remakes;
+- both Ω_b-scan figures.
+
+**Not changed (no resonance lines):** the profiles figure, the spiral figures, the J_z figure and the deceleration-scan maps.
+**Left as they were:** the older McMillan17 / N-body E–L_z example plots (2026-12-07), which do not use our measurement.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15147,11 +15216,19 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `stationarity_reward_test_{t7_g16,au18_g16}.png` | stationarity term on the t = 7 and Au18 G < 16 mocks: ratios vs bar_frac and posteriors at τ 0.1 / 0.2, plain and selection-weighted (2026-12-07) |
 | `stationarity_ratio_prior_0p7_to_1_corner_regular_grid_{t7_g16,au18_g16,dr4_s22,dr4_h24}.png` | as below with the prior 0.7 ≤ ratio ≤ 1 (2026-12-07) |
 | `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_<variant>.png` | Hunter+24 bar4 + v_c-scale library, plain: scheme B vs without <v_φ> m0, 5-parameter (or v_c = 1) corners, with and without the potential-bar prior (2026-12-08) |
-| `solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{hunter24,sormani22}_final_fit_constant_and_slowing_bar.png` | Chiba et al. (2021) Fig. 1 remake: DR4 vs our final bars, constant and slowing (2026-12-09) |
+| `solar_neighbourhood_velocity_action_and_mean_vR_gaia_dr4_vs_{hunter24,sormani22,hunter24_vcfit}_final_fit_constant_and_slowing_bar.png` | Chiba et al. (2021) Fig. 1 remake: DR4 vs our final bars, constant and slowing; Ω_b 16–84% bands (2026-12-09/10) |
 | `solar_neighbourhood_local_velocity_antisymmetry_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` | Dillamore et al. (2025) Fig. 4 remake (2026-12-09) |
 | `low_angular_momentum_radial_phase_space_gaia_dr4_vs_slowing_bar_test_particles_final_fits.png` | Dillamore et al. (2025) Fig. 6 remake (2026-12-09) |
 | `solar_neighbourhood_resonance_feature_profiles_gaia_dr4_vs_final_bar_fits.png` | local v_R asymmetry, ⟨v_R⟩(L_z), low-L_z stream peaks: DR4 vs the four runs (2026-12-09) |
 | `kawata2021_style_*_gaia_dr4_{hunter24,sormani22}_final_fit.png` | Kawata et al. (2021) remake: hot-star L_z distribution with resonance bands (2026-12-09) |
+| `kawata2021_style_*_gaia_dr4_hunter24_vc_rescaled_adopted_model.png` | Kawata et al. (2021) remake for the ADOPTED model, Sirius and Hercules marked, Ω_b 16–84% bands (2026-12-09/10) |
+| `adopted_vc_rescaled_model_local_vR_asymmetry_vs_gaia_dr4.png` | adopted model: local v_R asymmetry at the Sun (backward integration), constant and slowing bar, vs DR4 (2026-12-09) |
+| `gaia_dr4_action_space_ridges_vs_adopted_model_resonances_parallax_cuts.png` | DR4 L_z–J_R density, contrast and the line-shift test at ϖ/σ > 5, 10, 20, separatrix edges, Ω_b 16–84% bands (2026-12-09/10) |
+| `resonance_band_inward_fraction_gaia_dr4_vs_adopted_model.png` | inward fraction across CR, 4:1R, OLR in action space, DR4 vs adopted model, Ω_b 16–84% bars (2026-12-09/10) |
+| `check_low_Lz_stream_peaks_on_radial_phase_space_dr4_vs_adopted_model.png` | low-L_z stream peaks on the antisymmetric (R, v_R) maps, DR4 and adopted model, exact tracks with Ω_b bands (2026-12-09/10) |
+| `low_Lz_stream_peaks_dr4_zero_point_and_dillamore_dr3_model.png` | DR4 stream peaks with and without the parallax zero-point correction vs Dillamore et al.'s DR3 fit (2026-12-09) |
+| `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4.png` | adopted model at Ω_b 32.91 with η = 0 / 0.001 / 0.002 / 0.003 vs DR4: maps, mean and rms peak offsets, chevron strengths (2026-12-09) |
+| `local_vR_signatures_by_vertical_action_gaia_dr4.png` | DR4 local v_R asymmetry and ⟨v_R⟩(L_z) in J_z terciles (data-only principle test) (2026-12-09) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

@@ -83,10 +83,11 @@ def plot_kawata():
     vc0 = float(z["vc0"])
     L0, Om0 = R0 * vc0, vc0 / R0
     Lz, Jr, Jz = z["Lz"] / L0, z["Jr"] / L0, z["Jz"] / L0
-    r = (M["Omega"] - z["Omphi"]) / z["OmR"]
     lzb, jrb = np.linspace(0.2, 1.8, 161), np.linspace(0, 0.12, 49)
     jc = 0.5 * (jrb[1:] + jrb[:-1])
-    lines = {nm: K.resonance_Lz(Lz, Jr, r, w, lzb, jrb, rv) for nm, rv, _ in K.RES}
+    oms = tp.omega_interval("hunter24_vcfit")                         # 16 / 50 / 84 % of the fit (median = M["Omega"])
+    lerr = K.resonance_lines_with_error(Lz, Jr, z["Omphi"], z["OmR"], w, lzb, jrb, oms)
+    lines = {nm: v[1] for nm, v in lerr.items()}
     grp = group_positions(xv, L0, z["Lz"], z["Jr"])
     summary = dict(model=M, vc_R0=vc0, Lz0=L0, Omega_over_Omega0=M["Omega"] / Om0, groups=grp, bands={}, peaks={})
     gcol = {"Sirius": "#8e44ad", "Hercules": "#e8892b"}
@@ -99,6 +100,8 @@ def plot_kawata():
     for nm, rv, col in K.RES:
         ok = np.isfinite(lines[nm]) & (jc > 0.02 if nm == "i4:1R" else np.isfinite(lines[nm]))
         ax.plot(lines[nm][ok], jc[ok], "-", color=col, lw=2.0, label=nm)
+        oke = ok & np.isfinite(lerr[nm][0]) & np.isfinite(lerr[nm][2])
+        ax.fill_betweenx(jc[oke], lerr[nm][2][oke], lerr[nm][0][oke], color=col, alpha=0.22, lw=0)
     for nm, g in grp.items():
         ax.errorbar(g["Lz"][1], g["Jr"][1], xerr=[[g["Lz"][1] - g["Lz"][0]], [g["Lz"][2] - g["Lz"][1]]],
                     yerr=[[g["Jr"][1] - g["Jr"][0]], [g["Jr"][2] - g["Jr"][1]]], fmt="*", ms=16, color=gcol[nm], mec="white", mew=0.8,
@@ -106,7 +109,8 @@ def plot_kawata():
     ax.set(xlabel=r"$L_z / L_{z,0}$", ylabel=r"$J_R / L_{z,0}$", xlim=(0.2, 1.8), ylim=(0, 0.12))
     ax.legend(loc="upper right", fontsize=10, ncol=2)
     ax.set_title(f"Gaia DR4, 4 < R < 12 kpc, radius-weighted; adopted Hunter+24 model ($v_c$ × {M['vc']:.3f}, $v_c(R_0)$ = {vc0:.1f}), "
-                 f"$\\Omega_b$ = {M['Omega']:.1f} = {M['Omega'] / Om0:.2f} $\\Omega_0$", fontsize=12)
+                 f"$\\Omega_b$ = {M['Omega']:.1f} = {M['Omega'] / Om0:.2f} $\\Omega_0$\nshaded: the resonance at the measured $\\Omega_b$ 16–84% "
+                 f"({oms[0]:.1f}–{oms[2]:.1f})", fontsize=12)
     savefig(fig, "kawata2021_style_angular_momentum_radial_action_gaia_dr4_hunter24_vc_rescaled_adopted_model")
     plt.close(fig)
     # L_z KDEs
@@ -124,9 +128,14 @@ def plot_kawata():
         for nm, rv, col in K.RES:
             v = lines[nm][mb]
             v = v[np.isfinite(v)]
+            ve = lerr[nm][[0, 2]][:, mb]
+            ve = ve[np.isfinite(ve)]
+            if len(ve):
+                a.axvspan(ve.min(), ve.max(), color=col, alpha=0.10, lw=0)
             if len(v):
                 a.axvspan(v.min(), v.max(), color=col, alpha=0.25, lw=0)
                 bands[nm] = [float(v.min()), float(v.max())]
+                bands[nm + " with Omega_b 16-84%"] = [float(np.min(np.append(ve, v))), float(np.max(np.append(ve, v)))]
         pk = grid[1:-1][(kde[1:-1] > kde[:-2]) & (kde[1:-1] > kde[2:])]
         dp = grid[1:-1][(kde[1:-1] < kde[:-2]) & (kde[1:-1] < kde[2:])]
         summary["bands"][lab], summary["peaks"][lab] = bands, dict(peaks=pk.tolist(), dips=dp.tolist(), n=int(m.sum()))
@@ -139,7 +148,9 @@ def plot_kawata():
         ax[0].axvspan(np.nan, np.nan, color=col, alpha=0.25, label=nm)
     ax[0].legend(loc="upper right", ncol=3, fontsize=10)
     fig.suptitle(f"As Kawata et al. (2021) Figs. 6–7: Gaia DR4 with the adopted Hunter+24 model ($v_c$ × {M['vc']:.3f}), "
-                 f"$\\Omega_b$ = {M['Omega']:.1f} km s$^{{-1}}$ kpc$^{{-1}}$; dotted: median $L_z$ of the Sirius and Hercules stars within 300 pc", fontsize=13)
+                 f"$\\Omega_b$ = {M['Omega']:.1f} km s$^{{-1}}$ kpc$^{{-1}}$; dotted: median $L_z$ of the Sirius and Hercules stars within 300 pc\n"
+                 f"dark: resonance band over the $J_R$ range at the median $\\Omega_b$; light: extended by the measured $\\Omega_b$ 16–84% "
+                 f"({oms[0]:.1f}–{oms[2]:.1f})", fontsize=13)
     savefig(fig, "kawata2021_style_angular_momentum_distribution_gaia_dr4_hunter24_vc_rescaled_adopted_model")
     plt.close(fig)
     prev = json.load(open(OUTJSON)) if OUTJSON.exists() else {}
