@@ -15202,6 +15202,83 @@ NOT used: its best point keeps A = −0.01.
 **Proposed next (not started):** a focused search, m = 2 Ω_s 8.9–14, phase 0–60°, pitch 8–20°, contrast 0.05–0.4, m = 3 free.
 About 200 evaluations at ~0.65 min ≈ 2.2 h.
 
+
+## 2026-12-10 (late morning) — Spiral search: set-up questions, a geometry gallery, the qualitative criterion (11 solutions) and a mode ablation. The inward Sirius/Horn is made by a SLOW spiral with an arm close to the Sun: m = 2 at Ω_s 10–13 (8 of 11), once m = 3 at 17.2; the arm position is not designed in (phase sampled uniformly)
+
+**User:**
+- "How was the experiment set up? Are these rigid spiral arms that rotate with a constant pattern speed? Can you make a plot that shows
+  some examples of spiral arms in your parameter grid? I want to see whether it coincidentally agrees with the local arm so well, or by
+  design. Also, there are two that have higher pattern speed but agree with the negative vR signal of Sirius well. We shouldn't require
+  the signal strength to match exactly due to the limitation of test-particle simulation. I would call it good as long as it
+  qualitatively agrees." → **Decision (user):** a solution counts if it is QUALITATIVELY right (sign and position), not by amplitude.
+- "Is the m=2 spiral always run together with an m=3 spiral? Why?"
+
+**Set-up (answers):**
+- Each mode is RIGID: a fixed Cox & Gómez / Khalil log-spiral potential with a CONSTANT pattern speed, independent of the (slowing)
+  bar.
+- It is switched on one spiral rotation 2π/Ω_s before today (~0.58 Gyr at 10.5 km/s/kpc): smooth growth over the first half,
+  constant over the second.
+- The arm phase at R0 was sampled uniformly (Sobol) over 0–180° (m = 2) and 0–120° (m = 3). No arm data were used.
+- m = 2 and m = 3 run together in almost every model: each contrast was sampled from 0, and a mode is off only below 0.005.
+  - Off: m = 2 in 7 of 640, m = 3 in 11.
+  - Weak (< 0.05): 70 and 106.
+  - This copies Khalil et al.'s two-mode fiducial model. It is a model-family choice, not a requirement.
+
+**Qualitative criterion:** A_Sirius/Horn < −0.1 gives 11 of 642. Troughs lie at v_φ 244–277 (DR4 250); Hercules is positive in all.
+
+**Mode ablation** (`scripts/spiral_arm_search_mode_ablation.py`; each solution re-evaluated with one mode switched off; results in
+`results/spiral_arm_search_mode_ablation.{json,txt}`). The values are A_Sirius/Horn:
+
+| # | full | m = 2 alone (Ω_s, phase) | m = 3 alone (Ω_s, phase) | driver |
+|---|---|---|---|---|
+| 318 | −0.41 | −0.33 (10.3, 28°) | +0.22 (29.2, 69°) | m = 2 |
+| 30 | −0.37 | −0.12, trough 277 (11.6, 40°) | +0.16 (21.0, 17°) | both together |
+| 254 | −0.36 | −0.37 (10.6, 2°) | +0.04 | m = 2 |
+| 69 | −0.30 | −0.30, trough 250 (10.1, 12°) | +0.08 | m = 2 |
+| 401 | −0.25 | +0.05 (18.0, 45°) | −0.17 (17.2, 112° = −8°) | m = 3 |
+| 496 | −0.24 | +0.08 (28.8, 140°) | −0.04 (17.1, 0°) | combination only |
+| 430 | −0.19 | −0.23 (13.0, 4°) | +0.09 | m = 2 |
+| 106 | −0.12 | +0.01 (19.5, 135°) | +0.11 (34.5, 62°) | combination only |
+| 570 | −0.12 | −0.13 (11.4, 163° = −17°) | +0.11 | m = 2 |
+| 617 | −0.12 | −0.16 (10.3, 179° = −1°) | +0.12 | m = 2 |
+| 325 | −0.10 | −0.19 (10.0, 179° = −1°) | +0.10 | m = 2 |
+
+**Reading:**
+- In 7 of 11 the slow m = 2 mode alone carries the signal. Its nearest arm lies between −17° and +40° of the Sun at R0 (m = 2 repeats
+  every 180°).
+- The user's two "faster" solutions:
+  - #401 is carried by its m = 3 mode at Ω_s 17.2 (an arm 8° behind the Sun);
+  - #496 by neither mode alone, i.e. a combination.
+- Sun's position relative to the spiral resonances, (Ω_0 − Ω_s)/κ_0:
+  - m = 2 solutions: 0.39–0.46 (ILR at 0.5);
+  - m = 3 at 17.2: 0.287 (its ILR at 1/3).
+  - *Hypothesis, untested:* the Sun just outside the ILR of a slow spiral, with an arm near the Sun, makes the Sirius/Horn response.
+- **Local arm:** Reid et al.'s Local arm crosses R0 at 11.8°, inside the −17…+40° window the Sirius sign selects. The phase was not
+  designed in. Whether the match with #69 (12°) is physics or chance cannot be decided from these solutions; the focused search would
+  show how tightly the inward solutions cluster.
+
+**Figures:**
+- `figures/spiral_arm_search_examples_of_searched_spiral_geometries_face_on.png`: 18 slow m = 2 models, one per 10° of phase, arms
+  coloured by the Sirius/Horn sign.
+- `figures/spiral_arm_search_face_on_arms_of_qualitative_sirius_horn_solutions.png`: the 11 solutions with the ablation results, and
+  A_Sirius/Horn against the arm nearest the Sun for all 642.
+- Script: `scripts/spiral_arm_search_geometry_gallery.py`.
+
+**Consensus asked by the user** ("can we explain all the resonance structures with this bar + spiral model?"): NO, not yet.
+- **Explained (position and sign):**
+  - Hercules, by the bar;
+  - Sirius/Horn, by a slow spiral. This is consistent with the J_z test: Sirius in cold stars, Hercules persisting in hot stars.
+- **Not explained:**
+  - the dip at v_φ 215;
+  - the spurious +0.4–0.55 peak at v_φ 270–300 added by the spirals;
+  - the disc median-v_R map (rms 8.0–14.6 against 7.7 for the bar alone);
+  - the halo chevron positions at Ω_b 32.9;
+  - the inner chevrons.
+- **Untested with the spiral:** the 4:1R / OLR v_R signs, the ⟨v_R⟩(L_z) wave, the Kawata peaks.
+- **Proposed (not started; asked the user):**
+  - a focused m = 2-only search (Ω_s 8.9–14, phase −30…+60°, ~2.2 h);
+  - forward test particles for the best bar + spiral models (#69, #254; ~1.5 h each), redoing every comparison with the spiral.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15296,6 +15373,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `spiral_arm_search_adopted_bar_sirius_horn_solutions_local_asymmetry_and_disc_median_vR.png` | spiral search with the adopted bar: the 4 DR4-level Sirius/Horn solutions, local asymmetry and disc median v_R (2026-12-10) |
 | `spiral_arm_search_adopted_bar_sirius_horn_against_spiral_parameters.png` | A_Sirius/Horn of all 642 spiral models against each of the 8 spiral parameters (2026-12-10) |
 | `spiral_arm_search_adopted_bar_face_on_arms_of_sirius_horn_solutions_vs_reid2019.png` | face-on arms (potential minima) of the solutions vs Reid et al. (2019) arms, with the bar (2026-12-10) |
+| `spiral_arm_search_examples_of_searched_spiral_geometries_face_on.png` | gallery: 18 searched slow m = 2 spiral geometries across arm phase, coloured by the Sirius/Horn sign (2026-12-10) |
+| `spiral_arm_search_face_on_arms_of_qualitative_sirius_horn_solutions.png` | the 11 qualitative Sirius/Horn solutions face-on with the mode-ablation results; A vs the arm nearest the Sun (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
