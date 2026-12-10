@@ -15586,6 +15586,28 @@ DR4: sign changes 210, 223, 237, 268, 279; maxima 169, 196, 229, 271; minima 217
   - refit the outer potential to it, keeping the Mira-constrained inner region;
   - redo the CR/OLR feature positions and the halo streams, then the Ω_b / η question.
 
+
+## 2026-12-10 (afternoon) — Focused m = 2-only spiral search RESULT (test 1, 256 models): Sirius/Horn inward in 81 (DR4 level in 23); the solutions cluster at Ω_s ≈ 10–11 km/s/kpc (not at the old box edge) with an arm crossing R0 at 10° (16–84%: −11…+29°), i.e. on Reid et al.'s Local arm (11.8°); the disc median-v_R map is still not improved
+
+- **Run:** `spiral_arm_focused_m2_search.py`, 10:49 → 15:19, 256 / 256 valid.
+- **Analysis:** `scripts/spiral_arm_focused_m2_search_analysis.py`.
+- Figure: `figures/spiral_arm_focused_m2_search_sirius_horn_vs_parameters.png`; numbers in
+  `results/spiral_arm_focused_m2_search_summary.json`.
+- **Counts:** A_Sirius/Horn < 0: 125; < −0.1: 81; < −0.2: 42; ≤ −0.287: 23.
+
+**Fraction of models with A < −0.1, by parameter:**
+- Ω_s 8.9–10 / 10–11 / 11–12 / 12–13 / 13–14: 45 / 61 / 28 / 14 / 8% (most negative A −0.58 / −0.66 / −0.43 / −0.28 / −0.11). The
+  earlier solutions' position at the old box edge (10) was not hiding better ones below it.
+- Arm phase −30…−10 / −10…10 / 10…30 / 30…60°: 25 / 45 / 51 / 14%.
+- Pitch 6–10 / 10–14 / 14–18 / 18–22°: 16 / 30 / 41 / 41%.
+
+**Inward models (16 / 50 / 84%):** Ω_s 9.5 / 10.6 / 11.8; phase −10.7 / 10.1 / 29.0°; pitch 11.1 / 16.1 / 20.1°; contrast 0.14 / 0.25 /
+0.35.
+- Their median arm phase (10.1°) lies at Reid et al.'s Local arm (11.8° at R0). The phase was sampled uniformly over −30…60°, so this
+  clustering comes from the Sirius sign alone.
+- **Disc median v_R:** median rms of the inward models 12.4 km/s (min 6.0) against 7.7 for the bar alone; r_disc median 0.18 (max 0.40).
+  The best disc-map model (#187, r 0.40, rms 7.0) has only a weak Sirius signal (−0.15, arm at 36°).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15688,6 +15710,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png` (SUPERSEDED) | Dillamore Fig. 4 volume: DR4 antisymmetric part and significance with each model's islands as contours (cold disc, hot disc + halo); coverage / purity (2026-12-10) |
 | `local_velocity_plane_1kpc_gaia_dr4_with_model_island_contours.png` | the local v_R–(L_z/R0) plane within 1 kpc: DR4 with the bar / bar + spiral model islands as contours (cold disc, scattered by distance errors), and the models' own maps (2026-12-10) |
 | `pattern_speed_scan_bar_plus_spiral_local_vR_asymmetry_features_vs_gaia_dr4.png` | local A(v_φ) at the Sun for Ω_b 32.9–37, bar only and bar + #69 spiral, vs DR4 with its sign changes (2026-12-10) |
+| `spiral_arm_focused_m2_search_sirius_horn_vs_parameters.png` | focused m = 2-only spiral search: A_Sirius/Horn vs Ω_s, arm phase (Local arm marked), pitch, contrast; colour = disc v_R rms (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
