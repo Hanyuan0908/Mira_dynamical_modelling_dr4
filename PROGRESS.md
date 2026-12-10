@@ -15279,6 +15279,69 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
   - a focused m = 2-only search (Ω_s 8.9–14, phase −30…+60°, ~2.2 h);
   - forward test particles for the best bar + spiral models (#69, #254; ~1.5 h each), redoing every comparison with the spiral.
 
+
+## 2026-12-10 (midday) — Two approved tests LAUNCHED (focused m = 2-only spiral search; forward bar + spiral test particles); quick local v_R–v_φ plane with bar + spiral: island signs agree over 85–87% of DR4's asymmetric area (bar only 65%), inward islands 57–62% (bar only 6%)
+
+**User:**
+- "Yes, go ahead with these two tests. But are we sure that no faster spiral arm can explain Sirius?"
+- "I wonder what the vR-vphi plane looks like with our best model in the style of Dillamore et al. 2025's Fig. 4. Can we explain all the
+  islands in DR4?"
+
+**Faster spirals: NOT excluded.**
+- Evidence against: m = 2 with Ω_s ≥ 13 never went below −0.25 (564 models; 0.7% below −0.1), and no fast m = 2 mode worked alone.
+- But:
+  1. 8-d sampling is sparse (512 + 128 points), and the refinement targeted another score.
+  2. Every model carried both modes, so a fast mode was always mixed with another.
+  3. A three-armed mode at 17.2 works alone (#401), and two fast combinations work (#496, #106).
+  4. Transient winding spirals (Hunt et al. 2019) are outside this model family.
+- A clean test needs single-mode searches over the full Ω_s range (proposed, not started: m = 2-only 14–40 and m = 3-only 15.4–40,
+  ~2.5 h each).
+
+**Test 1, running since 10:49:** `scripts/spiral_arm_focused_m2_search.py --run`.
+- m = 2 only: Ω_s 8.9–14, contrast 0.05–0.40, arm −30…+60°, pitch 6–22°.
+- 256 Sobol points; same evaluate().
+- Output: `~/mira_dr4_runs/spiral_arm_focused_m2_search_adopted_bar/`; ~3 h.
+
+**Test 2, queued after test 1:** `scripts/run_bar_plus_spiral_forward_test_particles.sh` (waits on the search's PID).
+- Adopted bar (slowing) + the m = 2 spiral of #69, then of #254 (m = 3 off), with cold disc, hot disc and halo at 400k each.
+- Output: `hunter24_vcfit_slowing_spiral{69,254}_m2.npz`.
+- New in `solar_neighbourhood_resonances_test_particles.py`:
+  - `--spiral m,Ω_s,contrast,phase,pitch` and `--tag`;
+  - `spiral_windows`, `integrate_windows`.
+- **Why windows:** stacking snapshots over t_f ± 0.15 is valid only for one pattern. A 10 km/s/kpc spiral and the bar drift ~190° apart
+  over that span. Snapshots are therefore taken in three windows (11 each) of ±10° of relative phase around the times when the
+  bar–spiral relative angle has advanced by kπ (k = −1, 0, +1; an m = 2 pattern repeats every π): 6.928–6.943, 7.064–7.080,
+  7.203–7.219 (t_f = 7.072).
+- **Check** (non-axisymmetric potential on R0, bar frame, between windows):
+  - spiral part identical (max difference 0.0; rms 122.8 (km/s)²);
+  - bar part differs by 34–36 (km/s)² (the slowing bar lengthens), the same as across the old bar-only stacking window (37–39).
+- Smoke test (1,200 particles) passed.
+
+**Quick v_R–v_φ plane at the Sun** (`scripts/local_velocity_plane_bar_plus_spiral_vs_dr4.py`):
+- Backward integration, cold disc σ_R 40, against DR4 within 300 pc.
+- Figure: `figures/local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png`; numbers in
+  `results/local_velocity_plane_islands_bar_plus_spiral.json`.
+- Pixel sign agreement: density-weighted, v_R > 0, DR4 density > 5% of max, |A_DR4| > 0.1.
+
+| model | all islands | DR4-inward islands | DR4-outward islands |
+|---|---|---|---|
+| adopted bar only | 65% | 6% | 97% |
+| bar + #69 spiral (m = 2) | 85% | 57% | 100% |
+| bar + #254 spiral (m = 2) | 87% | 62% | 100% |
+
+- **Mean asymmetry (v_R > 0) in v_φ boxes:**
+  - DR4: 150–190 +0.29; 190–215 +0.13; 215–235 −0.15; 240–265 −0.30; 265–285 +0.05; 285–310 +0.04.
+  - #69: +0.52 / +0.48 / +0.27 / −0.22 / +0.10 / +0.26.
+  - #254: +0.57 / +0.52 / +0.21 / −0.34 / +0.00 / +0.23.
+  - Bar only: … +0.42 / +0.16 / +0.45 / +0.29.
+- **Reading:**
+  - Hercules and the outward islands are right with or without spirals. The spiral fixes Sirius/Horn (240–265).
+  - The inward band at v_φ 205–235 (between Hercules and Sirius, around the Hyades/Pleiades; DR4 −0.15) is NOT reproduced (models
+    +0.21…+0.27), so only ~60% of DR4's inward area is matched.
+  - The models also show many thin ridges (one cold DF, no velocity errors), and an outward arc near v_φ 290–310 at large |v_R| that
+    DR4 does not show.
+- The full Dillamore Fig. 4 (volume |R − R0| < 1 kpc, hot disc + halo) follows from test 2.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15375,6 +15438,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `spiral_arm_search_adopted_bar_face_on_arms_of_sirius_horn_solutions_vs_reid2019.png` | face-on arms (potential minima) of the solutions vs Reid et al. (2019) arms, with the bar (2026-12-10) |
 | `spiral_arm_search_examples_of_searched_spiral_geometries_face_on.png` | gallery: 18 searched slow m = 2 spiral geometries across arm phase, coloured by the Sirius/Horn sign (2026-12-10) |
 | `spiral_arm_search_face_on_arms_of_qualitative_sirius_horn_solutions.png` | the 11 qualitative Sirius/Horn solutions face-on with the mode-ablation results; A vs the arm nearest the Sun (2026-12-10) |
+| `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png` | local v_R–v_φ plane at the Sun (Dillamore Fig. 4 style + signed asymmetry): DR4 vs bar only vs bar + #69 / #254 spirals, island sign agreement (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

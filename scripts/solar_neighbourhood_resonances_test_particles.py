@@ -196,6 +196,55 @@ def integrate(pot, H, b, ic, history, chunk=40000, log=None):
     return np.vstack(rows), np.concatenate(pid), np.concatenate(snap), t_snap
 
 
+SPIRALS = []          # optional rigid m = 2 spiral modes (dicts m, Om, contrast, phase, pitch; spiral_arms_with_final_bar_local_and_disc_vR)
+SPIRAL_WINDOW_DEG, SPIRAL_NSNAP, SPIRAL_KS = 10.0, 11, (-1, 0, 1)
+
+
+def spiral_windows(H, b, modes):
+    """Snapshot windows for a bar + m = 2 spiral run. Stacking snapshots is valid only while the bar-spiral relative orientation (and hence
+    the pattern seen from the Sun, defined relative to the bar) is unchanged; for an m = 2 spiral it repeats whenever the relative angle
+    alpha_bar(t) - Omega_s (t - t_f) has advanced by k pi. Windows of +-SPIRAL_WINDOW_DEG of relative phase around t_k, k in SPIRAL_KS."""
+    oms = {md["Om"] for md in modes}
+    assert all(md["m"] == 2 for md in modes) and len(oms) == 1, "windows defined for one m = 2 pattern speed"
+    Om_s = oms.pop()
+    tt = np.linspace(H["tf"] - 0.4, H["ts"][-1], 40001)
+    rel = H["alpha_fn"](tt) - Om_s * (tt - H["tf"])                      # 0 at t_f (bar along +x, spiral phase as specified)
+    wins = []
+    for k in SPIRAL_KS:
+        tk = float(np.interp(k * np.pi, rel, tt))
+        rate = float(omega_t(tk, fit_cache["Omega"], fit_cache["history"])) - Om_s
+        w = np.radians(SPIRAL_WINDOW_DEG) / rate
+        wins.append((tk - w, tk + w))
+    return wins
+
+
+fit_cache = {}
+
+
+def integrate_windows(pot, H, b, ic, wins, ns, chunk=40000, log=None):
+    """As integrate(), but snapshots in several short windows [(t0, t1), ...] (ns each), integrating the gaps in between."""
+    t_snap = np.concatenate([np.linspace(t0, t1, ns) for t0, t1 in wins])
+    rows, pid, snap = [], [], []
+    t_start = time.time()
+    for a in range(0, len(ic), chunk):
+        cur, tcur = ic[a:a + chunk], 0.0
+        j0 = 0
+        for (t0, t1) in wins:
+            o = agama.orbit(potential=pot, ic=cur, timestart=tcur, time=t0 - tcur, trajsize=2, accuracy=ACC, **ssl.ORBIT_KW)
+            cur = np.stack([x[-1] for x in o[:, 1]])
+            o = agama.orbit(potential=pot, ic=cur, timestart=t0, time=t1 - t0, trajsize=ns, accuracy=ACC, **ssl.ORBIT_KW)
+            tr = np.stack(o[:, 1])
+            for j in range(ns):
+                r, kp = observe(tr[:, j], H["alpha_fn"](t_snap[j0 + j]), b["phi_b"])
+                rows.append(r)
+                pid.append((a + np.flatnonzero(kp)).astype(np.int32))
+                snap.append(np.full(len(r), j0 + j, np.int16))
+            cur, tcur, j0 = tr[:, -1], t1, j0 + ns
+        if log:
+            log(f"  {min(a + chunk, len(ic)):,} / {len(ic):,} orbits ({(time.time() - t_start) / 60:.1f} min)")
+    return np.vstack(rows), np.concatenate(pid), np.concatenate(snap), t_snap
+
+
 def sample(k, n_cold, n_hot, seed=1):
     axi = potentials(k, "constant")[0]
     D = dfs(axi)
@@ -336,6 +385,18 @@ def run(k, history, n_cold, n_hot, tag=""):
         log_f.write(s + "\n")
         log_f.flush()
     axi, bar, pot, H, b = potentials(k, history)
+    wins = None
+    if SPIRALS:
+        import spiral_arms_with_final_bar_local_and_disc_vR as SPI                     # local import (that module imports this one)
+        fit_cache.update(Omega=b["Omega"], history=history)
+        sps = []
+        for md in SPIRALS:
+            sp_, _, info = SPI.spiral_potential(axi, H, b, md, b["Omega"], sig_scale=b["vc"] ** 2)
+            sps.append(sp_)
+            log(f"spiral {md}: cut-offs {info['Rmin']:.2f}-{info['Rmax']:.2f} kpc, amplitude {info['amp']:.1f} (km/s)^2, F_R ratio {info['vR_force_ratio']:.3f}")
+        pot = agama.Potential(pot, *sps)
+        wins = spiral_windows(H, b, SPIRALS)
+        log(f"snapshot windows (relative bar-spiral phase k pi +- {SPIRAL_WINDOW_DEG} deg): " + ", ".join(f"{t0:.4f}-{t1:.4f}" for t0, t1 in wins))
     log(f"=== {k} {history} {time.strftime('%F %T')}: fit {b}; fiducial t {H['tf']:.3f}; n_cold {n_cold:,}, n_hot {n_hot:,} (+ halo {n_hot:,})")
     t0 = time.time()
     S = sample(k, n_cold, n_hot)
@@ -343,8 +404,11 @@ def run(k, history, n_cold, n_hot, tag=""):
     names = [n for n in ("cold", "hot", "halo") if n in S]                 # a population can be switched off (n = 0)
     ic = np.vstack([S[n] for n in names])
     pop = np.concatenate([np.full(len(S[n]), {"cold": 0, "hot": 1, "halo": 2}[n], np.int8) for n in names])   # labels fixed
-    rows, pid, snap, t_snap = integrate(pot, H, b, ic, history, log=log)
-    np.savez(OUT / f"{k}_{history}{tag}.npz", rows=rows, pid=pid, snap=snap, pop=pop[pid], t_snap=t_snap, cols=np.array(["R", "dphi_deg", "z", "vR", "vphi", "vz"]),
+    if wins is None:
+        rows, pid, snap, t_snap = integrate(pot, H, b, ic, history, log=log)
+    else:
+        rows, pid, snap, t_snap = integrate_windows(pot, H, b, ic, wins, SPIRAL_NSNAP, log=log)
+    np.savez(OUT / f"{k}_{history}{tag}.npz", spirals=np.array([str(SPIRALS)]), rows=rows, pid=pid, snap=snap, pop=pop[pid], t_snap=t_snap, cols=np.array(["R", "dphi_deg", "z", "vR", "vphi", "vz"]),
              pops=np.array(["cold", "hot", "halo"]), n_pop=np.array([len(S[n]) if n in S else 0 for n in ("cold", "hot", "halo")]), history=history,
              omega_at_snap=omega_t(t_snap, b["Omega"], history), **{f"fit_{a}": v for a, v in b.items()}, R0=R0, eta=ETA, omega_i=OMEGA_I)
     log(f"saved {len(rows):,} samples -> {OUT / f'{k}_{history}{tag}.npz'} ({(time.time() - t0) / 60:.1f} min total); eta {ETA}, Omega_i {OMEGA_I:.2f}")
@@ -362,6 +426,8 @@ def main():
     ap.add_argument("--n-hot", type=int, default=400_000)
     ap.add_argument("--eta", type=float, default=None, help="deceleration rate; with --age-t the initial pattern speed is solved for")
     ap.add_argument("--age-t", type=float, default=None, help="fiducial (present-day) time in kpc/(km/s) to keep fixed when changing eta")
+    ap.add_argument("--spiral", action="append", default=[], help="m,Omega_s,contrast,phase_deg,pitch_deg (rigid spiral mode; repeatable)")
+    ap.add_argument("--tag", default="", help="suffix of the output file names")
     a = ap.parse_args()
     if a.test:
         test()
@@ -373,7 +439,10 @@ def main():
             OMEGA_I = omega_i_for_age(Om0, a.eta, a.age_t) if a.age_t else OMEGA_I
             ETA = a.eta
             tag = f"_eta{a.eta:g}"
-        run(a.model, a.history, a.n_cold, a.n_hot, tag=tag)
+        for sp in a.spiral:
+            m_, om_, c_, ph_, p_ = [float(v) for v in sp.split(",")]
+            SPIRALS.append(dict(m=int(m_), Om=om_, contrast=c_, phase=ph_, pitch=p_))
+        run(a.model, a.history, a.n_cold, a.n_hot, tag=tag + a.tag)
     if a.backward:
         OUT.mkdir(parents=True, exist_ok=True)
         backward(a.model, a.history)
