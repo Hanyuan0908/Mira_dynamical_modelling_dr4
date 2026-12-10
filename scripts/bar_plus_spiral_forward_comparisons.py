@@ -92,10 +92,20 @@ def main():
         # (b) <v_R>(L_z) near the Sun's azimuth, cold disc
         sc, ix = scattered(rw, (pop == 0) & (np.abs(rw[:, 1]) < 8) & (np.abs(rw[:, 2]) < 0.8) & (rw[:, 0] > 3.5) & (rw[:, 0] < 13.5), "rvphi")
         m = (np.abs(sc[:, 1]) < 5) & (np.abs(sc[:, 2]) < 0.5) & (sc[:, 0] > 4) & (sc[:, 0] < 13)
+        # reweight the model to DR4's distribution over (R, phi) along the strip (as plot_..._test_particles.model_lzphi): the DR4 strip is
+        # dominated by stars near the Sun (parallax selection), the model strip is filled evenly in R
+        nmod = np.histogram2d(sc[m, 0], sc[m, 1], bins=(P.RB, P.PB))[0]
+        ratio = np.where(nmod > 0, C["rphi_n"] / np.maximum(nmod, 1), 0.0)
+        iR = np.clip(np.digitize(sc[m, 0], P.RB) - 1, 0, len(P.RB) - 2)
+        iP = np.clip(np.digitize(sc[m, 1], P.PB) - 1, 0, len(P.PB) - 2)
+        wgt = ratio[iR, iP]
         Lz = sc[m, 0] * sc[m, 4]
         nn = np.histogram(Lz, bins=LZB)[0]
-        ss = np.histogram(Lz, bins=LZB, weights=sc[m, 3])[0]
-        mv = np.where(nn >= 50, ss / np.maximum(nn, 1), np.nan)
+        ww = np.histogram(Lz, bins=LZB, weights=wgt)[0]
+        ss = np.histogram(Lz, bins=LZB, weights=wgt * sc[m, 3])[0]
+        mv = np.where((nn >= 50) & (ww > 0), ss / np.where(ww > 0, ww, 1), np.nan)
+        near = (np.abs(sc[m, 0] - tp.R0) < 0.5) & (Lz > 1950) & (Lz < 2150)
+        r["vR_at_sirius_Lz_near_sun"] = float(sc[m, 3][near].mean())
         prof_m[lab] = mv
         w = (LZC > 1400) & (LZC < 2600) & np.isfinite(mv) & np.isfinite(mvd)
         r["vR_Lz_corr"] = float(np.corrcoef(mv[w] - mv[w].mean(), mvd[w] - mvd[w].mean())[0, 1])
@@ -142,7 +152,7 @@ def main():
         a.plot(LZC, mv, color=COL[lab], lw=1.8, label=f"{lab} (corr {out['models'][lab]['vR_Lz_corr']:+.2f})")
     a.axhline(0, color="0.5", lw=0.8)
     a.set(xlabel=r"$L_z$ [kpc km s$^{-1}$]", ylabel=r"$\langle v_R \rangle$ [km s$^{-1}$]", xlim=(1000, 2900),
-          title=r"(b) $\langle v_R \rangle(L_z)$ at $|\phi-\phi_\odot|$ < 5°, $|z|$ < 0.5 (cold disc)")
+          title=r"(b) $\langle v_R \rangle(L_z)$, strip $|\phi-\phi_\odot|$ < 5°, $|z|$ < 0.5, 4 < R < 13 (models reweighted to DR4's R, $\phi$)")
     a.legend(fontsize=9.5, loc="lower left")
     a = ax[0, 2]
     bands = ("CR", "4:1R", "OLR")

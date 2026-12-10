@@ -15708,6 +15708,43 @@ resonances best with our pattern speed."
   - Conclusion of the local test: the slow spiral is needed for Sirius/Horn (sign and position; previous entries), but this bar + rigid
     m = 2 spiral does not explain the action-space v_R pattern, the ⟨v_R⟩(L_z) wave or the halo-stream positions.
 
+
+## 2026-12-10 (evening) — Correction to test 2, panel (b): the model ⟨v_R⟩(L_z) strip was NOT reweighted to DR4's spatial distribution (WITHDRAWN: "corr −0.24 / −0.15 / +0.01, offset +6.9 / +9.9 / +11.1"). Reweighted: corr +0.11 / +0.27 / +0.38, offset +10.9 / +12.7 / +13.0. The forward spiral runs DO reproduce the local Sirius/Horn sign (300 pc: −0.12 / −0.15 vs bar +0.05, DR4 −0.28)
+
+**User:**
+- "But won't using Poder+23 make the halo feature fit worse?" Yes: halo rms 20.1 vs 12.9 (adopted); Iphicles +19.8, Beret +20.4 vs
+  +11.6, +14.1. The disc-only recommendation of the previous reply is WITHDRAWN; the curve choice must weigh disc and halo together.
+- "the shape of <vR> of the model is very different from the data, and I can't see the negative <vR> of Sirius right? You need to be
+  clear what you are plotting and explain the figure to me every time." (memory: `feedback-explain-every-figure`)
+
+**Check: local Sirius/Horn in the forward runs** (cold disc, mean A over v_φ 240–265 / 140–210):
+
+| | within 0.3 kpc: Sirius / Hercules | within 0.5 kpc: Sirius / Hercules |
+|---|---|---|
+| bar only | +0.052 / +0.308 (2,919 samples, 2,640 particles) | +0.079 / +0.303 |
+| bar + #69 | −0.116 / +0.309 (3,625 samples, 1,174 particles) | −0.137 / +0.345 |
+| bar + #254 | −0.149 / +0.334 (3,848 samples, 1,326 particles) | −0.130 / +0.423 |
+| DR4 (300 pc) | −0.282 / +0.234 | |
+
+The sign is right; the amplitude is weaker than backward integration (−0.30 / −0.36) and noisier.
+
+**Why panel (b) did not show it:**
+- Panel (b) is ⟨v_R⟩ against L_z along a strip |φ − φ☉| < 5°, |z| < 0.5, 4 < R < 13. It is NOT a local plot: each L_z bin averages
+  stars at all R along the strip.
+- At Sirius' L_z (1950–2150):
+  - DR4 stars lie at R 7.58 / 8.44 / 9.53 kpc (5 / 50 / 95%), mostly near the Sun, ⟨v_R⟩ = −7.7 (−8.1 within |R − R0| < 0.5);
+  - the unweighted model stars spread over R 6.8–10.6 with ⟨v_R⟩ +13.4 (#69) / +10.7 (#254);
+  - near the Sun only, +6.6 (bar), +3.1 (#69), +0.3 (#254).
+- The model needed reweighting to DR4's (R, φ) distribution, as `plot_..._test_particles.model_lzphi` does (and as the earlier remakes
+  did). My new script had skipped it.
+
+**Fixed** (`scripts/bar_plus_spiral_forward_comparisons.py`, model weights = DR4 rphi_n / model counts in (R, φ) cells):
+- ⟨v_R⟩(L_z) correlation (L_z 1400–2600) +0.11 / +0.27 / +0.38; mean offset +10.9 / +12.7 / +13.0 km/s.
+- With the spirals a dip appears near L_z ≈ 1950–2050 (#254 reaches ≈ −1 km/s), at the position of DR4's dip (−8), but much shallower.
+- The models stay ~+11–13 km/s too outward overall.
+- Panels (a) and (c) are unchanged.
+- Figure re-made: `figures/bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
