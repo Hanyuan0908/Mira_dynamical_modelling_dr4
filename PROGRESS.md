@@ -15499,6 +15499,38 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
 **Also:** the 1 kpc figure was re-rendered with the corrected colour-bar title ("red: excess at that v_R"); numbers unchanged
 (0.65 / 0.84 / 0.84).
 
+
+## 2026-12-10 (afternoon) — Pattern-speed scan of the local features: the bar's OLR-region peak reaches DR4's position (271) at Ω_b ≈ 35–36 (283 / 277 / 274 / 268 at 32.9 / 34 / 35 / 36); no Ω_b up to 37 makes the inward dip at 210–220; with the #69 spiral kept fixed, higher Ω_b makes the Sirius region too deep and too wide
+
+**Script:** `scripts/pattern_speed_scan_bar_plus_spiral_local_features.py`.
+- Ω_b 32.91–37, everything else as adopted. The slowing history (η 0.003 from 60) makes the bar younger at higher Ω_b: t_f 7.07, 6.75,
+  6.47, 6.20, 5.95.
+- Bar only, and bar + #69's m = 2 spiral (tuned at 32.91 and NOT re-fitted).
+- Figure: `figures/pattern_speed_scan_bar_plus_spiral_local_vR_asymmetry_features_vs_gaia_dr4.png`; numbers in
+  `results/pattern_speed_scan_bar_plus_spiral_local_features.json`.
+
+| Ω_b | bar only: maxima | bar + #69: sign changes | bar + #69: minima |
+|---|---|---|---|
+| 32.91 | 169, 181, 223, 265, **283** | 238, 280 | 250 (−0.41), 277 (−0.19) |
+| 34 | 160, 172, 193, 229, 259, **277** | 239, 277, 284, 296 | 250 (−0.36), 268 (−0.54), 289 (−0.25) |
+| 35 | 157, 169, 184, 196, 220, 253, **274** | 237, 293 | 244 (−0.31), 265 (−0.69), 283 (−0.60) |
+| 36 | 151, 169, 184, 199, 217, 250, **268** | 249, 291 | 259 (−0.67), 277 (−0.87) |
+| 37 | 151, 166, 184, 214, 229, 244, 262, 289 | 220, 240, 246, 294 | 223 (−0.06), 238 (−0.09), 253 (−0.46), 271 (−0.92) |
+
+DR4: sign changes 210, 223, 237, 268, 279; maxima 169, 196, 229, 271; minima 217 (−0.11), 250 (−0.36).
+
+**Reading:**
+- **OLR side:** the bar's high-v_φ outward peak moves down as Ω_b rises and reaches DR4's 271 at Ω_b ≈ 35–36. This supports the user's
+  reading that the OLR-region feature is too high at 32.9 (it needs ~35–36; our Mira interval is 31.71–34.04).
+- **CR side:**
+  - The bar alone never turns inward between Hercules and Sirius at any Ω_b up to 37.
+  - With the spiral, a weak dip appears only at 37 (−0.06 at 223, −0.09 at 238), not at DR4's 210–217.
+  - So the missing inward band is not fixed by Ω_b alone.
+- **With the spiral fixed** (tuned at 32.9), higher Ω_b deepens and widens the Sirius region (minima −0.54…−0.92, upper edge 284–294 vs
+  DR4 268). The combination would have to be re-fitted jointly (Ω_b + spiral) to judge Ω_b ≈ 35–36 fairly.
+- **Not established:** whether Ω_b ≈ 35–36 with a re-fitted spiral matches Sirius, Hercules and the OLR feature at once; and whether the
+  slowing history (here coupled to Ω_b through the bar age) rather than Ω_b moves the OLR feature.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15600,6 +15632,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png` | the local v_R–v_φ plane with the models scattered by the DR4 300 pc sample's distance errors (2026-12-10) |
 | `dillamore_fig4_volume_gaia_dr4_with_model_island_contours.png` (SUPERSEDED) | Dillamore Fig. 4 volume: DR4 antisymmetric part and significance with each model's islands as contours (cold disc, hot disc + halo); coverage / purity (2026-12-10) |
 | `local_velocity_plane_1kpc_gaia_dr4_with_model_island_contours.png` | the local v_R–(L_z/R0) plane within 1 kpc: DR4 with the bar / bar + spiral model islands as contours (cold disc, scattered by distance errors), and the models' own maps (2026-12-10) |
+| `pattern_speed_scan_bar_plus_spiral_local_vR_asymmetry_features_vs_gaia_dr4.png` | local A(v_φ) at the Sun for Ω_b 32.9–37, bar only and bar + #69 spiral, vs DR4 with its sign changes (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

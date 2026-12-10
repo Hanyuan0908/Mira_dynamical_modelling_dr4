@@ -62,6 +62,8 @@ def main():
                   f"{[int(a) for a, _ in f['maxima']]} | minima {[(int(a), round(b, 2)) for a, b in f['minima']]}", flush=True)
     tp.fit = ORIG_FIT
     json.dump(out, open(RESULTS_DIR / "pattern_speed_scan_bar_plus_spiral_local_features.json", "w"), indent=1)
+    np.savez(RESULTS_DIR / "pattern_speed_scan_bar_plus_spiral_local_profiles.npz", vphi=VP, dr4=Ad,
+             **{f"{lab.replace(' ', '_').replace('#', '')}_{Om:g}": v for (lab, Om), v in prof.items()})
     fig, ax = plt.subplots(1, 2, figsize=(19, 5.8), layout="constrained", sharey=True)
     cols = dict(zip(OMEGAS, BLUE_RAMP[2:7]))
     d = out["DR4"]
@@ -72,7 +74,7 @@ def main():
         for v in d["sign_changes"]:
             a.axvline(v, color="0.6", lw=0.8, ls=":")
         a.axhline(0, color="0.5", lw=0.8)
-        a.set(xlabel=r"$v_\phi$ [km s$^{-1}$]", xlim=(130, 310), ylim=(-0.75, 0.8),
+        a.set(xlabel=r"$v_\phi$ [km s$^{-1}$]", xlim=(130, 310), ylim=(-1.0, 0.8),
               title=f"adopted model, {lab}; dotted: DR4 sign changes ({', '.join(str(int(round(v))) for v in d['sign_changes'])})")
         a.legend(fontsize=9.5, loc="lower left", ncol=2)
     ax[0].set_ylabel(r"$[n(v_R>0) - n(v_R<0)] / n$")
