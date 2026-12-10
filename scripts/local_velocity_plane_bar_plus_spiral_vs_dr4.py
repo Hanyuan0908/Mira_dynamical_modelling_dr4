@@ -45,6 +45,33 @@ def model_f(theta, ctx):
     return SS.to_f(ctx, SS.backward_actions(pot, ctx, [(xs, ys)], VR, VP, 2), 1, len(VR), len(VP), 2)[40][0]
 
 
+def scatter_model_plane(f, seed=5, n=3_000_000):
+    """Model f(v_R, v_phi) at the Sun -> n Monte-Carlo stars (cell probability ~ f, uniform within cells), placed uniformly in volume within
+    300 pc of the Sun (same f assumed over that sphere), v_z ~ N(0, 20); scattered by the DR4 300 pc sample's median fractional distance
+    error vs distance (model_distance_error_scatter, sample 'local300'); re-histogrammed. Returns (unscattered, scattered) histograms of the
+    SAME draws, so their difference is the effect of the distance errors alone (user, 2026-12-10)."""
+    import model_distance_error_scatter as MS
+    rng = np.random.default_rng(seed)
+    p = (f / f.sum()).ravel()
+    k = rng.choice(p.size, n, p=p)
+    i, j = np.unravel_index(k, f.shape)
+    vR = VR[i] + rng.uniform(-1.5, 1.5, n)
+    vp = VP[j] + rng.uniform(-1.5, 1.5, n)
+    d = 0.3 * rng.uniform(0, 1, n) ** (1 / 3)
+    u = rng.normal(size=(n, 3))
+    u /= np.linalg.norm(u, axis=1)[:, None]
+    x, y, z = -S.R0 + d * u[:, 0], d * u[:, 1], 0.0208 + d * u[:, 2]
+    R = np.hypot(x, y)
+    dphi = -np.degrees(np.angle(np.exp(1j * (np.arctan2(y, x) - np.pi))))
+    rows = np.column_stack([R, dphi, z, vR, vp, rng.normal(0, 20, n)])
+    sc, keep = MS.scatter_rows(rows, "local300", seed=seed + 1)
+    e = (np.append(VR - 1.5, VR[-1] + 1.5), np.append(VP - 1.5, VP[-1] + 1.5))
+    h0 = np.histogram2d(rows[:, 3], rows[:, 4], bins=e)[0]
+    h1 = np.histogram2d(sc[keep, 3], sc[keep, 4], bins=e)[0]
+    dv = np.hypot(sc[keep, 3] - rows[keep, 3], sc[keep, 4] - rows[keep, 4])
+    return h0, h1, dict(kept=float(keep.mean()), median_dv=float(np.median(dv)), p99_dv=float(np.percentile(dv, 99)))
+
+
 def fasym(n):
     a = n - n[::-1]
     s = n + n[::-1]
@@ -52,16 +79,25 @@ def fasym(n):
     return np.where(gaussian_filter(n, 1) > 0.01 * n.max(), gaussian_filter(np.nan_to_num(fr), 1), np.nan)
 
 
-def main():
+def main(errors=False):
     import matplotlib.pyplot as plt
     from matplotlib.colors import LogNorm
     set_style()
     ctx = SS.setup()
+    sfx = "_with_dr4_distance_errors" if errors else ""
+    err_info = {}
     C = np.load(P.CACHE)
     e = (np.append(VR - 1.5, VR[-1] + 1.5), np.append(VP - 1.5, VP[-1] + 1.5))
     rows = [("Gaia DR4 (300 pc)", np.histogram2d(C["loc_vR"], C["loc_vphi"], bins=e)[0])]
     for lab, th in MODELS:
-        rows.append((lab, model_f(np.array(th, float), ctx)))
+        fm = model_f(np.array(th, float), ctx)
+        if errors:
+            h0, h1, info = scatter_model_plane(fm)
+            err_info[lab] = dict(info, unscattered_hist=h0)
+            fm = h1
+            print(f"{lab}: distance-error scatter: kept {info['kept']:.4f}, velocity shift median {info['median_dv']:.3f}, 99th percentile "
+                  f"{info['p99_dv']:.3f} km/s", flush=True)
+        rows.append((lab, fm))
         print(f"computed: {lab}", flush=True)
     score = {}
     pos = VR > 5
@@ -91,7 +127,16 @@ def main():
             agree = sum(np.sign(sc[k]) == np.sign(score[dlab][k]) for k in sc)
             lines.append(f"{lab}: " + ", ".join(f"{k}: {v:+.3f}" for k, v in sc.items()) + f" | sign agrees in {agree}/{len(sc)} boxes")
     print("\n".join(lines))
-    json.dump(dict(boxes=BOXES, mean_fractional_asymmetry_vR_gt_0=score, pixel_sign_agreement=pix), open(RESULTS_DIR / "local_velocity_plane_islands_bar_plus_spiral.json", "w"), indent=1)
+    if errors:                                                        # the same Monte-Carlo draws without scatter: isolates the error effect
+        for lab, _ in MODELS:
+            Fm = fasym(err_info[lab]["unscattered_hist"])
+            ok = msk & np.isfinite(Fm)
+            err_info[lab]["pixel_sign_agreement_unscattered_same_draws"] = float(np.sum(wd[ok] * (np.sign(Fm[ok]) == np.sign(Fd[ok]))) / np.sum(wd[ok]))
+            del err_info[lab]["unscattered_hist"]
+            print(f"{lab.split(' (')[0]}: pixel sign agreement, same draws: unscattered {err_info[lab]['pixel_sign_agreement_unscattered_same_draws']:.3f}"
+                  f" -> scattered {pix[lab]['all']:.3f}", flush=True)
+    json.dump(dict(boxes=BOXES, mean_fractional_asymmetry_vR_gt_0=score, pixel_sign_agreement=pix, distance_error_scatter=err_info),
+              open(RESULTS_DIR / f"local_velocity_plane_islands_bar_plus_spiral{sfx}.json", "w"), indent=1)
     fig, ax = plt.subplots(len(rows), 3, figsize=(16, 4.1 * len(rows) + 1.0), layout="constrained", squeeze=False)
     ext = [VR[0] - 1.5, VR[-1] + 1.5, VP[0] - 1.5, VP[-1] + 1.5]
     ims = [None] * 3
@@ -118,8 +163,12 @@ def main():
         ax[0, j].set_title(ttl, fontsize=12)
     fig.suptitle(r"Local $v_R$–$v_\phi$ plane at the Sun: Gaia DR4 (300 pc) vs the adopted bar and bar + slow m = 2 spiral (backward integration, "
                  r"cold disc $\sigma_R$ = 40 km s$^{-1}$)", fontsize=13)
-    savefig(fig, "local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral")
+    if errors:
+        fig.suptitle(fig._suptitle.get_text() + "\nmodels: 3M Monte-Carlo stars within 300 pc, scattered by the DR4 sample's median fractional "
+                     "distance error vs distance (median 0.25%)", fontsize=13)
+    savefig(fig, f"local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral{sfx}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(errors="--distance-errors" in sys.argv)

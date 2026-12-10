@@ -15384,6 +15384,25 @@ About 200 evaluations at ~0.65 min ≈ 2.2 h.
 - *Hypothesis, untested:* the effect is small because, within 15° of the Sun–GC line, v_R comes mostly from v_los; a distance error
   mainly smears R.
 
+
+## 2026-12-10 (afternoon) — Local v_R–v_φ plane redone WITH the DR4 distance errors (user: "Have you added error to this one too?" — it had NOT been, now done): no visible change
+
+- **Method:** `local_velocity_plane_bar_plus_spiral_vs_dr4.py --distance-errors`.
+  - Each model f(v_R, v_φ) at the Sun → 3,000,000 Monte-Carlo stars placed uniformly in volume within 300 pc.
+  - Scattered by the DR4 300 pc sample's median fractional distance error against distance (0.1–0.3%;
+    `model_distance_error_scatter`, sample local300; all stars pass its ϖ/σ cut).
+  - Re-histogrammed. The same draws without scatter isolate the error effect.
+- **Velocity shifts:** median 0.054 / 0.060 / 0.064 km/s (bar only / #69 / #254); 99th percentile 0.50 / 0.54 / 0.57 km/s (pixels:
+  3 km/s).
+- **Pixel sign agreement, same draws, unscattered → scattered:** 0.643 → 0.643; 0.847 → 0.847; 0.867 → 0.867.
+- **Box scorecard:** #254 now 4/6 instead of 5/6. Its 265–285 box mean is ≈ 0 (+0.004 before, −0.010 now: Monte-Carlo sampling noise,
+  not the errors), so its sign is undefined.
+- **Conclusion:** the distance errors of this sample cannot blur the model's thin ridges.
+  - *Hypothesis, untested:* the data are smoother because of (a) the mix of populations / temperatures (one cold DF in the model) and
+    (b) proper-motion and RV errors (not added; distance only, as asked).
+- Figure: `figures/local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png`; numbers in
+  `results/local_velocity_plane_islands_bar_plus_spiral_with_dr4_distance_errors.json`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -15482,6 +15501,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `spiral_arm_search_face_on_arms_of_qualitative_sirius_horn_solutions.png` | the 11 qualitative Sirius/Horn solutions face-on with the mode-ablation results; A vs the arm nearest the Sun (2026-12-10) |
 | `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral.png` | local v_R–v_φ plane at the Sun (Dillamore Fig. 4 style + signed asymmetry): DR4 vs bar only vs bar + #69 / #254 spirals, island sign agreement (2026-12-10) |
 | `halo_chevrons_deceleration_scan_adopted_model_vs_gaia_dr4_with_dr4_distance_errors.png` | the deceleration scan with the models scattered by the DR4 low-L_z sample's distance errors (2026-12-10) |
+| `local_velocity_plane_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_with_dr4_distance_errors.png` | the local v_R–v_φ plane with the models scattered by the DR4 300 pc sample's distance errors (2026-12-10) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
