@@ -10,19 +10,19 @@
 # One run at a time, memory gate before each (memory_guard.sh), the whole chain under caffeinate.
 cd "$(dirname "$0")"
 PY=$HOME/miniforge3/envs/astro312/bin/python
-LOG=$HOME/mira_dr4_runs/solar_neighbourhood_resonance_test_particles/omega_eta_grid.log
+GRID_LOG=$HOME/mira_dr4_runs/solar_neighbourhood_resonance_test_particles/omega_eta_grid.log   # not LOG: memory_guard.sh sets LOG (2026-12-11 slip)
 source memory_guard.sh
 one() {   # $1 Omega_b today, $2 eta (0 = constant bar)
   wait_for_memory 25
-  echo "=== Omega $1 eta $2 start $(date '+%F %T')" >> "$LOG"
+  echo "=== Omega $1 eta $2 start $(date '+%F %T')" >> "$GRID_LOG"
   if [ "$2" = "0" ]; then
     "$PY" -W ignore solar_neighbourhood_resonances_test_particles.py --run --model hunter24_vcfit --history constant --omega "$1" \
-      --tag "_grid_omega$1" 2>&1 | grep -v "orbit/s\]\|orbits complete\|^Agama" >> "$LOG"
+      --tag "_grid_omega$1" 2>&1 | grep -v "orbit/s\]\|orbits complete\|^Agama" >> "$GRID_LOG"
   else
     "$PY" -W ignore solar_neighbourhood_resonances_test_particles.py --run --model hunter24_vcfit --history slowing --eta "$2" --age-t 7.072 \
-      --omega "$1" --tag "_grid_omega$1" 2>&1 | grep -v "orbit/s\]\|orbits complete\|^Agama" >> "$LOG"
+      --omega "$1" --tag "_grid_omega$1" 2>&1 | grep -v "orbit/s\]\|orbits complete\|^Agama" >> "$GRID_LOG"
   fi
-  echo "=== Omega $1 eta $2 end $(date '+%F %T') exit ${PIPESTATUS[0]}" >> "$LOG"
+  echo "=== Omega $1 eta $2 end $(date '+%F %T') exit ${PIPESTATUS[0]}" >> "$GRID_LOG"
 }
 # most informative first: Omega_b at fixed eta 0.003, then eta at the adopted Omega_b, then the corners
 one 35 0.003
@@ -33,4 +33,4 @@ one 31 0
 one 31 0.0015
 one 35 0
 one 35 0.0015
-echo "ALL DONE $(date '+%F %T')" >> "$LOG"
+echo "ALL DONE $(date '+%F %T')" >> "$GRID_LOG"

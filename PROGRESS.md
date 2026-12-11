@@ -15972,6 +15972,64 @@ v_c stay at the adopted fit. With `--eta` and `--age-t`, Ω_i is solved so the b
 - Check on the existing point (Ω 32.914, η 0.003): disc shift +12.5 km/s (corr +0.33 → +0.36), sign agreement disc 0.64 / halo 0.91,
   Iphicles +18.4, Beret +14.9, CR / OLR +0.142 / +0.385. This reproduces the earlier numbers.
 
+
+## 2026-12-11 (05:03) — (Ω_b, η) grid RESULT on the two targets: with a slowing bar (η 0.0015 or 0.003) the 1 kpc disc plane wants Ω_b ≈ 34.2 and the halo streams want Ω_b ≈ 30–31.8; η in 0.0015–0.003 barely moves either. A constant bar puts the halo stream positions near 33–34 but makes almost no chevrons and does not reproduce the disc plane. No grid point satisfies both targets; our Mira Ω_b 32.91 (31.71–34.04) lies between them
+
+**Runs:** all 8 finished with exit 0, no memory pauses, 00:41–05:03.
+- Times: 29.8–35.8 min each; 5.46–6.62 M stacked samples.
+- Solved Ω_i: η 0.003 at Ω 35 / 31 → 67.32 / 53.93; η 0.0015 at 31 / 32.914 / 35 → 39.37 / 42.51 / 46.05.
+- The chain's lines went to `~/mira_dr4_runs/memory_guard.log` (slip noted at launch). They were copied to
+  `omega_eta_grid.log`, and the script now uses `GRID_LOG`.
+
+**Scores** (`scripts/omega_eta_grid_two_target_scores.py`; `results/omega_eta_grid_two_target_scores.json`):
+- T1 disc shift = how far the model's disc features in the 1 kpc full plane sit too high in L_z/R0 (0 wanted). Disc signs = sign
+  agreement in DR4's significant disc pixels.
+- T2 = model − DR4 stream-peak v_R (0 wanted; positive = model inside DR4) and the chevron strengths (DR4 CR +0.277, OLR +0.069).
+
+| Ω_b | η | T1 disc shift (corr at 0 → best) | disc / halo signs | T2 Iphicles (rms) | Beret (rms) | CR / OLR chevron |
+|---|---|---|---|---|---|---|
+| 31 | 0 | +60 (−0.14 → +0.36; search edge) | 0.56 / 0.67 | −25.0 (27.8) | −13.2 (22.6) | +0.031 / −0.012 |
+| 31 | 0.0015 | +31.4 (+0.12 → +0.22) | 0.57 / 0.91 | −9.4 (10.5) | +3.9 (9.1) | +0.154 / +0.205 |
+| 31 | 0.003 | +31.9 (+0.17 → +0.33) | 0.62 / 0.96 | −4.8 (9.5) | +4.9 (8.8) | +0.163 / +0.297 |
+| 32.914 | 0 | +54.4 (+0.01 → +0.33) | 0.55 / 0.85 | −2.2 (15.9) | −5.2 (16.0) | +0.054 / −0.071 |
+| 32.914 | 0.0015 | +11.8 (+0.26 → +0.27) | 0.59 / 0.94 | +13.2 (15.8) | +11.2 (12.9) | +0.145 / +0.294 |
+| 32.914 | 0.003 | +12.5 (+0.33 → +0.36) | 0.64 / 0.91 | +18.4 (25.7) | +14.9 (16.2) | +0.142 / +0.385 |
+| 35 | 0 | +31.2 (+0.14 → +0.26) | 0.57 / 0.86 | +18.2 (21.2) | +8.9 (15.8) | +0.072 / −0.040 |
+| 35 | 0.0015 | −7.5 (+0.32 → +0.34) | 0.67 / 0.91 | +23.2 (24.3) | +22.8 (23.7) | +0.125 / +0.331 |
+| 35 | 0.003 | −8.4 (+0.31 → +0.34) | 0.67 / 0.87 | +29.4 (30.1) | +23.8 (24.7) | +0.111 / +0.402 |
+
+**Where each target is matched** (linear interpolation on the 3-point grid; no uncertainty computed):
+
+| η | T1 disc shift = 0 | T2 Iphicles = 0 | T2 Beret = 0 |
+|---|---|---|---|
+| 0.0015 | 34.19 | 31.80 | 29.99 (extrapolated) |
+| 0.003 | 34.16 | 31.40 | 30.07 (extrapolated) |
+| 0 (constant) | not reached in 31–35 (shift +31…+60, correlation at 0 between −0.14 and +0.14: no matching structure) | 33.14 | 33.69 |
+
+**Reading:**
+- With deceleration the two targets want different Ω_b: the disc ≈ 34.2, the halo ≈ 30–31.8, a gap of 2.4–4.2 km/s/kpc.
+- Halving η (0.003 → 0.0015) moves the disc zero by 0.03 and the Iphicles zero by 0.4. η in this range does not reconcile them.
+- The constant bar puts the stream positions near 33–34, but its chevrons almost vanish (CR +0.03…+0.07 vs +0.28; OLR ≤ 0 vs +0.07),
+  and its disc plane does not match the data at any shift. So it fails both targets in substance.
+- Our Mira Ω_b 32.91 (31.71–34.04) lies between the two: the disc value just above the 84% bound, the Iphicles value at / just below
+  the 16% bound.
+- Even at its best shift the disc plane correlates only +0.27…+0.36 with DR4. The models' strong outer arcs (|v_R| 150–300,
+  L_z/R0 200–330) have no counterpart in DR4.
+- Chevron strengths are wrong for every slowing run: CR 0.11–0.16 vs 0.28, OLR 0.21–0.40 vs 0.07.
+
+**Figures:**
+- `figures/omega_eta_grid_two_targets_disc_feature_shift_and_halo_stream_offsets.png` (scores against Ω_b, one line per η);
+- `figures/omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png` (T1 maps: 3 η rows × DR4 + 3 Ω_b);
+- `figures/omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png` (T2 maps with DR4 and model stream peaks);
+- script `scripts/omega_eta_grid_two_target_maps.py` (maps cached in `results/omega_eta_grid_two_target_maps.npz`).
+
+**Untested, and what could still close the gap:**
+- a very small η (0.0003–0.0007): the switch from "constant" to "slowing" behaviour happens below η 0.001 (at 32.91, η 0.001 already
+  gave Beret +11);
+- a different bar age (fixed here at t_f 7.072);
+- other bar strengths or lengths (fixed at the Mira fit);
+- the DFs.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16079,6 +16137,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_plus_spiral_forward_comparisons_halo_chevrons_vR_wave_resonance_signs.png` | forward bar vs bar + #69 / #254 spiral (scattered): halo stream peaks, <v_R>(L_z), v_R sign across CR / 4:1R / OLR bands (2026-12-10) |
 | `solar_neighbourhood_signatures_explained_and_unexplained_by_adopted_bar_and_spiral.png` | ONE-PAGE SUMMARY: scorecard of every local signature (bar alone vs bar + slow m = 2 spiral) + nine evidence panels; web version https://claude.ai/artifact/PYjqRFGWGw7fArpeRUbXXD (2026-12-11) |
 | `dillamore_fig4_full_plane_1kpc_gaia_dr4_vs_adopted_bar_and_bar_plus_spiral_side_by_side.png` | Dillamore Fig. 4 volume (|R − R0| < 1 kpc) over the full plane: DR4 and bar / bar + #69 / bar + #254 side by side (density, antisymmetric part, significance, signed A); models scattered, spatially reweighted, population mix fitted (2026-12-11) |
+| `omega_eta_grid_two_targets_disc_feature_shift_and_halo_stream_offsets.png` | (Ω_b, η) grid scored on the two targets: 1 kpc disc-feature L_z/R0 shift, sign agreement, halo stream offsets, CR chevron, against Ω_b per η (2026-12-11) |
+| `omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png` | (Ω_b, η) grid, target 1: signed asymmetry in the Dillamore 1 kpc (v_R, L_z/R0) plane, DR4 + 9 models (2026-12-11) |
+| `omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png` | (Ω_b, η) grid, target 2: halo (R, v_R) antisymmetric part with DR4 and model stream peaks, DR4 + 9 models (2026-12-11) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
