@@ -13,7 +13,10 @@ quadrupole_vs_time_pool.npz.
 Figure: figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}
 --layout compact (user, 2026-12-11: "less redundant by showing that figure only once"): the t = 0 map once, an arrow, the three t = 1 Gyr
 maps in one row, the quadrupole panel below -> ..._compact_single_start_map.{png,pdf}.
-Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py [--layout grid | compact]
+--layout tree (user, 2026-12-11): the t = 0 map alone, centred on the top row, three arrows down to the t = 1 Gyr maps (wrong pattern speed
+left, true potential centre, wrong bar strength right), quadrupole panel below -> ..._start_map_on_top_three_arrows.{png,pdf}.
+Contours (compact and tree; user, 2026-12-11): <v_R> = +-10, +-20 km/s, red positive, blue negative.
+Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py [--layout grid | compact | tree]
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -28,6 +31,9 @@ SNAPS = [(0, "$t = 0$"), (40, "$t = 1$ Gyr")]
 PIX, SMOOTH, RMAX, VLIM = 0.25, 0.5, 6.0, 30.0           # maps reach ~+-25 km/s; +-30 for contrast
 FIG = "paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength"
 FIG_COMPACT = FIG + "_compact_single_start_map"
+FIG_TREE = FIG + "_start_map_on_top_three_arrows"
+CONTOUR_LEVELS = [-20.0, -10.0, 10.0, 20.0]                 # red positive, blue negative (user, 2026-12-11), as the v_R contours of the
+                                                            # publication kinematic maps
 
 
 def maps_and_quadrupoles():
@@ -46,6 +52,12 @@ def maps_and_quadrupoles():
         q0, q1 = quadrupole(w[0]), quadrupole(w[40])
         qcheck[case] = (abs(q1) / abs(q0), np.degrees(np.angle(q1 / q0)) / 2, len(w[0]))
     return edges, out, qcheck
+
+
+def contours(ax, edges, M):
+    c = 0.5 * (edges[1:] + edges[:-1])
+    ax.contour(c, c, M, levels=CONTOUR_LEVELS, colors=[CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS],
+               linewidths=[1.5, 1.0, 1.0, 1.5], linestyles="solid", alpha=0.75, zorder=3)
 
 
 def style_map(ax, edges):
@@ -73,6 +85,7 @@ def plot_compact(edges, maps, qz, t):
     for k, (x0, (M, ttl, col)) in enumerate(zip(xs, panels)):
         ax = fig.add_axes([x0 / W, y_map / H, side / W, side / H])
         im = ax.pcolormesh(edges, edges, M, cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
+        contours(ax, edges, M)
         style_map(ax, edges)
         ax.set_title(ttl, fontsize=11.5, color=col, pad=5, linespacing=1.15)
         if k == 0:
@@ -90,6 +103,7 @@ def plot_compact(edges, maps, qz, t):
     cax = fig.add_axes([xr / W, y_map / H, cbw / W, side / H])
     cb = fig.colorbar(im, cax=cax)
     cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
+    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], [1.5, 1.0, 1.0, 1.5])
     ax = fig.add_axes([left / W, y_strip / H, (xs[-1] + side - left) / W, h_strip / H])
     for case, lab, col in CASES:
         a = np.abs(qz[case]) / np.abs(qz[case][0])
@@ -106,16 +120,81 @@ def plot_compact(edges, maps, qz, t):
     print(f"saved {out.with_suffix('.pdf').name}")
 
 
+def strength_panel(ax, qz, t, tag):
+    for case, lab, col in CASES:
+        a = np.abs(qz[case]) / np.abs(qz[case][0])
+        ax.plot(t, a, color=col, lw=2.2, label=lab)
+    ax.axhline(1, color=INK_MUTED, lw=0.8, ls=":")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0.3, 1.12)
+    ax.set_xlabel("time [Gyr]")
+    ax.set_ylabel("quadrupole\nstrength / $t = 0$")
+    ax.legend(loc="lower center", frameon=False, fontsize=10.5, ncol=3, handlelength=1.6, columnspacing=1.2, borderaxespad=0.3)
+    ax.text(0.995, 0.95, tag, transform=ax.transAxes, ha="right", va="top", fontsize=12.5, fontweight="bold", color=INK)
+
+
+def plot_tree(edges, maps, qz, t):
+    """The t = 0 map alone, centred on the top row; three arrows down to the t = 1 Gyr maps: wrong pattern speed (left), true potential
+    (centre), wrong bar strength (right); the quadrupole strength against time below (user, 2026-12-11)."""
+    from matplotlib.patches import FancyArrowPatch
+    set_style()
+    W, H = 8.9, 9.3
+    fig = plt.figure(figsize=(W, H))
+    left, side, gap, cbw = 0.78, 2.25, 0.16, 0.14
+    y_strip, h_strip = 0.62, 1.42
+    y_row2 = y_strip + h_strip + 0.80
+    y_top = y_row2 + side + 1.35
+    xs = [left + k * (side + gap) for k in range(3)]
+    order = [("pattern_speed", 1), ("truth", 0), ("bar_strength", 2)]          # left, centre, right; CASES index for label and colour
+    x_top = xs[1]
+    ax0 = fig.add_axes([x_top / W, y_top / H, side / W, side / H])
+    ax0.pcolormesh(edges, edges, maps["truth"][0], cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
+    contours(ax0, edges, maps["truth"][0])
+    style_map(ax0, edges)
+    ax0.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
+    ax0.set_title("start ($t = 0$)", fontsize=12, color=INK, pad=5)
+    ax0.text(0.04, 0.96, "(a)", transform=ax0.transAxes, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK,
+             bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
+    for k, (case, ci) in enumerate(order):
+        _, lab, col = CASES[ci]
+        ax = fig.add_axes([xs[k] / W, y_row2 / H, side / W, side / H])
+        im = ax.pcolormesh(edges, edges, maps[case][1], cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
+        contours(ax, edges, maps[case][1])
+        style_map(ax, edges)
+        ax.set_title(lab, fontsize=11.5, color=col, pad=5)
+        if k == 0:
+            ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
+        else:
+            ax.tick_params(labelleft=False)
+        ax.text(0.04, 0.96, f"({'bcd'[k]})", transform=ax.transAxes, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK,
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
+        # arrow from below the start map's x label to above this map's title
+        x_start = x_top + side * (0.5 + 0.28 * (k - 1))
+        x_end = xs[k] + 0.5 * side
+        fig.add_artist(FancyArrowPatch((x_start / W, (y_top - 0.62) / H), (x_end / W, (y_row2 + side + 0.36) / H), transform=fig.transFigure,
+                                       arrowstyle="-|>", mutation_scale=17, lw=1.8, color=col, shrinkA=0, shrinkB=0))
+    fig.text((x_top + 0.5 * side + 0.08) / W, (y_top - 0.62 - 0.5 * (y_top - 0.62 - y_row2 - side - 0.36)) / H, "1 Gyr", ha="left",
+             va="center", fontsize=11, color=INK_2)
+    cax = fig.add_axes([(xs[-1] + side + 0.12) / W, y_row2 / H, cbw / W, side / H])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
+    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], [1.5, 1.0, 1.0, 1.5])
+    strength_panel(fig.add_axes([left / W, y_strip / H, (xs[-1] + side - left) / W, h_strip / H]), qz, t, "(e)")
+    out = savefig(fig, FIG_TREE)
+    fig.savefig(out.with_suffix(".pdf"))
+    print(f"saved {out.with_suffix('.pdf').name}")
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--layout", choices=["grid", "compact"], default="grid",
+    ap.add_argument("--layout", choices=["grid", "compact", "tree"], default="grid",
                     help="grid: 3 x 2 maps (first version); compact: the t = 0 map once, then the three t = 1 Gyr maps in a row")
     args = ap.parse_args()
     edges, maps, qcheck = maps_and_quadrupoles()
-    if args.layout == "compact":
+    if args.layout in ("compact", "tree"):
         qz_ = np.load(ANIM_DIR / "quadrupole_vs_time_pool.npz")
-        plot_compact(edges, maps, qz_, qz_["t_myr"] / 1000)
+        (plot_compact if args.layout == "compact" else plot_tree)(edges, maps, qz_, qz_["t_myr"] / 1000)
         return
     qz = np.load(ANIM_DIR / "quadrupole_vs_time_pool.npz")
     t = qz["t_myr"] / 1000

@@ -16714,6 +16714,30 @@ redundant by showing that figure only once, and still make this figure looks tid
 - **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact`.
 - **Figure:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`.
 
+## 2026-12-11 — Concept figure: v_R contours, and a "tree" version with the start map on top
+
+**User:** "Good, let's add a contour to the quadrupole pattern with red and blue color lines too. Also, make another version that the t=0
+panel sit on the top row alone at the center and has three arrow pointing to the second row with wrong pattern speed on the left, correct
+potential in the middle and wrong bar strength on the right."
+
+**Contours** (compact and tree layouts).
+- ⟨v_R⟩ at ±10 and ±20 km/s: red positive, blue negative; ±20 drawn thicker; alpha 0.75. Levels marked on the colour bar.
+- The style of the v_R contours on the publication kinematic maps.
+
+**Tree layout** (`--layout tree`).
+- (a) the t = 0 map alone, centred on the top row.
+- Three arrows in the curves' colours, marked "1 Gyr", lead to (b) wrong pattern speed (left), (c) true potential (centre), (d) wrong bar
+  strength (right), all at t = 1 Gyr.
+- (e) the quadrupole strength against time below.
+- **Unchanged:** the data and numbers (1 Gyr: 0.91 / 0.64 / 0.73 of start).
+
+**Inputs.**
+- **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact | tree`.
+- **Figures:**
+  - `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`
+    (now with contours).
+  - `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16955,6 +16979,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}` | PAPER: method illustration: N-body v_R quadrupole holds in the true potential but not at +27% Ω_b; one DR4 star's symmetrised library; observed vs library map at the best point; −Δln L of the 832 trial potentials (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
+| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 
 ## Next steps
 
