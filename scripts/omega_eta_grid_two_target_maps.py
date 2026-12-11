@@ -10,7 +10,7 @@ Figure 2: the antisymmetric part [n(v_R) - n(-v_R)] / column total of n(R, v_R) 
 - |phi - phi_sun| < 15 deg, |z| < 2; models: hot disc + halo, scattered ('fig6' profile).
 - Black symbols: DR4 stream peaks. Coloured: the model's (Iphicles filled circles, Beret open squares).
 - Dashed: exact CR / OLR orbits at L_z = 250 for each panel's own Omega_b.
-Rows: constant bar, eta 0.0015, eta 0.003 (bar age fixed). Columns: DR4, Omega_b 31, 32.914, 35.
+Rows: constant bar, eta 0.0005, 0.0015, 0.003 (bar age fixed). Columns: DR4, Omega_b 31, 32.914, 35.
 Usage: python omega_eta_grid_two_target_maps.py   (maps cached in results/omega_eta_grid_two_target_maps.npz; --replot reuses them)
 Output: figures/omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png,
         figures/omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png
@@ -77,10 +77,10 @@ def main():
     dpk = P.stream_peaks(C["f6_R"].astype(float), C["f6_vR"].astype(float), nboot=100)
     ext = [D.VB[0][0], D.VB[0][-1], D.VB[1][0], D.VB[1][-1]]
     ext6 = [P.RB6[0], P.RB6[-1], P.VB6[0], P.VB6[-1]]
-    rowlab = {0.0: "constant bar", 0.0015: "η = 0.0015", 0.003: "η = 0.003"}
+    rowlab = {0.0: "constant bar", 0.0005: "η = 0.0005", 0.0015: "η = 0.0015", 0.003: "η = 0.003"}
     box = dict(boxstyle="round,pad=0.25", fc="white", ec="0.6", lw=0.6, alpha=0.9)
     # ---------------- figure 1: the 1 kpc plane
-    fig, ax = plt.subplots(3, 4, figsize=(22, 16.5), layout="constrained")
+    fig, ax = plt.subplots(len(G.ETAS), 4, figsize=(22, 5.5 * len(G.ETAS)), layout="constrained")
     for i, eta in enumerate(G.ETAS):
         for j in range(4):
             a = ax[i, j]
@@ -105,12 +105,12 @@ def main():
     fig.colorbar(im, ax=ax, location="bottom", shrink=0.5, aspect=40, pad=0.01,
                  label=r"$A = [n(v_R) - n(-v_R)] / [n(v_R) + n(-v_R)]$ (red: excess at that $v_R$)")
     fig.suptitle("Target 1, the 1 kpc velocity plane (Dillamore et al. 2025 Fig. 4 volume): Gaia DR4 against the adopted bar at three "
-                 "pattern speeds today and three deceleration rates (bar age fixed)\nmodels scattered by the DR4 distance errors, reweighted "
+                 "pattern speeds today and four deceleration rates (bar age fixed)\nmodels scattered by the DR4 distance errors, reweighted "
                  "to DR4's spatial distribution, population mix fitted; shown inside DR4's footprint", fontsize=14)
     savefig(fig, "omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4")
     plt.close(fig)
     # ---------------- figure 2: the halo R - v_R pattern
-    fig, ax = plt.subplots(3, 4, figsize=(22, 15.5), layout="constrained")
+    fig, ax = plt.subplots(len(G.ETAS), 4, figsize=(22, 5.2 * len(G.ETAS)), layout="constrained")
     Rc = np.array(dpk["R"])
     for i, eta in enumerate(G.ETAS):
         for j in range(4):
@@ -141,7 +141,7 @@ def main():
     ax[0, 0].legend(loc="lower right", fontsize=9.5, ncol=2, framealpha=0.9, frameon=True)
     fig.colorbar(im, ax=ax, location="bottom", shrink=0.5, aspect=40, pad=0.01, label=r"$[n(v_R) - n(-v_R)]$ / column total (red: excess at that $v_R$)")
     fig.suptitle(r"Target 2, the halo $R$–$v_R$ pattern ($0 < L_z < 500$, Dillamore et al. 2025 Fig. 6; inward half shown): Gaia DR4 against the "
-                 "adopted bar at three pattern speeds today and three deceleration rates\nmodels (hot disc + halo) scattered by the DR4 distance "
+                 "adopted bar at three pattern speeds today and four deceleration rates\nmodels (hot disc + halo) scattered by the DR4 distance "
                  "errors; symbols: stream peaks (Dillamore recipe)", fontsize=14)
     savefig(fig, "omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4")
 

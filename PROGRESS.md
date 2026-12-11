@@ -16561,6 +16561,46 @@ dispersion. As this is a single column plot, make the word larger."
 - **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
 - **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
 
+
+## 2026-12-11 (16:30) — Test A RESULT, small deceleration η 0.0005: for the HALO it is not like a constant bar (stream positions match DR4 at Ω_b 31.6–32.5, chevrons present: CR 0.10–0.12, OLR 0.04–0.13); for the DISC it is (the 1 kpc plane never matches in 31–35, features 29–60 km/s too high). The disc still needs η ≥ 0.0015 and Ω_b ≈ 34.2
+
+**Runs:** `run_omega_eta_grid_small_eta.sh`, 14:21–16:22, all exit 0, no memory pauses.
+- 38.5 / 44.4 / 38.7 min (the 35 run shared the CPU with test B).
+- Ω_i 35.59 / 38.04 / 33.36 at Ω_b 32.914 / 35 / 31.
+
+**Scores** (`omega_eta_grid_two_target_scores.py`, ETAS now include 0.0005; the 9 earlier points reproduce exactly):
+
+| Ω_b | T1 disc shift (corr at 0 → best) | disc / halo signs | Iphicles (rms) | Beret (rms) | CR / OLR chevron |
+|---|---|---|---|---|---|
+| 31 | +60 (+0.10 → +0.27; search edge) | 0.58 / 0.83 | −14.4 (16.3) | −2.9 (15.7) | +0.103 / +0.039 |
+| 32.914 | +29.1 (+0.20 → +0.24) | 0.57 / 0.96 | +4.6 (14.0) | +6.0 (11.8) | +0.120 / +0.124 |
+| 35 | +32.3 (+0.20 → +0.28) | 0.58 / 0.91 | +23.2 (24.2) | +14.8 (19.1) | +0.117 / +0.128 |
+
+**Where each target is matched** (interpolated):
+
+| η | T1 disc | T2 Iphicles | T2 Beret | CR / OLR chevron at 32.914 |
+|---|---|---|---|---|
+| 0 | not in 31–35 | 33.14 | 33.69 | 0.054 / −0.071 (no chevrons) |
+| **0.0005** | **not in 31–35** | **32.45** | **31.62** | **0.120 / 0.124** |
+| 0.0015 | 34.19 | 31.80 | < 31 (≈ 30.0) | 0.145 / 0.294 |
+| 0.003 | 34.16 | 31.40 | < 31 (≈ 30.1) | 0.142 / 0.385 |
+
+**Reading:**
+- The user expected η 0.0005 to behave like a constant bar. True for the disc plane: features 29–60 km/s too high, correlation with DR4
+  ≤ 0.28 (as the constant bar's ≤ 0.36).
+- Not true for the halo: η 0.0005 makes real chevrons (constant: none) and puts both streams near DR4 at Ω_b ≈ 31.6–32.5, inside or at
+  the edge of our Mira interval 31.71–34.04.
+- Its OLR chevron is the closest to DR4 of all runs (0.04–0.13 vs 0.07; η ≥ 0.0015: 0.21–0.40). The CR chevron is still too weak
+  (0.10–0.12 vs 0.28).
+- **The disc–halo tension remains, now in η as well as Ω_b:**
+  - the 1 kpc disc plane is matched only by a clearly slowing bar (η ≥ 0.0015) at Ω_b ≈ 34.2;
+  - the halo streams are matched by a nearly steady bar (η 0.0005) at Ω_b ≈ 31.6–32.5, or by a slowing bar at ≈ 30–31.8;
+  - no tested (Ω_b, η) matches both.
+- Figures updated with the η 0.0005 row:
+  - `figures/omega_eta_grid_two_targets_disc_feature_shift_and_halo_stream_offsets.png`;
+  - `figures/omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png`;
+  - `figures/omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

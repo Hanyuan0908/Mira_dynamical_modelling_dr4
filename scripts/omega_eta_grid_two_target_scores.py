@@ -9,7 +9,7 @@ T2, the halo R - v_R streams (Dillamore et al. Fig. 6 recipe, hot disc + halo, s
 bar_plus_spiral_forward_comparisons.py):
 - mean model - DR4 peak v_R of Iphicles (R <= 8.5) and Beret (all R): 0 wanted, positive = model inside DR4;
 - the CR / OLR chevron strengths (inward-fraction excess at R 7-9; DR4 +0.28 / +0.07).
-Grid: Omega_b {31, 32.914, 35} x eta {0 (constant), 0.0015, 0.003}; runs missing so far are skipped.
+Grid: Omega_b {31, 32.914, 35} x eta {0 (constant), 0.0005, 0.0015, 0.003}; runs missing so far are skipped.
 Usage: python omega_eta_grid_two_target_scores.py
 Output: results/omega_eta_grid_two_target_scores.json, figures/omega_eta_grid_two_targets_disc_feature_shift_and_halo_stream_offsets.png
 """
@@ -26,9 +26,9 @@ from halo_chevrons_deceleration_scan_vs_dr4 import box_excess
 from common import RESULTS_DIR, set_style, savefig, INK, BLUE_RAMP
 
 OMS = (31.0, 32.914, 35.0)
-ETAS = (0.0, 0.0015, 0.003)
+ETAS = (0.0, 0.0005, 0.0015, 0.003)                  # 0.0005: the small-deceleration row (user, 2026-12-11)
 OM_LO, OM_HI = 31.71, 34.04
-ECOL = {0.0: "0.45", 0.0015: BLUE_RAMP[3], 0.003: BLUE_RAMP[6]}
+ECOL = {0.0: "0.45", 0.0005: BLUE_RAMP[2], 0.0015: BLUE_RAMP[4], 0.003: BLUE_RAMP[6]}
 
 
 def run_file(om, eta):
