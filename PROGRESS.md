@@ -16826,6 +16826,51 @@ label, so you should change its location, and make it smaller."
 - **Script:** `scripts/plot_paper_mock_validation_pattern_speed_and_bar_strength_profile.py --replot`.
 - **Figure:** `figures/paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}`.
 
+## 2026-12-11 — Paper figure: corner plot of the adopted final model, with readable parameter names
+
+**User:** "Make a corner plot of the final model choice perturbing Hunter+24 potential with Vc_rescaling as a free parameter. Rename the S,
+bar_frac, and vc_XXX to something that is more human readable and understand what each means."
+
+**Inputs.**
+- **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py`.
+- **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` (full 5 × 5 corner).
+- **Chain:** the adopted model (Decision (user), 2026-12-09):
+  `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy`.
+  - Hunter+24 with the four bar parameters and a free circular-speed scale.
+  - Symmetrised library, 0.3 kpc rings with one |z| < 2 layer, scheme B at T1 (8.17).
+  - ±30% potential-bar prior; 24,000 samples.
+
+**Names** (memory: `feedback-readable-parameter-names`).
+
+| code name | label in the figure | meaning |
+|---|---|---|
+| Ω_b | "pattern speed Ω_b" | the bar's rotation rate |
+| φ_b | "bar angle φ_b" | angle between the bar and the Sun–GC line |
+| S | "bar length (× Hunter+24)" | the bar's non-axisymmetric potential evaluated at x/S |
+| bar_frac | "bar strength (× Hunter+24)" | that potential multiplied by bar_frac |
+| vc_scale | "circular speed at the Sun v_c(R0) [km/s]" | vc_scale × v_c,H24(R0); whole potential × vc_scale², exact because the bar terms have no m = 0 part |
+
+- v_c,H24(R0) = 228.87 km/s at R0 8.122 (computed from the Hunter+24 axisymmetric potential).
+- Grey lines mark Hunter+24 as published: length 1, strength 1, v_c 228.9.
+
+**Posterior (16 / 50 / 84%).**
+
+| parameter | median | 16–84% |
+|---|---|---|
+| Ω_b | 32.91 | 31.71–34.04 |
+| φ_b | 24.05° | 21.12–26.84° |
+| bar length | 1.173 | 1.047–1.306 |
+| bar strength | 1.066 | 0.937–1.230 |
+| v_c(R0) | 234.8 km/s | 232.7–237.1 (vc_scale 1.0261, 1.0165–1.0360) |
+
+- Identical to `posterior_summary_sym.json`.
+- Correlations: Ω_b–strength +0.40, length–strength −0.45, φ_b–strength −0.32; the rest |r| ≤ 0.19.
+- φ_b reaches the box edge (15–30°).
+
+**Layout.**
+- `savefig.bbox: "tight"` in the house style makes `subplots_adjust` margins irrelevant. The last x label was cut at the right edge.
+- Fixed by a three-line label and saving with `pad_inches=0.15`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17069,6 +17114,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
+| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Hunter+24, bar and rotation curve rescaled; Ω_b, bar angle, bar length × H24, bar strength × H24, v_c(R0)) (2026-12-11) |
 
 ## Next steps
 
