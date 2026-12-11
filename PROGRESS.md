@@ -16030,6 +16030,36 @@ v_c stay at the adopted fit. With `--eta` and `--age-t`, Ω_i is solved so the b
 - other bar strengths or lengths (fixed at the Mira fit);
 - the DFs.
 
+
+## 2026-12-11 (morning) — Decisions (user) after the grid; two follow-up tests LAUNCHED (small η; a more compact halo tracer by reweighting)
+
+**Decisions (user):**
+- "the bar strength and length should be fixed" (at the Mira fit).
+- Small deceleration: "worth maybe one quick examination, but I won't expect it to be very different from a constant pattern speed bar".
+- Bar age: "would matter but it might be difficult to argue because in the disk, stars keep forming, and hence stars at different ages
+  see different history of the bar. The bar age formally should be somewhere between 6-10 Gyr."
+  - Our runs: slowing bars at t_f 7.072 kpc/(km/s) = 6.92 Gyr since the bar started growing; constant bars 6.0 = 5.87 Gyr.
+  - All disc tracers exist from t = 0, so younger stars are not modelled.
+- Halo strengths: "it might worth changing an initial condition of the tracer particles … a more compact radial profile, more similar to
+  Aurora".
+- Question: "in neither case have we shown that we can't produce the halo and disk resonance structure at the same time, right?"
+  - Answer: right. We showed that no tested model (bar shape fixed, η 0 / 0.0015 / 0.003, Ω_b 31–35, bar age 6.9 Gyr, these DFs)
+    matches both. That is not a proof of impossibility.
+
+**Test A, small η (running):** `scripts/run_omega_eta_grid_small_eta.sh`.
+- η 0.0005 at Ω_b 32.914, 35, 31 (Ω_i 35.59, 38.04, 33.36: a slowdown of only 2–3 km/s/kpc).
+- Same set-up as the grid; ~1.5 h; log `omega_eta_grid_small_eta.log`.
+
+**Test B, halo compactness by reweighting** (`scripts/halo_tracer_compactness_reweighting_chevrons.py`; running).
+- Method: the same orbits reweighted by f_new(J)/f_old(J) at their initial actions (Liouville).
+- Checks:
+  - `tp.sample` is reproducible across processes: two draws of 3000 + 2000 + 2000 are identical;
+  - the full 1.2 M regenerated initial conditions, 50 halo/hot particles integrated to snapshot 0 of
+    `hunter24_vcfit_constant_grid_omega32.914.npz`, match the stored rows with zero difference in all six columns;
+  - all grid runs share these initial conditions.
+- Halo DoublePowerLaw break action J0 500 (baseline) → 350 / 250 / 150, halo mass kept; plus the hot-disc-alone / halo-alone split.
+- An Aurora literature profile for comparison was not retrieved (arXiv rate limit); to be added.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
