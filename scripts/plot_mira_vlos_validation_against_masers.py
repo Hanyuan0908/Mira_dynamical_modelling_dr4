@@ -67,7 +67,14 @@ def main():
 
     set_style()
     plt.rcParams.update({"axes.labelsize": 15, "xtick.labelsize": 13, "ytick.labelsize": 13, "legend.fontsize": 11.5})
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.6, 6.4), gridspec_kw=dict(height_ratios=[1.35, 1.0], hspace=0.30))
+    # explicit placement (inches) so both frames share the same left and right edges (user, 2026-12-11: "The frame are not aligned"); the
+    # lower panel is thinner and has no legend (user: "remove the words in the lower panel and make it thinner")
+    W, left, right, bot, h2, gap, top = 3.6, 0.86, 0.12, 0.58, 1.15, 0.62, 0.08
+    w = W - left - right
+    H = bot + h2 + gap + w + top
+    fig = plt.figure(figsize=(W, H))
+    a2 = fig.add_axes([left / W, bot / H, w / W, h2 / H])
+    a1 = fig.add_axes([left / W, (bot + h2 + gap) / H, w / W, w / H])
     lim = np.ceil(np.nanmax(np.abs(m.loc[ours | gaia, "maser_v_sys"])) / 50) * 50
     a1.plot([-lim, lim], [-lim, lim], color=INK_2, lw=1.0, ls="--", zorder=1)
     n_top = 0
@@ -79,6 +86,9 @@ def main():
     a1.set_xlim(-lim, lim)
     a1.set_ylim(-lim, lim)
     a1.set_aspect("equal")
+    tk = np.arange(-lim, lim + 1, 100)
+    a1.set_xticks(tk)
+    a1.set_yticks(tk, [""] + [f"{v:g}".replace("-", "$-$") for v in tk[1:]])   # blank the lowest y label: it touched the x label at the corner
     a1.set_xlabel(r"$v_\mathrm{sys}$ (maser) [km s$^{-1}$]")
     a1.set_ylabel(r"$v_\mathrm{los}$ [km s$^{-1}$]")
     a1.legend(loc="upper left", frameon=False, handletextpad=0.2, borderaxespad=0.3, markerscale=1.8)
@@ -100,8 +110,8 @@ def main():
     a2.set_xlim(G_BINS[0], G_BINS[-1])
     a2.set_xlabel(r"$G_\mathrm{RVS}$ [mag]")
     a2.set_ylabel(r"$\Delta V$ [km s$^{-1}$]")
-    a2.legend(loc="lower left", frameon=False, handletextpad=0.2, borderaxespad=0.3, title=r"median $\pm$ robust $\sigma$ [km s$^{-1}$]",
-              title_fontsize=10.5)
+    a2.set_yticks([-40, -20, 0, 20, 40])
+    fig.align_ylabels([a1, a2])
     print(f"stars beyond |Delta V| = {DV_LIM:g} km/s (edge triangles): {n_out}")
     out = savefig(fig, FIG)
     fig.savefig(out.with_suffix(".pdf"))

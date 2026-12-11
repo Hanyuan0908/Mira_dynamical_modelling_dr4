@@ -16536,6 +16536,20 @@ dispersion. As this is a single column plot, make the word larger."
 - **Not hidden:** stars beyond the axes are drawn as edge triangles. Top panel (|v_los| > 200 km/s): 31. Bottom panel (|ΔV| > 45 km/s): 111,
   mostly Gaia's.
 
+## 2026-12-11 — v_los validation figure: aligned frames, thinner lower panel without text
+
+**User:** "The frame are not aligned really well, and we can remove the words in the lower panel and make it thinner."
+
+**Changes.**
+- **Axes placed explicitly:** both panels share the same left and right edges (3.6 in wide, 2.62 in axes). The square top panel had been
+  narrower than the lower one.
+- **Lower panel:** 1.15 in tall, no legend. The overall numbers (ours +0.0 ± 2.5, Gaia DR4 +8.7 ± 11.1 km/s) go to the caption.
+- **Labels:** y labels aligned; the lowest y tick label of the top panel blanked (it touched the x label).
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
+- **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
