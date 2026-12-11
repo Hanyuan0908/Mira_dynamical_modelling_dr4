@@ -16627,6 +16627,44 @@ dispersion. As this is a single column plot, make the word larger."
 - **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
 - **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
 
+## 2026-12-11 — Paper figure: illustration of the dynamical modelling method
+
+**User:** "Can we make some figure to illustrate the dynamical modelling method we used.. As this is a fairly new method, I think it worth
+some illustration." Layout chosen by the user (AskUserQuestion): "Idea + pipeline".
+
+**Inputs.**
+- **Script:** `scripts/plot_dynamical_modelling_method_illustration.py` (23 s, peak memory 4.1 GB).
+- **Cache:** `data/dynamical_modelling_method_illustration_cache.npz` (`--replot`).
+- **Figure:** `figures/paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}`.
+
+**Panels.**
+- **(a)** N-body mock (truth known), the same 1,493,610 star particles at R < 8 kpc, integrated in the true potential (|Ω_b| 26.02) and at a
+  wrong Ω_b (33, +27%).
+  - Trajectories saved by `make_animation_vR_quadrupole_correct_vs_wrong_potential.py`.
+  - Bar-frame ⟨v_R⟩ maps at t = 0, 0.5, 1 Gyr: |z| < 1, folded, 0.25 kpc pixels, Gaussian 0.5 kpc, R < 6.
+- **(b)** The ⟨v_R⟩ quadrupole (m = 2, 1 < R < 4 kpc) relative to t = 0. At 1 Gyr: 0.91 in the true potential, 0.64 at the wrong Ω_b, which dips
+  to about 0.45 near 0.17 Gyr.
+- **(c)–(f)** DR4 Miras, log P ≤ 2.6 (34,990), at the lowest-χ² design point on the adopted grid (0.3 kpc rings, |z| < 2, four-fold
+  symmetrised): idx 459, Ω_b 35.65, φ_b 20.8°, S 1.306, bar_frac 1.089, χ² 495.2.
+  - Not idx 553, which was best on the unsymmetrised grid.
+- **(c)** One Mira's orbit, re-integrated with 2,001 steps.
+  - Chosen among 46 bar-elongated candidates: x range 7.45, y range 2.60, R_max 3.73 kpc.
+  - It agrees with the saved snapshots to 0.063 kpc over t ≤ 0.5 Gyr.
+  - Shown: its 15 library samples (0.3–1 Gyr, every 50 Myr) and their three symmetric images.
+- **(d)** The observed ⟨v_R⟩ map: stars at t = 0 in the trial bar frame, |z| < 2, not folded.
+- **(e)** The library map built exactly as the likelihood builds it (`rescore_symmetrized.library_fit` steps).
+  - 20,994,000 samples: 34,990 stars × 60 symmetrised samples × 10 distance draws.
+  - sfratio selection weights; 27.3% of samples get zero weight.
+- **(f)** −Δ ln L = (χ² − χ²_min) / (2 T1) of all 832 design points against Ω_b, coloured by bar_frac.
+  - T1 = 7.05; symlog axis so that zero shows.
+  - Posterior median 34.97 and 16–84% 27.75–36.23 shaded.
+
+**Layout fixes after the first draft.**
+- The shared colour bar no longer covers the x labels.
+- Panel labels (a)–(f) added.
+- The log axis of (f) had hidden every point with −Δ ln L < 0.5.
+- The orbit legend moved inside the panel.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16865,6 +16903,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: 67,053 selected Miras with PL distances (RV or not, any measured 2MASS quality, + unclassified-XP stars passing Zhang+24's cuts) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
 | `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
 | `paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}` | PAPER (single column): our Mira v_los and Gaia DR4's published RVs against maser systemic velocities; ΔV vs G_RVS with binned robust scatter (2026-12-11) |
+| `paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}` | PAPER: method illustration: N-body v_R quadrupole holds in the true potential but not at +27% Ω_b; one DR4 star's symmetrised library; observed vs library map at the best point; −Δln L of the 832 trial potentials (2026-12-11) |
 
 ## Next steps
 
