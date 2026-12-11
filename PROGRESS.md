@@ -16871,6 +16871,53 @@ bar_frac, and vc_XXX to something that is more human readable and understand wha
 - `savefig.bbox: "tight"` in the house style makes `subplots_adjust` margins irrelevant. The last x label was cut at the right edge.
 - Fixed by a three-line label and saving with `pad_inches=0.15`.
 
+## 2026-12-11 — Final-model corner: symbols S_L, S_A, S_Vc; x1 orbits and R_x1 of the adopted model; A2/A0(R) and V_c(R) panels
+
+**User:** "Leave column name without words in it. And write Omega_b, phi_b, S_L, S_A, S_Vc, and we later need to define all these in the paper.
+We are rescaling the rotation curve at all radius with the same factor, not only R0, right? So S_Vc is a fair one. Remove the word annotation
+... Add three panels there: an x-y view of the classified x1 orbits that tells us the bar dynamical length ... two vertical lines to label
+the dynamical length R_x1; an A2/A0 vs R plot of the fitted bar with 16-84th percentile too, and label the Hunter+24 one as a dashed black
+line; a Vc vs R plot with Hunter+24 and McMillan17 potential line added as reference."
+
+**S_Vc: yes, every radius.** `dr4_h24_bar4_vc_search.potential` multiplies the whole trial potential by vc_scale² (AGAMA scale [vc², 1]), so
+v_c(R) → S_Vc v_c(R) at every R. The bar terms have no m = 0 part.
+
+**Inputs.**
+- **Corner script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py` (cache `data/final_model_corner_insets_cache.npz`; `--replot`).
+- **x1 script:** `scripts/bar_x1_dynamical_length_adopted_hunter24_vc_model.py` (6 min).
+  - Output: `~/mira_dr4_runs/<run>/x1_filter_0973.npz`, `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/x1_adopted_model_point.json`.
+- **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` (11 × 11 in).
+
+**Corner.**
+- Axes are Ω_b, φ_b, S_L, S_A, S_Vc only.
+- The medians and 16–84% now sit inside the diagonal panels on a white box, which frees the upper triangle.
+- Grey lines: S_L = S_A = S_Vc = 1 (Hunter+24 as published). The word note is removed.
+- Posterior unchanged: Ω_b 32.91 (31.71–34.04), φ_b 24.05°, S_L 1.173, S_A 1.066, S_Vc 1.026 (1.017–1.036).
+- Memory updated (`feedback-readable-parameter-names`).
+
+**x1 orbits of the adopted model** (new; the adopted dynamical-length pipeline of 2026-12-06).
+- **Point:** the design point closest to the posterior median, in units of each parameter's 16–84% half-width, is idx 973.
+  - Ω_b 32.12, φ_b 27.0°, S_L 1.243, S_A 1.040, S_Vc 1.0115.
+  - Distance 2.03 half-widths; it is also the run's best-χ² point.
+- **Pipeline:** 10 Gyr re-integration of the 26,328 log P ≤ 2.6 stars with 1 Gyr r_apo < 7 kpc (371 s), in the point's potential including
+  S_Vc².
+- **Counts:** bar candidates 3,981; regular 2,249; x1 666. No second-peak cut needed.
+- **R_x1 = p99 4.37 kpc** (p99.5 4.40, max 4.56).
+- **For comparison:** the older Hunter+24 fits gave 4.13 (frame8) and 4.30 kpc (final posterior, 2026-12-08). R_x1 here is one point, not a
+  posterior.
+- **Panel:** x1 positions stacked over t = 0.30–1.0 Gyr (bar frame, traj_0973), log density, dashed lines at x = ±R_x1.
+
+**A2/A0(R)** (300 posterior draws of S_L, S_A; S_Vc leaves A2/A0 unchanged).
+- Fitted median peak 0.352 (0.242–0.434) at R 3.3 kpc; Hunter+24 peak 0.416 at 2.9 kpc (dashed black).
+
+**V_c(R):** S_Vc × v_c,H24(R), 16–84%. At R 8.09 kpc: fitted 234.9 (232.7–237.1), Hunter+24 228.9 (dashed), McMillan17 233.1 km/s (dotted).
+
+**Layout fixes during the session.**
+- Diagonal text given a white background (dashed quantile lines crossed it).
+- "x1 orbits" label moved off the R_x1 line.
+- Legends added to the A2/A0 and V_c panels.
+- V_c y-range 90–265 so the legend sits below the curves.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17114,7 +17161,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
-| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Hunter+24, bar and rotation curve rescaled; Ω_b, bar angle, bar length × H24, bar strength × H24, v_c(R0)) (2026-12-11) |
+| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with x1 orbits and R_x1 (4.37 kpc), A2/A0(R) vs Hunter+24, V_c(R) vs Hunter+24 and McMillan17 (2026-12-11) |
 
 ## Next steps
 

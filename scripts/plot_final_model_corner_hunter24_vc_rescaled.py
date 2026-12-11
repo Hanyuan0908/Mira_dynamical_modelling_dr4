@@ -1,79 +1,185 @@
 """Paper figure: full corner plot of the ADOPTED final model (Decision (user), 2026-12-09): Hunter+24 with the four bar parameters and a free
-circular-speed scale, symmetrised library, 0.3 kpc rings with one |z| < 2 layer, scheme B at T1, the +-30% potential-bar prior
-(user, 2026-12-11: "Make a corner plot of the final model choice perturbing Hunter+24 potential with Vc_rescaling as a free parameter. Rename
-the S, bar_frac, and vc_XXX to something that is more human readable").
+rotation-curve scale, symmetrised library, 0.3 kpc rings with one |z| < 2 layer, scheme B at T1, the +-30% potential-bar prior, with three
+panels in the empty upper triangle that help read the result (user, 2026-12-11).
+
+User, 2026-12-11: "Make a corner plot of the final model ... Rename the S, bar_frac, and vc_XXX to something more human readable"; then
+"Leave column name without words in it. And write Omega_b, phi_b, S_L, S_A, S_Vc, and we later need to define all these in the paper ...
+Remove the word annotation in the upper right blank space. Add three panels there: an x-y view of the classified x1 orbits that tells us the
+bar dynamical length ... use two vertical lines to label the dynamical length R_x1; an A2/A0 vs R plot of the fitted bar with 16-84th
+percentile too, and label the Hunter+24 one as a dashed black line; a Vc vs R plot with Hunter+24 and McMillan17 potential line added".
 
 Chain: results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy
-(24,000 samples; columns |Omega_b|, phi_b, S, bar_frac, vc_scale; made by dr4_h24_bar4_vc_search.py --posterior --sym).
-What the parameters are (potential_family / dr4_h24_bar4_vc_search.py):
-  pattern speed Omega_b    the bar's rotation rate;
-  bar angle phi_b          angle between the bar's major axis and the Sun-Galactic-centre line;
-  bar length (x Hunter+24) S: the bar's non-axisymmetric potential is evaluated at x / S, i.e. the bar stretched by S;
-  bar strength (x H+24)    bar_frac: that non-axisymmetric potential multiplied by bar_frac;
-  v_c(R0)                  vc_scale: the whole potential multiplied by vc_scale^2, so the rotation curve scales by vc_scale; shown as the
-                           circular speed at the Sun, vc_scale x v_c,H24(R0), with v_c,H24(R0) from the Hunter+24 axisymmetric potential at
-                           R0 = 8.122 kpc (the bar terms have no axisymmetric part, so this is exact).
-Grey lines: Hunter+24 as published (bar length 1, bar strength 1, its own v_c(R0)).
+(24,000 samples; columns |Omega_b|, phi_b, S, bar_frac, vc_scale). Symbols (to be defined in the paper; potential_family /
+dr4_h24_bar4_vc_search.py):
+  Omega_b   pattern speed;  phi_b  bar angle (bar major axis vs the Sun-GC line);
+  S_L = S          bar LENGTH scale: the bar's non-axisymmetric potential evaluated at x / S_L (bar stretched by S_L);
+  S_A = bar_frac   bar AMPLITUDE (strength) scale: that non-axisymmetric potential multiplied by S_A;
+  S_Vc = vc_scale  ROTATION-CURVE scale: the whole potential multiplied by S_Vc^2, so v_c(R) -> S_Vc v_c(R) at EVERY radius (the bar terms
+                   have no m = 0 part).
+Grey lines in the corner: Hunter+24 as published (S_L = S_A = S_Vc = 1). Diagonal: median and 16-84% (dashed), written inside the panel.
+Upper-triangle panels:
+  x1 orbits: the x1 orbits (adopted pipeline, bar_x1_dynamical_length_adopted_hunter24_vc_model.py) at the design point closest to the
+      posterior median, their positions in the bar frame stacked over the library snapshots t = 0.30-1.0 Gyr (traj_NNNN.npy), log density;
+      vertical dashed lines at x = +-R_x1 (p99 of the x1 R_apo after the second-peak rule);
+  A2/A0(R): m = 2 amplitude of the midplane density over the azimuthal mean (plot_bar_strength_profile_recovery.a2_over_a0) at N_DRAW
+      posterior draws of (S_L, S_A) (S_Vc scales the density uniformly and leaves A2/A0 unchanged): median and 16-84%; Hunter+24 (S_L = S_A
+      = 1) dashed black;
+  V_c(R): circular speed of the axisymmetric part, S_Vc x v_c,H24(R), median and 16-84%; Hunter+24 dashed black, McMillan (2017) dotted.
+Cache: data/final_model_corner_insets_cache.npz.
 Figure: figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}
-Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py
+Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py [--replot]
 """
+import argparse
+import json
+import os
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 import corner
+import agama
 
-from common import RESULTS_DIR, INK, INK_2, BLUE_RAMP, set_style, savefig
+from common import DATA_DIR, RESULTS_DIR, FIG_DIR, INK, INK_2, BLUE_RAMP, CMAP_SEQ_W, set_style
 from potential_family import load_axi
 
-CHAIN = RESULTS_DIR / "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30" / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"
-R0 = 8.122
+RUN = "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30"
+CHAIN = RESULTS_DIR / RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"
+X1_JSON = RESULTS_DIR / RUN / "x1_adopted_model_point.json"
+RUNS = Path(os.environ.get("MIRA_DR4_RUNS", Path.home() / "mira_dr4_runs")) / RUN
+CACHE = DATA_DIR / "final_model_corner_insets_cache.npz"
 FIG = "paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled"
-LABELS = [r"pattern speed" + "\n" + r"$\Omega_b$ [km s$^{-1}$ kpc$^{-1}$]",
-          r"bar angle" + "\n" + r"$\phi_b$ [deg]",
-          r"bar length" + "\n" + r"($\times$ Hunter+24)",
-          r"bar strength" + "\n" + r"($\times$ Hunter+24)",
-          r"circular speed" + "\n" + r"at the Sun" + "\n" + r"$v_c(R_0)$ [km s$^{-1}$]"]   # three lines: two were cut at the right edge
-SHORT = [r"$\Omega_b$", r"$\phi_b$", "length", "strength", r"$v_c(R_0)$"]
+N_DRAW, WORKERS = 300, 6
+LABELS = [r"$\Omega_b$ [km s$^{-1}$ kpc$^{-1}$]", r"$\phi_b$ [deg]", r"$S_L$", r"$S_A$", r"$S_{V_c}$"]
+SHORT = [r"$\Omega_b$", r"$\phi_b$", r"$S_L$", r"$S_A$", r"$S_{V_c}$"]
 UNITS = ["", r"$^\circ$", "", "", ""]
+R_VC = np.linspace(0.3, 15.0, 150)
+
+
+def _a2(draws):
+    from plot_bar_strength_profile_recovery import a2_over_a0
+    return np.array([a2_over_a0("mw", f, S) for S, f in draws])
+
+
+def insets_data(ch):
+    from plot_bar_strength_profile_recovery import a2_over_a0, R_GRID
+    import steady_state_likelihood as ssl
+    idx = np.random.default_rng(7).choice(len(ch), N_DRAW, replace=False)
+    draws = [(ch[i, 2], ch[i, 3]) for i in idx]
+    with ProcessPoolExecutor(WORKERS) as ex:
+        a2 = np.vstack(list(ex.map(_a2, [draws[k::WORKERS] for k in range(WORKERS)])))
+    a2_q = np.nanpercentile(a2, [16, 50, 84], axis=0)
+    a2_h24 = a2_over_a0("mw", 1.0, 1.0)
+    pot = load_axi("mw")
+    vc_h24 = np.sqrt(R_VC * -pot.force(np.column_stack([R_VC, 0 * R_VC, 0 * R_VC]))[:, 0])
+    mc = agama.Potential(os.path.join(os.path.dirname(agama.__file__), "data", "McMillan17.ini"))
+    vc_mc = np.sqrt(R_VC * -mc.force(np.column_stack([R_VC, 0 * R_VC, 0 * R_VC]))[:, 0])
+    x1 = json.load(open(X1_JSON))
+    traj = np.load(RUNS / f"traj_{x1['idx']:04d}.npy", mmap_mode="r")
+    t = ssl.times_for_traj(traj)
+    snaps = np.flatnonzero(t >= ssl.T_MIN_GYR - 1e-9)
+    pos = np.asarray(traj[np.array(x1["x1_stars"])][:, snaps, :2], dtype=float).reshape(-1, 2)
+    return dict(R_a2=R_GRID, a2_q=a2_q, a2_h24=a2_h24, R_vc=R_VC, vc_h24=vc_h24, vc_mc=vc_mc, xy=pos, R_x1=x1["R_x1_p99"],
+                x1_idx=x1["idx"], x1_n=x1["n_x1_main"], t_lo=t[snaps[0]], t_hi=t[snaps[-1]])
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--replot", action="store_true")
+    a = ap.parse_args()
     ch = np.load(CHAIN).astype(float)
-    pot = load_axi("mw")
-    vc0 = float(np.sqrt(R0 * -pot.force([R0, 0.0, 0.0])[0]))
-    x = ch.copy()
-    x[:, 4] = ch[:, 4] * vc0
-    q = np.percentile(x, [16, 50, 84], axis=0)
-    print(f"{CHAIN.name}: {len(ch):,} samples; Hunter+24 v_c(R0 = {R0}) = {vc0:.2f} km/s")
-    for i, lab in enumerate(["Omega_b", "phi_b", "bar length S", "bar strength bar_frac", "v_c(R0) [km/s]"]):
+    q = np.percentile(ch, [16, 50, 84], axis=0)
+    print(f"{CHAIN.name}: {len(ch):,} samples")
+    for i, lab in enumerate(["Omega_b", "phi_b", "S_L (S)", "S_A (bar_frac)", "S_Vc (vc_scale)"]):
         print(f"  {lab}: {q[1, i]:.4g} (16-84%: {q[0, i]:.4g} - {q[2, i]:.4g})")
-    print(f"  vc_scale: {np.percentile(ch[:, 4], [16, 50, 84]).round(4)}")
-    print("  correlation matrix:\n" + np.array2string(np.corrcoef(x.T), precision=2, suppress_small=True))
+    if a.replot and CACHE.exists():
+        f = np.load(CACHE)
+        D = {k: f[k] for k in f.files}
+    else:
+        D = insets_data(ch)
+        np.savez_compressed(CACHE, **D)
+    k_m, k_h = np.nanargmax(D["a2_q"][1]), np.nanargmax(D["a2_h24"])
+    i8 = np.argmin(np.abs(D["R_vc"] - 8.122))
+    vq = np.percentile(ch[:, 4], [16, 50, 84])
+    print(f"A2/A0: fitted peak {D['a2_q'][1][k_m]:.3f} ({D['a2_q'][0][k_m]:.3f}-{D['a2_q'][2][k_m]:.3f} at that R) at R {D['R_a2'][k_m]:.1f} kpc; "
+          f"Hunter+24 peak {D['a2_h24'][k_h]:.3f} at {D['R_a2'][k_h]:.1f} kpc")
+    print(f"V_c(R {D['R_vc'][i8]:.2f}): Hunter+24 {D['vc_h24'][i8]:.1f}, fitted {vq[1] * D['vc_h24'][i8]:.1f} ({vq[0] * D['vc_h24'][i8]:.1f}-"
+          f"{vq[2] * D['vc_h24'][i8]:.1f}), McMillan17 {D['vc_mc'][i8]:.1f} km/s")
+    print(f"x1: design point {int(D['x1_idx'])}, {int(D['x1_n'])} orbits, R_x1 = {float(D['R_x1']):.2f} kpc; snapshots {float(D['t_lo']):.2f}-"
+          f"{float(D['t_hi']):.2f} Gyr")
 
     set_style()
-    plt.rcParams.update({"axes.labelsize": 13, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5})
+    plt.rcParams.update({"axes.labelsize": 14, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5})
     col = BLUE_RAMP[5]
-    fig = corner.corner(x, labels=LABELS, bins=30, smooth=1.0, color=col, quantiles=[0.16, 0.5, 0.84], plot_datapoints=False,
-                        fill_contours=True, levels=(0.393, 0.865), truths=[None, None, 1.0, 1.0, vc0], truth_color=INK_2,
-                        label_kwargs=dict(fontsize=13), labelpad=0.12, max_n_ticks=4,
-                        hist_kwargs=dict(lw=1.6), contour_kwargs=dict(linewidths=1.2))
-    fig.set_size_inches(9.8, 9.4)
+    fig = corner.corner(ch, labels=LABELS, bins=30, smooth=1.0, color=col, quantiles=[0.16, 0.5, 0.84], plot_datapoints=False,
+                        fill_contours=True, levels=(0.393, 0.865), truths=[None, None, 1.0, 1.0, 1.0], truth_color=INK_2,
+                        label_kwargs=dict(fontsize=14), labelpad=0.10, max_n_ticks=4, hist_kwargs=dict(lw=1.6),
+                        contour_kwargs=dict(linewidths=1.2))
+    fig.set_size_inches(11.0, 11.0)
+    fig.subplots_adjust(left=0.09, bottom=0.09, right=0.985, top=0.985, wspace=0.05, hspace=0.05)
     axes = np.array(fig.axes).reshape(5, 5)
-    for i in range(5):
+    for i in range(5):                                   # median and 16-84% INSIDE the diagonal panel (frees the cell above for the insets)
+        ax = axes[i, i]
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.45)
         lo, md, hi = q[:, i]
-        fmt = ".1f" if i in (0, 1, 4) else ".2f"
-        axes[i, i].set_title(f"{SHORT[i]} = {md:{fmt}}" + rf"$^{{+{hi - md:{fmt}}}}_{{-{md - lo:{fmt}}}}$" + UNITS[i], fontsize=12, color=INK)
-    fig.text(0.55, 0.80, "Hunter+24 potential, bar and rotation curve rescaled\n"
-             "DR4 Miras, log P ≤ 2.6; 1024 trial potentials\n"
-             "±30% potential-bar prior\n"
-             "contours: 39% and 86% (1σ, 2σ in 2D)\n"
-             "grey: Hunter+24 as published", fontsize=11, color=INK_2, va="top", linespacing=1.4)
-    fig.subplots_adjust(left=0.12, bottom=0.12, right=0.93, top=0.95)      # room for the last label and title on the right
-    from common import FIG_DIR
+        fmt = ".1f" if i in (0, 1) else ".2f" if i in (2, 3) else ".3f"
+        ax.text(0.5, 0.97, f"{SHORT[i]} = {md:{fmt}}" + rf"$^{{+{hi - md:{fmt}}}}_{{-{md - lo:{fmt}}}}$" + UNITS[i], transform=ax.transAxes,
+                ha="center", va="top", fontsize=11.5, color=INK, zorder=10,
+                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))   # over the dashed quantile lines
+
+    def box(r0, c0, r1, c1, pl=0.0, pb=0.0, pt=0.0, pr=0.0):
+        p0, p1 = axes[r0, c0].get_position(), axes[r1, c1].get_position()
+        x0, x1_, y1, y0 = p0.x0 + pl, p1.x1 - pr, p0.y1 - pt, p1.y0 + pb
+        return fig.add_axes([x0, y0, x1_ - x0, y1 - y0])
+
+    # x1 orbits in the bar frame (rows 0-1, columns 3-4)
+    ax = box(0, 3, 1, 4, pl=0.05, pb=0.05, pt=0.005)
+    e = np.linspace(-6, 6, 121)
+    h = np.histogram2d(D["xy"][:, 0], D["xy"][:, 1], bins=[e, e])[0]
+    ax.pcolormesh(e, e, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
+    Rx1 = float(D["R_x1"])
+    for s in (-1, 1):
+        ax.axvline(s * Rx1, color=INK, lw=1.3, ls="--")
+    ax.text(Rx1 + 0.12, 5.4, r"$R_{x1}$", ha="left", va="top", fontsize=12, color=INK)
+    ax.set_xlim(-6, 6)
+    ax.set_ylim(-6, 6)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel(r"$x$ [kpc]")
+    ax.set_ylabel(r"$y$ [kpc]")
+    ax.set_xticks([-5, 0, 5])
+    ax.set_yticks([-5, 0, 5])
+    ax.text(0.04, 0.04, "x1 orbits", transform=ax.transAxes, ha="left", va="bottom", fontsize=11, color=INK)
+
+    # A2/A0(R) (row 0, columns 1-2)
+    ax = box(0, 1, 0, 2, pl=0.055, pb=0.045, pt=0.005, pr=0.015)
+    R = D["R_a2"]
+    ax.fill_between(R, D["a2_q"][0], D["a2_q"][2], color=col, alpha=0.25, lw=0)
+    ax.plot(R, D["a2_q"][1], color=col, lw=2.0, label="this work (16–84%)")
+    ax.plot(R, D["a2_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
+    ax.legend(loc="upper right", frameon=False, fontsize=10, handlelength=1.6, borderaxespad=0.2)
+    ax.set_xlim(0, 8)
+    ax.set_ylim(0, 0.62)                                          # room for the legend above the curves
+    ax.set_xlabel(r"$R$ [kpc]")
+    ax.set_ylabel(r"$A_2/A_0$")
+
+    # V_c(R) (row 2, columns 3-4)
+    ax = box(2, 3, 2, 4, pl=0.05, pb=0.045, pt=0.04)
+    vc_q = np.outer(vq, D["vc_h24"])
+    ax.fill_between(D["R_vc"], vc_q[0], vc_q[2], color=col, alpha=0.3, lw=0)
+    ax.plot(D["R_vc"], vc_q[1], color=col, lw=2.0, label="this work")
+    ax.plot(D["R_vc"], D["vc_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
+    ax.plot(D["R_vc"], D["vc_mc"], color=INK_2, lw=1.5, ls=":", label="McMillan17")
+    ax.set_xlim(0, 15)
+    ax.set_ylim(90, 265)                                          # curves at the top, legend below them
+    ax.set_xlabel(r"$R$ [kpc]")
+    ax.set_ylabel(r"$V_c$ [km s$^{-1}$]")
+    ax.legend(loc="lower right", frameon=False, fontsize=10, handlelength=1.6, borderaxespad=0.2)
+
     out = FIG_DIR / f"{FIG}.png"
     for ext in (".png", ".pdf"):
         fig.savefig(out.with_suffix(ext), pad_inches=0.15)     # house style crops tight; a small pad keeps the edge labels whole
     print(f"saved figures/{FIG}.png")
-    print(f"saved {out.with_suffix('.pdf').name}")
 
 
 if __name__ == "__main__":
