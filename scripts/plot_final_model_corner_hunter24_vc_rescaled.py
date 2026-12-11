@@ -24,7 +24,8 @@ Upper-triangle panels:
   A2/A0(R): m = 2 amplitude of the midplane density over the azimuthal mean (plot_bar_strength_profile_recovery.a2_over_a0) at N_DRAW
       posterior draws of (S_L, S_A) (S_Vc scales the density uniformly and leaves A2/A0 unchanged): median and 16-84%; Hunter+24 (S_L = S_A
       = 1) dashed black;
-  V_c(R): circular speed of the axisymmetric part, S_Vc x v_c,H24(R), median and 16-84%; Hunter+24 dashed black, McMillan (2017) dotted.
+  (V_c(R) panel removed, user 2026-12-11: "remove the rotation curve figure and only have the bar strength and length figure"; the
+  numbers are still printed.) The two panels sit side by side in the top row, same height.
 Cache: data/final_model_corner_insets_cache.npz.
 Figure: figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}
 Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py [--replot]
@@ -133,48 +134,37 @@ def main():
         x0, x1_, y1, y0 = p0.x0 + pl, p1.x1 - pr, p0.y1 - pt, p1.y0 + pb
         return fig.add_axes([x0, y0, x1_ - x0, y1 - y0])
 
-    # x1 orbits in the bar frame (rows 0-1, columns 3-4)
-    ax = box(0, 3, 1, 4, pl=0.05, pb=0.05, pt=0.005)
-    e = np.linspace(-6, 6, 121)
-    h = np.histogram2d(D["xy"][:, 0], D["xy"][:, 1], bins=[e, e])[0]
-    ax.pcolormesh(e, e, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
-    Rx1 = float(D["R_x1"])
-    for s in (-1, 1):
-        ax.axvline(s * Rx1, color=INK, lw=1.3, ls="--")
-    ax.text(Rx1 + 0.12, 5.4, r"$R_{x1}$", ha="left", va="top", fontsize=12, color=INK)
-    ax.set_xlim(-6, 6)
-    ax.set_ylim(-6, 6)
-    ax.set_aspect("equal", adjustable="box")
-    ax.set_xlabel(r"$x$ [kpc]")
-    ax.set_ylabel(r"$y$ [kpc]")
-    ax.set_xticks([-5, 0, 5])
-    ax.set_yticks([-5, 0, 5])
-    ax.text(0.04, 0.04, "x1 orbits", transform=ax.transAxes, ha="left", va="bottom", fontsize=11, color=INK)
-
-    # A2/A0(R) (row 0, columns 1-2)
-    ax = box(0, 1, 0, 2, pl=0.055, pb=0.045, pt=0.005, pr=0.015)
+    # two panels side by side in the top row, same height, aligned with the corner grid (user, 2026-12-11: "not tidy ... remove the rotation
+    # curve figure and only have the bar strength and length figure")
+    PAD = dict(pl=0.055, pb=0.048, pt=0.006, pr=0.012)
+    # A2/A0(R) (row 0, columns 1-2): bar strength
+    ax = box(0, 1, 0, 2, **PAD)
     R = D["R_a2"]
     ax.fill_between(R, D["a2_q"][0], D["a2_q"][2], color=col, alpha=0.25, lw=0)
-    ax.plot(R, D["a2_q"][1], color=col, lw=2.0, label="this work (16–84%)")
+    ax.plot(R, D["a2_q"][1], color=col, lw=2.0, label="this work")
     ax.plot(R, D["a2_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
     ax.legend(loc="upper right", frameon=False, fontsize=10, handlelength=1.6, borderaxespad=0.2)
     ax.set_xlim(0, 8)
     ax.set_ylim(0, 0.62)                                          # room for the legend above the curves
     ax.set_xlabel(r"$R$ [kpc]")
     ax.set_ylabel(r"$A_2/A_0$")
-
-    # V_c(R) (row 2, columns 3-4)
-    ax = box(2, 3, 2, 4, pl=0.05, pb=0.045, pt=0.04)
-    vc_q = np.outer(vq, D["vc_h24"])
-    ax.fill_between(D["R_vc"], vc_q[0], vc_q[2], color=col, alpha=0.3, lw=0)
-    ax.plot(D["R_vc"], vc_q[1], color=col, lw=2.0, label="this work")
-    ax.plot(D["R_vc"], D["vc_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
-    ax.plot(D["R_vc"], D["vc_mc"], color=INK_2, lw=1.5, ls=":", label="McMillan17")
-    ax.set_xlim(0, 15)
-    ax.set_ylim(90, 265)                                          # curves at the top, legend below them
-    ax.set_xlabel(r"$R$ [kpc]")
-    ax.set_ylabel(r"$V_c$ [km s$^{-1}$]")
-    ax.legend(loc="lower right", frameon=False, fontsize=10, handlelength=1.6, borderaxespad=0.2)
+    # x1 orbits (row 0, columns 3-4): bar length; x +-6, y +-3 kpc at equal scale fills two cells (the bar has |y| < ~2.5 kpc)
+    ax = box(0, 3, 0, 4, **PAD)
+    ex, ey = np.linspace(-6, 6, 121), np.linspace(-3, 3, 61)
+    h = np.histogram2d(D["xy"][:, 0], D["xy"][:, 1], bins=[ex, ey])[0]
+    ax.pcolormesh(ex, ey, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
+    Rx1 = float(D["R_x1"])
+    for s in (-1, 1):
+        ax.axvline(s * Rx1, color=INK, lw=1.3, ls="--")
+    ax.text(Rx1 + 0.12, 2.75, r"$R_{x1}$", ha="left", va="top", fontsize=12, color=INK)
+    ax.set_xlim(-6, 6)
+    ax.set_ylim(-3, 3)
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.set_xlabel(r"$x$ [kpc]")
+    ax.set_ylabel(r"$y$ [kpc]")
+    ax.set_xticks([-5, 0, 5])
+    ax.set_yticks([-2, 0, 2])
+    ax.text(0.5, 0.04, "x1 orbits", transform=ax.transAxes, ha="center", va="bottom", fontsize=10.5, color=INK)   # clear of the R_x1 lines
 
     out = FIG_DIR / f"{FIG}.png"
     for ext in (".png", ".pdf"):

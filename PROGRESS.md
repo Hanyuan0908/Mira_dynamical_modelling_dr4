@@ -16918,6 +16918,42 @@ v_c(R) → S_Vc v_c(R) at every R. The bar terms have no m = 0 part.
 - Legends added to the A2/A0 and V_c panels.
 - V_c y-range 90–265 so the legend sits below the curves.
 
+## 2026-12-11 — Final-model corner tidied; why A2/A0 peaks lower although S_A > 1 (not suspicious); diagnostic: bar length alone × 1.5
+
+**User:** "Now the figure is not tidy. Maybe remove the rotation curve figure and only have the bar strength and length figure. Why the
+maximum bar A2/A0 is lower but S_A > 1? Is this not suspicious?" Then: "Not for publication, but can you show me the A2 profile if we only
+rescale the bar length by 1.5?"
+
+**Corner** (`scripts/plot_final_model_corner_hunter24_vc_rescaled.py`;
+`figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`).
+- The V_c(R) panel is removed. A2/A0(R) (columns 2–3) and the x1 orbits (columns 4–5) sit side by side in the top row, same height.
+- The x1 panel shows x ±6, y ±3 kpc at equal scale; its label is centred, clear of the R_x1 lines.
+
+**Why A2/A0 is lower with S_A > 1** (`scripts/test_bar_strength_scale_vs_density_and_force.py`).
+- In the family, Φ = Φ_axi + S_A [Φ_bary(x/S_L) − Φ_bary,axi(x/S_L)]. By Poisson's equation the bar's density perturbation is
+  (S_A/S_L²) δρ_H24(x/S_L), its force S_A/S_L, its potential S_A. A0 is unchanged.
+- Measured at the posterior median (S_L 1.173, S_A 1.066), model / Hunter+24 m = 2 amplitude at the stretched radius:
+  - potential 1.065–1.066 (S_A 1.066);
+  - tangential force 0.908–0.909 (S_A/S_L 0.908);
+  - density 0.773–0.778 (S_A/S_L² 0.774).
+- A0 ratio within 3.2e-4. The measured A2/A0(R) matches (S_A/S_L²) A2_H24(R/S_L)/A0_H24(R) to 0.002.
+- Over the chain: S_A/S_L 0.905 (0.745–1.135); S_A/S_L² 0.771 (0.577–1.069), below 1 with probability 0.79.
+- Peak Q_T (max |F_φ| / |⟨F_R⟩|): fit 0.307 at R 3.0 kpc, Hunter+24 0.308 at 2.6 kpc. The same torque strength, moved outward.
+- **Conclusion:** not suspicious. S_A scales the bar POTENTIAL; a longer bar with that potential has a lower density contrast.
+  - The paper should define S_A as a potential-amplitude scale and quote the bar's strength as A2/A0 or Q_T.
+
+**Diagnostic: bar length alone × 1.5** (`scripts/plot_bar_strength_profile_bar_length_rescaled_hunter24.py`;
+`figures/bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png`, not for publication).
+
+| potential | peak A2/A0 | A2/A0 < 0.1 beyond | peak Q_T |
+|---|---|---|---|
+| Hunter+24 (S_L = S_A = 1) | 0.416 at 2.9 kpc | 5.2 kpc | 0.308 at 2.6 kpc |
+| S_L = 1.5, S_A = 1 | 0.288 at 4.6 kpc | 7.8 kpc | 0.263 at 3.9 kpc |
+| fit median (S_L 1.17, S_A 1.07) | 0.367 at 3.5 kpc | 6.2 kpc | 0.307 at 3.0 kpc |
+
+- Each matches the (S_A/S_L²) prediction to ≤ 0.0021.
+- The density factor is 1/1.5² = 0.44. The A2/A0 peak drops less (×0.69) because A0 is lower at the larger radius.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17161,7 +17197,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
-| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with x1 orbits and R_x1 (4.37 kpc), A2/A0(R) vs Hunter+24, V_c(R) vs Hunter+24 and McMillan17 (2026-12-11) |
+| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
+| `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
 
