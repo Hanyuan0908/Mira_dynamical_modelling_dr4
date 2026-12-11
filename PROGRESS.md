@@ -16816,7 +16816,8 @@ A2/A0 vs R profile recovery of the t=7 N-body snapshot with a band demonstrating
 label, so you should change its location, and make it smaller."
 
 **Changes.**
-- Panel (a) markers have grey edges (#7a7a7a, 0.9 pt); they were white.
+- Panel (a) markers have grey edges (#7a7a7a, 0.9 pt); they were white. Then light grey (matplotlib "lightgrey"), per the user: "maybe
+  lightgrey edge will be better?"
 - Panel (b): the label "(b) N-body t = 7" is 10.5 pt (was 12) at the top left.
 - The legend moved below the label to the empty upper-right space, on a white box (alpha 0.85). That box also hides the dotted R = 6 kpc
   line behind the text.

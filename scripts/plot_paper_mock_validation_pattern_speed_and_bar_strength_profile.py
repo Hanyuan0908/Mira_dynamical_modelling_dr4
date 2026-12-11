@@ -92,7 +92,7 @@ def main():
     a1.plot([lo_, hi_], [lo_, hi_], color=INK_2, lw=1.0, ls="--", zorder=1)
     for suite, col, mk, ms, name in [("N-body", BLUE, "o", 6.5, "N-body"), ("Auriga", ORANGE, "D", 6.0, "Auriga")]:
         s = d[d.suite == suite]
-        a1.errorbar(s.truth, s.Om_p50, yerr=[s.Om_p50 - s.Om_p16, s.Om_p84 - s.Om_p50], fmt=mk, ms=ms, color=col, mfc=col, mec="#7a7a7a",
+        a1.errorbar(s.truth, s.Om_p50, yerr=[s.Om_p50 - s.Om_p16, s.Om_p84 - s.Om_p50], fmt=mk, ms=ms, color=col, mfc=col, mec="lightgrey",
                     mew=0.9, elinewidth=1.5, capsize=0, zorder=3, label=f"{name} ({len(s)})")
     a1.set_xlim(lo_, hi_)
     a1.set_ylim(lo_, hi_)
