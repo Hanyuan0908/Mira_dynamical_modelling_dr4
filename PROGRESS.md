@@ -16343,6 +16343,56 @@ visually more complete version in Zhang et al. 2024 (bar chronokinematics one) w
 - **Face-on panel:** ±10 kpc. 2,828 stars (4.6%) lie outside it; 370 lie outside panel (b) and 43 at |b| > 60°.
 - **Shares:** |b| < 5°: 0.71; |l| < 30°: 0.68; R < 5 kpc: 0.61; |z| < 1 kpc: 0.84.
 
+## 2026-12-11 — Why the face-on Mira map of Zhang et al. (2024) looks more complete than ours: step by step
+
+**User:** "But it still looks less complete than the figure in Zhang et al. 2024, no?", then "No, keep your original style, just find out why
+Zhang et al. 2024 is more complete than yours."
+
+**Style.** A plasma restyle copying their Fig. 2 (0.4 kpc pixels, teal contours, bar ellipse, no colour bars) was made, then discarded at the
+user's request. The paper figure is back to the original style (blue, inset colour bars, all selected Miras, face-on ±10 kpc;
+`scripts/plot_mira_sample_distribution_sky_side_face_on.py` as committed in a2afcfa).
+
+**Inputs.**
+- **Script:** `scripts/test_mira_face_on_map_completeness_vs_zhang2024.py`.
+- **Figure:** `figures/test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` (their panel, steps A–F in our style, empty-cell shares).
+
+**Metric.**
+- On 0.4 kpc cells over x, y ∈ [−10, 10] kpc (their grid), the share of empty cells, over the whole square and near the Sun (x −10 to −6,
+  |y| < 3).
+- **For their figure:** the white area of their rendered panel (PDF p. 4, 400 dpi) is 3.1% overall and 0.9% near the Sun.
+
+**Their selection and distances** (Zhang+24 Sect. 2):
+- 55,586 DR3 O-rich candidates, P > 150 d, ΔG > 0.4.
+- Unclassified-XP stars are kept if they pass W_BPRP − W_JKs < 1, ΔG > 1.2 log P − 2.22 and BP − RP > 7 log P − 13.20.
+- No 2MASS quality cut is mentioned.
+- Distances from the Sanders (2023) LMC W_KJK relation, M = −7.53 − 4.05 (log P − 2.3) and −8.75 − 6.99 (log P − 2.6) above 2.6.
+
+**Steps (cumulative).**
+
+| step | N | empty cells | empty near the Sun |
+|---|---|---|---|
+| A: analysis sample (RV, XP-O, 2MASS A–C, our W_JKs relation, DR4 P) | 49,347 | 9.7% | 14.7% |
+| B: + no reliable RV (the paper figure) | 61,402 | 7.2% | 14.0% |
+| C: + 2MASS quality D/E/F | 64,010 | 6.1% | 0.0% |
+| D: + no XP class passing their cuts | 67,015 | 5.1% | 0.0% |
+| E: their relation (W_KJK, 0.473) | 66,994 | 3.2% | 0.0% |
+| F: their DR3 P > 150 d, ΔG > 0.4, DR3 P | 63,288 | 3.2% | 0.0% |
+
+- **Step D:** adds 3,017 stars; median |b| 3.9° against 3.3° for XP-O.
+- **Step E:** their relation puts stars farther than ours by 3.7% (log P 1.9–2.3), 6.0% (2.3–2.6) and 11.5% (2.6–3.0) (median in-plane
+  heliocentric distance ratio). Stars at R > 10 kpc inside the square: 1,352 → 1,629.
+
+**Conclusions.**
+- **Four causes, in order of effect:**
+  1. The RV requirement (A → B, 9.7% → 7.2%).
+  2. The 2MASS A–C quality cut. Our sample drops the bright, saturation-affected nearby Miras, which make the hole around the Sun (14% → 0%).
+  3. The unclassified-XP stars (6.1% → 5.1%).
+  4. Their W_KJK distances, 4–12% longer than ours (5.1% → 3.2%). They push stars into the outer cells.
+- **Cause 4 is not completeness we should copy.** Our 0.686 relation was adopted because W_KJK places long-period Miras too far (near/far
+  v_R asymmetry 1.80 with it; Decision (user), 2026-12-03).
+- **Pixel size and colormap also matter visually,** but steps A–F show that the sample and distances alone explain the count of empty cells.
+- **Not changed in the paper figure:** adding C or D (and which distances to trust for saturation-affected 2MASS photometry) is the user's choice.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16579,6 +16629,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 | `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
 | `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: all 61,453 selected O-rich Miras with PL distances (RV or not; 49,373 with RV) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
+| `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
 
 ## Next steps
 
