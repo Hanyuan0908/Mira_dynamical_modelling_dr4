@@ -28,7 +28,7 @@ from plot_mira_selection_lmc_period_amplitude_and_pl_relation import scatter_wit
 V2 = Path.home() / "Library/CloudStorage/Dropbox/python_script/mira_lc/data/dr4_rv/release/dr4_mira_vlos_v2_final_20261203/dr4_mira_vlos_v2.csv"
 C_OURS, C_GAIA = ACCENT, "#2f6fbf"
 G_BINS = [5.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.5]
-DV_LIM = 45.0
+DV_LIM = 20.0                                                  # lower panel +-20 km/s (user, 2026-12-11; was +-45)
 FIG = "paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities"
 
 
@@ -113,7 +113,7 @@ def main():
     a2.set_xlim(G_BINS[0], G_BINS[-1])
     a2.set_xlabel(r"$G_\mathrm{RVS}$ [mag]")
     a2.set_ylabel(r"$\Delta V$ [km s$^{-1}$]")
-    a2.set_yticks([-40, -20, 0, 20, 40])
+    a2.set_yticks([-20, -10, 0, 10, 20])
     fig.align_ylabels([a1, a2])
     print(f"stars beyond |Delta V| = {DV_LIM:g} km/s (edge triangles): {n_out}")
     out = savefig(fig, FIG)

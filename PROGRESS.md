@@ -16614,6 +16614,19 @@ dispersion. As this is a single column plot, make the word larger."
 - **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
 - **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
 
+## 2026-12-11 — v_los validation figure: lower panel zoomed to ±20 km/s
+
+**User:** "and zoom in further to ±20."
+
+**Change.**
+- The lower panel's y range is ±20 km/s (was ±45), with ticks every 10.
+- 124 stars lie beyond it and are drawn as edge triangles. 8 of them are ours (of 637); the rest are Gaia DR4's.
+- Our binned error bars (robust sd 1.7–4.3 km/s) are now visible.
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
+- **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
