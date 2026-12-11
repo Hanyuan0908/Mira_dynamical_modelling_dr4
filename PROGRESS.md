@@ -16980,6 +16980,71 @@ line).
 - **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py --replot`.
 - **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`.
 
+## 2026-12-12 — Paper figure: literature comparison of the bar pattern speed and bar half-length, grouped by method
+
+**User:** "Make a plot comparing the pattern speed and bar length in the literatures. I refer you to the review in Hunt & Vasiliev
+2025 for a summary of previous bar pattern speed and length measurement, and how they plot the pattern speed comparison plot.
+x-axis shows the pattern speed with errorbar and y-axis is discrete for different values obtained. You can colour and group them by
+the methodology (e.g. gas modelling, disk resonances, halo resonances, direct observation of bar etc)".
+
+**Sources.**
+- **HV25 Fig. 10 (25 rows).** Hunt & Vasiliev 2025 (arXiv:2501.04075). Values were read off the vector PDF of the figure from the
+  arXiv source, with the axis calibrated on tick labels 20 and 55. The review's text supplies the Gaia Collaboration 2023 asymmetric
+  error (38.1 +2.6 −2.0) and the Zhang+24 dynamical bar length (~4 kpc).
+- **The review's "Sanders et al. (2023)" row (41 ± 3)** is Sanders, Smith & Evans 2019 (arXiv:1903.02009 abstract: 41 ± 3). The
+  review's text cites Sanders2019b; its bibliography has no Sanders 2023. The row is labelled Sanders et al. (2019) here.
+- **Added beyond HV25 Fig. 10, each from its arXiv abstract.**
+  - Gas dynamics: Weiner & Sellwood 1999 (42), Bissantz+03 (60 ± 5 Gyr⁻¹ = 58.7 ± 4.9), Rodriguez-Fernandez & Combes 2008
+    (30–40), Sormani+15 (40), Li+16 (33), Li+22 (37.5–40), Baba & Hattori 2026 (30–40), Davis+26 (≲ 40).
+  - Inner Galaxy: Debattista+02 (59 ± 5, plus ~10 systematic); Jiménez-Arranz+26 (29.3 ± 2.3 bias-corrected; 43.7 as an upper limit).
+  - Local disc: Khalil+24 (37); Zhou+26 (Hyades stream, 40–45).
+  - Halo: Dillamore+25 (31.9 +1.8 −1.9); Byström+26 (M92 stream, 29.1 +0.7 −0.4).
+  - Not added: Englmaier & Gerhard 1999 and Fux 1999 quote only corotation radii; Langford+26 and Xia+24 quote no value in the
+    abstract.
+- **Bar half-lengths (9).**
+  - Star counts: Benjamin+05 (4.4 ± 0.5), López-Corredoira+07 (7.8 kpc full length, i.e. 3.9), Wegg+15 (5.0 ± 0.2),
+    López-Corredoira+26 (~4).
+  - Gas: Weiner & Sellwood 1999 (model bar 3.6), Davis+26 (4.3 ± 0.2).
+  - Stellar kinematics: Vislosky+24 (best 3.6; allowed ~3–5.2), Lucey+23 (trapped orbits 3.5), Zhang+24 (~4, dynamical).
+- **Coverage of post-HV25 papers is not exhaustive.** It is limited to what one arXiv abstract search ("pattern speed" + "Milky Way"
+  + bar, astro-ph.GA, newest first) returned.
+- **Values are as published,** with no rescaling to a common R0 or v_c. Ranges are drawn as a centre marker with a bar spanning the
+  range; upper limits as left arrows.
+
+**Figure.**
+- **Groups:** inner-Galaxy stellar kinematics, gas dynamics, local disc kinematics, stellar halo, star counts; oldest first within
+  each group.
+- **Colours:** Okabe–Ito based, plus ACCENT for this work.
+- **Colour-blind check.** The dataviz validator could not run because Homebrew's node is broken (missing `libllhttp.9.4.dylib`). The
+  same test was rerun in Python (Machado+09 simulation, OKLab ΔE×100): normal vision ≥ 18.0, deutan ≥ 8.0, tritan ≥ 8.6, protan 5.2
+  (blue vs purple). Each group therefore also has its own marker shape and a bold header row.
+- **Panel (b):** open markers are trapped-orbit (dynamical) lengths.
+- **This work:** Ω_b = 32.91 +1.13 −1.20 (16/50/84% of the adopted chain), drawn as a shaded band and a dashed line. R_x1 = 4.37 kpc
+  (p99 of the x1 R_apo at design point 973; no uncertainty yet).
+
+**Ω_b compared with the literature.** Values are (literature − ours) / combined σ, using the error on the facing side; statistical
+errors only; quoted ranges treated as ±1σ.
+
+| Relation to ours | Reference | Difference |
+|---|---|---|
+| Within 1σ | Clarke & Gerhard 2022 | +0.2σ |
+| Within 1σ | Zhang+24 | +0.4σ |
+| Within 1σ | Dillamore+25 | −0.5σ |
+| Higher | Gaia Collaboration 2023 | +2.3σ |
+| Higher | Bovy+19 | +2.5σ |
+| Higher | Sanders+19 | +2.5σ |
+| Higher | Leung+23 | +3.4σ |
+| Lower | Byström+26 | −2.7σ |
+| Lower | Horta+24 | −2.8σ |
+
+R_x1 = 4.37 kpc lies between the trapped-orbit length of Lucey+23 (3.5) and the density extent of Wegg+15 (5.0 ± 0.2). It is close
+to Zhang+24 (~4), Benjamin+05 (4.4 ± 0.5) and Davis+26 (4.3 ± 0.2).
+
+**Inputs.**
+- **Script:** `scripts/plot_literature_bar_pattern_speed_and_length_comparison.py`.
+- **Compilation, with the source of every value:** `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
+- **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17224,6 +17289,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
 | `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
+| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER: literature Ω_b (39 refs, HV25 Fig. 10 + additions) and bar half-length (9 refs) grouped by method, with this work (Ω_b 32.9 +1.1 −1.2; R_x1 4.37 kpc) (2026-12-12) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
