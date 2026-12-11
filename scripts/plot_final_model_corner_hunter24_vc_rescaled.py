@@ -151,6 +151,7 @@ def main():
     ax.set_ylim(0, 0.6)
     ax.set_xlabel(r"$R$ [kpc]")
     ax.set_ylabel(r"$A_2/A_0$")
+    ax.text(0.03, 0.96, "(a)", transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)   # user, 2026-12-12
     # x1 orbits (lower half): bar length; equal scale, the box decides the y range
     ax = fig.add_axes([xl, bot + gap_lab, xr - xl, mid - 0.012 - bot - gap_lab])
     ex, ey = np.linspace(-6, 6, 121), np.linspace(-4, 4, 81)
@@ -167,6 +168,8 @@ def main():
     ax.set_xlabel(r"$x$ [kpc]")
     ax.set_ylabel(r"$y$ [kpc]")
     ax.set_xticks([-5, 0, 5])
+    ax.text(0.03, 0.96, "(b)", transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK, zorder=10,
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
     ax.text(0.03, 0.05, "x1 orbits", transform=ax.transAxes, ha="left", va="bottom", fontsize=10.5, color=INK,
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
 

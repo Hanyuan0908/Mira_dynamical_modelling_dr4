@@ -16969,6 +16969,17 @@ rescale the bar length by 1.5?"
 - **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py --replot`.
 - **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`.
 
+## 2026-12-12 — Final-model corner: panel labels
+
+**User:** "Label the two extra panels as (a) and (b) so I can refer to them more easily."
+
+**Change.** Bold labels at the top left of each panel: (a) on the A2/A0(R) panel, (b) on the x1-orbit panel (white box, left of the −R_x1
+line).
+
+**Inputs.**
+- **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py --replot`.
+- **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
