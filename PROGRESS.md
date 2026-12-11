@@ -16493,6 +16493,49 @@ completed too, why?"
 - **Script:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py`.
 - **Figure:** `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
 
+## 2026-12-11 — Paper figure: validation of our Mira v_los against maser systemic velocities, with Gaia DR4's published RVs
+
+**User:** "Make a figure demonstrating the validity of our Mira vlos measurement. Show two panels: on the top, vlos_recovered vs vlos_truth,
+and use different colour for our vlos and Gaia DR4 published vlos. The bottom panel shows the delta_V vs G_RVS, and again show the
+dispersion. As this is a single column plot, make the word larger."
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
+- **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
+  - Single column, 3.6 × 6.4 in; labels 15 pt, ticks 13 pt, legend 11.5 pt.
+
+**Data.**
+- **Truth:** `maser_v_sys` of the 753 maser Miras in the mira_lc release v2.
+- **Ours:** `v0` of the reliable stars (flag 0), 637.
+- **Gaia DR4:** the published `radial_velocity_single` where `radial_velocity_single_is_valid` (`gaiadr4_lpv_rvs.fits`), 259.
+  - Not shifted by our +7 km/s maser offset. 695 have a value; 436 are flagged invalid.
+- **G_RVS:** the release's `g_rvs`.
+- **WITHDRAWN (first count):** matching through the DR3→DR4 cross-match found Gaia RVs for 161 maser stars (51 valid). The cross-match's
+  float64 DR4 ids had lost precision. All 753 match on the release's own source_id; that is what is used.
+
+**Results (ΔV = recovered − maser, km/s).**
+
+| sample | ours: N, median, robust sd, \|ΔV\| > 20 | Gaia DR4: N, median, robust sd, \|ΔV\| > 20 |
+|---|---|---|
+| all | 637, +0.04, 2.48, 1.3% | 259, +8.74, 11.11, 44.8% |
+| hold-out masers (not used by our zero point) | 298, +0.15, 2.40, 0.7% | 129, +9.42, 9.42, 41.9% |
+| the 242 stars with both | −0.19, 2.17, 0.4% | +8.77, 9.00, 41.3% |
+
+- **Per G_RVS bin** (ours / Gaia robust sd):
+
+| G_RVS | ours (N, sd) | Gaia (N, sd) |
+|---|---|---|
+| 5–10 | 176, 1.90 | 76, 7.75 |
+| 10–11 | 95, 1.72 | 54, 7.35 |
+| 11–12 | 118, 2.58 | 77, 14.77 |
+| 12–13 | 124, 3.06 | 22, 16.39 |
+| 13–14 | 88, 3.40 | 5, 124 |
+| 14–15.5 | 23, 4.33 | 19, 583 (median −121) |
+
+  The binned Gaia points are shown only for bins with ≥ 10 stars and a median inside ±45 km/s.
+- **Not hidden:** stars beyond the axes are drawn as edge triangles. Top panel (|v_los| > 200 km/s): 31. Bottom panel (|ΔV| > 45 km/s): 111,
+  mostly Gaia's.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16730,6 +16773,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
 | `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: 67,053 selected Miras with PL distances (RV or not, any measured 2MASS quality, + unclassified-XP stars passing Zhang+24's cuts) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
 | `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
+| `paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}` | PAPER (single column): our Mira v_los and Gaia DR4's published RVs against maser systemic velocities; ΔV vs G_RVS with binned robust scatter (2026-12-11) |
 
 ## Next steps
 
