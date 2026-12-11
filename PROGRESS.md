@@ -16060,6 +16060,47 @@ v_c stay at the adopted fit. With `--eta` and `--age-t`, Ω_i is solved so the b
 - Halo DoublePowerLaw break action J0 500 (baseline) → 350 / 250 / 150, halo mass kept; plus the hot-disc-alone / halo-alone split.
 - An Aurora literature profile for comparison was not retrieved (arXiv rate limit); to be added.
 
+
+## 2026-12-11 — Test B RESULT: a more compact halo tracer does NOT fix the CR / OLR chevron ratio (0.3–0.5 throughout; DR4 4.0). The strong OLR chevron comes from the HOT DISC tracers (alone: OLR 0.38–0.61); the halo tracers alone give CR ≈ OLR (ratio 0.9–1.3), closer to DR4 but still CR too weak and OLR too strong. Stream positions barely move
+
+**Script:** `scripts/halo_tracer_compactness_reweighting_chevrons.py` (14 min, no new orbits; `--replot` redraws from the JSON).
+- Figure: `figures/halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets.png`.
+- Numbers: `results/halo_tracer_compactness_reweighting_chevrons.json`.
+
+**Halo variants** (half-mass radius / r_90 from the weighted initial positions; effective sample fraction):
+
+| J0 [kpc km/s] | half-mass radius | r_90 | effective sample |
+|---|---|---|---|
+| 500 (Dillamore et al., baseline) | 20.5 kpc | 267 kpc | 1.00 |
+| 350 | 13.9 | 167 | 0.93 |
+| 250 | 9.8 | 110 | 0.77 |
+| 150 | 5.8 | 60 | 0.45 |
+
+**CR / OLR chevron strength** (inward-fraction excess at R 7–9; DR4 +0.277 / +0.069, ratio 4.0):
+
+| run | mix, J0 500 | mix, J0 150 | hot disc alone | halo alone |
+|---|---|---|---|---|
+| Ω 31, η 0.003 | 0.163 / 0.297 | 0.189 / 0.318 | 0.166 / 0.484 | 0.154 / 0.114 |
+| Ω 31, η 0.0015 | 0.154 / 0.205 | 0.174 / 0.243 | 0.156 / 0.378 | 0.147 / 0.109 |
+| Ω 32.914, η 0.003 | 0.142 / 0.385 | 0.181 / 0.409 | 0.129 / 0.588 | 0.176 / 0.167 |
+| Ω 32.914, η 0.0015 | 0.145 / 0.294 | 0.180 / 0.336 | 0.126 / 0.474 | 0.197 / 0.182 |
+| Ω 35, η 0.003 | 0.111 / 0.402 | 0.157 / 0.425 | 0.087 / 0.606 | 0.173 / 0.150 |
+| Ω 35, η 0.0015 | 0.125 / 0.331 | 0.168 / 0.368 | 0.110 / 0.562 | 0.167 / 0.176 |
+| constant bars (31 / 32.914 / 35) | CR 0.03–0.07, OLR ≤ 0 | same | CR 0.04–0.07, OLR < 0 | CR 0.00–0.09, OLR ≤ 0.01 |
+
+**Reading:**
+- Compacting the halo four-fold (half-mass radius 20.5 → 5.8 kpc) raises the CR chevron by 0.02–0.05 and the OLR by 0.01–0.04. The
+  ratio stays 0.3–0.5. Answer to the user: no, not by itself.
+- The population split shows why:
+  - in every slowing run the hot disc tracers make an OLR chevron 2–4× stronger than their CR chevron;
+  - the halo tracers alone give CR ≈ OLR (ratio 0.9–1.3; CR 0.15–0.20, OLR 0.11–0.18).
+- Even halo alone falls short of DR4: CR ~1.5× too weak, OLR ~2× too strong.
+- Stream positions change by ≲ 5 km/s with compactness. The exceptions are the constant-bar runs, whose weak chevrons give noisy peaks
+  (Iphicles up to +28).
+- *Hypothesis, untested:* the hot-disc share among the 0 < L_z < 500 DR4 stars is smaller than in these runs (equal mass in hot disc and
+  halo). Even with no hot disc the ratio stays ≲ 1.3, so the tracer mix alone does not reach 4.
+- An Aurora literature profile for comparison has still not been retrieved (arXiv rate limit).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16170,6 +16211,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `omega_eta_grid_two_targets_disc_feature_shift_and_halo_stream_offsets.png` | (Ω_b, η) grid scored on the two targets: 1 kpc disc-feature L_z/R0 shift, sign agreement, halo stream offsets, CR chevron, against Ω_b per η (2026-12-11) |
 | `omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png` | (Ω_b, η) grid, target 1: signed asymmetry in the Dillamore 1 kpc (v_R, L_z/R0) plane, DR4 + 9 models (2026-12-11) |
 | `omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png` | (Ω_b, η) grid, target 2: halo (R, v_R) antisymmetric part with DR4 and model stream peaks, DR4 + 9 models (2026-12-11) |
+| `halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets.png` | halo tracer compactness (J0 500 → 150, reweighted orbits): CR / OLR chevron strengths, stream offsets; (e) hot disc vs halo split of the chevrons (2026-12-11) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |

@@ -15,7 +15,7 @@ Measured as omega_eta_grid_two_target_scores.halo_scores:
 - CR / OLR chevron = weighted inward-fraction excess at R 7-9 (120-200 / 250-330 km/s);
 - stream peaks (Dillamore recipe) from a weighted resample.
 Also the population split at the baseline: hot disc alone, halo alone.
-Usage: python halo_tracer_compactness_reweighting_chevrons.py
+Usage: python halo_tracer_compactness_reweighting_chevrons.py [--replot]
 Output: results/halo_tracer_compactness_reweighting_chevrons.json,
         figures/halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets.png
 """
@@ -89,9 +89,7 @@ def measure(fn, wpid, dpk, rng, nboot=20):
     return out
 
 
-def main():
-    import matplotlib.pyplot as plt
-    set_style()
+def compute():
     W, info = initial_weights()
     for j0 in J0S:
         print(f"halo J0 {j0:g}: half-mass radius {info[j0]['r_half']:.1f} kpc, r_90 {info[j0]['r_90']:.1f} kpc, effective sample "
@@ -113,7 +111,7 @@ def main():
     wpid["halo alone"] = wfun(only=2)
     C = np.load(P.CACHE)
     dpk = P.stream_peaks(C["f6_R"].astype(float), C["f6_vR"].astype(float), nboot=100)
-    out = dict(DR4=dict(cr_box=0.277, olr_box=0.069), variants=info, runs={})
+    out = dict(DR4=dict(cr_box=0.277, olr_box=0.069), variants={f"{k:g}": v for k, v in info.items()}, runs={})
     rng = np.random.default_rng(7)
     for om, eta in RUNS:
         fn = G.run_file(om, eta)
@@ -125,10 +123,19 @@ def main():
               f"{v['cr_box'] / v['olr_box'] if abs(v['olr_box']) > 1e-3 else np.nan:+.1f}) Iph {v['mean_iphicles']:+.0f} Ber {v['mean_beret']:+.0f}"
               for k, v in r.items()), flush=True)
     json.dump(out, open(RESULTS_DIR / "halo_tracer_compactness_reweighting_chevrons.json", "w"), indent=1, default=float)
-    fig, ax = plt.subplots(1, 4, figsize=(24, 5.8), layout="constrained")
+    return out
+
+
+def plot(out):
+    import matplotlib.pyplot as plt
+    set_style()
+    info = {float(k): v for k, v in out["variants"].items()}
+    fig, ax = plt.subplots(1, 5, figsize=(29, 6.0), layout="constrained")
     rh = [info[j0]["r_half"] for j0 in J0S]
-    for (om, eta), col, mk in zip([(31.0, 0.003), (32.914, 0.003), (32.914, 0.0015), (32.914, 0.0), (35.0, 0.003)],
-                                  [BLUE_RAMP[6], BLUE_RAMP[4], BLUE_RAMP[2], "0.45", ACCENT], ["o", "s", "^", "D", "v"]):
+    sel = [(31.0, 0.003), (32.914, 0.003), (32.914, 0.0015), (32.914, 0.0), (35.0, 0.003)]
+    cols = [BLUE_RAMP[6], BLUE_RAMP[4], BLUE_RAMP[2], "0.45", ACCENT]
+    mks = ["o", "s", "^", "D", "v"]
+    for (om, eta), col, mk in zip(sel, cols, mks):
         key = f"{om:g}_{eta:g}"
         if key not in out["runs"]:
             continue
@@ -144,10 +151,38 @@ def main():
         a.axhline(ref, color=INK, ls="--", lw=1.3)
         a.set(xlabel="halo tracer half-mass radius [kpc] (smaller = more compact)", ylabel=yl, title=ttl)
         a.invert_xaxis()
-    ax[0].legend(loc="best", fontsize=10)
+    ax[1].legend(loc="center right", fontsize=10.5)
+    a = ax[4]
+    for (om, eta), col, mk in zip(sel, cols, mks):
+        key = f"{om:g}_{eta:g}"
+        if key not in out["runs"]:
+            continue
+        r = out["runs"][key]
+        for lab, fc in (("hot disc alone", "white"), ("halo alone", col), ("J0 500", "0.85")):
+            a.plot(r[lab]["olr_box"], r[lab]["cr_box"], mk, ms=10, mfc=fc, mec=col, mew=1.8)
+        a.plot([r["hot disc alone"]["olr_box"], r["J0 500"]["olr_box"], r["halo alone"]["olr_box"]],
+               [r["hot disc alone"]["cr_box"], r["J0 500"]["cr_box"], r["halo alone"]["cr_box"]], "-", color=col, lw=0.8)
+    a.plot(0.069, 0.277, "*", ms=20, color=INK)
+    a.annotate("Gaia DR4", (0.069, 0.277), xytext=(10, 4), textcoords="offset points", fontsize=11)
+    xx = np.linspace(-0.1, 0.65, 10)
+    a.plot(xx, 4.0 * xx, ":", color=INK, lw=1.0)
+    a.text(0.05, 0.30, "CR / OLR = 4 (DR4)", fontsize=10, color="0.3", rotation=0)
+    for lab, fc in (("hot disc alone", "white"), ("hot disc + halo (runs as made)", "0.85"), ("halo alone", "0.3")):
+        a.plot([], [], "o", ms=9, mfc=fc, mec="0.3", mew=1.6, label=lab)
+    a.legend(loc="upper right", fontsize=10.5)
+    a.set(xlim=(-0.12, 0.65), ylim=(-0.02, 0.34), xlabel="OLR chevron strength", ylabel="CR chevron strength",
+          title="(e) which population makes each chevron (colours: runs as in a–d)")
     fig.suptitle("Halo tracers made more compact by reweighting the same orbits (DoublePowerLaw break action J$_0$ 500 → 150; halo mass "
                  "fixed); hot disc + halo, 0 < L$_z$ < 500, scattered by the DR4 distance errors", fontsize=14)
     savefig(fig, "halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets")
+
+
+def main():
+    import sys
+    if "--replot" in sys.argv:
+        plot(json.load(open(RESULTS_DIR / "halo_tracer_compactness_reweighting_chevrons.json")))
+    else:
+        plot(compute())
 
 
 if __name__ == "__main__":
