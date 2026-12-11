@@ -16550,6 +16550,17 @@ dispersion. As this is a single column plot, make the word larger."
 - **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
 - **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
 
+## 2026-12-11 — v_los validation figure: legend background
+
+**User:** "Add a white semi-transparent background to the legend on the upper panel. Now it is hard to read."
+
+**Change.**
+- The upper-panel legend sits on a white box (alpha 0.8, no edge, rounded), drawn above the points.
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
+- **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

@@ -91,7 +91,9 @@ def main():
     a1.set_yticks(tk, [""] + [f"{v:g}".replace("-", "$-$") for v in tk[1:]])   # blank the lowest y label: it touched the x label at the corner
     a1.set_xlabel(r"$v_\mathrm{sys}$ (maser) [km s$^{-1}$]")
     a1.set_ylabel(r"$v_\mathrm{los}$ [km s$^{-1}$]")
-    a1.legend(loc="upper left", frameon=False, handletextpad=0.2, borderaxespad=0.3, markerscale=1.8)
+    leg = a1.legend(loc="upper left", frameon=True, fancybox=True, framealpha=0.8, edgecolor="none", facecolor="white", handletextpad=0.2,
+                    borderaxespad=0.4, borderpad=0.35, markerscale=1.8)      # white semi-transparent box (user, 2026-12-11: "hard to read")
+    leg.set_zorder(10)
 
     s_all = stats["all"]
     n_out = 0
