@@ -34,6 +34,7 @@ DL, DX = 2.0, 0.25                                            # pixel: 2 deg on 
 FIG = "paper/dr4_mira_sample_distribution_sky_side_and_face_on_views"
 
 
+DRAW_CONTOURS = False                                       # removed (user, 2026-12-11: "looks worse than the one without contour, remove it")
 N_CONTOUR, CONTOUR_SMOOTH_PIX, CONTOUR_LOW_PCT = 5, 1.5, 50   # first try: 1.0 px from the 40th percentile (outer contours broke up)                     # contours (user, 2026-12-11: "Add some contour to the 2d histogram")
 
 
@@ -51,6 +52,8 @@ def density_mesh(ax, fig, x, y, ex, ey, area, label, cax_rect):
     cb.ax.tick_params(labelsize=9, pad=1)
     # smooth the LINEAR density with empty pixels as zero, then take the log: continuous contours (smoothing the log with empty pixels left
     # blank broke the outer contours into dashes at every empty pixel)
+    if not DRAW_CONTOURS:
+        return h
     hs = gaussian_filter(h, CONTOUR_SMOOTH_PIX)
     logh = np.log10(np.where(hs > 0, hs, np.nan))
     pos = h[h > 0]
@@ -133,8 +136,9 @@ def main():
 
     for ax, zs in [(a2, 0.0208), (a3, 0.0)]:
         ax.plot(-R0, zs, marker="*", ms=12, mfc=ACCENT, mec=INK, mew=0.6, ls="none", zorder=5)
-        ax.plot(0, 0, marker="+", ms=15, mew=2.8, color=GC_COLOUR, ls="none", zorder=6,       # gold with a dark outline (user: "make the
-                path_effects=[pe.withStroke(linewidth=5.0, foreground=INK)])                    # central + more obvious coloured")
+        ax.plot(0, 0, marker="+", ms=10, mew=1.8, color=GC_COLOUR, ls="none", zorder=6,       # gold with a dark outline (user: "make the
+                path_effects=[pe.withStroke(linewidth=3.4, foreground=INK)])                    # central + more obvious coloured"; then
+                                                                                                # "make the + sign smaller": 15 -> 10 pt)
     a2.set_xticks([-15, -10, -5, 0, 5, 10, 15])
     a3.set_xticks([-10, -5, 0, 5, 10])
     a3.set_yticks([-10, -5, 0, 5, 10], ["", "$-5$", "0", "5", "10"])   # blank -10: it touched the x label

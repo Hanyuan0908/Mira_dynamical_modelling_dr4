@@ -16481,6 +16481,18 @@ completed too, why?"
 
 **Galactic-centre marker:** gold (#ffcc1a) "+" with a dark outline, larger (15 pt, 2.8 pt wide); was a black "+".
 
+## 2026-12-11 — Mira distribution figure: contours removed, smaller Galactic-centre marker
+
+**User:** "This looks worse than the one without contour, remove it and make the + sign smaller, okay? too ugly."
+
+**Change.**
+- Contours off (`DRAW_CONTOURS = False`; the code is kept).
+- The gold "+" shrunk from 15 to 10 pt, line 2.8 → 1.8 pt, outline 5.0 → 3.4 pt.
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py`.
+- **Figure:** `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
