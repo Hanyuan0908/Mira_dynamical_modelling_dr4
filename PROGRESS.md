@@ -16141,6 +16141,75 @@ relation of Mira variables in LMC, and the fitted line, the lower panel shows th
 - **Labels on panel (c):** the robust scatter, 0.24 mag (log P < 2.6) and 0.40 mag (≥ 2.6). The shaded band is the fitted σ(P), labelled
   0.23 mag at log P 2.3.
 
+## 2026-12-11 — Does the PLR amplitude cut (ΔG ≥ 0.43) match the analysed Miras? Would ΔG ≥ 0.35 change the distances?
+
+**User:** "So the sample we used for analysis (including the dynamical modelling) only used Mira with delta G>0.45 right? Did we used all
+>0.35 sample? If so, we should fit the PLR with delta G>0.35 instead of 0,45 no?"
+
+**Inputs.** Script `scripts/test_mira_pl_relation_lmc_amplitude_cut.py` (1 min).
+
+**Facts from the code.**
+- **No DR4 amplitude cut in the analysis sample.** `in_galactic_6d_sample` (make_final_mira_6d_catalogue) = distance and proper motion, not LMC,
+  not GC, d < 30 kpc; the modelling adds log P ≤ 2.6. The only amplitude selection is the DR3 target cut (DR3 `amplitude` > 0.35).
+- **The calibration cut is ΔG ≥ 0.43, not 0.45.** The 0.45 is the RV pipeline's large-amplitude flag `below_mira_amp`, unused here.
+- **ΔG is a semi-amplitude.** The RV release's `amp_g` (peak-to-peak) is exactly 2 × `amp_g_dom` (51,475 stars, ratio percentiles 2.000), so
+  both thresholds are on the same scale.
+
+**Results.**
+1. **Milky Way 6D sample, DR4 ΔG.**
+
+| sample | N | < 0.30 | 0.30–0.35 | 0.35–0.43 | ≥ 0.43 | median ΔG |
+|---|---|---|---|---|---|---|
+| all | 48,310 | 1.9% | 1.3% | 2.9% | 93.9% | 1.035 |
+| log P ≤ 2.6 | 40,691 | 2.1% | 1.5% | 3.3% | 93.1% | 1.008 |
+
+   All have DR3 amplitude > 0.35. DR4 ΔG / DR3 amplitude is 0.984 (16–84%: 0.894–1.073).
+
+2. **LMC fits in W_JKs (0.686).**
+
+| cut | N | median ΔG | a | b | c | σ_2.3 | m+ | outlier fraction |
+|---|---|---|---|---|---|---|---|---|
+| ΔG ≥ 0.30 | 1,324 | 0.53 | −7.799 | −4.157 | −5.902 | 0.218 | 4.750 | 0.037 |
+| ΔG ≥ 0.35 | 1,144 | 0.58 | −7.790 | −4.134 | −6.650 | 0.219 | 3.136 | 0.028 |
+| ΔG ≥ 0.43 (adopted) | 902 | 0.66 | −7.783 | −4.126 | −6.874 | 0.229 | 0.877 | 0.023 |
+| ΔG ≥ 0.50 | 730 | 0.76 | −7.786 | −4.101 | −6.640 | 0.235 | 0.637 | 0.021 |
+
+   - Bootstrap sd of the 0.35 fit (50 resamples): a 0.007, b 0.059, c 0.541.
+   - M(0.35) − M(adopted) at log P 2.0 / 2.2 / 2.4 / 2.6 / 2.8: −0.004 / −0.006 / −0.007 / −0.009 / +0.036 mag.
+3. **LMC stars with 0.35 ≤ ΔG < 0.43** (242) about the adopted relation:
+
+| log P | N | median residual | robust sd |
+|---|---|---|---|
+| 1.9–2.3 | 163 | +0.002 | 0.169 |
+| 2.3–2.6 | 58 | −0.081 | 0.179 |
+| 2.6–3.0 | 21 | −0.530 | 0.853 |
+
+   The long-period ones are what inflate m+ from 0.88 to 3.14.
+4. **Milky Way distance change with the 0.35 fit:** d_new/d_adopted median 1.0036 (5–95% 1.0026–1.0040) for log P ≤ 2.6. With the 0.30 fit:
+   1.0094.
+5. **Residual by ΔG** (LMC, log P 1.9–2.6, median ± error):
+
+| ΔG | median residual | N |
+|---|---|---|
+| 0.30–0.43 | −0.060 ± 0.013 | 374 |
+| 0.43–0.6 | −0.004 ± 0.013 | 363 |
+| 0.6–0.8 | −0.032 ± 0.021 | 202 |
+| 0.8–1.0 | +0.002 ± 0.038 | 99 |
+| ≥ 1.0 | −0.043 ± 0.035 | 142 |
+
+   - At log P 2.3–2.6: 0.30–0.43 gives −0.110 ± 0.019, ≥ 1.0 gives −0.076 ± 0.040.
+   - The amplitude mix differs: the Milky Way modelling sample has 51% at ΔG ≥ 1.0 against 24% in the LMC calibration, and 7% against 41% at
+     0.43–0.6.
+
+**Conclusions.**
+- **The analysis sample was not restricted to ΔG > 0.43 or 0.45.** It is DR3-selected (amplitude > 0.35); 93–94% have DR4 ΔG ≥ 0.43.
+- **Refitting with ΔG ≥ 0.35 hardly changes the distances we use:** +0.36% at log P ≤ 2.6. But it adds 21 long-period stars 0.53 mag off the
+  relation, which degrades the fit above log P 2.6.
+- **Among ΔG ≥ 0.43 the residual shows no significant amplitude trend:** all bins are within 0.043 mag of zero, at ≤ 1.2σ.
+  - *Hypothesis, untested:* the ΔG ≥ 1.0 stars at log P 2.3–2.6 (−0.076 ± 0.040) are slightly brighter than the relation.
+  - Test: fit the LMC relation reweighted to the Milky Way ΔG distribution.
+- **Decision pending (user):** keep 0.43 and quote the 0.35 refit as a robustness check, or adopt 0.35.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
