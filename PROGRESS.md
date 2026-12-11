@@ -16962,6 +16962,8 @@ rescale the bar length by 1.5?"
 - A2/A0(R) (top) and the x1 orbits (below) are stacked in the free block of rows 1–3 × columns 4–5, each 1.5 cells tall (were 1).
 - The x1 panel shows y ±4 kpc at equal scale. It carries "R_x1 = 4.4 kpc" inside, left of the right-hand line; the first try placed it
   outside the axes.
+- **User:** "Remove also the black lines in the corner plot". The grey Hunter+24 reference lines and markers (S_L = S_A = S_Vc = 1) are
+  removed. The blue dashed median and 16–84% lines in the diagonal stay.
 
 **Inputs.**
 - **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py --replot`.

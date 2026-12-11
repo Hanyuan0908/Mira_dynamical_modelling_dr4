@@ -16,7 +16,7 @@ dr4_h24_bar4_vc_search.py):
   S_A = bar_frac   bar AMPLITUDE (strength) scale: that non-axisymmetric potential multiplied by S_A;
   S_Vc = vc_scale  ROTATION-CURVE scale: the whole potential multiplied by S_Vc^2, so v_c(R) -> S_Vc v_c(R) at EVERY radius (the bar terms
                    have no m = 0 part).
-Grey lines in the corner: Hunter+24 as published (S_L = S_A = S_Vc = 1). Diagonal: median and 16-84% (dashed), written inside the panel.
+(The grey Hunter+24 reference lines, S_L = S_A = S_Vc = 1, were removed: user 2026-12-11, "Remove also the black lines".) Diagonal: median and 16-84% (dashed), written inside the panel.
 Upper-triangle panels:
   x1 orbits: the x1 orbits (adopted pipeline, bar_x1_dynamical_length_adopted_hunter24_vc_model.py) at the design point closest to the
       posterior median, their positions in the bar frame stacked over the library snapshots t = 0.30-1.0 Gyr (traj_NNNN.npy), log density;
@@ -115,7 +115,7 @@ def main():
     plt.rcParams.update({"axes.labelsize": 14, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5})
     col = BLUE_RAMP[5]
     fig = corner.corner(ch, labels=LABELS, bins=30, smooth=1.0, color=col, quantiles=[0.16, 0.5, 0.84], plot_datapoints=False,
-                        fill_contours=True, levels=(0.393, 0.865), truths=[None, None, 1.0, 1.0, 1.0], truth_color=INK_2,
+                        fill_contours=True, levels=(0.393, 0.865), truths=None,   # Hunter+24 reference lines removed (user, 2026-12-11)
                         label_kwargs=dict(fontsize=14), labelpad=0.10, max_n_ticks=4, hist_kwargs=dict(lw=1.6),
                         contour_kwargs=dict(linewidths=1.2))
     fig.set_size_inches(11.0, 11.0)
