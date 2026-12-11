@@ -16454,6 +16454,10 @@ completed too, why?"
   or faint-BP effects), not because they are carbon stars.
 - **Test:** DR4 RP-spectrum chemistry for these stars, or an extinction-independent O/C criterion.
 
+**Decision (user), 2026-12-11:** "If it is purely PLR's difference, then keep ours."
+- It is. With Zhang+24's W_KJK relation our figure sample gives 3.2% empty cells (theirs 3.1%), and 6.6% at x > 3 kpc (theirs 6.6%).
+- The figure keeps our W_JKs (0.686) relation.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
