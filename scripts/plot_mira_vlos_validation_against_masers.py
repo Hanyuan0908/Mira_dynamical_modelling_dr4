@@ -101,8 +101,9 @@ def main():
                                (C_OURS, "dv_ours", ours, f"This work: {s_all[1]:+.1f} $\\pm$ {s_all[2]:.1f}")]:
         n_out += scatter_with_edges(a2, m.loc[sel, "g_rvs"].to_numpy(), m.loc[sel, key].to_numpy(), -DV_LIM, DV_LIM, s=8, color=col, alpha=0.45, lw=0,
                                     zorder=2)
-    for (col, med_i, sd_i, dx, lab) in [(C_GAIA, 4, 5, 0.12, f"Gaia DR4: {s_all[4]:+.1f} $\\pm$ {s_all[5]:.1f}"),
-                                        (C_OURS, 1, 2, -0.12, f"This work: {s_all[1]:+.1f} $\\pm$ {s_all[2]:.1f}")]:
+    # only our binned median +- robust sd (user, 2026-12-11: "remove the blue dot with black edges in the lower panel. We don't need to
+    # label their median and error"); Gaia's binned values stay in the printout
+    for (col, med_i, sd_i, dx, lab) in [(C_OURS, 1, 2, 0.0, f"This work: {s_all[1]:+.1f} $\\pm$ {s_all[2]:.1f}")]:
         n_i = 3 if med_i == 4 else 0
         ok = np.isfinite(rows[:, sd_i]) & (rows[:, n_i] >= 10) & (np.abs(rows[:, med_i]) < DV_LIM)   # bins with >= 10 stars, median in range
         a2.errorbar(gc[ok] + dx, rows[ok, med_i], yerr=rows[ok, sd_i], fmt="o", ms=6, color=col, mec=INK, mew=0.8, ecolor=col, elinewidth=2.2,

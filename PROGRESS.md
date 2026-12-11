@@ -16601,6 +16601,19 @@ dispersion. As this is a single column plot, make the word larger."
   - `figures/omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png`;
   - `figures/omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png`.
 
+## 2026-12-11 — v_los validation figure: Gaia's binned points removed
+
+**User:** "Also, remove the blue dot with black edges in the lower panel. We don't need to label their median and error."
+
+**Change.**
+- The lower panel keeps only our binned median ± robust sd per G_RVS bin. Gaia's binned values are still printed by the script.
+- Our robust sd per bin: 1.90, 1.72, 2.58, 3.06, 3.40, 4.33 km/s for G_RVS 5–10, 10–11, 11–12, 12–13, 13–14, 14–15.5.
+- At ±45 km/s these bars are mostly hidden behind the markers; the 14–15.5 bin's is visible.
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_vlos_validation_against_masers.py`.
+- **Figure:** `figures/paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
