@@ -16767,6 +16767,49 @@ Add Methodology illustration."
   - the tree version (`..._start_map_on_top_three_arrows.{png,pdf}`).
   - The script still makes both (`--layout grid | tree`).
 
+## 2026-12-11 — Paper figure: mock validation, Ω_b recovery of the 25 G < 16 mocks and t = 7's A2/A0 profile
+
+**User:** "illustrate the performance of our model ... the 1:1 recovery of pattern speed in the 25 tested galaxies (mark N-body and Auriga
+differently) ... use the new run of tests with 12.5% distance error and selection function involved. And in the lower panel, show the ...
+A2/A0 vs R profile recovery of the t=7 N-body snapshot with a band demonstrating the 16-84th percentile."
+
+**Inputs.**
+- **Script:** `scripts/plot_paper_mock_validation_pattern_speed_and_bar_strength_profile.py` (17 s; `--replot` from the cache).
+- **Figure:** `figures/paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}`. Single column, 3.6 in,
+  enlarged fonts.
+- **Runs:** the G < 16 "axifix" re-run, `test2_<g>_sf_12p5pct_g16_axifix`. 36k-star mocks, 12.5% distance error, Gaia-like selection
+  forward-modelled with sfratio, K = 10. 12 N-body snapshots and 13 Auriga.
+- **Grid and temperature:** geo20 (one |z| < 2 layer) at each galaxy's T1.
+  - geo20 is the only grid scored for all 25. The DR4 grid (0.3 kpc rings, one layer) exists for 10 of the 25 mocks.
+  - The mocks are not four-fold symmetrised, unlike the final DR4 run.
+
+**t = 7 chains.**
+- The per-grid chains were not on this machine; the npz files are git-ignored and the drive is not mounted.
+- They were regenerated with `compare_grid_strategies.py --run test2_t7_sf_12p5pct_g16_axifix --case nbody_g16_axifix --truth 25.199 27 1 1`
+  (90 s; T1 = 16.7 for geo20).
+- geo20 |Ω_b| 24.94 (24.15–25.84) against the summary's 24.97 (24.16–25.86).
+- The tracked csv and figure it overwrote were restored from git; only the chains file is new.
+
+**Panel (a): recovered vs true Ω_b** (`results/test2_g16_axifix_summary.csv`, geo20).
+
+| suite | mean bias | rms | mean \|bias\| | median width | truth inside 16–84% |
+|---|---|---|---|---|---|
+| N-body (12) | +1.1% | 3.0% | 2.3% | 10.9% | 11/12 |
+| Auriga (13) | −2.2% | 5.4% | 4.6% | 11.7% | 9/13 |
+| all (25) | −0.6% | 4.4% | 3.5% | 11.4% | 20/25 |
+
+- These are the numbers of the 2026-11-30 (22:15) entry.
+
+**Panel (b): t = 7 A2/A0(R).**
+- Truth = the trial family at bar_frac = S = 1. The recovery is 300 draws of the geo20 T1 posterior (S 0.92 (0.81–1.17), bar_frac 1.16
+  (0.81–1.52)), median and 16–84%.
+- True peak 0.548 at R 2.5 kpc; recovered median peak 0.541 at 2.5 kpc (−1.2%).
+- The truth lies inside the band over 96% of R 1–6 kpc; mean band width 0.254.
+
+**Caveat.**
+- The Auriga results carry the unsoftened-trial-potential problem (2026-11-30 entries).
+- The four Auriga outside 16–84% on geo20 (au10, au17, au22, au26) all have bar_frac 0.50–0.60.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17009,6 +17052,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
+| `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
 
 ## Next steps
 
