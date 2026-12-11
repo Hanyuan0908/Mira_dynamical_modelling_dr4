@@ -16248,6 +16248,19 @@ relation of Mira variables in LMC, and the fitted line, the lower panel shows th
 
 **Paper text:** line 87 of `main.tex` still says 902 stars and ΔG > 0.43 (not edited).
 
+## 2026-12-11 — Mira-selection figure: panel (c) annotation removed
+
+**User:** "Remove the annotation in panel (c)."
+
+**Change.**
+- The two-line scatter text in panel (c) is removed; the "(c)" panel label stays.
+- The numbers are still printed by the script for the caption: robust scatter 0.226 mag (log P < 2.6) and 0.513 mag (≥ 2.6); fitted σ(P)
+  0.219 mag at log P 2.3.
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_selection_lmc_period_amplitude_and_pl_relation.py`.
+- **Figure:** `figures/paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

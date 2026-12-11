@@ -150,10 +150,7 @@ def main():
     a2.set_xlabel(r"$\log_{10}(P\,/\,\mathrm{day})$")
     a2.set_ylabel("residual [mag]")
     a2.text(0.04, 0.93, "(c)", transform=a2.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)
-    a2.text(0.14, 0.93, rf"robust scatter: ${rsd_lo:.2f}$ mag ($\log P < 2.6$), ${rsd_hi:.2f}$ mag ($\log P \geq 2.6$)" + "\n"
-            + rf"shaded: fitted $\sigma(P)$, ${float(scatter(p, 2.3)):.2f}$ mag at $\log P = 2.3$",
-            transform=a2.transAxes, ha="left", va="top", fontsize=10, color=INK, zorder=6,
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
+    # (user, 2026-12-11: "Remove the annotation in panel (c)"): the scatter text is gone; its numbers are printed above
     out = savefig(fig, FIG)
     fig.savefig(out.with_suffix(".pdf"))
     print(f"saved {out.with_suffix('.pdf').name}")
