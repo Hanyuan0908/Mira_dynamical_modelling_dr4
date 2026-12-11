@@ -16101,6 +16101,46 @@ v_c stay at the adopted fit. With `--eta` and `--age-t`, Ω_i is solved so the b
   halo). Even with no hot disc the ratio stays ≲ 1.3, so the tracer mix alone does not reach 4.
 - An Aurora literature profile for comparison has still not been retrieved (arXiv rate limit).
 
+## 2026-12-11 — Paper figure: the Mira selection in the LMC period–amplitude plane and our O-rich Mira PLR with residuals
+
+**User:** "We need a figure to show the selection of Mira variables. Can you make a plot of the period-amplitude plane of all LPV in the LMC
+field and highlight the region we selected for Mira variables. On the right, make two panels, with a big one shows the period-luminosity
+relation of Mira variables in LMC, and the fitted line, the lower panel shows the residual and label the dispersion clearly."
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_selection_lmc_period_amplitude_and_pl_relation.py` (22 s).
+- **Figure:** `figures/paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}`.
+
+**Panel (a): the period–amplitude plane.**
+- **Data:** every DR4 LPV within 8° of the LMC (`load_lmc_2mass`): 148,083 LPVs, 38,285 with a period and ΔG > 0. ΔG is the G semi-amplitude
+  of the dominant fundamental period.
+- **Box:** the paper's Mira selection (Sect. 2.1, line 60), 80 < P < 1000 d and ΔG > 0.35 mag. 27,587 LPVs lie in 80–1000 d; 2,542 of them
+  have ΔG > 0.35.
+- **Dashed line:** the PLR calibration cut, ΔG > 0.43 (2,124 LPVs).
+- **Where the 2,124 go:** DR4 chemical_type C 765, O 523, unclassified 836; 2MASS J and Ks quality A–C 2,043. The Gaia–2MASS O-rich boundary
+  and 1.9 ≤ log P ≤ 3.0 leave 902.
+
+**Panels (b), (c): the PLR and its residuals.**
+- **Relation:** the adopted W = Ks − 0.686 (J − Ks), μ_LMC 18.477, drawn from `make_final_mira_6d_catalogue.REL["lmc686"]`.
+- **Refit check:** on the same 902 stars it reproduces every adopted coefficient (a −7.783, b −4.126, c −6.874, σ_2.3 0.229, m− 0.194,
+  m+ 0.877; outlier fraction 0.023).
+- **Residuals:** median −0.014 mag. Robust sd (1.4826 MAD) 0.254 for all, 0.244 at log P < 2.6 (806 stars), 0.398 at ≥ 2.6 (96 stars).
+- **Fitted σ(P)** at log P 2.0 / 2.3 / 2.6 / 2.9: 0.171 / 0.229 / 0.287 / 0.550 mag. The median 2MASS error in W is 0.045 mag.
+- **Robust sd per bin** (fitted σ at the bin centre):
+
+| log P | N | robust sd | fitted σ |
+|---|---|---|---|
+| 1.9–2.1 | 80 | 0.252 | 0.171 |
+| 2.1–2.3 | 419 | 0.219 | 0.209 |
+| 2.3–2.5 | 252 | 0.261 | 0.248 |
+| 2.5–2.6 | 55 | 0.300 | 0.277 |
+| 2.6–2.8 | 69 | 0.396 | 0.375 |
+| 2.8–3.0 | 27 | 0.333 | 0.550 |
+
+  The fitted σ(P) is low at log P < 2.1 and high at > 2.8, against the measured robust sd.
+- **Labels on panel (c):** the robust scatter, 0.24 mag (log P < 2.6) and 0.40 mag (≥ 2.6). The shaded band is the fitted σ(P), labelled
+  0.23 mag at log P 2.3.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16335,6 +16375,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}` | PUBLICATION candidate: Mira bar kinematic maps with adaptive nested binning (0.25–2 kpc, SE(⟨v_R⟩) ≤ 8 km/s), no kernel. `--binning adaptive` (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
+| `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35; PLR cut 0.43) and the W_JKs (0.686) PLR of the 902 calibration Miras with residuals (2026-12-11) |
 
 ## Next steps
 
