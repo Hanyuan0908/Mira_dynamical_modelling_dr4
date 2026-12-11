@@ -16210,6 +16210,44 @@ relation of Mira variables in LMC, and the fitted line, the lower panel shows th
   - Test: fit the LMC relation reweighted to the Milky Way ΔG distribution.
 - **Decision pending (user):** keep 0.43 and quote the 0.35 refit as a robustness check, or adopt 0.35.
 
+## 2026-12-11 — Decision (user): the Mira-selection figure fits the ΔG > 0.35 sample; the catalogue distances stay on the 0.43 fit
+
+**User:** "Given this small problem, I would just remake the plot by saying we are fitting for >0.35 sample. This matters nothing for our result."
+
+**Decision (user).**
+- The paper figure (and text) fits the PLR to the LMC O-rich Miras with ΔG > 0.35, the same amplitude cut as the Mira selection box.
+- The catalogue distances are not recomputed. They keep the ΔG ≥ 0.43 fit. The difference is −0.004 / −0.007 / −0.009 mag at log P
+  2.0 / 2.3 / 2.6, i.e. distances +0.36% at log P ≤ 2.6 (entry above).
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_selection_lmc_period_amplitude_and_pl_relation.py` (`AMP_PLR = 0.35`).
+- **Figure:** `figures/paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}`.
+
+**Changes to the figure.**
+- **Panel (a):** the dashed 0.43 line is gone. The box (80 < P < 1000 d, ΔG > 0.35) holds 2,542 LPVs: DR4 chemical_type C 921, O 658, unclassified
+  963; 2MASS A–C 2,453.
+- **Panel (b):** the fit is this sample's own.
+  - N 1,144; a −7.790, b −4.134, c −6.650; σ_2.3 0.219, m− 0.153, m+ 3.136; outlier fraction 0.028.
+  - Bootstrap sd (50): a 0.007, b 0.059, c 0.541.
+- **Panel (c):** residual median −0.017. Robust sd 0.226 at log P < 2.6 (1,027 stars) and 0.513 at ≥ 2.6 (117 stars).
+
+| log P | N | robust sd | fitted σ |
+|---|---|---|---|
+| 1.9–2.1 | 126 | 0.240 | 0.173 |
+| 2.1–2.3 | 536 | 0.211 | 0.204 |
+| 2.3–2.5 | 309 | 0.234 | 0.234 |
+| 2.5–2.6 | 56 | 0.291 | 0.257 |
+| 2.6–2.8 | 81 | 0.460 | 0.578 |
+| 2.8–3.0 | 36 | 0.593 | 1.206 |
+
+  - Fitted σ(P) is 1.21 mag at log P 2.9. It is driven by the eight stars 2.0–3.8 mag fainter than the relation at log P 2.84–2.96.
+- **Stars beyond the axes now drawn as triangles on the edge.** The first version dropped them silently.
+  - Panel (b): 6 stars.
+  - Panel (c): 27 stars (2.4%), residuals −7.63 to +3.75 mag. 19 are 1.7–7.6 mag brighter at log P 2.14–2.60; 8 are 2.0–3.8 mag fainter at
+    log P 2.84–2.96.
+
+**Paper text:** line 87 of `main.tex` still says 902 stars and ΔG > 0.43 (not edited).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16444,7 +16482,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_adaptive_bins{,_with_vR_contours}.{png,pdf}` | PUBLICATION candidate: Mira bar kinematic maps with adaptive nested binning (0.25–2 kpc, SE(⟨v_R⟩) ≤ 8 km/s), no kernel. `--binning adaptive` (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
-| `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35; PLR cut 0.43) and the W_JKs (0.686) PLR of the 902 calibration Miras with residuals (2026-12-11) |
+| `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
 
 ## Next steps
 
