@@ -1,0 +1,111 @@
+"""Paper figure: the concept of the dynamical modelling (user, 2026-12-11: "only keep the style in the top panel to illustrate the concept.
+We have three column and three rows. 1st column: True potential, 2nd column: wrong pattern speed, 3rd column: wrong strength. 1st row: t=0,
+2nd row: t=1 and bottom panels are just one panel shows the evolution of the quadrupole strength as a function of time").
+
+The N-body mock, whose potential is known: the same 1,493,610 star particles with R < 8 kpc, rotated by the true bar angle (27 deg) and
+integrated forward for 1 Gyr (41 snapshots, every 25 Myr) in three potentials of the trial family (steady_state_likelihood.
+bar_aligned_potential): the true one (|Omega_b| 26.02 km/s/kpc, bar_frac 1, S 1), a wrong pattern speed (|Omega_b| 33, +27%) and a wrong bar
+strength (bar_frac 0.5). Trajectories saved by make_animation_vR_quadrupole_correct_vs_wrong_potential.py (--stage integrate, pool),
+~/mira_dr4_runs/animations/traj_pool_<case>_cNN.npy.
+Maps: that script's vR_map, bar-frame mean v_R, |z| < 1 kpc, folded (x, y) -> (-x, -y), 0.25 kpc pixels, Gaussian 0.5 kpc, R < 6 kpc.
+Bottom: amplitude of the <v_R> quadrupole (least-squares m = 2 term in 1 < R < 4 kpc, |z| < 1) relative to t = 0, from that script's
+quadrupole_vs_time_pool.npz.
+Figure: figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}
+Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py
+"""
+import numpy as np
+import matplotlib.pyplot as plt
+
+from common import ACCENT, INK, INK_2, INK_MUTED, set_style, savefig
+from make_animation_vR_quadrupole_correct_vs_wrong_potential import vR_map, quadrupole, OUT_DIR as ANIM_DIR
+from plot_dr4_mira_bar_kinematic_maps_publication import CMAP_DIV
+
+CASES = [("truth", "true potential", INK), ("pattern_speed", r"wrong pattern speed ($\Omega_b$ +27%)", ACCENT),
+         ("bar_strength", r"wrong bar strength ($\times 0.5$)", "#2f6fbf")]
+SNAPS = [(0, "$t = 0$"), (40, "$t = 1$ Gyr")]
+PIX, SMOOTH, RMAX, VLIM = 0.25, 0.5, 6.0, 30.0           # maps reach ~+-25 km/s; +-30 for contrast
+FIG = "paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength"
+
+
+def maps_and_quadrupoles():
+    edges = np.arange(-7.0, 7.0 + 1e-9, PIX)
+    out, qcheck = {}, {}
+    for case, _, _ in CASES:
+        snaps = {k: [] for k, _ in SNAPS}
+        j = 0
+        while (ANIM_DIR / f"traj_pool_{case}_c{j:02d}.npy").exists():
+            a = np.load(ANIM_DIR / f"traj_pool_{case}_c{j:02d}.npy", mmap_mode="r")
+            for k, _ in SNAPS:
+                snaps[k].append(np.asarray(a[:, k], dtype=np.float64))
+            j += 1
+        w = {k: np.concatenate(v) for k, v in snaps.items()}
+        out[case] = [vR_map(w[k], edges, SMOOTH, RMAX) for k, _ in SNAPS]
+        q0, q1 = quadrupole(w[0]), quadrupole(w[40])
+        qcheck[case] = (abs(q1) / abs(q0), np.degrees(np.angle(q1 / q0)) / 2, len(w[0]))
+    return edges, out, qcheck
+
+
+def main():
+    edges, maps, qcheck = maps_and_quadrupoles()
+    qz = np.load(ANIM_DIR / "quadrupole_vs_time_pool.npz")
+    t = qz["t_myr"] / 1000
+    for case, lab, _ in CASES:
+        a = np.abs(qz[case]) / np.abs(qz[case][0])
+        print(f"{case}: {qcheck[case][2]:,} stars; quadrupole at 1 Gyr / start {a[-1]:.2f} (recomputed from the maps' stars "
+              f"{qcheck[case][0]:.2f}, turned {qcheck[case][1]:+.1f} deg); min over 0-1 Gyr {a.min():.2f} at {t[np.argmin(a)]:.3f} Gyr; "
+              f"mean over 0.25-1 Gyr {a[t >= 0.25].mean():.2f}")
+
+    set_style()
+    W, H = 8.6, 8.4
+    fig = plt.figure(figsize=(W, H))
+    left, gapx, side, cbw = 0.80, 0.12, 2.25, 0.16
+    bot_strip, h_strip, gap_mid, gapy = 0.62, 1.75, 0.80, 0.12
+    y_row1 = bot_strip + h_strip + gap_mid
+    rows_y = [y_row1 + side + gapy, y_row1]                   # t = 0 on top, t = 1 Gyr below
+    for i, (case, lab, col) in enumerate(CASES):
+        for r, (k, tlab) in enumerate(SNAPS):
+            x0 = left + i * (side + gapx)
+            ax = fig.add_axes([x0 / W, rows_y[r] / H, side / W, side / H])
+            im = ax.pcolormesh(edges, edges, maps[case][r], cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
+            ax.axhline(0, color=INK, lw=0.8, ls=":", alpha=0.7)
+            lim = RMAX * 1.02
+            ax.set_xlim(-lim, lim)
+            ax.set_ylim(-lim, lim)
+            ax.set_aspect("equal")
+            ax.set_xticks([-5, 0, 5])
+            ax.set_yticks([-5, 0, 5])
+            if r == 0:
+                ax.set_title(lab, fontsize=11.5, color=col, pad=6)
+                ax.tick_params(labelbottom=False)
+            else:
+                ax.set_xlabel(r"$x_\mathrm{bar}$ [kpc]")
+            if i == 0:
+                ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
+                ax.text(-0.42, 0.5, tlab, transform=ax.transAxes, rotation=90, ha="center", va="center", fontsize=13)
+            else:
+                ax.tick_params(labelleft=False)
+            ax.text(0.04, 0.96, f"({'abcdef'[r * 3 + i]})", transform=ax.transAxes, ha="left", va="top", fontsize=12.5, fontweight="bold",
+                    color=INK, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
+    xr = left + 3 * side + 2 * gapx + 0.12
+    cax = fig.add_axes([xr / W, y_row1 / H, cbw / W, (2 * side + gapy) / H])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
+
+    ax = fig.add_axes([left / W, bot_strip / H, (3 * side + 2 * gapx) / W, h_strip / H])
+    for case, lab, col in CASES:
+        a = np.abs(qz[case]) / np.abs(qz[case][0])
+        ax.plot(t, a, color=col, lw=2.2, label=lab)
+    ax.axhline(1, color=INK_MUTED, lw=0.8, ls=":")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0.3, 1.12)                                     # room below the curves (minimum 0.46) for the legend
+    ax.set_xlabel("time [Gyr]")
+    ax.set_ylabel("quadrupole\nstrength / $t = 0$")
+    ax.legend(loc="lower center", frameon=False, fontsize=10.5, ncol=3, handlelength=1.6, columnspacing=1.0, borderaxespad=0.3)
+    ax.text(0.99, 0.95, "(g)", transform=ax.transAxes, ha="right", va="top", fontsize=12.5, fontweight="bold", color=INK)
+    out = savefig(fig, FIG)
+    fig.savefig(out.with_suffix(".pdf"))
+    print(f"saved {out.with_suffix('.pdf').name}")
+
+
+if __name__ == "__main__":
+    main()

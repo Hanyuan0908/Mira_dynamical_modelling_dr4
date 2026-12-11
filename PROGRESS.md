@@ -16665,6 +16665,39 @@ some illustration." Layout chosen by the user (AskUserQuestion): "Idea + pipelin
 - The log axis of (f) had hidden every point with −Δ ln L < 0.5.
 - The orbit legend moved inside the panel.
 
+## 2026-12-11 — Paper figure: the modelling concept, true vs wrong pattern speed vs wrong bar strength
+
+**User:** "How about we only keep the style in the top panel to illustrate the concept. We have three column and three rows. 1st column:
+True potential, 2nd column: wrong pattern speed, 3rd column: wrong strength. 1st row: t=0, 2nd row: t=1 and bottom panels are just one panel
+shows the evolution of the quadrupole strength as a function of time."
+
+**Inputs.**
+- **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py`.
+- **Figure:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}`.
+- The earlier two-part illustration is kept as is.
+
+**Data.**
+- The N-body mock: the same 1,493,610 particles (R < 8 kpc) integrated for 1 Gyr in three potentials.
+  - The true one (|Ω_b| 26.02, bar_frac 1).
+  - Ω_b +27% (33).
+  - bar_frac × 0.5.
+- Trajectories from `make_animation_vR_quadrupole_correct_vs_wrong_potential.py`.
+
+**Panels.**
+- **(a)–(f):** bar-frame ⟨v_R⟩ maps at t = 0 (row 1) and 1 Gyr (row 2). |z| < 1, folded, 0.25 kpc pixels, Gaussian 0.5 kpc, R < 6; colour range
+  ±30 km/s.
+- **(g):** the m = 2 quadrupole amplitude of ⟨v_R⟩ in 1 < R < 4 kpc relative to t = 0.
+
+**Numbers** (quadrupole strength relative to t = 0).
+
+| potential | at 1 Gyr | minimum | mean over 0.25–1 Gyr | turn at 1 Gyr |
+|---|---|---|---|---|
+| true | 0.91 | 0.87 (0.925 Gyr) | 0.93 | +1.4° |
+| wrong Ω_b | 0.64 | 0.46 (0.175 Gyr) | 0.73 | +0.1° |
+| wrong bar strength | 0.73 | 0.61 (0.275 Gyr) | 0.67 | +0.6° |
+
+- The values at 1 Gyr recomputed from the maps' stars agree with the saved curves.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16904,6 +16937,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
 | `paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}` | PAPER (single column): our Mira v_los and Gaia DR4's published RVs against maser systemic velocities; ΔV vs G_RVS with binned robust scatter (2026-12-11) |
 | `paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}` | PAPER: method illustration: N-body v_R quadrupole holds in the true potential but not at +27% Ω_b; one DR4 star's symmetrised library; observed vs library map at the best point; −Δln L of the 832 trial potentials (2026-12-11) |
+| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
 
 ## Next steps
 
