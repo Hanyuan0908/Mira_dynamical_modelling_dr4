@@ -11,7 +11,9 @@ Maps: that script's vR_map, bar-frame mean v_R, |z| < 1 kpc, folded (x, y) -> (-
 Bottom: amplitude of the <v_R> quadrupole (least-squares m = 2 term in 1 < R < 4 kpc, |z| < 1) relative to t = 0, from that script's
 quadrupole_vs_time_pool.npz.
 Figure: figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}
-Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py
+--layout compact (user, 2026-12-11: "less redundant by showing that figure only once"): the t = 0 map once, an arrow, the three t = 1 Gyr
+maps in one row, the quadrupole panel below -> ..._compact_single_start_map.{png,pdf}.
+Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py [--layout grid | compact]
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -25,6 +27,7 @@ CASES = [("truth", "true potential", INK), ("pattern_speed", r"wrong pattern spe
 SNAPS = [(0, "$t = 0$"), (40, "$t = 1$ Gyr")]
 PIX, SMOOTH, RMAX, VLIM = 0.25, 0.5, 6.0, 30.0           # maps reach ~+-25 km/s; +-30 for contrast
 FIG = "paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength"
+FIG_COMPACT = FIG + "_compact_single_start_map"
 
 
 def maps_and_quadrupoles():
@@ -45,8 +48,75 @@ def maps_and_quadrupoles():
     return edges, out, qcheck
 
 
+def style_map(ax, edges):
+    ax.axhline(0, color=INK, lw=0.8, ls=":", alpha=0.7)
+    lim = RMAX * 1.02
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_aspect("equal")
+    ax.set_xticks([-5, 0, 5])
+    ax.set_yticks([-5, 0, 5])
+    ax.set_xlabel(r"$x_\mathrm{bar}$ [kpc]")
+
+
+def plot_compact(edges, maps, qz, t):
+    """The t = 0 map once (identical for the three potentials: same stars), then an arrow and the three t = 1 Gyr maps, one row; the
+    quadrupole strength against time below (user, 2026-12-11: "make it less redundant by showing that figure only once")."""
+    set_style()
+    W, H = 11.4, 5.9
+    fig = plt.figure(figsize=(W, H))
+    left, side, gap, arrow_gap, cbw = 0.72, 2.25, 0.14, 0.62, 0.14
+    y_map, h_strip, y_strip = 2.72, 1.42, 0.62
+    xs = [left, left + side + arrow_gap] + [left + side + arrow_gap + k * (side + gap) for k in (1, 2)]
+    panels = [(maps["truth"][0], "start ($t = 0$)\nsame for every potential", INK)] + \
+             [(maps[c][1], f"$t = 1$ Gyr\n{lab}", col) for c, lab, col in CASES]
+    for k, (x0, (M, ttl, col)) in enumerate(zip(xs, panels)):
+        ax = fig.add_axes([x0 / W, y_map / H, side / W, side / H])
+        im = ax.pcolormesh(edges, edges, M, cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
+        style_map(ax, edges)
+        ax.set_title(ttl, fontsize=11.5, color=col, pad=5, linespacing=1.15)
+        if k == 0:
+            ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
+        else:
+            ax.tick_params(labelleft=False)
+        ax.text(0.04, 0.96, f"({'abcd'[k]})", transform=ax.transAxes, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK,
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
+    # arrow between the start map and the evolved maps
+    xa0, xa1, ya = (left + side + 0.07) / W, (left + side + arrow_gap - 0.07) / W, (y_map + 0.5 * side) / H
+    fig.add_artist(plt.matplotlib.patches.FancyArrowPatch((xa0, ya), (xa1, ya), transform=fig.transFigure, arrowstyle="-|>",
+                                                          mutation_scale=16, lw=1.6, color=INK_2))
+    fig.text(0.5 * (xa0 + xa1), ya + 0.03, "1 Gyr", ha="center", va="bottom", fontsize=10.5, color=INK_2)
+    xr = xs[-1] + side + 0.12
+    cax = fig.add_axes([xr / W, y_map / H, cbw / W, side / H])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
+    ax = fig.add_axes([left / W, y_strip / H, (xs[-1] + side - left) / W, h_strip / H])
+    for case, lab, col in CASES:
+        a = np.abs(qz[case]) / np.abs(qz[case][0])
+        ax.plot(t, a, color=col, lw=2.2, label=lab)
+    ax.axhline(1, color=INK_MUTED, lw=0.8, ls=":")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0.3, 1.12)
+    ax.set_xlabel("time [Gyr]")
+    ax.set_ylabel("quadrupole\nstrength / $t = 0$")
+    ax.legend(loc="lower center", frameon=False, fontsize=10.5, ncol=3, handlelength=1.6, columnspacing=1.2, borderaxespad=0.3)
+    ax.text(0.995, 0.95, "(e)", transform=ax.transAxes, ha="right", va="top", fontsize=12.5, fontweight="bold", color=INK)
+    out = savefig(fig, FIG_COMPACT)
+    fig.savefig(out.with_suffix(".pdf"))
+    print(f"saved {out.with_suffix('.pdf').name}")
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--layout", choices=["grid", "compact"], default="grid",
+                    help="grid: 3 x 2 maps (first version); compact: the t = 0 map once, then the three t = 1 Gyr maps in a row")
+    args = ap.parse_args()
     edges, maps, qcheck = maps_and_quadrupoles()
+    if args.layout == "compact":
+        qz_ = np.load(ANIM_DIR / "quadrupole_vs_time_pool.npz")
+        plot_compact(edges, maps, qz_, qz_["t_myr"] / 1000)
+        return
     qz = np.load(ANIM_DIR / "quadrupole_vs_time_pool.npz")
     t = qz["t_myr"] / 1000
     for case, lab, _ in CASES:

@@ -16698,6 +16698,22 @@ shows the evolution of the quadrupole strength as a function of time."
 
 - The values at 1 Gyr recomputed from the maps' stars agree with the saved curves.
 
+## 2026-12-11 — Concept figure, compact version: the t = 0 map shown once
+
+**User:** "Can you make another version of this? There are three panels with t=0 snapshot showing the same figure. Can we make it less
+redundant by showing that figure only once, and still make this figure looks tidy and clean?"
+
+**Layout** (`--layout compact`).
+- **Row of maps:** (a) the start map once, titled "start (t = 0), same for every potential". Then an arrow marked "1 Gyr", then (b)–(d) the
+  t = 1 Gyr maps for the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5).
+- **Colours:** each evolved map's title is in its curve's colour.
+- **Other panels:** one colour bar (±30 km/s); (e) the quadrupole strength against time across the full width.
+- **Unchanged:** the data and numbers (1 Gyr: 0.91 / 0.64 / 0.73 of start). The 3 × 2 grid version is kept (`--layout grid`, default).
+
+**Inputs.**
+- **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact`.
+- **Figure:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16938,6 +16954,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}` | PAPER (single column): our Mira v_los and Gaia DR4's published RVs against maser systemic velocities; ΔV vs G_RVS with binned robust scatter (2026-12-11) |
 | `paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}` | PAPER: method illustration: N-body v_R quadrupole holds in the true potential but not at +27% Ω_b; one DR4 star's symmetrised library; observed vs library map at the best point; −Δln L of the 832 trial potentials (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
+| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 
 ## Next steps
 
