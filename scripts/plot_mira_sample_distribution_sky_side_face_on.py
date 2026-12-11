@@ -2,8 +2,10 @@
 panel for the Mira distribution in the Milky Way. Two elongated panels on the left, shows the l,b and x,z view, and the right panel shows the
 xy view").
 
-Stars: the Galactic 6D sample of the final catalogue (in_galactic_6d_sample: distance and proper motion, outside the LMC aperture, not a
-globular-cluster member, d < 30 kpc), the sample of the kinematic maps.
+Stars (user, 2026-12-11: "Include those that doesn't have RV"): every selected O-rich Mira with a PL distance, RV or not
+(make_mira_selection_positions_with_and_without_rv.py: in_galactic_5d_sample, same cuts as the 6D sample: outside the LMC aperture, not a GC
+member, d < 30 kpc; distances identical to the catalogue's for the 6D stars). First version: the Galactic 6D sample only (49,373).
+Face-on panel +-10 kpc (user; first version +-15).
 Frame (catalogue): Sun at x = -8.122 kpc, y towards l = 90 deg, z towards the NGP (as the kinematic maps).
 Panels: (a) sky, l from 180 to -180 deg, |b| <= 60 deg, stars per deg^2 of sky (pixel solid angle with cos b); (b) side view x-z, x +-15,
   z +-5 kpc; (c) face-on x-y, +-15 kpc; (b) and (c) in stars per kpc^2 (projected). Log colour scales, house density colormap (CMAP_SEQ_W).
@@ -18,9 +20,9 @@ from matplotlib.colors import LogNorm
 
 from common import DATA_DIR, ACCENT, INK, CMAP_SEQ_W, set_style, savefig
 
-CAT = DATA_DIR / "gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation.csv"
+CAT = DATA_DIR / "gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation.csv"   # make_mira_selection_positions_with_and_without_rv.py
 R0 = 8.122
-LB, XLIM, ZLIM = 60.0, 15.0, 5.0
+LB, XLIM, ZLIM, XY_LIM = 60.0, 15.0, 5.0, 10.0          # face-on panel +-10 kpc (user, 2026-12-11; first version +-15)
 DL, DX = 2.0, 0.25                                            # pixel: 2 deg on the sky, 0.25 kpc in space
 FIG = "paper/dr4_mira_sample_distribution_sky_side_and_face_on_views"
 
@@ -38,14 +40,25 @@ def density_mesh(ax, fig, x, y, ex, ey, area, label, cax_rect):
 
 
 def main():
-    c = pd.read_csv(CAT, usecols=["l", "b", "x", "y", "z", "d_kpc", "logp", "in_galactic_6d_sample"], low_memory=False)
-    g = c[c["in_galactic_6d_sample"].astype(bool)]
-    l = np.where(g["l"] > 180, g["l"] - 360, g["l"]).astype(float)
+    c = pd.read_csv(CAT, usecols=["l", "b", "x", "y", "z", "d_kpc", "logp", "rv_status", "in_galactic_6d_sample", "in_galactic_5d_sample"],
+                    low_memory=False)
+    g = c[c["in_galactic_5d_sample"].astype(bool)]           # every selected O-rich Mira with a distance, RV or not (user: "Include those that
+    l = np.where(g["l"] > 180, g["l"] - 360, g["l"]).astype(float)   # doesn't have RV"); first version: the 6D sample only
     b, x, y, z = (g[k].to_numpy(float) for k in ["b", "x", "y", "z"])
-    print(f"{CAT.name}: Galactic 6D sample {len(g):,} Miras (log P <= 2.6: {(g['logp'] <= 2.6).sum():,}); d median {g['d_kpc'].median():.1f} kpc, "
-          f"5-95% {g['d_kpc'].quantile(0.05):.1f}-{g['d_kpc'].quantile(0.95):.1f}")
+    six = g["in_galactic_6d_sample"].astype(bool).to_numpy()
+    print(f"{CAT.name}: Galactic 5D sample {len(g):,} O-rich Miras ({six.sum():,} in the 6D analysis sample; RV status "
+          + ", ".join(f"{k} {v:,}" for k, v in g["rv_status"].value_counts().items()) + f"); log P <= 2.6: {(g['logp'] <= 2.6).sum():,}; "
+          f"d median {g['d_kpc'].median():.1f} kpc, 5-95% {g['d_kpc'].quantile(0.05):.1f}-{g['d_kpc'].quantile(0.95):.1f}")
+    d = g["d_kpc"].to_numpy()
+    print("  share WITHOUT a reliable RV (not in the 6D sample) by region:")
+    regs = [("all", np.ones(len(g), bool)), ("d < 3 kpc", d < 3), ("d 3-6", (d >= 3) & (d < 6)), ("d 6-10", (d >= 6) & (d < 10)),
+            ("d 10-15", (d >= 10) & (d < 15)), ("d >= 15", d >= 15), ("|b| < 2 deg", np.abs(b) < 2), ("|b| >= 5 deg", np.abs(b) >= 5),
+            ("far-side plane: 1 < x < 8, |z| < 0.25", (x > 1) & (x < 8) & (np.abs(z) < 0.25)),
+            ("near-side plane: -8 < x < -1, |z| < 0.25", (x > -8) & (x < -1) & (np.abs(z) < 0.25))]
+    for lab, m in regs:
+        print(f"    {lab}: {m.sum():,} stars, {(m & six).sum():,} with a reliable RV; without: {np.mean(~six[m]):.2f}")
     print(f"  outside the panels: |b| > {LB:g}: {(np.abs(b) > LB).sum()}; x-z panel: {((np.abs(x) > XLIM) | (np.abs(z) > ZLIM)).sum()}; "
-          f"x-y panel: {((np.abs(x) > XLIM) | (np.abs(y) > XLIM)).sum()}")
+          f"x-y panel (+-{XY_LIM:g}): {((np.abs(x) > XY_LIM) | (np.abs(y) > XY_LIM)).sum()}")
     print(f"  |b| < 5 deg: {np.mean(np.abs(b) < 5):.2f}; |l| < 30 deg: {np.mean(np.abs(l) < 30):.2f}; R < 5 kpc: {np.mean(np.hypot(x, y) < 5):.2f}; "
           f"|z| < 1 kpc: {np.mean(np.abs(z) < 1):.2f}")
 
@@ -80,9 +93,10 @@ def main():
     a2.set_xlabel(r"$x$ [kpc]")
     a2.set_ylabel(r"$z$ [kpc]")
 
-    density_mesh(a3, fig, x, y, ex, ex, DX * DX, r"stars kpc$^{-2}$", [0.56, 0.915, 0.40, 0.03])   # upper right: x > 2, y > 11 nearly empty
-    a3.set_xlim(-XLIM, XLIM)
-    a3.set_ylim(-XLIM, XLIM)
+    exy = np.arange(-XY_LIM, XY_LIM + 1e-9, DX)
+    density_mesh(a3, fig, x, y, exy, exy, DX * DX, r"stars kpc$^{-2}$", [0.56, 0.915, 0.40, 0.03])
+    a3.set_xlim(-XY_LIM, XY_LIM)
+    a3.set_ylim(-XY_LIM, XY_LIM)
     a3.set_aspect("equal")
     a3.set_xlabel(r"$x$ [kpc]")
     a3.set_ylabel(r"$y$ [kpc]")
@@ -90,9 +104,9 @@ def main():
     for ax, zs in [(a2, 0.0208), (a3, 0.0)]:
         ax.plot(-R0, zs, marker="*", ms=12, mfc=ACCENT, mec=INK, mew=0.6, ls="none", zorder=5)
         ax.plot(0, 0, marker="+", ms=10, mew=1.6, color=INK, ls="none", zorder=5)
-    for ax in (a2, a3):
-        ax.set_xticks([-15, -10, -5, 0, 5, 10, 15])
-    a3.set_yticks([-15, -10, -5, 0, 5, 10, 15], ["", "$-10$", "$-5$", "0", "5", "10", "15"])   # blank -15: it touched the x label
+    a2.set_xticks([-15, -10, -5, 0, 5, 10, 15])
+    a3.set_xticks([-10, -5, 0, 5, 10])
+    a3.set_yticks([-10, -5, 0, 5, 10], ["", "$-5$", "0", "5", "10"])   # blank -10: it touched the x label
     for ax, tag in [(a1, "(a)"), (a2, "(b)"), (a3, "(c)")]:
         ax.text(0.02 if ax is not a3 else 0.04, 0.95 if ax is not a3 else 0.97, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13,
                 fontweight="bold", color=INK, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.7))

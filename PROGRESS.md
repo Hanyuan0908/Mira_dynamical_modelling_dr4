@@ -16290,6 +16290,59 @@ shows the l,b and x,z view, and the right panel shows the xy view."
   - *Hypothesis, untested:* extinction towards the far-side plane.
 - **Few stars near the Sun:** 15 within 1 kpc, 183 within 2 kpc, 1,833 within 3 kpc. 1st percentile of d is 2.37 kpc. Cause not checked.
 
+## 2026-12-11 — Mira distribution figure: every selected Mira (RV or not), face-on ±10 kpc; why the first version looked incomplete
+
+**User:** "Zoom into 10 kpc max for the right panel. Does the right panel contains everything? I has previously made more beautiful and
+visually more complete version in Zhang et al. 2024 (bar chronokinematics one) with the same sample. Why yours seems less complete?" Then:
+"Include those that doesn't have RV."
+
+**Inputs.**
+- **Positions for every selected O-rich Mira:** `scripts/make_mira_selection_positions_with_and_without_rv.py` →
+  `data/gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation.csv` (not in git).
+- **Figure:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py` → `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
+
+**Zhang et al. (2024), Fig. 2 middle** (`~/Desktop/PhD_projects/paper_mine/Bar_chrono_kinematics.pdf`, p. 4):
+- Their sample: 55,586 DR3 O-rich Mira candidates, P > 150 d, ΔG > 0.4. Positions need no RV.
+- Their rendering: ±10 kpc, a dark plasma-like colormap (sparse pixels purple, not white), density contours. Pixels are about 0.4 kpc (estimated
+  by eye from the figure).
+
+**Why the first version looked incomplete.**
+1. **It showed only the 6D sample.** Of the 65,548 XP-O targets, 59,532 went through the RV pipeline and 52,582 got a reliable RV.
+2. **New sample:** the XP-O targets plus the 51 6D stars that are not XP-O, 65,599 in all.
+   - **Distances as the catalogue's:** DR4 dominant period, else the release period, else DR3; W_JKs 0.686; 2MASS A–C.
+   - **Check:** the 49,373 6D stars reproduce the catalogue distances exactly (max relative difference 2.2e-16).
+   - **WITHDRAWN (first build):** it fell back to DR3 periods. 943 of the 6D stars then got different periods than the catalogue (max distance
+     ratio 3.7); fixed before use.
+   - **Galactic 5D sample** (same cuts: no LMC aperture, no GC, d < 30 kpc): 61,453. RV status: reliable 49,373, unreliable 6,519,
+     not measured 5,561.
+   - **Share without a reliable RV, by region:**
+
+| region | N | share without RV |
+|---|---|---|
+| all | 61,453 | 0.20 |
+| d < 3 kpc | 1,934 | 0.05 |
+| d 3–6 kpc | 14,954 | 0.12 |
+| d 6–10 kpc | 30,916 | 0.21 |
+| d 10–15 kpc | 11,214 | 0.27 |
+| d ≥ 15 kpc | 2,435 | 0.30 |
+| \|b\| < 2° | 15,780 | 0.43 |
+| \|b\| ≥ 5° | 17,905 | 0.03 |
+| far-side plane (1 < x < 8, \|z\| < 0.25) | 525 | 0.77 |
+| near-side plane (−8 < x < −1, \|z\| < 0.25) | 12,119 | 0.28 |
+
+     The far-side mid-plane gap of the first version was mostly the RV requirement: 120 stars with RV, 525 with all.
+3. **The hole around the Sun is the 2MASS quality cut, not the RV.**
+   - 3,335 selected Miras have no distance: 157 have no DR4/2MASS row, 3,178 fail J or Ks A–C. Their Ks quality: D 1,148, E 859, A 595,
+     U 457, X 157, F 59.
+   - They are bright: median Ks 4.27 (7.29 for stars with distances); 1,061 have Ks < 4.0 (59 among stars with distances).
+   - Cross-check only, not used as distances: 794 of them have ϖ/σ > 5 and 1/ϖ < 2 kpc, against 496 among the stars with distances.
+4. **Rendering:** 0.25 kpc pixels and a white-based colormap make sparse regions speckled and white; not changed.
+
+**Figure now.**
+- **Sample:** all 61,453 (log P ≤ 2.6: 50,422); d median 7.6 kpc, 5–95% 3.3–14.3.
+- **Face-on panel:** ±10 kpc. 2,828 stars (4.6%) lie outside it; 370 lie outside panel (b) and 43 at |b| > 60°.
+- **Shares:** |b| < 5°: 0.71; |l| < 30°: 0.68; R < 5 kpc: 0.61; |z| < 1 kpc: 0.84.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16525,7 +16578,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 | `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
-| `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: the 49,373 Galactic 6D Miras on the sky (l–b), side-on (x–z) and face-on (x–y), log density (2026-12-11) |
+| `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: all 61,453 selected O-rich Miras with PL distances (RV or not; 49,373 with RV) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
 
 ## Next steps
 
