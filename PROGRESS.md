@@ -16261,6 +16261,35 @@ relation of Mira variables in LMC, and the fitted line, the lower panel shows th
 - **Script:** `scripts/plot_mira_selection_lmc_period_amplitude_and_pl_relation.py`.
 - **Figure:** `figures/paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}`.
 
+## 2026-12-11 — Paper figure: the selected Miras in the Milky Way (sky, side-on, face-on)
+
+**User:** "with the selected Mira variables, we show three panel for the Mira distribution in the Milky Way. Two elongated panels on the left,
+shows the l,b and x,z view, and the right panel shows the xy view."
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py`.
+- **Figure:** `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
+- **Stars:** the Galactic 6D sample of the final catalogue (`in_galactic_6d_sample`), 49,373 Miras, the sample of the kinematic maps
+  (log P ≤ 2.6: 41,554). Catalogue frame, as in the kinematic maps.
+
+**Layout.**
+- **Left:** two 3:1 panels with equal scaling.
+  - (a) sky, l 180 → −180°, |b| ≤ 60°, 2° pixels, stars deg⁻² (solid angle with cos b).
+  - (b) side view, x ±15, z ±5 kpc.
+- **Right:** (c) face-on, x and y ±15 kpc, as tall as the left stack.
+- **Common:** 0.25 kpc pixels in (b) and (c) (stars kpc⁻²). Log colour, house density colormap. Inset colour bars in empty corners. Sun (star)
+  and GC (plus) marked.
+- **Not drawn (outside the ranges):** |b| > 60°: 42 stars; outside (b): 334; outside (c): 338.
+
+**Numbers.**
+- **Distance:** median 7.4 kpc, 5–95% 3.2–13.9 kpc.
+- **Shares:** |b| < 5°: 0.65; |l| < 30°: 0.65; R < 5 kpc: 0.59; |z| < 1 kpc: 0.81.
+- **Empty mid-plane beyond the GC** (panel (b)):
+  - At 1 < x < 8 kpc, 120 stars have |z| < 0.25 kpc against 3,920 at 0.25–0.75 kpc (density ratio per 0.5 kpc band 0.06).
+  - On the near side (−8 < x < −1) the counts are 8,800 against 11,956 (ratio 1.47).
+  - *Hypothesis, untested:* extinction towards the far-side plane.
+- **Few stars near the Sun:** 15 within 1 kpc, 183 within 2 kpc, 1,833 within 3 kpc. 1st percentile of d is 2.37 kpc. Cause not checked.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16496,6 +16525,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 | `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
+| `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: the 49,373 Galactic 6D Miras on the sky (l–b), side-on (x–z) and face-on (x–y), log density (2026-12-11) |
 
 ## Next steps
 
