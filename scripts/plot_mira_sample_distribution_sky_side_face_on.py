@@ -40,13 +40,19 @@ def density_mesh(ax, fig, x, y, ex, ey, area, label, cax_rect):
 
 
 def main():
-    c = pd.read_csv(CAT, usecols=["l", "b", "x", "y", "z", "d_kpc", "logp", "rv_status", "in_galactic_6d_sample", "in_galactic_5d_sample"],
-                    low_memory=False)
-    g = c[c["in_galactic_5d_sample"].astype(bool)]           # every selected O-rich Mira with a distance, RV or not (user: "Include those that
-    l = np.where(g["l"] > 180, g["l"] - 360, g["l"]).astype(float)   # doesn't have RV"); first version: the 6D sample only
+    c = pd.read_csv(CAT, usecols=["l", "b", "x", "y", "z", "d_kpc", "logp", "rv_status", "selection", "tmass_quality_ac", "in_galactic_6d_sample",
+                                  "in_galactic_5d_sample", "in_distribution_figure_sample"], low_memory=False)
+    # every selected Mira with a distance, RV or not, any measured 2MASS quality, plus the unclassified-XP stars passing Zhang+24's O-rich cuts
+    # (user, 2026-12-11: "as complete as Fig 2 in Zhang et al. 2024"); earlier: in_galactic_5d_sample (61,453), first: the 6D sample (49,373)
+    g = c[c["in_distribution_figure_sample"].astype(bool)]
+    l = np.where(g["l"] > 180, g["l"] - 360, g["l"]).astype(float)
     b, x, y, z = (g[k].to_numpy(float) for k in ["b", "x", "y", "z"])
     six = g["in_galactic_6d_sample"].astype(bool).to_numpy()
-    print(f"{CAT.name}: Galactic 5D sample {len(g):,} O-rich Miras ({six.sum():,} in the 6D analysis sample; RV status "
+    print(f"selection {g['selection'].value_counts().to_dict()}; 2MASS A-C {int(g['tmass_quality_ac'].sum()):,}")
+    e04 = np.linspace(-10, 10, 51)
+    h04 = np.histogram2d(x, y, bins=[e04, e04])[0]
+    print(f"empty 0.4 kpc cells in +-10 kpc (Zhang+24's grid; their figure 3.1%): {100 * np.mean(h04 == 0):.1f}%")
+    print(f"{CAT.name}: figure sample {len(g):,} Miras ({six.sum():,} in the 6D analysis sample; RV status "
           + ", ".join(f"{k} {v:,}" for k, v in g["rv_status"].value_counts().items()) + f"); log P <= 2.6: {(g['logp'] <= 2.6).sum():,}; "
           f"d median {g['d_kpc'].median():.1f} kpc, 5-95% {g['d_kpc'].quantile(0.05):.1f}-{g['d_kpc'].quantile(0.95):.1f}")
     d = g["d_kpc"].to_numpy()

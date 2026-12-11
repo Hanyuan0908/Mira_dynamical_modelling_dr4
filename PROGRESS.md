@@ -16393,6 +16393,67 @@ user's request. The paper figure is back to the original style (blue, inset colo
 - **Pixel size and colormap also matter visually,** but steps A–F show that the sample and distances alone explain the count of empty cells.
 - **Not changed in the paper figure:** adding C or D (and which distances to trust for saturation-affected 2MASS photometry) is the user's choice.
 
+## 2026-12-11 — Mira distribution figure as complete as Zhang+24 (without their distances); why the far side is incomplete
+
+**User:** "I want to see this figure to be as complete as Fig 2 in Zhang et al. 2024, also, the far side of the disk seems to be less
+completed too, why?"
+
+**Inputs.**
+- **Positions builder:** `scripts/make_mira_selection_positions_with_and_without_rv.py` (extended).
+  - Distances for every measured 2MASS J and Ks (A–F, not U/X; flag `tmass_quality_ac`).
+  - Unclassified-XP targets passing Zhang+24's O-rich cuts (`selection`).
+  - New flag `in_distribution_figure_sample`. `in_galactic_5d_sample` keeps its meaning (61,453). The 6D stars still reproduce the catalogue
+    distances exactly (max relative difference 2.2e-16).
+- **Figure script:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py` (original style; uses `in_distribution_figure_sample`).
+- **Far-side test:** `scripts/test_mira_far_side_disc_completeness.py`.
+- **Figure:** `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
+
+**The figure now.**
+- **Sample:** 67,053 Miras: XP-O 64,010, unclassified passing Zhang+24's cuts 2,992, other 6D stars 51. 2MASS A–C 64,302, D/E/F 2,751. Our
+  W_JKs relation.
+- **Empty 0.4 kpc cells in ±10 kpc:** 5.1% (Zhang+24 3.1%). The hole around the Sun is filled.
+- **The rest of the difference is their W_KJK relation (not adopted).** With it the same sample gives 3.2%.
+
+**Far side** (point symmetry: far/near counts in the same annulus).
+
+| \|z\| [kpc] | far/near, R 5–9 kpc | far/near, R 2–5 kpc |
+|---|---|---|
+| all | 0.31 | 0.51 |
+| 0–0.25 | 0.01 (80/7,207) | 0.08 |
+| 0.25–0.5 | 0.27 | 0.54 |
+| 0.5–1 | 0.71 | 0.90 |
+| 1–2 | 1.05 | 1.14 |
+| 2–3 | 1.12 | 1.14 |
+
+- **Complete above |z| ~ 1 kpc;** the loss is near the plane.
+- **At |z| 0.25–0.5 kpc (R 5–9):** the far half is seen at median |b| 1.74° against 3.65° on the near side, and at G 16.78 against 13.90. The
+  distance (13.3 against 4.8 kpc median d) accounts for 2.2 mag.
+- **XP class O stops at G = 17.65:** none of the 65,548 XP-O targets is fainter (published DR3 XP spectra stop there).
+  - Unclassified targets: 14,082, median G 18.00, 68.9% fainter than 17.65.
+  - Zhang+24's cuts accept 3,019 (median G 14.44) and reject 11,038 (median G 18.22).
+  - Of the 11,012 rejected stars with 2MASS: 95% fail W_BPRP − W_JKs < 1 (49% fail only it; median 3.63), 25% the amplitude cut, 36% the
+    BP − RP cut.
+  - The rejected stars would put 1,526 stars in the far half of R 5–9 kpc (1,207 at |z| < 0.5) against 1,768 in the near half. Failing only
+    the W_BPRP cut: 839 far against 656 near.
+- **Composition of R 5–9 kpc, near / far:**
+
+| | near | far |
+|---|---|---|
+| unclassified accepted | 3.7% | 9.1% |
+| 2MASS D/E/F | 12.0% | 1.3% |
+| no reliable RV | 13.1% | 38.3% |
+
+- **Zhang+24's figure:** white 6.6% at x > 3 kpc against 2.2% at x < −3. Ours: 11.9% against 2.4%. With their W_KJK relation our sample gives
+  6.6% against 2.4%, so their far side is fuller only because of the distances.
+
+**Conclusions.**
+- **The far-side plane is missing because it is seen at |b| ≲ 2° through the inner Galaxy,** where the stars are faint in G.
+  - Fainter than G 17.65 they have no XP class.
+  - The W_BPRP − W_JKs < 1 cut then rejects most of them.
+- *Hypothesis, untested:* that cut fails for heavily reddened O-rich stars (Lebzelter+18 calibrated it in the low-extinction LMC; extinction-law
+  or faint-BP effects), not because they are carbon stars.
+- **Test:** DR4 RP-spectrum chemistry for these stars, or an extinction-independent O/C criterion.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16628,7 +16689,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_particles_sormani22_inner_galaxy_longitude_velocity_pure_disc_vs_disc_and_bar.{png,pdf}` | Test particles in Sormani+22 (Ω_b 35): inner-Galaxy (R < 5 kpc) l–RV plane, pure disc vs disc + bar, and their difference (2026-12-08) |
 | `test_particles_sormani22_inner_galaxy_galactocentric_velocity_vs_longitude_symmetry_near_and_far_side.{png,pdf}` | Test particles (Sormani+22): ⟨v_GSR⟩(+l) vs −⟨v_GSR⟩(−l) and their sum, all / near side / far side; pure disc vs disc + bar (2026-12-08) |
 | `paper/lmc_mira_selection_period_amplitude_plane_and_wesenheit_0686_period_luminosity_relation.{png,pdf}` | PAPER: LMC DR4 LPV period–amplitude plane with the Mira selection box (80–1000 d, ΔG > 0.35) and the W_JKs (0.686) PLR fitted to the 1,144 ΔG > 0.35 O-rich Miras, with residuals (2026-12-11; Decision (user): fit the > 0.35 sample) |
-| `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: all 61,453 selected O-rich Miras with PL distances (RV or not; 49,373 with RV) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
+| `paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` | PAPER: 67,053 selected Miras with PL distances (RV or not, any measured 2MASS quality, + unclassified-XP stars passing Zhang+24's cuts) on the sky (l–b), side-on (x–z) and face-on (x–y, ±10 kpc), log density (2026-12-11) |
 | `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
 
 ## Next steps
