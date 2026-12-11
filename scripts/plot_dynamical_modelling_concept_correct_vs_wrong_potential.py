@@ -79,8 +79,9 @@ def plot_compact(edges, maps, qz, t):
     """The t = 0 map once (identical for the three potentials: same stars), then an arrow and the three t = 1 Gyr maps, one row; the
     quadrupole strength against time below (user, 2026-12-11: "make it less redundant by showing that figure only once")."""
     set_style()
-    W, H = 11.4, 5.9
+    W, H = 11.4, 6.0                                            # 0.1 in taller than before, for the suptitle
     fig = plt.figure(figsize=(W, H))
+    fig.suptitle("Methodology illustration", y=(H - 0.10) / H, va="top", fontsize=16, fontweight="bold", color=INK)   # user, 2026-12-11
     left, side, gap, arrow_gap, cbw = 0.72, 2.25, 0.14, 0.62, 0.14
     y_map, h_strip, y_strip = 2.72, 1.42, 0.62
     xs = [left, left + side + arrow_gap] + [left + side + arrow_gap + k * (side + gap) for k in (1, 2)]

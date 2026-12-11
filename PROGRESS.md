@@ -16751,6 +16751,22 @@ potential in the middle and wrong bar strength on the right."
 - **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact | tree`.
 - **Figures:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_{compact_single_start_map,start_map_on_top_three_arrows}.{png,pdf}`.
 
+## 2026-12-11 — Concept figure: suptitle; the compact version is the one kept
+
+**User:** "Add a suptitle to the only figure I kept: figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.pdf.
+Add Methodology illustration."
+
+**Change.**
+- Suptitle "Methodology illustration" (16 pt, bold); the figure is 0.1 in taller (11.4 × 6.0 in).
+
+**Files.**
+- **Kept:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`
+  (`--layout compact`).
+- **Removed by the user** (deletions committed):
+  - the 3 × 2 grid version (`dynamical_modelling_concept_..._bar_strength.{png,pdf}`);
+  - the tree version (`..._start_map_on_top_three_arrows.{png,pdf}`).
+  - The script still makes both (`--layout grid | tree`).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -16990,9 +17006,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `test_mira_face_on_map_completeness_vs_zhang2024_step_by_step.png` | Why Zhang+24's face-on Mira map is more complete: their panel vs our steps A–F (RV cut, 2MASS quality, unclassified XP, their W_KJK relation, their P/ΔG cuts), empty 0.4 kpc cells (2026-12-11) |
 | `paper/dr4_mira_line_of_sight_velocity_validation_against_maser_systemic_velocities.{png,pdf}` | PAPER (single column): our Mira v_los and Gaia DR4's published RVs against maser systemic velocities; ΔV vs G_RVS with binned robust scatter (2026-12-11) |
 | `paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}` | PAPER: method illustration: N-body v_R quadrupole holds in the true potential but not at +27% Ω_b; one DR4 star's symmetrised library; observed vs library map at the best point; −Δln L of the 832 trial potentials (2026-12-11) |
-| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
+| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept: N-body ⟨v_R⟩ maps at t = 0 and 1 Gyr in the true potential, wrong Ω_b (+27%) and wrong bar strength (×0.5), and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
-| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
+| `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 
 ## Next steps
 
