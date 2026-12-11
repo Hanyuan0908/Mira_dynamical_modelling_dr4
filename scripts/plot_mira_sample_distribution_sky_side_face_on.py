@@ -18,7 +18,14 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
+import matplotlib.patheffects as pe
+
 from common import DATA_DIR, ACCENT, INK, CMAP_SEQ_W, set_style, savefig
+from scipy.ndimage import gaussian_filter
+
+from plot_dr4_mira_bar_kinematic_maps_publication import contrast_shade
+
+GC_COLOUR = "#ffcc1a"
 
 CAT = DATA_DIR / "gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation.csv"   # make_mira_selection_positions_with_and_without_rv.py
 R0 = 8.122
@@ -27,15 +34,32 @@ DL, DX = 2.0, 0.25                                            # pixel: 2 deg on 
 FIG = "paper/dr4_mira_sample_distribution_sky_side_and_face_on_views"
 
 
+N_CONTOUR, CONTOUR_SMOOTH_PIX, CONTOUR_LOW_PCT = 5, 1.5, 50   # first try: 1.0 px from the 40th percentile (outer contours broke up)                     # contours (user, 2026-12-11: "Add some contour to the 2d histogram")
+
+
 def density_mesh(ax, fig, x, y, ex, ey, area, label, cax_rect):
-    """Log density; the colour bar is an inset in an empty corner of the panel (cax_rect in axes fractions)."""
+    """Log density; the colour bar is an inset in an empty corner of the panel (cax_rect in axes fractions). Contours of the log density,
+    smoothed by CONTOUR_SMOOTH_PIX pixels (linear density, empty pixels = 0), at N_CONTOUR log-spaced levels from a percentile of the non-empty
+    pixels (CONTOUR_LOW_PCT) to just below the peak, each in the colour map's colour at its level shifted in lightness (contrast_shade), also marked on the
+    colour bar."""
     h = np.histogram2d(x, y, bins=[ex, ey])[0] / area
-    im = ax.pcolormesh(ex, ey, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=np.nanmin(h[h > 0]), vmax=h.max()),
-                       rasterized=True, shading="flat")
+    norm = LogNorm(vmin=np.nanmin(h[h > 0]), vmax=h.max())
+    im = ax.pcolormesh(ex, ey, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=norm, rasterized=True, shading="flat")
     cax = ax.inset_axes(cax_rect)
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
     cb.set_label(label, fontsize=10, labelpad=1)
     cb.ax.tick_params(labelsize=9, pad=1)
+    # smooth the LINEAR density with empty pixels as zero, then take the log: continuous contours (smoothing the log with empty pixels left
+    # blank broke the outer contours into dashes at every empty pixel)
+    hs = gaussian_filter(h, CONTOUR_SMOOTH_PIX)
+    logh = np.log10(np.where(hs > 0, hs, np.nan))
+    pos = h[h > 0]
+    lv = np.linspace(np.log10(np.percentile(pos, CONTOUR_LOW_PCT)), np.log10(h.max()) - 0.25, N_CONTOUR)
+    cols = [contrast_shade(CMAP_SEQ_W(norm(10 ** v))) for v in lv]
+    xc, yc = 0.5 * (ex[1:] + ex[:-1]), 0.5 * (ey[1:] + ey[:-1])
+    cs = ax.contour(xc, yc, logh.T, levels=lv, colors=cols, linewidths=1.0, linestyles="solid", negative_linestyles="solid", zorder=3)
+    cb.add_lines(10 ** lv, cols, [1.2] * len(lv))               # the contour levels marked on the colour bar
+    print(f"  contours ({label}): " + ", ".join(f"{10 ** v:.3g}" for v in lv))
     return h
 
 
@@ -109,7 +133,8 @@ def main():
 
     for ax, zs in [(a2, 0.0208), (a3, 0.0)]:
         ax.plot(-R0, zs, marker="*", ms=12, mfc=ACCENT, mec=INK, mew=0.6, ls="none", zorder=5)
-        ax.plot(0, 0, marker="+", ms=10, mew=1.6, color=INK, ls="none", zorder=5)
+        ax.plot(0, 0, marker="+", ms=15, mew=2.8, color=GC_COLOUR, ls="none", zorder=6,       # gold with a dark outline (user: "make the
+                path_effects=[pe.withStroke(linewidth=5.0, foreground=INK)])                    # central + more obvious coloured")
     a2.set_xticks([-15, -10, -5, 0, 5, 10, 15])
     a3.set_xticks([-10, -5, 0, 5, 10])
     a3.set_yticks([-10, -5, 0, 5, 10], ["", "$-5$", "0", "5", "10"])   # blank -10: it touched the x label

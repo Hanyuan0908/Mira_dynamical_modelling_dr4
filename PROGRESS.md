@@ -16458,6 +16458,29 @@ completed too, why?"
 - It is. With Zhang+24's W_KJK relation our figure sample gives 3.2% empty cells (theirs 3.1%), and 6.6% at x > 3 kpc (theirs 6.6%).
 - The figure keeps our W_JKs (0.686) relation.
 
+## 2026-12-11 — Mira distribution figure: density contours and a coloured Galactic-centre marker
+
+**User:** "Add some contour to the 2d histogram. Also, make the central + more obvious coloured."
+
+**Inputs.**
+- **Script:** `scripts/plot_mira_sample_distribution_sky_side_face_on.py`.
+- **Figure:** `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}`.
+
+**Contours** (all three panels).
+- **Levels:** five, log-spaced, from the median non-empty pixel to 0.25 dex below the peak.
+  - (a): 0.52, 2.0, 7.9, 31, 119 stars deg⁻².
+  - (b): 48, 146, 444, 1,350, 4,100 stars kpc⁻².
+  - (c): 80, 187, 435, 1,010, 2,370 stars kpc⁻².
+- **Smoothing:** the linear density, by 1.5 pixels with empty pixels counted as zero, then the log.
+- **Colour:** the colour map's colour at the level, shifted in lightness (`contrast_shade` from the kinematic-map script), so contours are light
+  in the dark centre and dark outside. The levels are marked on the colour bars.
+- **Earlier tries, replaced:**
+  - Starting the levels at the 40th percentile with 1 px smoothing gave broken outer contours.
+  - Smoothing the log density with empty pixels left blank broke the contours at every empty pixel.
+  - The lowest level in (a), log 0.46 < 0, was drawn dashed by matplotlib's default; now solid.
+
+**Galactic-centre marker:** gold (#ffcc1a) "+" with a dark outline, larger (15 pt, 2.8 pt wide); was a black "+".
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
