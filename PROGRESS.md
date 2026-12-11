@@ -16810,6 +16810,21 @@ A2/A0 vs R profile recovery of the t=7 N-body snapshot with a band demonstrating
 - The Auriga results carry the unsoftened-trial-potential problem (2026-11-30 entries).
 - The four Auriga outside 16–84% on geo20 (au10, au17, au22, au26) all have bar_frac 0.50–0.60.
 
+## 2026-12-11 — Mock validation figure: marker edges and panel (b) label
+
+**User:** "change the edge colour of the dots to grey, white can't be seen. Second, the text (b) N-body (t=7) overlapped with the legend
+label, so you should change its location, and make it smaller."
+
+**Changes.**
+- Panel (a) markers have grey edges (#7a7a7a, 0.9 pt); they were white.
+- Panel (b): the label "(b) N-body t = 7" is 10.5 pt (was 12) at the top left.
+- The legend moved below the label to the empty upper-right space, on a white box (alpha 0.85). That box also hides the dotted R = 6 kpc
+  line behind the text.
+
+**Inputs.**
+- **Script:** `scripts/plot_paper_mock_validation_pattern_speed_and_bar_strength_profile.py --replot`.
+- **Figure:** `figures/paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

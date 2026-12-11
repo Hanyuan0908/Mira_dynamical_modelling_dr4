@@ -92,8 +92,8 @@ def main():
     a1.plot([lo_, hi_], [lo_, hi_], color=INK_2, lw=1.0, ls="--", zorder=1)
     for suite, col, mk, ms, name in [("N-body", BLUE, "o", 6.5, "N-body"), ("Auriga", ORANGE, "D", 6.0, "Auriga")]:
         s = d[d.suite == suite]
-        a1.errorbar(s.truth, s.Om_p50, yerr=[s.Om_p50 - s.Om_p16, s.Om_p84 - s.Om_p50], fmt=mk, ms=ms, color=col, mfc=col, mec="white",
-                    mew=1.0, elinewidth=1.5, capsize=0, zorder=3, label=f"{name} ({len(s)})")
+        a1.errorbar(s.truth, s.Om_p50, yerr=[s.Om_p50 - s.Om_p16, s.Om_p84 - s.Om_p50], fmt=mk, ms=ms, color=col, mfc=col, mec="#7a7a7a",
+                    mew=0.9, elinewidth=1.5, capsize=0, zorder=3, label=f"{name} ({len(s)})")
     a1.set_xlim(lo_, hi_)
     a1.set_ylim(lo_, hi_)
     a1.set_aspect("equal")
@@ -112,8 +112,10 @@ def main():
     a2.set_ylim(0, max(0.95, 1.35 * np.nanmax(q[2])))            # room above the band (peak 16-84% top ~0.67) for the legend and label
     a2.set_xlabel(r"$R$ [kpc]")
     a2.set_ylabel(r"$A_2 / A_0$")
-    a2.legend(loc="upper right", frameon=False, fontsize=10.5, handlelength=1.6, borderaxespad=0.2)
-    a2.text(0.04, 0.95, "(b) N-body $t = 7$", transform=a2.transAxes, ha="left", va="top", fontsize=12, color=INK)
+    leg2 = a2.legend(loc="upper right", bbox_to_anchor=(1.0, 0.88), frameon=True, fancybox=True, framealpha=0.85, edgecolor="none",
+                     facecolor="white", fontsize=10, handlelength=1.5, borderaxespad=0.2, borderpad=0.3, labelspacing=0.3)
+    leg2.set_zorder(10)                                 # below the panel label, in the empty space above the curves at R > 5.5
+    a2.text(0.03, 0.96, "(b) N-body $t = 7$", transform=a2.transAxes, ha="left", va="top", fontsize=10.5, color=INK)
     fig.align_ylabels([a1, a2])
     out = savefig(fig, FIG)
     fig.savefig(out.with_suffix(".pdf"))
