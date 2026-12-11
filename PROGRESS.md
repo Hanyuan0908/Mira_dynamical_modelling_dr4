@@ -16954,6 +16954,19 @@ rescale the bar length by 1.5?"
 - Each matches the (S_A/S_L²) prediction to ≤ 0.0021.
 - The density factor is 1/1.5² = 0.44. The A2/A0 peak drops less (×0.69) because A0 is lower at the larger radius.
 
+## 2026-12-11 — Final-model corner: the two panels larger and stacked; R_x1 labelled
+
+**User:** "Make the two additional panels larger and maybe stack them vertically. In the bar length one, also label R_x1 = X.X kpc."
+
+**Changes.**
+- A2/A0(R) (top) and the x1 orbits (below) are stacked in the free block of rows 1–3 × columns 4–5, each 1.5 cells tall (were 1).
+- The x1 panel shows y ±4 kpc at equal scale. It carries "R_x1 = 4.4 kpc" inside, left of the right-hand line; the first try placed it
+  outside the axes.
+
+**Inputs.**
+- **Script:** `scripts/plot_final_model_corner_hunter24_vc_rescaled.py --replot`.
+- **Figure:** `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

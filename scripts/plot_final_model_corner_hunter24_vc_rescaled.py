@@ -25,7 +25,8 @@ Upper-triangle panels:
       posterior draws of (S_L, S_A) (S_Vc scales the density uniformly and leaves A2/A0 unchanged): median and 16-84%; Hunter+24 (S_L = S_A
       = 1) dashed black;
   (V_c(R) panel removed, user 2026-12-11: "remove the rotation curve figure and only have the bar strength and length figure"; the
-  numbers are still printed.) The two panels sit side by side in the top row, same height.
+  numbers are still printed.) The two panels are stacked vertically in the free block rows 1-3 x columns 4-5 (1.5 cells tall each);
+  the x1 panel carries "R_x1 = X.X kpc".
 Cache: data/final_model_corner_insets_cache.npz.
 Figure: figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}
 Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py [--replot]
@@ -134,37 +135,40 @@ def main():
         x0, x1_, y1, y0 = p0.x0 + pl, p1.x1 - pr, p0.y1 - pt, p1.y0 + pb
         return fig.add_axes([x0, y0, x1_ - x0, y1 - y0])
 
-    # two panels side by side in the top row, same height, aligned with the corner grid (user, 2026-12-11: "not tidy ... remove the rotation
-    # curve figure and only have the bar strength and length figure")
-    PAD = dict(pl=0.055, pb=0.048, pt=0.006, pr=0.012)
-    # A2/A0(R) (row 0, columns 1-2): bar strength
-    ax = box(0, 1, 0, 2, **PAD)
+    # the two panels stacked vertically in the free block rows 0-2 x columns 3-4, 1.5 cells tall each (user, 2026-12-11: "Make the two
+    # additional panels larger and maybe stack them vertically. In the bar length one, also label R_x1 = X.X kpc")
+    top, bot = axes[0, 3].get_position().y1, axes[2, 3].get_position().y0
+    xl, xr = axes[0, 3].get_position().x0 + 0.06, axes[0, 4].get_position().x1 - 0.005
+    mid = 0.5 * (top + bot)
+    gap_lab = 0.052                                               # room for the upper panel's x label
+    ax = fig.add_axes([xl, mid + gap_lab, xr - xl, top - 0.006 - mid - gap_lab])
     R = D["R_a2"]
     ax.fill_between(R, D["a2_q"][0], D["a2_q"][2], color=col, alpha=0.25, lw=0)
     ax.plot(R, D["a2_q"][1], color=col, lw=2.0, label="this work")
     ax.plot(R, D["a2_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
-    ax.legend(loc="upper right", frameon=False, fontsize=10, handlelength=1.6, borderaxespad=0.2)
+    ax.legend(loc="upper right", frameon=False, fontsize=10.5, handlelength=1.6, borderaxespad=0.3)
     ax.set_xlim(0, 8)
-    ax.set_ylim(0, 0.62)                                          # room for the legend above the curves
+    ax.set_ylim(0, 0.6)
     ax.set_xlabel(r"$R$ [kpc]")
     ax.set_ylabel(r"$A_2/A_0$")
-    # x1 orbits (row 0, columns 3-4): bar length; x +-6, y +-3 kpc at equal scale fills two cells (the bar has |y| < ~2.5 kpc)
-    ax = box(0, 3, 0, 4, **PAD)
-    ex, ey = np.linspace(-6, 6, 121), np.linspace(-3, 3, 61)
+    # x1 orbits (lower half): bar length; equal scale, the box decides the y range
+    ax = fig.add_axes([xl, bot + gap_lab, xr - xl, mid - 0.012 - bot - gap_lab])
+    ex, ey = np.linspace(-6, 6, 121), np.linspace(-4, 4, 81)
     h = np.histogram2d(D["xy"][:, 0], D["xy"][:, 1], bins=[ex, ey])[0]
     ax.pcolormesh(ex, ey, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
     Rx1 = float(D["R_x1"])
     for s in (-1, 1):
         ax.axvline(s * Rx1, color=INK, lw=1.3, ls="--")
-    ax.text(Rx1 + 0.12, 2.75, r"$R_{x1}$", ha="left", va="top", fontsize=12, color=INK)
     ax.set_xlim(-6, 6)
-    ax.set_ylim(-3, 3)
+    ax.set_ylim(-4, 4)
     ax.set_aspect("equal", adjustable="datalim")
+    ax.text(Rx1 - 0.15, 0.95, rf"$R_{{x1}} = {Rx1:.1f}$ kpc", transform=ax.get_xaxis_transform(), ha="right", va="top", fontsize=11.5,
+            color=INK, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     ax.set_xlabel(r"$x$ [kpc]")
     ax.set_ylabel(r"$y$ [kpc]")
     ax.set_xticks([-5, 0, 5])
-    ax.set_yticks([-2, 0, 2])
-    ax.text(0.5, 0.04, "x1 orbits", transform=ax.transAxes, ha="center", va="bottom", fontsize=10.5, color=INK)   # clear of the R_x1 lines
+    ax.text(0.03, 0.05, "x1 orbits", transform=ax.transAxes, ha="left", va="bottom", fontsize=10.5, color=INK,
+            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
 
     out = FIG_DIR / f"{FIG}.png"
     for ext in (".png", ".pdf"):
