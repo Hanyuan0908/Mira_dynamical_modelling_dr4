@@ -16738,6 +16738,19 @@ potential in the middle and wrong bar strength on the right."
     (now with contours).
   - `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}`.
 
+## 2026-12-11 — Concept figure: more contour levels
+
+**User:** "Add slightly more contours."
+
+**Change.**
+- Contours at ⟨v_R⟩ = ±5, ±10, ±15, ±20 km/s (were ±10, ±20), red positive, blue negative.
+- Line width rises with the level, 0.8 pt at ±5 to 1.5 pt at ±20.
+- Applied to the compact and tree layouts.
+
+**Inputs.**
+- **Script:** `scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact | tree`.
+- **Figures:** `figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_{compact_single_start_map,start_map_on_top_three_arrows}.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

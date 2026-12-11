@@ -15,7 +15,7 @@ Figure: figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pa
 maps in one row, the quadrupole panel below -> ..._compact_single_start_map.{png,pdf}.
 --layout tree (user, 2026-12-11): the t = 0 map alone, centred on the top row, three arrows down to the t = 1 Gyr maps (wrong pattern speed
 left, true potential centre, wrong bar strength right), quadrupole panel below -> ..._start_map_on_top_three_arrows.{png,pdf}.
-Contours (compact and tree; user, 2026-12-11): <v_R> = +-10, +-20 km/s, red positive, blue negative.
+Contours (compact and tree; user, 2026-12-11): <v_R> = +-5, +-10, +-15, +-20 km/s, red positive, blue negative.
 Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py [--layout grid | compact | tree]
 """
 import numpy as np
@@ -32,7 +32,8 @@ PIX, SMOOTH, RMAX, VLIM = 0.25, 0.5, 6.0, 30.0           # maps reach ~+-25 km/s
 FIG = "paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength"
 FIG_COMPACT = FIG + "_compact_single_start_map"
 FIG_TREE = FIG + "_start_map_on_top_three_arrows"
-CONTOUR_LEVELS = [-20.0, -10.0, 10.0, 20.0]                 # red positive, blue negative (user, 2026-12-11), as the v_R contours of the
+CONTOUR_LEVELS = [-20.0, -15.0, -10.0, -5.0, 5.0, 10.0, 15.0, 20.0]   # red positive, blue negative (user, 2026-12-11: first +-10, +-20,
+                                                            # then "add slightly more contours"), as the v_R contours of the
                                                             # publication kinematic maps
 
 
@@ -54,10 +55,13 @@ def maps_and_quadrupoles():
     return edges, out, qcheck
 
 
+CONTOUR_WIDTHS = [0.8 + 0.7 * (abs(v) - 5) / 15 for v in CONTOUR_LEVELS]    # 0.8 pt at +-5 to 1.5 pt at +-20
+
+
 def contours(ax, edges, M):
     c = 0.5 * (edges[1:] + edges[:-1])
     ax.contour(c, c, M, levels=CONTOUR_LEVELS, colors=[CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS],
-               linewidths=[1.5, 1.0, 1.0, 1.5], linestyles="solid", alpha=0.75, zorder=3)
+               linewidths=CONTOUR_WIDTHS, linestyles="solid", alpha=0.75, zorder=3)
 
 
 def style_map(ax, edges):
@@ -103,7 +107,7 @@ def plot_compact(edges, maps, qz, t):
     cax = fig.add_axes([xr / W, y_map / H, cbw / W, side / H])
     cb = fig.colorbar(im, cax=cax)
     cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
-    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], [1.5, 1.0, 1.0, 1.5])
+    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], CONTOUR_WIDTHS)
     ax = fig.add_axes([left / W, y_strip / H, (xs[-1] + side - left) / W, h_strip / H])
     for case, lab, col in CASES:
         a = np.abs(qz[case]) / np.abs(qz[case][0])
@@ -178,7 +182,7 @@ def plot_tree(edges, maps, qz, t):
     cax = fig.add_axes([(xs[-1] + side + 0.12) / W, y_row2 / H, cbw / W, side / H])
     cb = fig.colorbar(im, cax=cax)
     cb.set_label(r"$\langle v_R \rangle$ [km s$^{-1}$]")
-    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], [1.5, 1.0, 1.0, 1.5])
+    cb.add_lines(CONTOUR_LEVELS, [CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS], CONTOUR_WIDTHS)
     strength_panel(fig.add_axes([left / W, y_strip / H, (xs[-1] + side - left) / W, h_strip / H]), qz, t, "(e)")
     out = savefig(fig, FIG_TREE)
     fig.savefig(out.with_suffix(".pdf"))
