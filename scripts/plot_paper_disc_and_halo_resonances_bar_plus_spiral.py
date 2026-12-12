@@ -107,6 +107,9 @@ def main():
     for nm, xy, col in (("CR", (-118, 160), "tab:blue"), ("OLR", (-235, 172), "tab:orange"), ("1:1", (-305, 205), "tab:green"),
                         ("3:2", (-365, 165), "tab:red")):
         ax2.text(*xy, nm, fontsize=8.5, color=col, ha="center", va="center", fontweight="bold")
+    # the model's inward Sirius/Horn excess (v_R -75...-5 at L_z/R0 250-290) joins the Hercules/CR contours across v_R = 0: label it
+    # (user, 2026-12-12: "We have shown that we can explain Sirius with the slow-spiral right? Why that is not shown in the model?")
+    ax2.text(-150, 285, "Sirius/Horn", fontsize=8.5, color=INK, va="center", ha="right")
 
     # (c): halo R - v_R, grid-figure style
     ext6 = [P.RB6[0], P.RB6[-1], P.VB6[0], P.VB6[-1]]

@@ -17437,6 +17437,32 @@ Both the bar's own outward asymmetry and the spiral's inward increment change wi
 - Test: libration amplitudes of the trapped stars, compared between the two η.
 - Caveat: trapping is classified in today's steady bar without the spiral or deceleration, an approximation.
 
+## 2026-12-12 — Combined resonance figure remade with the PREVIOUS best model (bar η 0.003 + spiral #69)
+
+**User:** "before we search for the new best-fit pattern, can you then remake the figure with our previous best model? The one with
+eta=0.003, right?" Yes: the adopted slowing run of 2026-12-09 was η 0.003 (Ω_i 60), and the slow-spiral runs #69 / #254 (2026-12-10)
+were built on it.
+
+**Figure:** `figures/paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}`, made with
+`plot_paper_disc_and_halo_resonances_bar_plus_spiral.py --run-file hunter24_vcfit_slowing_spiral69_m2.npz`.
+- The η 0.0015 + #69 version can be regenerated with the default `--run-file`; its cache is kept.
+
+**Scores of this run.**
+- Disc signs 0.77 (disc) / 0.89 (low L_z); best shift +14.5 km/s (correlation +0.40 → +0.46).
+- Halo Iphicles +14.6, Beret +14.5 km/s; chevrons CR 0.135 / OLR 0.346.
+
+**Sirius in panel (b).**
+- The model has a significant inward excess in the box v_R −100…−10, L_z/R0 240–285: 24 of 36 pixels at p < 0.01, 22 drawn, median A
+  +0.10, z up to 11.5. DR4: 21 drawn, median A +0.15. DR4's largest excess anywhere in the plane is in this box.
+- Extent of the drawn inward excess:
+
+  | L_z/R0 | model v_R (peak) | DR4 v_R (peak) |
+  |---|---|---|
+  | 250–270 | −75…−5 (−35) | −85…−5 (−25) |
+  | 270–290 | −65…−15 (−35) | −125…−85 (−95) |
+
+- It joins the Hercules/CR contours across v_R = 0, which is why it was hard to see; it is now labelled "Sirius/Horn" in (b), as in (a).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17685,7 +17711,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER: best model (Ω_b 32.91, η 0.0015) vs DR4: (a) disc v_R asymmetry in (v_R, L_z/R0), 1 kpc volume; (b) halo R–v_R with stream peaks; DR4 colour, model contours (2026-12-12) |
 | `paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 4 style): DR4 vs best model positive v_R excess (contours) in (v_R, L_z/R0) with the adopted bar's trapping regions (2026-12-12) |
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
-| `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.0015 + slow m = 2 spiral #69 (2026-12-12, corrected) |
+| `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.003 + slow m = 2 spiral #69 (2026-12-12; η 0.0015 version via the default --run-file) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
