@@ -1,0 +1,116 @@
+{
+ "bar, constant": {
+  "file": "hunter24_vcfit_constant_grid_omega32.914.npz",
+  "eta": 0.0,
+  "n_box_subsample": 6000,
+  "A_box": 0.146,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.336,
+   "A_from_trapped": -0.029333333333333333,
+   "A_from_untrapped": 0.17533333333333334,
+   "A_within_trapped": -0.0873015873015873
+  },
+  "OLR": {
+   "trapped_fraction": 0.0016666666666666668,
+   "A_from_trapped": -0.0003333333333333333,
+   "A_from_untrapped": 0.14633333333333334,
+   "A_within_trapped": -0.2
+  }
+ },
+ "bar, \u03b7 0.0005": {
+  "file": "hunter24_vcfit_slowing_eta0.0005_grid_omega32.914.npz",
+  "eta": 0.0005,
+  "n_box_subsample": 6000,
+  "A_box": 0.08966666666666667,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.5323333333333333,
+   "A_from_trapped": -0.03966666666666667,
+   "A_from_untrapped": 0.12933333333333333,
+   "A_within_trapped": -0.07451471509079524
+  },
+  "OLR": {
+   "trapped_fraction": 0.0035,
+   "A_from_trapped": 0.0008333333333333334,
+   "A_from_untrapped": 0.08883333333333333,
+   "A_within_trapped": 0.23809523809523808
+  }
+ },
+ "bar, \u03b7 0.0015": {
+  "file": "hunter24_vcfit_slowing_eta0.0015_grid_omega32.914.npz",
+  "eta": 0.0015,
+  "n_box_subsample": 6000,
+  "A_box": 0.181,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.6191666666666666,
+   "A_from_trapped": 0.023166666666666665,
+   "A_from_untrapped": 0.15783333333333333,
+   "A_within_trapped": 0.03741588156123822
+  },
+  "OLR": {
+   "trapped_fraction": 0.014833333333333334,
+   "A_from_trapped": 0.006166666666666667,
+   "A_from_untrapped": 0.17483333333333334,
+   "A_within_trapped": 0.4157303370786517
+  }
+ },
+ "bar, \u03b7 0.003": {
+  "file": "hunter24_vcfit_slowing.npz",
+  "eta": 0.003,
+  "n_box_subsample": 6000,
+  "A_box": 0.15033333333333335,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.39566666666666667,
+   "A_from_trapped": -0.028333333333333332,
+   "A_from_untrapped": 0.17866666666666667,
+   "A_within_trapped": -0.07160909856781802
+  },
+  "OLR": {
+   "trapped_fraction": 0.028333333333333332,
+   "A_from_trapped": 0.017666666666666667,
+   "A_from_untrapped": 0.13266666666666665,
+   "A_within_trapped": 0.6235294117647059
+  }
+ },
+ "bar + #69, \u03b7 0.0015": {
+  "file": "hunter24_vcfit_slowing_eta0.0015_grid_omega32.914_spiral69_m2.npz",
+  "eta": 0.0015,
+  "n_box_subsample": 6000,
+  "A_box": 0.007333333333333333,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.5766666666666667,
+   "A_from_trapped": -0.04733333333333333,
+   "A_from_untrapped": 0.05466666666666667,
+   "A_within_trapped": -0.08208092485549133
+  },
+  "OLR": {
+   "trapped_fraction": 0.043,
+   "A_from_trapped": -0.005,
+   "A_from_untrapped": 0.012333333333333333,
+   "A_within_trapped": -0.11627906976744186
+  }
+ },
+ "bar + #69, \u03b7 0.003": {
+  "file": "hunter24_vcfit_slowing_spiral69_m2.npz",
+  "eta": 0.003,
+  "n_box_subsample": 6000,
+  "A_box": -0.08966666666666667,
+  "finite": 1.0,
+  "4:1 OLR": {
+   "trapped_fraction": 0.37083333333333335,
+   "A_from_trapped": -0.1155,
+   "A_from_untrapped": 0.025833333333333333,
+   "A_within_trapped": -0.3114606741573034
+  },
+  "OLR": {
+   "trapped_fraction": 0.06933333333333333,
+   "A_from_trapped": 0.006666666666666667,
+   "A_from_untrapped": -0.09633333333333334,
+   "A_within_trapped": 0.09615384615384616
+  }
+ }
+}

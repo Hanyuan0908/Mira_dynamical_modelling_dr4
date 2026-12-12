@@ -17365,6 +17365,78 @@ cause.
 2. Run η 0.0015 + #254 (~62 min) and check Sirius.
 3. Show the backward-integration disc plane (where Sirius was matched) for (a)/(b) and the forward run for (c).
 
+## 2026-12-12 — Why the bar's deceleration rate changes the spiral's Sirius response: resonance attribution and trapping tests
+
+**User:** "rerun the spiral arm experiment to see what spiral arms can reproduce it at deceleration rate of 0.0015. But you need to prove to
+me why the bar deceleration rate affect that structure produced by the ILR of spiral arm".
+
+**First, two corrections to the premise.**
+- The 2026-12-10 spiral searches scored by BACKWARD integration in today's potential, which is the same for every η. Rerunning them would
+  return the same spirals; an η 0.0015 search must be FORWARD.
+- "Sirius is produced by the spiral's ILR" was labelled a hypothesis (untested) on 2026-12-10. Tested below: the Sirius-box stars sit just
+  OUTSIDE the spiral's ILR (r_s 0.33–0.47; ILR at 0.5) and ON the bar's 4:1 OLR.
+
+**Test 1, decomposition** (`results/sirius_inward_asymmetry_forward_runs_dillamore_volume.json`; Dillamore volume, reweighted, mean A at
+v_R 10–100). Bar alone → spiral increment, by v_φ box:
+
+| v_φ box | η 0.003 | η 0.0015 |
+|---|---|---|
+| 240–265 | +0.14 → −0.16 | +0.18 → −0.11 |
+| 265–285 | +0.18 → −0.32 | +0.29 → −0.25 |
+| 285–310 | +0.15 → −0.11 | +0.30 → −0.24 |
+
+Both the bar's own outward asymmetry and the spiral's inward increment change with η.
+
+**Test 2, resonance attribution** (`scripts/test_sirius_eta_dependence_resonance_attribution.py` →
+`results/sirius_eta_dependence_resonance_attribution.json`,
+`figures/sirius_region_vR_asymmetry_by_bar_and_spiral_resonance_ratio_eta_0p003_vs_0p0015.png`).
+- Set-up: cold disc, true positions, frequencies in today's axisymmetric potential, bar ratio r_b = (Ω_b − Ω_φ)/Ω_R, spiral ratio
+  r_s = (Ω_φ − Ω_s)/Ω_R.
+- Sirius-box (L_z/R0 240–285) stars have r_b 0.12–0.65, and their asymmetry sits at the bar's 4:1 OLR (r_b 0.25).
+- Dipole (outward within 0.1 above minus within 0.1 below the resonance, / N) in bar-only runs:
+
+  | box (resonance) | constant | η 0.0005 | η 0.0015 | η 0.003 |
+  |---|---|---|---|---|
+  | Sirius box (4:1 OLR) | −0.04 | +0.14 | +0.33 | +0.04 |
+  | 285–310 box (OLR) | −0.06 | +0.12 | +0.28 | +0.17 |
+
+  NON-monotonic in η. This refutes "a faster slowdown smears the resonance".
+- Correction: the constant-bar file stores the module's default η (0.003); the first printout used it, and the script now sets η = 0.
+
+**Test 3, trapping** (`scripts/test_sirius_region_resonance_trapping_vs_eta.py` → `results/sirius_region_resonance_trapping_vs_eta.json`).
+- Set-up: 6,000 Sirius-box stars per run, 4 Gyr in today's steady barred potential, slow-angle libration; frames checked (initial
+  conditions return each star's v_R, v_φ).
+- Fraction trapped at the 4:1 OLR: constant 0.34, η 0.0005 0.53, η 0.0015 0.62, η 0.003 0.40, in the same order as the dipole.
+  - *Hypothesis, supported by this ranking but not proven:* the dipole is made by stars captured as the bar's 4:1 OLR swept outward; no
+    sweep for a constant bar, weaker capture for the fast η 0.003 slowdown.
+- OLR trapping in this box is negligible (0.2–7%).
+- Box asymmetry split into 4:1-trapped / rest:
+
+  | run | trapped | rest |
+  |---|---|---|
+  | bar, η 0.0015 | +0.02 | +0.16 |
+  | bar + #69, η 0.0015 | −0.05 | +0.06 |
+  | bar, η 0.003 | −0.03 | +0.18 |
+  | bar + #69, η 0.003 | −0.12 | +0.03 |
+
+- Spiral effect per star (approximate: the trapped set differs slightly with the spiral, 0.58 vs 0.62 and 0.37 vs 0.40):
+  - on 4:1-trapped stars, −0.12 (η 0.0015) vs −0.24 (η 0.003);
+  - on the rest, −0.25 vs −0.24.
+- Same as the earlier separatrix figure: at both η the bar's asymmetry in the box comes mostly from untrapped stars (+0.16 / +0.18).
+
+**What is established.**
+1. The Sirius-region asymmetry in these forward runs is organised by the bar's 4:1 OLR, not by the spiral's ILR.
+2. η changes how many Sirius-region stars are trapped in the bar's 4:1 OLR (non-monotonically: 34 / 53 / 62 / 40%).
+3. The slow spiral pushes untrapped stars inward by the same amount at both η (−0.25 / −0.24 per star), but 4:1-trapped stars only half as
+   much at η 0.0015.
+4. At η 0.0015, 62% of the box is trapped, so the spiral's total inward push is weaker (−0.17 vs −0.24) and does not overturn the bar's
+   outward +0.18.
+
+**Not established:** why 4:1-trapped stars respond less to the spiral at η 0.0015.
+- *Hypothesis, untested:* deeper trapping (smaller libration amplitude) at η 0.0015 versus stars near the separatrix at η 0.003.
+- Test: libration amplitudes of the trapped stars, compared between the two η.
+- Caveat: trapping is classified in today's steady bar without the spiral or deceleration, an approximation.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
