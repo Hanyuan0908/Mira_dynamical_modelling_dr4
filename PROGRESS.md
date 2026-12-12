@@ -17259,6 +17259,50 @@ showing the vR asymmetry in the vR, vphi plane, and another shows the halo reson
   - `figures/paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}`;
   - `figures/paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}`.
 
+## 2026-12-12 — Paper figure: v_R–v_φ plane + halo R–v_R in one figure, DR4 vs bar + slow spiral (#69) at η 0.0015 (new run)
+
+**User:** "combine the left panel for the vR-vphi and the right panel as the R-vR version. Like in the style of this one
+[figures/omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png]. The vR-vphi one is okay, but we have a version that has the
+slow-spiral in, right. That can explain more structure".
+
+**Decisions (user, AskUserQuestion).**
+- The existing bar + spiral runs (#69, #254) used η 0.003. The user chose a NEW run at η 0.0015 so both panels show one model.
+- Spiral #69: m = 2, Ω_s 10.126, contrast 0.144, phase 12.069°, pitch 14.085°.
+
+**Run:** `scripts/run_bar_plus_spiral69_eta0.0015.sh` → `~/mira_dr4_runs/solar_neighbourhood_resonance_test_particles/hunter24_vcfit_slowing_eta0.0015_grid_omega32.914_spiral69_m2.npz`.
+- 12:23–13:25, 62.4 min, exit 0, no memory pauses. Estimated 41 min from the η 0.003 spiral runs.
+- Set-up as the (Ω_b, η) grid: bar age fixed (t_f 7.072), Ω_i solved = 42.51 (the same as the bar-only η 0.0015 run). Cold, hot disc and
+  halo 400k each; 6,291,773 stacked samples.
+- Snapshot windows of equal bar–spiral orientation: 6.927–6.942, 7.064–7.080, 7.203–7.218.
+
+**Figure.**
+- **(a)** DR4 signed asymmetry A in (v_R, L_z/R0) in the 1 kpc volume, with model contours at |A| = 0.15 and 0.4. The model is
+  reweighted to DR4's spatial cells, with mix cold / hot / halo 0.972 / 0.017 / 0.011.
+- **(b)** DR4's antisymmetric R–v_R map (0 < L_z < 500), DR4 stream peaks (black), model peaks (orange), and the exact CR/OLR orbits at
+  L_z 250.
+- Score boxes from `omega_eta_grid_two_target_scores.plane_scores` / `halo_scores` of this run.
+
+**Scores at Ω_b 32.914** (disc signs: sign agreement in DR4's significant pixels, L_z/R0 ≥ 150 / < 150; halo: model − DR4 peak v_R,
+positive = model inside; DR4 chevrons 0.277 / 0.069):
+
+| model | disc signs | disc corr (0 → best) | disc best shift [km/s] | Iphicles / Beret [km/s] | CR / OLR chevron |
+|---|---|---|---|---|---|
+| bar, η 0.0015 | 0.59 / 0.94 | +0.26 → +0.27 | +11.8 | +13.2 / +11.2 | 0.145 / 0.294 |
+| **bar + #69, η 0.0015 (this figure)** | **0.70 / 0.92** | **+0.38 → +0.46** | **+20.7** | **+13.2 / +11.1** | **0.142 / 0.275** |
+| bar + #69, η 0.003 (2026-12-10 run) | 0.77 / 0.89 | +0.40 → +0.46 | +14.5 | +14.6 / +14.5 | 0.135 / 0.346 |
+
+**Reading.**
+- The spiral raises the disc sign agreement from 59% to 70% and the correlation at zero shift from +0.26 to +0.38.
+- The best-match shift grows (+12 → +21 km/s). The correlation at that shift (+0.46) is the same as with η 0.003.
+- The halo streams are unchanged by the spiral (+13 / +11 km/s), as on 2026-12-10.
+- At η 0.003 the spiral run had more disc agreement (77%) but streams 14–15 km/s inside DR4.
+
+**Inputs.**
+- **Scripts:** `scripts/plot_paper_disc_and_halo_resonances_bar_plus_spiral.py` (`--run-file`, `--replot`; cache
+  `data/paper_disc_halo_resonances_cache_<run>.npz`); `scripts/run_bar_plus_spiral69_eta0.0015.sh`.
+- **Figure:** `figures/paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` (7.1 × 4.45 in).
+- A preview drawn from the η 0.003 spiral run before the new run finished was overwritten.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17507,6 +17551,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER: best model (Ω_b 32.91, η 0.0015) vs DR4: (a) disc v_R asymmetry in (v_R, L_z/R0), 1 kpc volume; (b) halo R–v_R with stream peaks; DR4 colour, model contours (2026-12-12) |
 | `paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 4 style): DR4 vs best model positive v_R excess (contours) in (v_R, L_z/R0) with the adopted bar's trapping regions (2026-12-12) |
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
+| `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) 1 kpc v_R–v_φ signed asymmetry, DR4 colour + model contours; (b) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.0015 + slow m = 2 spiral #69 (2026-12-12) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
