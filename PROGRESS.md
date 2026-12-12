@@ -17045,6 +17045,105 @@ to Zhang+24 (~4), Benjamin+05 (4.4 ± 0.5) and Davis+26 (4.3 ± 0.2).
 - **Compilation, with the source of every value:** `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
 - **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
 
+## 2026-12-12 (cont.) — Literature figure revised for a single column; R_x1 posterior spread
+
+**User requests, in order.**
+- "the plot is not tidy enough to be presented in a paper. Use a more transparent marker for the pre-Gaia measurements. Also, we
+  should have an errorbar on both of our measurement. and maybe make it more transparent colour if the result is a qualitative
+  assessment instead of quantitative assessment ... Zhou et al. 2026 ... is a open cluster tidal stream analysis ... leave that one out
+  and discuss it in words".
+- "Jiménez-Arranz et al. 2026 is a quantitative upper limit, but the exact value is qualitative given their methodology and limited
+  simulation test. And why all local kinematics measurement are labeled as qualitative?"
+- Layout and labels: "make the legend and label fontsize to be larger. This is a single column plot"; "The panels are too thin, and I
+  prefer a little space between This work and Inner Galaxy"; "The author name of each paper could have smaller font".
+- Dynamical-length marker: "the label for dynamical length is too subtle to read". Then, about the black ring that replaced it:
+  "keep the previous label style but just make it obvious this is too ugly and overlapped with other labels too much".
+- "remove Michtchenko+18 Ramos+18 from the plot to save some space".
+
+**Encoding.**
+- Colour and marker shape = method group.
+- Solid fill = fit to data; light fill = qualitative comparison.
+- Faded = pre-Gaia, meaning arXiv submission before Gaia DR1 (2016 Sep 14). That covers 11 references, including the two HV25 mark
+  (Dehnen 2000, Portail+17).
+- Arrows = upper/lower limits; bold † = dynamical length.
+
+**Decision (user).** Jiménez-Arranz+26: the 43.7 upper limit is a fit (quantitative); the bias-corrected 29.3 ± 2.3 is qualitative.
+
+**Local-disc classes and values re-checked against the papers.** HV25 Fig. 10 colours every local-disc row qualitative; its
+quantitative class holds only six inner-Galaxy rows.
+- **Dehnen 2000 (astro-ph/9911161).** "a quantitative comparison", 1.85 ± 0.15 Ω₀. Now a fit; the error is ±4.1 (HV25: ±3) at the
+  Ω₀ = 27.5 implied by HV25's centre.
+- **Binney 2020 (1912.07023).** Abstract and text: "a quantitative measure" Δ, smallest at 35 Gyr⁻¹ = 34.2 km s⁻¹ kpc⁻¹, with
+  33–36 Gyr⁻¹ = 32.3–35.2 favoured (the paper: "Gyr⁻¹ = 0.978 km s⁻¹ kpc⁻¹"). Now a fit at 34.2 (32.3–35.2); HV25 plots 36.
+- **Chiba & Schönrich 2021 (2102.08388).** "precision measurement" 35.5 ± 0.8. Now a fit, relabelled. HV25 call the row "Chiba et al.
+  (2021)", but Chiba, Friske & Schönrich (1912.04304) adopt Ω_p = 35 and do not measure it.
+- **Monari+17 (1610.05342).** "no less than 1.8 Ω₀": qualitative, drawn as a lower limit.
+- **Kept qualitative from their abstracts:** Pérez-Villegas+17 ("not yet a quantitative fit"), Hunt+18, Monari+19, Asano+20,
+  Trick+21, Kawata+21, Trick 2022, Lucchini+24, and Khalil+24 (bar "adjusted" to velocity peaks, no uncertainty; borderline, flagged
+  to the user).
+- **Michtchenko+18:** the abstract gives only a spiral pattern speed (28); the bar value is unverified.
+
+**Left out of the figure** (still in the CSV, `plotted = no`):
+- Zhou+26 (Hyades tidal stream, 40–45), to be discussed in the text (user);
+- Michtchenko+18 and Ramos+18, to save space (user).
+
+**Layout.**
+- Single column, 3.6 × 7.97 in (the other single-column paper figures are 3.6 in wide).
+- One reference column shared by (a) Ω_b and (b) R_b.
+- Compact names at 8 pt (Author+YY); bold flush-left group headers at 9.5 pt with the group's marker ("Bar-region stars", "Gas
+  dynamics", "Local disc", "Stellar halo", "Star counts").
+- Legend on top (10.5 pt); a 0.7-row gap after "This work"; panels 1.55 + 0.78 in.
+- The † sits left of each point, clear of our band; the black ring tried in between was rejected by the user.
+
+**R_x1 posterior spread** (`scripts/bar_x1_dynamical_length_posterior_spread_hunter24_vc_model.py`; run 00:32–01:35 under caffeinate and
+the memory guard, 0.7 GB).
+- **Draws.** 4,000 chain draws mapped to their nearest design point (distance in posterior half-widths) give 38 distinct points. The
+  12 most visited cover 97.2% of the draws. The mapping is coarse: the median draw sits 2.34 half-widths from its point, and e.g. idx
+  933 has S_L 0.77 against a posterior of 1.17 ± 0.13.
+- **Same adopted x1 pipeline at each point.** R_x1 = p99 of the x1 R_apo:
+
+  | idx | S_L | S_A | R_x1 [kpc] | weight |
+  |---|---|---|---|---|
+  | 973 | 1.24 | 1.04 | 4.37 | 1717 |
+  | 90 | 1.26 | 0.98 | 4.12 | 1216 |
+  | 933 | 0.77 | 1.29 | 3.53 | 309 |
+  | 354 | 0.80 | 1.17 | 3.68 | 197 |
+  | 546 | 1.18 | 0.89 | 4.28 | 132 |
+  | 538 | 0.97 | 1.23 | 3.96 | 81 |
+  | 882 | 1.17 | 0.66 | 3.82 | 59 |
+  | 266 | 1.30 | 1.47 | 5.17 | 59 |
+  | 306 | 1.03 | 0.83 | 3.69 | 41 |
+  | 549 | 1.59 | 0.73 | 3.91 | 29 |
+  | 925 | 0.92 | 0.93 | 3.75 | 26 |
+  | 269 | 1.70 | 1.08 | 5.08 | 24 |
+
+- **Linear models of R_x1** (leave-one-out rms, kpc):
+
+  | Parameters | LOO rms |
+  |---|---|
+  | S_L | 0.465 |
+  | S_L + Ω | 0.536 |
+  | **S_L + S_A** | **0.324** |
+  | S_L + S_A + Ω | 0.341 |
+  | S_L + S_A + S_Vc | 0.341 |
+  | all four | 0.359 |
+
+- **ADOPTED.** R_x1 = 0.87 + 1.58 S_L + 1.37 S_A; the whole chain goes through it, with Gaussian scatter at the leave-one-out rms added.
+  Result: **R_x1 = 4.22 kpc, 16–84%: 3.83–4.61**. Without the scatter: 4.21 (4.00–4.43).
+- **Cross-check.** The nearest-point weighted value is 4.26 (3.86–4.63), consistent.
+- **Not yet propagated.** The corner figure still labels R_x1 = 4.4 kpc (idx 973 alone).
+
+**Inputs.**
+- **Scripts:**
+  - `scripts/plot_literature_bar_pattern_speed_and_length_comparison.py`;
+  - `scripts/bar_x1_dynamical_length_posterior_spread_hunter24_vc_model.py`;
+  - `scripts/bar_x1_dynamical_length_adopted_hunter24_vc_model.py`. Its compute step was refactored into `x1_table` / `x1_length`;
+    idx 973 is reproduced exactly (666 x1 orbits, 4.37 kpc).
+- **Results:**
+  - `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/x1_dynamical_length_posterior_spread.json`;
+  - `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
+- **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17289,7 +17388,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
 | `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
-| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER: literature Ω_b (39 refs, HV25 Fig. 10 + additions) and bar half-length (9 refs) grouped by method, with this work (Ω_b 32.9 +1.1 −1.2; R_x1 4.37 kpc) (2026-12-12) |
+| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER (single column): literature Ω_b (36 refs) and bar half-length (9 refs) by method; solid = fit, light = qualitative, faded = pre-Gaia, † = dynamical length; this work Ω_b 32.9 +1.1 −1.2, R_x1 4.22 (3.83–4.61) kpc (2026-12-12) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps

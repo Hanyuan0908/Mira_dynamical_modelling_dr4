@@ -44,6 +44,50 @@ def pick_point():
     return int(row.idx), row, float(dist[k]), float(e.loc[int(row.idx)] - e.min()), q
 
 
+def x1_table(idx, p, threads):
+    """10 Gyr re-integration + per-orbit analysis at design point idx (row p of design.csv); cached in x1_filter_NNNN.npz."""
+    out_file = vc.RUNS / f"x1_filter_{idx:04d}.npz"
+    if out_file.exists():
+        return out_file
+    agama.setUnits(mass=1, length=1, velocity=1)
+    agama.setNumThreads(threads)
+    D = vc.Data()
+    ic = ssl.rotate_z(D.stars, np.radians(float(p.phi_b_deg)))
+    f = np.load(vc.RUNS / f"freq_{idx:04d}.npz")
+    c = list(f["cols"])
+    sel = np.flatnonzero(D.keep & (f["table"][:, c.index("r_apo")] < RAPO_MAX))
+    pot = vc.potential(dict(lnf=p.lnf, lnS=p.lnS, vc_scale=p.vc_scale))
+    nt = int(round(T_LONG / DT)) + 1
+    t = np.linspace(0, T_LONG, nt)
+    t0 = time.time()
+    rows = []
+    for s0 in range(0, len(sel), CHUNK):
+        s = sel[s0:s0 + CHUNK]
+        orbs = agama.orbit(potential=pot, ic=ic[s], time=T_LONG / ssl.TIME_UNIT_GYR, trajsize=nt, Omega=-abs(float(p.Omega_abs)),
+                           accuracy=old.ACCURACY, **ssl.ORBIT_KW)
+        tr = np.stack(orbs[:, 1])
+        del orbs
+        rows.append(analyse_chunk(tr, t, s))
+        del tr
+        print(f"idx {idx}: {s0 + len(s)}/{len(sel)} orbits, {time.time() - t0:.0f} s", flush=True)
+    np.savez(out_file, table=np.vstack(rows).astype(np.float32), cols=np.array(COLS),
+             params=np.array([p.Omega_abs, p.phi_b_deg, p.lnS, p.lnf, p.vc_scale]), T_Gyr=T_LONG, dt_Gyr=DT)
+    print(f"wrote {out_file} ({len(sel)} orbits, {time.time() - t0:.0f} s)")
+    return out_file
+
+
+def x1_length(out_file):
+    """Classify the cached per-orbit table and return the x1 main body and its lengths (R_x1 = L['p99'])."""
+    d = np.load(out_file)
+    T, c = d["table"], list(d["cols"])
+    cand, reg, x1, g = classify(T, c)
+    Ra = g("R_apo")
+    cut, nrem = main_body_cut(Ra[x1])
+    keep_x1 = x1 & (Ra < cut)
+    L = lengths(Ra[keep_x1])
+    return T, c, cand, reg, x1, cut, nrem, keep_x1, L
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads", type=int, default=6)
@@ -52,39 +96,8 @@ def main():
     print(f"adopted posterior median: Omega {q[1, 0]:.2f}, phi {q[1, 1]:.1f}, S {q[1, 2]:.3f}, bar_frac {q[1, 3]:.3f}, vc {q[1, 4]:.4f}")
     print(f"closest design point idx {idx}: Omega {p.Omega_abs:.2f}, phi {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.3f}, bar_frac {np.exp(p.lnf):.3f}, "
           f"vc {p.vc_scale:.4f}; distance {dist:.2f} half-widths; chi2 above the run's best {dchi2:.1f}")
-    out_file = vc.RUNS / f"x1_filter_{idx:04d}.npz"
-    if not out_file.exists():
-        agama.setUnits(mass=1, length=1, velocity=1)
-        agama.setNumThreads(a.threads)
-        D = vc.Data()
-        ic = ssl.rotate_z(D.stars, np.radians(float(p.phi_b_deg)))
-        f = np.load(vc.RUNS / f"freq_{idx:04d}.npz")
-        c = list(f["cols"])
-        sel = np.flatnonzero(D.keep & (f["table"][:, c.index("r_apo")] < RAPO_MAX))
-        pot = vc.potential(dict(lnf=p.lnf, lnS=p.lnS, vc_scale=p.vc_scale))
-        nt = int(round(T_LONG / DT)) + 1
-        t = np.linspace(0, T_LONG, nt)
-        t0 = time.time()
-        rows = []
-        for s0 in range(0, len(sel), CHUNK):
-            s = sel[s0:s0 + CHUNK]
-            orbs = agama.orbit(potential=pot, ic=ic[s], time=T_LONG / ssl.TIME_UNIT_GYR, trajsize=nt, Omega=-abs(float(p.Omega_abs)),
-                               accuracy=old.ACCURACY, **ssl.ORBIT_KW)
-            tr = np.stack(orbs[:, 1])
-            del orbs
-            rows.append(analyse_chunk(tr, t, s))
-            del tr
-            print(f"idx {idx}: {s0 + len(s)}/{len(sel)} orbits, {time.time() - t0:.0f} s", flush=True)
-        np.savez(out_file, table=np.vstack(rows).astype(np.float32), cols=np.array(COLS),
-                 params=np.array([p.Omega_abs, p.phi_b_deg, p.lnS, p.lnf, p.vc_scale]), T_Gyr=T_LONG, dt_Gyr=DT)
-        print(f"wrote {out_file} ({len(sel)} orbits, {time.time() - t0:.0f} s)")
-    d = np.load(out_file)
-    T, c = d["table"], list(d["cols"])
-    cand, reg, x1, g = classify(T, c)
-    Ra = g("R_apo")
-    cut, nrem = main_body_cut(Ra[x1])
-    keep_x1 = x1 & (Ra < cut)
-    L = lengths(Ra[keep_x1])
+    out_file = x1_table(idx, p, a.threads)
+    T, c, cand, reg, x1, cut, nrem, keep_x1, L = x1_length(out_file)
     res = dict(idx=idx, Omega_abs=float(p.Omega_abs), phi_b_deg=float(p.phi_b_deg), S=float(np.exp(p.lnS)), bar_frac=float(np.exp(p.lnf)),
                vc_scale=float(p.vc_scale), distance_half_widths=dist, dchi2_from_best=dchi2, n_orbits=int(len(T)), n_candidates=int(cand.sum()),
                n_regular=int(reg.sum()), n_x1=int(x1.sum()), second_peak_cut_kpc=(None if not np.isfinite(cut) else cut), n_removed=nrem,
