@@ -103,6 +103,13 @@ REFS = [
     # methodology and limited simulation test"
     ref("inner", "Jiménez-Arranz et al. (2026)", 2026, False, [pm(29.3, 2.3, fit=False), e(43.7, fit=True, kind="upper")],
         src_o=ab("2604.18329") + " (43.7 uncorrected = quantitative upper limit; 29.3 +- 2.3 bias-corrected = qualitative, user)"),
+    # added 2026-12-12 (user: "you missed a dynamical length measurement paper this year arguing building self-consistent model of the
+    # galactic bar"): the 3 N-body snapshots whose intrinsic Warm-ILR (looped x1) dynamical length is self-consistent with the data
+    # within 5% (their Table in Sec. Conclusion; agama_00248 excluded by the authors); discrete models, no uncertainty -> qualitative
+    ref("inner", "Langford et al. (2026)", 2026, False, [e(35.901), e(26.051), e(25.305)],
+        [e(3.242, kind="dyn"), e(5.193, kind="dyn"), e(5.94, kind="dyn")],
+        src_o="arXiv:2605.12424 text (Conclusion table: agama_00301 / 00372 / 00419)",
+        src_l="arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)"),
     # gas dynamics: hydrodynamical models of the (l, v) diagram
     ref("gas", "Weiner & Sellwood (1999)", 1999, True, [e(42.0)], [e(3.6)], src_o=ab("astro-ph/9904130"),
         src_l=ab("astro-ph/9904130") + " (model bar semi-major axis)"),
@@ -195,7 +202,7 @@ def draw(ax, y, vals, group, pre, dx_arrow, dagger_dx=None):
                 sgn = -1 if v["kind"] == "upper" else 1
                 ax.annotate("", xy=(v["v"] + sgn * dx_arrow, y), xytext=(v["v"], y), zorder=4,
                             arrowprops=dict(arrowstyle="-|>", color=edge, lw=1.3, mutation_scale=8, shrinkA=0, shrinkB=0))
-        if v["kind"] == "dyn" and dagger_dx is not None:          # dynamical length: a large bold dagger right of the marker / bar end
+        if v["kind"] == "dyn" and dagger_dx is not None and v is min(vals, key=lambda x: x["lo"]):   # one dagger per row, leftmost point
             ms = 9.5 if group == "this" else 6.0                   # (user 2026-12-12: ring "too ugly", keep the dagger but obvious)
             off = ms / 2 + dagger_dx if v["lo"] == v["v"] else dagger_dx     # left of the marker / bar start: clear of our line and band
             ax.annotate("†", xy=(v["lo"], y), xytext=(-off, 0), textcoords="offset points", ha="right", va="center_baseline",
@@ -296,9 +303,9 @@ def main():
     ax_o.set_xlim(20, 65)
     ax_o.set_xticks(np.arange(20, 61, 10))
     ax_o.set_xticks(np.arange(20, 66, 5), minor=True)
-    ax_l.set_xlim(2.8, 5.6)
-    ax_l.set_xticks([3, 4, 5])
-    ax_l.set_xticks(np.arange(3, 5.6, 0.5), minor=True)
+    ax_l.set_xlim(2.5, 6.2)
+    ax_l.set_xticks([3, 4, 5, 6])
+    ax_l.set_xticks(np.arange(2.5, 6.1, 0.5), minor=True)
     ax_o.set_xlabel(r"$\Omega_b$ [km s$^{-1}$ kpc$^{-1}$]")
     ax_l.set_xlabel(r"$R_b$ [kpc]")
     for ax, t in ((ax_o, "(a)"), (ax_l, "(b)")):                  # above each panel

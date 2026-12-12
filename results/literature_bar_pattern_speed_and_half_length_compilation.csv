@@ -16,6 +16,12 @@ Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Zhang et al. (2024),2024,False,
 bar_half_length_kpc,Inner-Galaxy stellar kinematics,Zhang et al. (2024),2024,False,4.0,4.0,4.0,False,dyn,yes,HV25 text (dynamical length ~4 kpc)
 Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Jiménez-Arranz et al. (2026),2026,False,29.3,27.0,31.6,False,est,yes,"arXiv:2604.18329 abstract (43.7 uncorrected = quantitative upper limit; 29.3 +- 2.3 bias-corrected = qualitative, user)"
 Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Jiménez-Arranz et al. (2026),2026,False,43.7,43.7,43.7,True,upper,yes,"arXiv:2604.18329 abstract (43.7 uncorrected = quantitative upper limit; 29.3 +- 2.3 bias-corrected = qualitative, user)"
+Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,35.901,35.901,35.901,False,est,yes,arXiv:2605.12424 text (Conclusion table: agama_00301 / 00372 / 00419)
+Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,26.051,26.051,26.051,False,est,yes,arXiv:2605.12424 text (Conclusion table: agama_00301 / 00372 / 00419)
+Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,25.305,25.305,25.305,False,est,yes,arXiv:2605.12424 text (Conclusion table: agama_00301 / 00372 / 00419)
+bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,3.242,3.242,3.242,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
+bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,5.193,5.193,5.193,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
+bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,5.94,5.94,5.94,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
 Omega_b_km_s_kpc,Gas dynamics,Weiner & Sellwood (1999),1999,True,42.0,42.0,42.0,False,est,yes,arXiv:astro-ph/9904130 abstract
 bar_half_length_kpc,Gas dynamics,Weiner & Sellwood (1999),1999,True,3.6,3.6,3.6,False,est,yes,arXiv:astro-ph/9904130 abstract (model bar semi-major axis)
 Omega_b_km_s_kpc,Gas dynamics,Bissantz et al. (2003),2003,True,58.7,53.8,63.6,False,est,yes,arXiv:astro-ph/0212516 abstract (60 +- 5 Gyr^-1)

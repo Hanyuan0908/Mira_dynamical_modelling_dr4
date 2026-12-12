@@ -17000,7 +17000,8 @@ the methodology (e.g. gas modelling, disk resonances, halo resonances, direct ob
   - Local disc: Khalil+24 (37); Zhou+26 (Hyades stream, 40–45).
   - Halo: Dillamore+25 (31.9 +1.8 −1.9); Byström+26 (M92 stream, 29.1 +0.7 −0.4).
   - Not added: Englmaier & Gerhard 1999 and Fux 1999 quote only corotation radii; Langford+26 and Xia+24 quote no value in the
-    abstract.
+    abstract. **CORRECTED 2026-12-12:** Langford+26 was a miss (the user pointed it out). It is now added from its full text; see the
+    entry "Langford+26 added".
 - **Bar half-lengths (9).**
   - Star counts: Benjamin+05 (4.4 ± 0.5), López-Corredoira+07 (7.8 kpc full length, i.e. 3.9), Wegg+15 (5.0 ± 0.2),
     López-Corredoira+26 (~4).
@@ -17142,6 +17143,34 @@ the memory guard, 0.7 GB).
 - **Results:**
   - `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/x1_dynamical_length_posterior_spread.json`;
   - `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
+- **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
+
+## 2026-12-12 (cont.) — Literature figure: Langford+26 added
+
+**User:** "I think you missed a dynamical length measurement paper this year arguing building self-consistent model of the galactic bar".
+
+**The paper.** Langford et al. 2026, "Self-consistent dynamical modelling of the Milky Way bar with orbital frequency analysis"
+(arXiv:2605.12424). My abstract search had found it, but it was left out because the abstract quotes no number ("multiple bar lengths
+and pattern speeds are consistent with the data to within 5 percent").
+
+**Values (full text, Conclusion table, "3 most dynamically consistent potential models").** The authors exclude agama_00248.
+
+| Model | Ω_b [km s⁻¹ kpc⁻¹] | Intrinsic Warm-ILR (looped x1) dynamical length R_ILRw [kpc] |
+|---|---|---|
+| agama_00301 | 35.90 | 3.24 |
+| agama_00372 | 26.05 | 5.19 |
+| agama_00419 | 25.31 | 5.94 |
+
+**How it is drawn.**
+- Group: bar-region stars (Gaia + APOGEE + OGLE).
+- Qualitative: discrete N-body snapshots selected by self-consistency within 5%, no uncertainty (like Lucey+23).
+- † marks a dynamical length; all three solutions sit on one row in both panels.
+- R_b axis widened to 2.5–6.2 kpc. One † per row, left of the row's leftmost point.
+- The figure is now 3.6 × 8.10 in, with 37 Ω_b and 10 length references.
+
+**Inputs.**
+- **Script:** `scripts/plot_literature_bar_pattern_speed_and_length_comparison.py`.
+- **Compilation:** `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
 - **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
 
 ## Figure index (Test 1b, N-body, perfect mock)
@@ -17388,7 +17417,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
 | `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
-| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER (single column): literature Ω_b (36 refs) and bar half-length (9 refs) by method; solid = fit, light = qualitative, faded = pre-Gaia, † = dynamical length; this work Ω_b 32.9 +1.1 −1.2, R_x1 4.22 (3.83–4.61) kpc (2026-12-12) |
+| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER (single column): literature Ω_b (37 refs) and bar half-length (10 refs) by method; solid = fit, light = qualitative, faded = pre-Gaia, † = dynamical length; this work Ω_b 32.9 +1.1 −1.2, R_x1 4.22 (3.83–4.61) kpc (2026-12-12) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
