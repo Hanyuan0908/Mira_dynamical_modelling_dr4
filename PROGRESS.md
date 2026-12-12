@@ -17173,6 +17173,44 @@ and pattern speeds are consistent with the data to within 5 percent").
 - **Compilation:** `results/literature_bar_pattern_speed_and_half_length_compilation.csv`.
 - **Figure:** `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}`.
 
+## 2026-12-12 — Paper figure: the best model against the local resonance structure (disc v_R asymmetry, halo R–v_R)
+
+**User:** "Can we make a plot to demonstrate our best-model's performance against the local resonance structure, one plot for the disk
+showing the vR asymmetry in the vR, vphi plane, and another shows the halo resonances in the R-vR plane."
+
+**Decisions (user, AskUserQuestion).**
+- Deceleration η = 0.0015, the value Archer et al. 2026 measured from the halo chevrons (0.0015 +0.0016 −0.0009; arXiv:2611.25039
+  abstract).
+- Layout: "just two panels showing the data in the background and model predictions as contour or points".
+- Context shown to the user before deciding: at Ω_b 32.91 none of η 0, 0.0005, 0.0015, 0.003 matches both planes (the 2026-12-11
+  grid entries).
+
+**Model.** The adopted v_c-rescaled Hunter+24 bar, Ω_b today 32.914, η 0.0015, bar age fixed (t_f 7.072). Forward test particles of the
+(Ω_b, η) grid, scattered by the DR4 distance errors. The maps were cached by `omega_eta_grid_two_target_maps.py` in
+`results/omega_eta_grid_two_target_maps.npz`; no new simulations were run.
+
+**Panels.**
+- **(a)** DR4 signed asymmetry A = [n(v_R) − n(−v_R)] / [n(v_R) + n(−v_R)] in the (v_R, L_z/R0) plane.
+  - Volume (Dillamore+25 Fig. 4): |R − R0| < 1 kpc, |φ − φ☉| < 15°, |z| < 2 kpc, ϖ/σ > 10.
+  - DR4 is the colour, inside its footprint.
+  - Model contours at |A| = 0.15 and 0.4 (solid A > 0, dashed A < 0; 0.6-pixel Gaussian smoothing). Two levels are needed because the
+    model's low-L_z asymmetry reaches only 0.16–0.25 (90th–99th percentile; DR4 0.26–0.37), while its disc features reach 0.35–0.9
+    (DR4 0.10–0.38).
+- **(b)** DR4 antisymmetric part [n(v_R) − n(−v_R)] / n(R) for 0 < L_z < 500 (Dillamore+25 Fig. 6).
+  - Model (hot disc + halo) contours at ±0.005 and ±0.01.
+  - Stream peaks (Dillamore recipe): DR4 black, model orange; circles Iphicles (CR stream, R ≤ 8.5), squares Beret (OLR stream).
+
+**Scores of this model** (`results/omega_eta_grid_two_target_scores.json`, run `32.914_0.0015`):
+- **Disc.** Features sit +11.8 km/s too high in L_z/R0 (correlation with DR4 +0.26 at zero shift, +0.27 at best). Sign agreement in
+  DR4's significant pixels: 59% at L_z/R0 ≥ 150, 94% at < 150.
+- **Halo.** Model − DR4 stream peaks: Iphicles +13.2, Beret +11.2 km/s (model inside). Chevron strengths CR 0.145 / OLR 0.294 against
+  DR4's 0.277 / 0.069.
+
+**Inputs.**
+- **Script:** `scripts/plot_paper_local_resonances_disc_and_halo_best_model.py` (48 s, 0.87 GB).
+- **Figure:** `figures/paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}`
+  (7.1 × 4.4 in).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17418,6 +17456,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
 | `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER (single column): literature Ω_b (37 refs) and bar half-length (10 refs) by method; solid = fit, light = qualitative, faded = pre-Gaia, † = dynamical length; this work Ω_b 32.9 +1.1 −1.2, R_x1 4.22 (3.83–4.61) kpc (2026-12-12) |
+| `paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER: best model (Ω_b 32.91, η 0.0015) vs DR4: (a) disc v_R asymmetry in (v_R, L_z/R0), 1 kpc volume; (b) halo R–v_R with stream peaks; DR4 colour, model contours (2026-12-12) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
