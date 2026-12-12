@@ -17490,6 +17490,40 @@ steady-bar CR region at v_R < 0, L_z/R0 < 150 (79 pixels of 10 × 10 km/s). Mode
 2. Coarser model bins (20 km/s; ×4 counts per pixel), with the panels then binned differently.
 3. Decelerating-bar pockets for the blue contours.
 
+## 2026-12-13 — Paper figure, two panels: DR4 with the bar's trapping regions and the slow spiral's signature; halo streams with feature widths
+
+**User:** "make a new version of the figure. Only keep two panels. (1) vR-vphi: with data in the background, and foreground covers the
+model prediction in the contour, but remove the red one correspond to the 3:2 resonance but add the spiral-induced signature by the
+slow-spiral arms. (2) R-vR, but swap the colour. Use orange points to label the data, and colour representing the resonances the same as
+panel (1) to label the model. And, add errorbar to the scatter corresponding to the feature width in both the data and the model".
+The model is the previous best: bar η 0.003 + spiral #69.
+
+**Panel (a)** (Dillamore Fig. 4 volume).
+- Background: DR4's significant positive v_R excess as black contours, in the approved Dillamore style.
+- Foreground:
+  - the bar's steady trapping regions CR / OLR / 1:1 (3:2 dropped);
+  - the spiral-induced signature, ΔA = A(bar + #69) − A(bar alone) ≥ 0.15. Both runs are η 0.003 with the same set-up, mix-fitted and
+    reweighted; A is smoothed 1 px; inside DR4's footprint.
+- ΔA ≥ 0.15 in 59 of 1,324 footprint pixels (≤ −0.15 in the 59 mirrored pixels; 95th percentile of |ΔA| is 0.20).
+- The purple contour lies on DR4's Sirius/Horn excess (v_R ≈ −110…−10, L_z/R0 ≈ 240–290).
+- Chosen over the spiral's own trapping regions, because the 2026-12-12 attribution showed the Sirius-region stars are not trapped by
+  the spiral.
+
+**Panel (b).**
+- Background: DR4 [n(v_R) − n(−v_R)]/n(R) for 0 < L_z < 500.
+- Stream peaks in 0.5 kpc bins: DR4 filled orange; model open in the resonance colours (Iphicles = CR stream, blue; Beret = OLR stream,
+  orange), offset ±0.09 kpc. Exact CR/OLR orbits dashed in the same colours.
+- **Clash resolved:** the requested orange for the data equals the OLR colour, so DR4 markers are filled and model markers open.
+- **Error bars = feature width:** the half-maximum points of the 10 km/s-kernel antisymmetric KDE on either side of the peak, inside
+  the stream's window (the same profile the peaks come from; the width includes the kernel).
+- Median FWHM: Iphicles (R ≤ 8.5) DR4 76 / model 74 km/s; Beret DR4 34 / model 47 km/s.
+
+**Inputs.**
+- **Script:** `scripts/plot_paper_resonances_dr4_with_bar_and_spiral_model.py` (cache `data/paper_resonances_dr4_bar_spiral_cache.npz`).
+- **Numbers:** `results/paper_resonances_dr4_bar_spiral_stream_peaks_and_widths.json`.
+- **Figure:** `figures/paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}`
+  (7.1 × 4.25 in).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17739,6 +17773,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 4 style): DR4 vs best model positive v_R excess (contours) in (v_R, L_z/R0) with the adopted bar's trapping regions (2026-12-12) |
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
 | `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.003 + slow m = 2 spiral #69 (2026-12-12; η 0.0015 version via the default --run-file) |
+| `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}` | PAPER (two panels): (a) DR4 v_R excess + bar CR/OLR/1:1 trapping regions + slow-spiral-induced signature; (b) halo R–v_R, DR4 (orange) vs model (resonance colours) stream peaks with feature-width error bars; model bar η 0.003 + spiral #69 (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
