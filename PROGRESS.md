@@ -17303,6 +17303,27 @@ positive = model inside; DR4 chevrons 0.277 / 0.069):
 - **Figure:** `figures/paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` (7.1 × 4.45 in).
 - A preview drawn from the η 0.003 spiral run before the new run finished was overwritten.
 
+## 2026-12-12 — CORRECTION: the combined resonance figure's v_R–v_φ panels redone in the Dillamore Fig. 4 style
+
+**User:** "Why cannot you use this style for the vR-vphi panel???", pointing to
+`figures/paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.png`.
+
+**What went wrong.** I had read "The vR-vphi one is okay" as the earlier colour-asymmetry panel. The user meant the Dillamore-style
+version just made. The figure of the previous entry (DR4 signed asymmetry in colour with model contours) is replaced.
+
+**New layout** (`figures/paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}`, 7.15 × 3.55 in).
+- **(a) Gaia DR4 | (b) model** in (v_R, L_z/R0), the 1 kpc volume, with exactly the functions of
+  `plot_paper_dillamore_style_resonances_dr4_vs_best_model.py`:
+  - significant positive v_R excess as black contours (20 log levels over 4 decades, p < 0.01, 8-connected islands ≥ 4 px);
+  - the adopted bar's trapping regions (steady Ω_b 32.914; the spiral is not in them) coloured CR / OLR / 1:1 / 3:2;
+  - moving groups labelled in (a), resonances in (b).
+  - The model is the new bar (η 0.0015) + spiral #69 run.
+- **(c)** The halo R–v_R panel as before: DR4 colour, stream peaks, exact CR/OLR orbits, offset box. Its legend sits under (a) and (b).
+- The scores are those of the previous entry (disc signs 0.70 / 0.92; Iphicles +13.2, Beret +11.1 km/s; chevrons 0.142 / 0.275).
+
+**Script:** `scripts/plot_paper_disc_and_halo_resonances_bar_plus_spiral.py`. The cache now also holds the model's weighted counts and
+their variance (needed for the significance test).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17551,7 +17572,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER: best model (Ω_b 32.91, η 0.0015) vs DR4: (a) disc v_R asymmetry in (v_R, L_z/R0), 1 kpc volume; (b) halo R–v_R with stream peaks; DR4 colour, model contours (2026-12-12) |
 | `paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 4 style): DR4 vs best model positive v_R excess (contours) in (v_R, L_z/R0) with the adopted bar's trapping regions (2026-12-12) |
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
-| `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) 1 kpc v_R–v_φ signed asymmetry, DR4 colour + model contours; (b) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.0015 + slow m = 2 spiral #69 (2026-12-12) |
+| `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.0015 + slow m = 2 spiral #69 (2026-12-12, corrected) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
