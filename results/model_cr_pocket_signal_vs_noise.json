@@ -1,0 +1,20 @@
+{
+ "run": "hunter24_vcfit_slowing_spiral69_m2",
+ "region_pixels": 79,
+ "DR4": {
+  "inward_pixels": 65,
+  "A_weighted": 0.06766296599882221,
+  "significant": 48,
+  "drawn": 48,
+  "median_effective_stars_per_pixel_pair": 461.0
+ },
+ "model": {
+  "inward_pixels": 64,
+  "A_weighted": 0.0563825042146959,
+  "significant": 10,
+  "drawn": 8,
+  "median_effective_stars_per_pixel_pair": 80.86119146370346,
+  "median_z": 1.085886532924524,
+  "significant_with_dr4_star_numbers": 40
+ }
+}

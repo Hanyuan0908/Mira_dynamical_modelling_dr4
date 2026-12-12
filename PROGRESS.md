@@ -17463,6 +17463,33 @@ were built on it.
 
 - It joins the Hercules/CR contours across v_R = 0, which is why it was hard to see; it is now labelled "Sirius/Horn" in (b), as in (a).
 
+## 2026-12-12 — Why the model's corotation (Iphicles) contours are small in the combined figure: shot noise, not a weak signal
+
+**User:** "Why the CR resonance signature in the model is far smaller than the contour?" Panel (b): the lower CR trapping region (v_R < 0,
+L_z/R0 ≈ 0–130) holds only two small black islands, while DR4's Iphicles excess fills much of it.
+
+**Measured** (`scripts/check_model_cr_pocket_signal_vs_noise.py` → `results/model_cr_pocket_signal_vs_noise.json`). Region: the
+steady-bar CR region at v_R < 0, L_z/R0 < 150 (79 pixels of 10 × 10 km/s). Model: bar η 0.003 + #69.
+
+| | inward-excess pixels | density-weighted A | p < 0.01 | drawn | effective stars per pixel pair |
+|---|---|---|---|---|---|
+| DR4 | 65 | +0.068 | 48 | 48 | 461 |
+| model | 64 | +0.056 | 10 | 8 | 81 |
+
+- The model's signal is 83% of DR4's, but it has 18% of DR4's effective stars per pixel. Its median z is 1.1, so most pixels fail the
+  p < 0.01 cut.
+- With DR4's star numbers the same fractional excess would make 40 pixels significant (DR4 48).
+- Consistent with panel (c): the model's CR chevron (0.135) is half DR4's (0.277) in the R–v_R plane, a different statistic over a
+  different selection.
+- **Not tested:** the blue contour is the STEADY-bar pocket; for the slowing bar (η 0.003) it should be smaller (Dillamore et al. 2025,
+  Fig. 4 caption).
+
+**Options (proposed, none run).**
+1. A forward run adding hot disc + halo particles under the same model (a new `--seed` option; `sample()` draws halo = n_hot with a
+   fixed seed 1). Four more times (1.6 M + 1.6 M) takes ~1.8 h and lifts the effective stars ×5.
+2. Coarser model bins (20 km/s; ×4 counts per pixel), with the panels then binned differently.
+3. Decelerating-bar pockets for the blue contours.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
