@@ -17324,6 +17324,47 @@ version just made. The figure of the previous entry (DR4 signed asymmetry in col
 **Script:** `scripts/plot_paper_disc_and_halo_resonances_bar_plus_spiral.py`. The cache now also holds the model's weighted counts and
 their variance (needed for the significance test).
 
+## 2026-12-12 — Why panel (b) of the combined resonance figure shows no Sirius: the η 0.0015 + #69 forward run does not make it; the η 0.003 spiral runs do (partly)
+
+**User:** "We have shown that we can explain Sirius with the slow-spiral right? Why that is not shown in the model?"
+
+**What was shown before (2026-12-10).** Backward integration in the present-day bar + spiral, one cold disc (σ_R 40), against DR4 within
+300 pc and 1 kpc of the Sun.
+- Mean A (v_R > 0) at v_φ 240–265: #69 −0.22, #254 −0.34, DR4 −0.30, bar alone +0.42.
+- Island sign agreement 84–87% (bar 64–65%).
+
+**Panel (b) uses a different calculation:** FORWARD test particles evolved for ~7 Gyr in the slowing bar + rigid spiral, Dillamore's
+|R − R0| < 1 kpc volume, all populations.
+
+**Measured now** (`scripts/check_sirius_inward_asymmetry_forward_runs.py` → `results/sirius_inward_asymmetry_forward_runs_dillamore_volume.json`).
+Density-weighted mean A over v_R 10–100 (the v_R > 0 half; negative = inward, like Sirius/Horn), Dillamore volume:
+
+| v_φ box | 150–190 | 190–215 | 215–235 | 240–265 | 265–285 | 285–310 |
+|---|---|---|---|---|---|---|
+| DR4 | +0.19 | +0.10 | −0.02 | −0.17 | −0.12 | +0.04 |
+| bar, η 0.003 | +0.33 | +0.32 | +0.33 | +0.14 | +0.18 | +0.15 |
+| bar, η 0.0015 | +0.33 | +0.31 | +0.33 | +0.18 | +0.29 | +0.30 |
+| bar + #69, η 0.003 | +0.35 | +0.33 | +0.34 | −0.02 | −0.14 | +0.04 |
+| bar + #254, η 0.003 | +0.43 | +0.40 | +0.38 | −0.06 | −0.19 | +0.02 |
+| bar + #69, η 0.0015 (the figure's model) | +0.37 | +0.33 | +0.32 | +0.07 | +0.04 | +0.06 |
+
+The cold disc alone gives the same numbers to ±0.01 (it is 96–98% of the fitted mix), so mixing in the hot disc and halo is not the
+cause.
+
+**Answer.**
+- In the forward runs at η 0.003 the spirals do make the inward Sirius/Horn excess: #69 −0.02 / −0.14, #254 −0.06 / −0.19, against
+  DR4 −0.17 / −0.12. It sits mainly in the upper box, 265–285.
+- The new η 0.0015 + #69 run does NOT: +0.07 / +0.04. Changing η from 0.003 to 0.0015 removed the spiral's Sirius response in the
+  forward model.
+- The backward result does not depend on η: it uses only the present-day potential, which is the same for both.
+- *Hypothesis, untested:* in the forward runs the stars near Sirius carry the history of the bar's slowdown (Ω_i 42.5 at η 0.0015 vs
+  60 at η 0.003) under the rigid spiral, so the present-day response depends on η.
+
+**Options (proposed to the user, none run):**
+1. Show the η 0.003 + #69 (or #254) forward run in the figure: Sirius present, halo streams 14–15 km/s inside DR4.
+2. Run η 0.0015 + #254 (~62 min) and check Sirius.
+3. Show the backward-integration disc plane (where Sirius was matched) for (a)/(b) and the forward run for (c).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
