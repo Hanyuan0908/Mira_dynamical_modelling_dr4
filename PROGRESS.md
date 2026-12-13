@@ -17838,6 +17838,34 @@ difference and whether we can explain better with 35".
   disc plane wanted Ω_b ≈ 34.2.
 - 35 lies above our Mira 84th percentile (34.04).
 
+## 2026-12-13 — Bar-only trapping regions at Ω_b 32, 32.9, 35, 36 on DR4's v_R–v_φ excess
+
+**User:** "Try also 36 and 32."
+
+**Set-up.**
+- New steady trapping regions of the adopted bar (v_c × 1.026, φ_b 24.05): Ω_b 32 (1.7 min; CR 0.059, OLR 0.034, 1:1 0.024) and Ω_b 36
+  (1.9 min; 0.065 / 0.037 / 0.026).
+- Script `scripts/plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py` (now all four) → `figures/bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png`
+  (one panel per Ω_b) and `results/bar_trapping_regions_omega32p9_vs_35_on_dr4.json`.
+
+**Results** (share of DR4's significant excess inside the matching trapping region; mean L_z/R0 of the upper regions at v_R 0–150):
+
+| | Ω_b 32 | 32.9 | 35 | 36 |
+|---|---|---|---|---|
+| Hercules / CR | 0.88 | 0.88 | 0.88 | 0.89 |
+| Hat / OLR | 0.17 | 0.25 | 0.68 | 0.71 |
+| Iphicles / CR | 0.64 | 0.63 | 0.54 | 0.44 |
+| Beret / OLR | 0.65 | 0.42 | 0.18 | 0.18 |
+| upper CR region | 185.0 | 178.4 | 168.3 | 164.8 |
+| upper OLR region | 290.3 | 286.4 | 278.2 | 273.4 |
+
+**Reading.**
+- Monotonic in Ω_b: the disc resonances move down by ~5 km/s in L_z/R0 per km/s/kpc.
+- The Hat's coverage jumps between 32.9 and 35 and saturates (0.68–0.71).
+- The low-L_z halo features move out: the Beret is best at 32 (0.65), Iphicles declines from 33 on.
+- Hercules sits inside the large CR region at every Ω_b (0.88), so it does not discriminate.
+- The disc Hat favours ≥ 35, the halo Beret ≤ 32. Our Mira value 32.9 (31.7–34.0) lies between them.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18090,6 +18118,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}` | PAPER (two panels): (a) DR4 v_R excess + bar CR/OLR/1:1 trapping regions + slow-spiral-induced signature; (b) halo R–v_R, DR4 (orange) vs model (resonance colours) stream peaks with feature-width error bars; model bar η 0.003 + spiral #69 (2026-12-13) |
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model_original_hunter24_rotation_curve.{png,pdf}` | the same with the original Hunter+24 rotation curve (v_c(R0) 228.8): disc shift +3, signs 0.84, Sirius −0.10/−0.12; halo streams +22/+25 (2026-12-13) |
 | `bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32.9 (solid) vs 35 (dashed) on DR4's v_R excess; Hat in OLR 0.25 → 0.68, Beret 0.42 → 0.18 (2026-12-13) |
+| `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |

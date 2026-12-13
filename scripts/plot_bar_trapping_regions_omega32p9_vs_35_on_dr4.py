@@ -8,7 +8,8 @@ bar (S_L 1.173, S_A 1.066, v_c x 1.026, phi_b 24.05), STEADY at each Omega_b (re
 Measure: the share of DR4's significant excess in each feature box inside the matching trapping region (as
 compare_trapping_regions_adopted_vs_dillamore2025_configuration.py), and the mean L_z/R0 of the upper CR / OLR regions at v_R 0-150.
 Run: python plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py
-Out: figures/bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png, results/bar_trapping_regions_omega32p9_vs_35_on_dr4.json
+Out: figures/bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png,
+     figures/bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png (also 32, 36; user 2026-12-13 'Try also 36 and 32'), results/bar_trapping_regions_omega32p9_vs_35_on_dr4.json
 """
 import json
 
@@ -25,6 +26,10 @@ from common import INK, RESULTS_DIR, savefig, set_style
 
 FILES = {"32.9": ("resonance_separatrices_adopted_model_constant_omega32.914.npz", "-"),
          "35": ("resonance_separatrices_adopted_model_constant_omega35.000_adopted_bar_omega35.npz", "--")}
+# user, 2026-12-13: "Try also 36 and 32" -> one panel per pattern speed
+FILES_ALL = {"32": "resonance_separatrices_adopted_model_constant_omega32.000_adopted_bar_omega32.npz",
+             "32.9": FILES["32.9"][0], "35": FILES["35"][0],
+             "36": "resonance_separatrices_adopted_model_constant_omega36.000_adopted_bar_omega36.npz"}
 RES = (("CR", "tab:blue"), ("OLR", "tab:orange"), ("1:1", "tab:green"))
 
 
@@ -33,7 +38,7 @@ def main():
     ex = F.excess(C["dill_n"].astype(float))
     xc, yc = 0.5 * (D.VB[0][1:] + D.VB[0][:-1]), 0.5 * (D.VB[1][1:] + D.VB[1][:-1])
     out = {}
-    for om, (fn, _) in FILES.items():
+    for om, fn in FILES_ALL.items():
         S = np.load(RESULTS_DIR / fn)
         iv = np.clip(np.searchsorted(S["vR"], xc), 0, len(S["vR"]) - 1)
         ip = np.clip(np.searchsorted(S["vphi"], yc), 0, len(S["vphi"]) - 1)
@@ -68,6 +73,26 @@ def main():
     ax.set(xlim=(-400, 400), ylim=(-150, 350), xlabel=r"$v_R$ [km s$^{-1}$]", ylabel=r"$L_z / R_0$ [km s$^{-1}$]",
            title=r"Bar trapping regions (steady; adopted bar, $v_c \times 1.026$) on DR4, $|R - R_0| < 1$ kpc")
     savefig(fig, "bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess")
+    plt.close(fig)
+    fig, axs = plt.subplots(1, 4, figsize=(20, 5.6), sharey=True, layout="constrained")
+    for a, (om, fn) in zip(axs, FILES_ALL.items()):
+        S = np.load(RESULTS_DIR / fn)
+        a.contour(xc, yc, ex.T, levels=ex.max() * np.logspace(-4.0, -0.05, 20), colors=INK, linewidths=0.45)
+        for nm, col in RES:
+            a.contour(S["vR"], S["vphi"], gaussian_filter(S[nm.replace(":", "to")].astype(float), 0.7).T, levels=[0.5], colors=[col],
+                      linewidths=1.7)
+        o = out[om]
+        a.set(xlim=(-400, 400), ylim=(-150, 350), xlabel=r"$v_R$ [km s$^{-1}$]",
+              title=rf"$\Omega_b = {om}$" + (" (measured)" if om == "32.9" else ""))
+        a.text(0.97, 0.03, f"Hercules/CR {o['Hercules / CR']:.2f}\nHat/OLR {o['Hat / OLR']:.2f}\nIphicles/CR {o['Iphicles / CR']:.2f}\n"
+               f"Beret/OLR {o['Beret / OLR']:.2f}", transform=a.transAxes, ha="right", va="bottom", fontsize=10.5,
+               bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.6", alpha=0.9))
+    axs[0].set_ylabel(r"$L_z / R_0$ [km s$^{-1}$]")
+    axs[0].legend(handles=[Line2D([], [], color=INK, lw=0.8, label=r"DR4 $v_R$ excess")] + [Line2D([], [], color=col, lw=1.7, label=nm) for nm, col in RES],
+                  loc="upper left", fontsize=9.5, frameon=True, framealpha=0.9)
+    fig.suptitle(r"Bar trapping regions (steady; adopted bar, $v_c \times 1.026$) on DR4's $v_R$ excess, $|R - R_0| < 1$ kpc: "
+                 "share of each DR4 feature inside its resonance", fontsize=13)
+    savefig(fig, "bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess")
 
 
 if __name__ == "__main__":
