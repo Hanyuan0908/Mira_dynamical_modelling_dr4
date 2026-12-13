@@ -7,7 +7,7 @@ Box (4-d scrambled Sobol, 256 points):
     contrast 0.05-0.40, arm phase at R0 -30 ... +60 deg ahead of the Sun (stored modulo 180), pitch 6-22 deg.
 Questions: how tightly do the inward Sirius/Horn solutions cluster in pattern speed and arm phase (e.g. around Reid et al.'s Local arm at
 11.8 deg)? Does any of them also improve the disc median-v_R map?
-Usage: python spiral_arm_focused_m2_search.py --run | --summary
+Usage: python spiral_arm_focused_m2_search.py --run [--model hunter24_vcfit_vc1]   (same 256 Sobol points and seed for every model)
 Output: $MIRA_DR4_RUNS/spiral_arm_focused_m2_search_adopted_bar/{evals/NNNN.npz, evals.csv, run.log}
 """
 import argparse
@@ -35,7 +35,7 @@ def designs():
     return out
 
 
-def run():
+def run(OUT=OUT):
     (OUT / "evals").mkdir(parents=True, exist_ok=True)
     logf = open(OUT / "run.log", "a")
 
@@ -45,6 +45,7 @@ def run():
         logf.write(line + "\n")
         logf.flush()
     ctx = SS.setup()
+    log(f"model {SS.KEY}: Omega_b {ctx['b']['Omega']:.3f}, v_c scale {ctx['b']['vc']:.4f}")
     log(f"start: m = 2 only, {N} points; box Omega_s {LO[0]}-{HI[0]}, contrast {LO[1]}-{HI[1]}, phase {LO[2]}-{HI[2]}, pitch {LO[3]}-{HI[3]}")
     for idx, (name, th) in enumerate(designs()):
         fn = OUT / "evals" / f"{idx:04d}.npz"
@@ -66,9 +67,14 @@ def run():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true")
+    # the bar / rotation-curve model (user, 2026-12-13: "launch another spiral arm search ... at the better rotation curve"); the default is the
+    # adopted v_c x 1.026 model of the 2026-12-10 search; any other model writes to its own folder
+    ap.add_argument("--model", default=SS.KEY)
     a = ap.parse_args()
+    out = OUT if a.model == SS.KEY else OUT.with_name(OUT.name + f"_{a.model}")
+    SS.KEY = a.model
     if a.run:
-        run()
+        run(out)
 
 
 if __name__ == "__main__":

@@ -17780,6 +17780,32 @@ Hercules peak 155):
 5. *Hypothesis, untested:* a smaller stream–track offset (weaker deceleration felt by halo orbits, a different bar age or halo DF) would
    reconcile the halo with v_c ×1.
 
+## 2026-12-13 — Which rotation curve the spiral searches used; a rerun started by mistake and stopped
+
+**User:** "Can you then launch another spiral arm search ... at the better rotation curve. Or was the previous search already launched under
+that rotation curve (the one Hunter+24 x 1.03)?" Then: "No I asked if the rotation curve used before was already Hunter+24x1.03 then we
+don't need to redo it. That means the model showed here [the current paper figure, v_c(R0) 234.8, η 0.003, spiral #69] is already the
+best, right?"
+
+**Answer.** Yes, the earlier searches used v_c × 1.026.
+- `spiral_arm_parameter_search_with_adopted_bar.py` sets `KEY = "hunter24_vcfit"` (Ω_b 32.914, v_c × 1.026; the log line "v_c scale
+  1.0261"). The focused m = 2 search of 2026-12-10, which found #69, reuses its `setup()` / `evaluate()`.
+- The spiral amplitude also scales with v_c² there. So #69 is the spiral found for the rotation curve of the current paper figure.
+
+**Mistake.** I read the first message as a request and launched the same search with v_c × 1 at 20:48. It was stopped at 20:52 after 3 of
+256 models; its folder and launcher were deleted.
+- Kept: the new `--model` option of `spiral_arm_focused_m2_search.py` (default unchanged; another model writes to its own folder).
+
+**Is the current paper-figure model the best?** Scores from `results/rotation_curve_original_vs_rescaled_resonance_scores.json`:
+
+| model (η 0.003 + #69) | disc shift | disc signs | Sirius boxes (DR4 −0.17 / −0.12) | Iphicles / Beret − DR4 |
+|---|---|---|---|---|
+| v_c × 1.026 (paper figure) | +14.5 | 0.77 | −0.02 / −0.14 | +14.6 / +14.5 |
+| v_c × 1 | +3.0 | 0.84 | −0.10 / −0.12 | +21.6 / +25.4 |
+
+- It is our best model with the Mira-measured rotation curve (S_Vc 1.026 ± 0.010), and the best of all tested on the halo streams.
+- The same model with v_c × 1 scores better on the disc even with the spiral tuned for × 1.026.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
