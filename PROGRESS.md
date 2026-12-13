@@ -17644,6 +17644,66 @@ asymmetry A inside DR4's footprint; halo = model − DR4 stream peak, positive =
 
 **Proposed (not done):** draw the slowing-bar separatrices in our paper figure, to be consistent with its η 0.003 model.
 
+## 2026-12-13 — Why our disc resonance features (CR/Hercules, OLR, the spiral's Sirius) sit too high in v_φ while Dillamore's CR matches Hercules
+
+**User:** "the CR (high-vphi) matches the observed signature very nicely in their plot, but ours seems to predict a higher vphi than the
+observed CR signature in the high-vphi disk, and then because of that, the vR asymmetry features of OLR and Sirius (from spiral) are both
+seems to be higher than the observed signature".
+
+**Measured heights** (`scripts/check_disc_feature_height_vs_dillamore2025.py` → `results/disc_feature_height_vs_dillamore2025.json`).
+- Disc-region best L_z/R0 shift against DR4 (positive = too high):
+
+  | step | shift [km/s] | Hercules peak |
+  |---|---|---|
+  | A their bar + their DF | −8.0 | 145 |
+  | B our bar + their DF | +8.4 | 175 |
+  | C our pipeline | +12.5 | 165 |
+  | D + spiral #69 | +14.5 | 165 |
+
+  DR4's Hercules peak is at 155. DR4's outward region ends at 213, D's at 248.
+- The user is right: our bar configuration alone raises the disc features by ~16 km/s (A → B).
+
+**Attribution.**
+- Circular-orbit resonances L_z/R0 at the Sun (bar shape does not enter):
+
+  | Ω_b, v_c scale | CR | 4:1 OLR | OLR |
+  |---|---|---|---|
+  | 32.5, ×1 | 197.2 | 261.2 | 313.6 |
+  | 32.5, ×1.026 | 207.7 | 274.0 | 328.3 |
+  | 32.914, ×1 | 194.6 | 258.4 | 310.5 |
+  | 32.914, ×1.026 | 205.1 | 271.1 | 325.1 |
+
+  The v_c rescaling raises them by 5.3% (+10.5 / +12.8 / +14.7); Ω_b 32.914 lowers them by ~1.3%.
+- Steady trapping regions, mean L_z/R0 of the upper pockets at v_R 0–150 (`results/trapping_region_heights_bar_shape_omega_vc.json`;
+  two new pocket sets, `--vc 1` and our shape at Dillamore's Ω_b / φ_b / v_c, 2.6 min each):
+
+  | configuration | CR | OLR |
+  |---|---|---|
+  | Dillamore | 165.3 | 274.3 |
+  | + our bar shape (S_L 1.173, S_A 1.066) | 170.2 (+4.9) | 276.4 (+2.1) |
+  | + our Ω_b 32.914 and φ_b 24° | 169.5 (−0.7) | 274.6 (−1.8) |
+  | + v_c ×1.026 = ours | 178.4 (+8.9) | 286.4 (+11.8) |
+  | ours with φ_b 30 | 177.2 | 286.3 |
+
+- Total CR +13.1, consistent with the +16.4 measured in the forward models (A → B).
+
+**Answer.**
+1. Our disc features sit too high mainly because of the v_c ×1.026 rescaling of the adopted model (+9 at CR, +12 at OLR in L_z/R0).
+2. Partly because of our longer, stronger bar, which widens the CR pocket upward (+5).
+3. Ω_b and the Sun–bar angle contribute ~0.
+4. The OLR and the spiral's Sirius feature move up with everything else, since the spiral is tuned on the same rotation curve.
+5. Dillamore's set-up (v_c ×1, published bar) puts the CR at −8, i.e. slightly low.
+
+**The trade-off.**
+- The v_c rescaling (S_Vc = 1.026 ± 0.010 in the Mira fit; v_c ×1 is 2.6σ away) was adopted on 2026-12-09 partly because it aligns the
+  halo streams.
+- In the step comparison, A (v_c ×1) has streams +25 / +22 km/s inside DR4 against B's +12 / +14.
+- On 2026-12-10 the disc preferred an outer curve ~2% below the adopted one, and the halo higher curves.
+- So v_c trades the disc's resonance heights against the halo streams' positions.
+
+**Proposed (not run):** a forward run of our bar (+ spiral #69) with v_c ×1 (~40–60 min), to measure the disc shift (expected ≈ 0) and the
+halo cost directly.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
