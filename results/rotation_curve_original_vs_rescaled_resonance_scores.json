@@ -1,0 +1,79 @@
+{
+ "DR4": {
+  "sirius": [
+   -0.16694119003004487,
+   -0.11649287283954672
+  ],
+  "hercules_peak": 155.0
+ },
+ "runs": {
+  "v_c x 1.026 (adopted), bar": {
+   "file": "hunter24_vcfit_slowing.npz",
+   "disc_shift": 12.46122674164837,
+   "corr0": 0.3279272765452938,
+   "corr_best": 0.35980157996650836,
+   "signs_disc": 0.635036496350365,
+   "signs_lowLz": 0.9103448275862069,
+   "hercules_peak": 165.0,
+   "sirius": [
+    0.14008532214316385,
+    0.18430326400752478
+   ],
+   "iphicles_minus_dr4": 18.4,
+   "beret_minus_dr4": 14.875,
+   "iphicles_minus_own_CR_track": 31.771754217512644,
+   "beret_minus_own_OLR_track": 16.844101318975756
+  },
+  "v_c x 1.026 (adopted), bar + #69": {
+   "file": "hunter24_vcfit_slowing_spiral69_m2.npz",
+   "disc_shift": 14.481544995733353,
+   "corr0": 0.39947269558893267,
+   "corr_best": 0.45709955921101264,
+   "signs_disc": 0.7697841726618705,
+   "signs_lowLz": 0.8918918918918919,
+   "hercules_peak": 165.0,
+   "sirius": [
+    -0.01891711983531157,
+    -0.13709668960570737
+   ],
+   "iphicles_minus_dr4": 14.6,
+   "beret_minus_dr4": 14.5,
+   "iphicles_minus_own_CR_track": 27.971754217512643,
+   "beret_minus_own_OLR_track": 16.469101318975756
+  },
+  "v_c x 1 (original H24), bar": {
+   "file": "hunter24_vcfit_vc1_slowing.npz",
+   "disc_shift": -0.03249296004659366,
+   "corr0": 0.32762265796051904,
+   "corr_best": 0.32762265796051904,
+   "signs_disc": 0.6518518518518519,
+   "signs_lowLz": 0.8979591836734694,
+   "hercules_peak": 155.0,
+   "sirius": [
+    0.1792467575433506,
+    0.1860198053532394
+   ],
+   "iphicles_minus_dr4": 28.2,
+   "beret_minus_dr4": 25.5,
+   "iphicles_minus_own_CR_track": 30.0078112511459,
+   "beret_minus_own_OLR_track": 16.16714147896916
+  },
+  "v_c x 1 (original H24), bar + #69": {
+   "file": "hunter24_vcfit_vc1_slowing_spiral69_m2.npz",
+   "disc_shift": 2.9739353812314286,
+   "corr0": 0.47170064763387887,
+   "corr_best": 0.47170064763387887,
+   "signs_disc": 0.8444444444444444,
+   "signs_lowLz": 0.8851351351351351,
+   "hercules_peak": 165.0,
+   "sirius": [
+    -0.10025798156581522,
+    -0.12472118905573863
+   ],
+   "iphicles_minus_dr4": 21.6,
+   "beret_minus_dr4": 25.375,
+   "iphicles_minus_own_CR_track": 23.407811251145898,
+   "beret_minus_own_OLR_track": 16.04214147896916
+  }
+ }
+}

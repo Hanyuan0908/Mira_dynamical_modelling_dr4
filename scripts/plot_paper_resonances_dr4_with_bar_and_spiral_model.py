@@ -17,7 +17,7 @@ and the model". The model is the previous best (user, 2026-12-12: "remake the fi
     orange, model open in the resonance colours of (1) (Iphicles = CR stream blue, Beret = OLR stream orange); error bars = the feature
     width, the half-maximum points of the same KDE profile on either side of the peak (inside the window; includes the 10 km/s kernel).
     Dashed: exact CR / OLR orbits at L_z = 250 for Omega_b 32.914, in the same colours.
-Run: python plot_paper_resonances_dr4_with_bar_and_spiral_model.py [--replot]   (cache data/paper_resonances_dr4_bar_spiral_cache.npz)
+Run: python plot_paper_resonances_dr4_with_bar_and_spiral_model.py [--replot] [--run-sp --run-bar --model --seps --suffix]   (cache data/paper_resonances_dr4_bar_spiral_cache.npz)
 Out: figures/paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}
 """
 import argparse
@@ -27,6 +27,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy.ndimage import gaussian_filter
+
+import agama
 
 import dillamore_fig4_full_plane_gaia_dr4_vs_bar_and_spiral_models as D
 import model_distance_error_scatter as MS
@@ -93,7 +95,7 @@ def peaks_with_width(R, vR):
     return {k: np.array(v, float) for k, v in out.items()}
 
 
-def build():
+def build(RUN_SP, RUN_BAR, CACHE):
     C = np.load(P.CACHE)
     nd = C["dill_n"].astype(float)
     n_cells, _ = D.dr4_spatial()
@@ -112,10 +114,25 @@ def build():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replot", action="store_true")
+    # variants (user, 2026-12-13: "make a resonance plot with the original Hunter+24 rotation curve and we see"): the model's runs, its
+    # potential key (exact orbit tracks, title), its trapping-region file, and an output suffix
+    ap.add_argument("--run-sp", default=RUN_SP)
+    ap.add_argument("--run-bar", default=RUN_BAR)
+    ap.add_argument("--model", default="hunter24_vcfit")
+    ap.add_argument("--seps", default=None, help="trapping-region npz in results/ (default: the adopted steady pockets)")
+    ap.add_argument("--suffix", default="")
     a = ap.parse_args()
-    Z = dict(np.load(CACHE)) if a.replot and CACHE.exists() else build()
+    cache = CACHE if not a.suffix else CACHE.with_name(CACHE.stem + a.suffix + ".npz")
+    Z = dict(np.load(cache)) if a.replot and cache.exists() else build(a.run_sp, a.run_bar, cache)
     M = np.load(MAPS)
-    S = np.load(F.SEPS)
+    S = np.load(F.SEPS if a.seps is None else RESULTS_DIR / a.seps)
+    agama.setUnits(mass=1, length=1, velocity=1)
+    fitm = tp.fit(a.model)
+    pot_axi = tp.axi_potential(a.model)
+    af = agama.ActionFinder(pot_axi)
+    Rg = M["res_Rg"]
+    trk = {nm: sp.track(pot_axi, af, tp.R0, fitm["Omega"], rv, Rg) for nm, rv in (("CR", 0.0), ("OLR", 0.5))}
+    vc_R0 = float(np.sqrt(-pot_axi.force([tp.R0, 0, 0])[0] * tp.R0))
     set_style()
     plt.rcParams.update({"axes.labelsize": 13, "xtick.labelsize": 11, "ytick.labelsize": 11, "legend.fontsize": 9.5})
 
@@ -151,8 +168,8 @@ def main():
     # (2) R - v_R
     ext6 = [P.RB6[0], P.RB6[-1], P.VB6[0], P.VB6[-1]]
     im = ax2.imshow(M["dr4_A6"].T, origin="lower", extent=ext6, aspect="auto", cmap="RdBu_r", vmin=-0.02, vmax=0.02, rasterized=True)
-    ax2.plot(M["res_Rg"], M["track_CR_32.914"], ls="--", color="tab:blue", lw=1.5)
-    ax2.plot(M["res_Rg"], M["track_OLR_32.914"], ls="--", color="tab:orange", lw=1.5)
+    ax2.plot(Rg, trk["CR"], ls="--", color="tab:blue", lw=1.5)
+    ax2.plot(Rg, trk["OLR"], ls="--", color="tab:orange", lw=1.5)
     dx = 0.09                                                                    # data / model side by side in each R bin
     for pk, off, kind in ((pk_d, -dx, "data"), (pk_m, dx, "model")):
         for key, lo_, hi_, mk, col, cut in (("iphicles", "iph_lo", "iph_hi", "o", "tab:blue", 8.5), ("beret", "ber_lo", "ber_hi", "s", "tab:orange", 99)):
@@ -186,9 +203,11 @@ def main():
            Line2D([], [], ls="none", marker="s", ms=5, mfc="white", mec="tab:orange", mew=1.5, label="model Beret")]
     ax2.legend(handles=hs2, loc="upper left", fontsize=8.5, ncol=2, handletextpad=0.3, columnspacing=0.6, labelspacing=0.25, borderpad=0.35,
                frameon=True, facecolor="white", framealpha=0.85, edgecolor="0.6")
-    fig.suptitle(r"Gaia DR4 vs model: bar $\Omega_b = 32.9$ km s$^{-1}$ kpc$^{-1}$, $\eta = 0.003$, + slow $m = 2$ spiral", fontsize=12.5, y=0.995)
+    eta_run = float(np.load(tp.OUT / a.run_sp)["eta"])
+    fig.suptitle(rf"Gaia DR4 vs model: bar $\Omega_b = {fitm['Omega']:.1f}$ km s$^{{-1}}$ kpc$^{{-1}}$, $\eta = {eta_run:g}$, "
+                 rf"$v_c(R_0) = {vc_R0:.1f}$ km s$^{{-1}}$, + slow $m = 2$ spiral", fontsize=12.5, y=0.995)
 
-    out = FIG_DIR / f"{FIG}.png"
+    out = FIG_DIR / f"{FIG}{a.suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     for ext_ in (".png", ".pdf"):
         fig.savefig(out.with_suffix(ext_), pad_inches=0.05)
@@ -201,7 +220,7 @@ def main():
         wb = pk["ber_hi"] - pk["ber_lo"]
         print(f"{lab}: Iphicles FWHM (R <= 8.5) median {np.nanmedian(wi[pk['R'] <= 8.5]):.0f} km/s; Beret FWHM median {np.nanmedian(wb):.0f} km/s")
     json.dump(dict(DA_LEVEL=DA_LEVEL, peaks_dr4={k: v.tolist() for k, v in pk_d.items()}, peaks_model={k: v.tolist() for k, v in pk_m.items()}),
-              open(RESULTS_DIR / "paper_resonances_dr4_bar_spiral_stream_peaks_and_widths.json", "w"), indent=1)
+              open(RESULTS_DIR / f"paper_resonances_dr4_bar_spiral_stream_peaks_and_widths{a.suffix}.json", "w"), indent=1)
 
 
 if __name__ == "__main__":

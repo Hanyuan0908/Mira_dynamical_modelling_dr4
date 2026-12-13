@@ -17736,6 +17736,50 @@ uniform v_c scaling of Hunter+24 to their v_c(R0), whereas they replace the halo
 - *Hypothesis, untested:* with a weaker deceleration (smaller offsets) the halo streams would also prefer a lower v_c, closer to what the
   disc resonance heights want.
 
+## 2026-12-13 — The resonance figure with the ORIGINAL Hunter+24 rotation curve (v_c × 1): the disc fits, Sirius stays, the halo streams move further inside
+
+**User:** "But we also showed that with a slower deceleration rate, we can't reproduce Sirius. How about you make a resonance plot with the
+original Hunter+24 rotation curve and we see". Later: "why taking so long?" Each forward run integrates 1.2 M particles over 7.2 Gyr: 54 and
+53 min, in sequence. My estimate had been ~40 + 60 min.
+
+**Model.**
+- New entry `hunter24_vcfit_vc1` in `solar_neighbourhood_resonances_test_particles.py` (`vc_fixed`): the adopted bar (Ω_b 32.914,
+  φ_b 24.05, S_L 1.173, S_A 1.066) with v_c × 1, i.e. v_c(R0) 228.8 instead of 234.8. η 0.003 from Ω_i 60, t_f 7.072.
+- Runs (`run_adopted_bar_original_h24_rotation_curve.sh`, 16:13–18:00, both exit 0, no memory pause):
+  - bar alone → `hunter24_vcfit_vc1_slowing.npz` (5.56 M samples);
+  - bar + spiral #69 → `hunter24_vcfit_vc1_slowing_spiral69_m2.npz` (5.93 M samples).
+- Slowing-bar pockets: `results/resonance_separatrices_hunter24_vcfit_vc1_slowing.npz` (CR 0.048, OLR 0.025, 1:1 0.015, 3:2 0.017).
+  The figure uses the steady pockets with v_c × 1, like the current paper figure.
+
+**Figure:** `figures/paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model_original_hunter24_rotation_curve.{png,pdf}`.
+- `plot_paper_resonances_dr4_with_bar_and_spiral_model.py` now takes `--run-sp --run-bar --model --seps --suffix` and computes the exact
+  tracks for the model's own rotation curve.
+- The default paper figure was re-rendered with the same numbers; its title now states v_c(R0).
+
+**Scores** (`scripts/compare_rotation_curve_original_vs_rescaled_resonances.py` →
+`results/rotation_curve_original_vs_rescaled_resonance_scores.json`; all through the paper pipeline; DR4 Sirius boxes −0.17 / −0.12,
+Hercules peak 155):
+
+| model (η 0.003) | disc shift | corr 0 → best | disc / low-L_z signs | Hercules | Sirius boxes | Iphicles − DR4 | Beret − DR4 | CR / OLR − own track |
+|---|---|---|---|---|---|---|---|---|
+| v_c ×1.026, bar | +12.5 | +0.33 → +0.36 | 0.64 / 0.91 | 165 | +0.14 / +0.18 | +18.4 | +14.9 | +31.8 / +16.8 |
+| v_c ×1.026, bar + #69 | +14.5 | +0.40 → +0.46 | 0.77 / 0.89 | 165 | −0.02 / −0.14 | +14.6 | +14.5 | +28.0 / +16.5 |
+| v_c ×1, bar | 0.0 | +0.33 → +0.33 | 0.65 / 0.90 | 155 | +0.18 / +0.19 | +28.2 | +25.5 | +30.0 / +16.2 |
+| v_c ×1, bar + #69 | +3.0 | +0.47 → +0.47 | 0.84 / 0.89 | 165 | −0.10 / −0.12 | +21.6 | +25.4 | +23.4 / +16.0 |
+
+**Reading.**
+1. **The original curve fixes the disc heights:** bar-alone shift 0 (Hercules at DR4's 155). With the spiral: +3, the best disc sign
+   agreement so far (0.84) and the best correlation (+0.47).
+2. **Sirius survives and improves:** −0.10 / −0.12 against DR4 −0.17 / −0.12 (with v_c ×1.026: −0.02 / −0.14). η stays 0.003; only v_c
+   changed. The failure on 2026-12-12 came from η 0.0015, not from the rotation curve.
+3. **The halo streams pay:** they sit 22 / 25 km/s inside DR4 (against 15 / 15).
+   - The offsets from the model's own exact tracks do not change with v_c (CR +23…+32, OLR +16): they come from the deceleration, as on
+     2026-12-09.
+   - So with v_c ×1 the halo would need the streams moved outward by another ~10 km/s, which the higher v_c did.
+4. **The disc–halo tension is now explicit:** v_c ×1 + η 0.003 + spiral #69 is the best disc model; the halo prefers v_c ×1.026.
+5. *Hypothesis, untested:* a smaller stream–track offset (weaker deceleration felt by halo orbits, a different bar age or halo DF) would
+   reconcile the halo with v_c ×1.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17986,6 +18030,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
 | `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.003 + slow m = 2 spiral #69 (2026-12-12; η 0.0015 version via the default --run-file) |
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}` | PAPER (two panels): (a) DR4 v_R excess + bar CR/OLR/1:1 trapping regions + slow-spiral-induced signature; (b) halo R–v_R, DR4 (orange) vs model (resonance colours) stream peaks with feature-width error bars; model bar η 0.003 + spiral #69 (2026-12-13) |
+| `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model_original_hunter24_rotation_curve.{png,pdf}` | the same with the original Hunter+24 rotation curve (v_c(R0) 228.8): disc shift +3, signs 0.84, Sirius −0.10/−0.12; halo streams +22/+25 (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |

@@ -59,6 +59,10 @@ FITS = {"hunter24": dict(galaxy="mw", label="Hunter+24", chain="h24"), "sormani2
                                chain_file="gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"),
         # Dillamore et al. (2025) configuration, for an exact reproduction of their Fig. 4 (user, 2026-12-13: "try to reproduce their result
         # exactly"): the PUBLISHED Hunter+24 bar (S = bar_frac = v_c scale = 1), Omega_b 32.5 at the fiducial time, Sun 30 deg from the bar
+        # the adopted bar with the ORIGINAL Hunter+24 rotation curve (v_c scale fixed at 1; user, 2026-12-13: "make a resonance plot with the
+        # original Hunter+24 rotation curve and we see")
+        "hunter24_vcfit_vc1": dict(galaxy="mw", label="adopted bar, original Hunter+24 rotation curve", vc_fixed=1.0,
+                                   chain_file="gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"),
         "dillamore2025": dict(galaxy="mw", label="Dillamore et al. 2025 (published Hunter+24)",
                               fixed=dict(Omega=32.5, phi_b=30.0, S=1.0, f=1.0, vc=1.0))}
 T1, T2, T_STEADY = 2.0, 3.0, 4.0                     # kpc/(km/s) (= 0.978 Gyr)
@@ -82,7 +86,7 @@ def fit(k):
     if "chain_file" in FITS[k]:
         m = np.median(np.load(RESULTS_DIR / FITS[k]["chain_file"]), 0)       # columns Omega, phi_b, S, bar_frac, vc_scale
         return dict(Omega=float(m[0]) if OMEGA_OVERRIDE is None else float(OMEGA_OVERRIDE), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]),
-                    vc=float(m[4]))
+                    vc=float(FITS[k].get("vc_fixed", m[4])))
     c = np.load(RESULTS_DIR / f"potential_bar_prior_chain_dr4_{FITS[k]['chain']}_potbar_prior_0p7_to_1p3.npy")
     m = np.median(c, 0)
     return dict(Omega=float(m[0]), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]), vc=1.0)
