@@ -1,0 +1,86 @@
+{
+ "A their bar + their DF, true positions": {
+  "file": "dillamore2025_slowing_reproduction.npz",
+  "kind": "true",
+  "sign": {
+   "halo_hot_Lz_below_150": {
+    "dr4_pixels": 302,
+    "model_covers": 1.0,
+    "sign_agree": 0.9072847682119205,
+    "sign_agree_star_weighted": 0.9954010714974798
+   },
+   "disc_Lz_150_up": {
+    "dr4_pixels": 330,
+    "model_covers": 0.9939393939393939,
+    "sign_agree": 0.573170731707317,
+    "sign_agree_star_weighted": 0.3864220973935604
+   }
+  },
+  "corr_A": 0.5426497087932549,
+  "iphicles_minus_dr4": 25.2,
+  "beret_minus_dr4": 22.0
+ },
+ "B our bar + their DF, true positions": {
+  "file": "hunter24_vcfit_slowing.npz",
+  "kind": "true",
+  "sign": {
+   "halo_hot_Lz_below_150": {
+    "dr4_pixels": 302,
+    "model_covers": 1.0,
+    "sign_agree": 0.9271523178807947,
+    "sign_agree_star_weighted": 0.9967648916740892
+   },
+   "disc_Lz_150_up": {
+    "dr4_pixels": 330,
+    "model_covers": 0.9939393939393939,
+    "sign_agree": 0.6280487804878049,
+    "sign_agree_star_weighted": 0.3866139241037016
+   }
+  },
+  "corr_A": 0.5912378777087354,
+  "iphicles_minus_dr4": 11.6,
+  "beret_minus_dr4": 14.125
+ },
+ "C our bar, all populations, scattered + reweighted": {
+  "file": "hunter24_vcfit_slowing.npz",
+  "kind": "pipeline",
+  "sign": {
+   "halo_hot_Lz_below_150": {
+    "dr4_pixels": 302,
+    "model_covers": 0.9602649006622517,
+    "sign_agree": 0.9103448275862069,
+    "sign_agree_star_weighted": 0.9941639285279661
+   },
+   "disc_Lz_150_up": {
+    "dr4_pixels": 330,
+    "model_covers": 0.8303030303030303,
+    "sign_agree": 0.635036496350365,
+    "sign_agree_star_weighted": 0.38773557087610705
+   }
+  },
+  "corr_A": 0.423269816653427,
+  "iphicles_minus_dr4": 18.4,
+  "beret_minus_dr4": 14.875
+ },
+ "D C + slow spiral #69": {
+  "file": "hunter24_vcfit_slowing_spiral69_m2.npz",
+  "kind": "pipeline",
+  "sign": {
+   "halo_hot_Lz_below_150": {
+    "dr4_pixels": 302,
+    "model_covers": 0.9801324503311258,
+    "sign_agree": 0.8918918918918919,
+    "sign_agree_star_weighted": 0.9923405582905459
+   },
+   "disc_Lz_150_up": {
+    "dr4_pixels": 330,
+    "model_covers": 0.8424242424242424,
+    "sign_agree": 0.7697841726618705,
+    "sign_agree_star_weighted": 0.6539569058010661
+   }
+  },
+  "corr_A": 0.4952445779593244,
+  "iphicles_minus_dr4": 14.6,
+  "beret_minus_dr4": 14.5
+ }
+}

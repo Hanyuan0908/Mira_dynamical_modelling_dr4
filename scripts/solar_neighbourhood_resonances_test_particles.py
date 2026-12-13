@@ -56,7 +56,11 @@ FITS = {"hunter24": dict(galaxy="mw", label="Hunter+24", chain="h24"), "sormani2
         # ADOPTED model (Decision (user) 2026-12-09): Hunter+24 bar4 + v_c library, v_c free + potential-bar prior, symmetrised; the whole
         # potential is scaled by vc^2 as in the Mira fit (dr4_h24_bar4_vc_search.py)
         "hunter24_vcfit": dict(galaxy="mw", label="Hunter+24, v_c × 1.026 (adopted)",
-                               chain_file="gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy")}
+                               chain_file="gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"),
+        # Dillamore et al. (2025) configuration, for an exact reproduction of their Fig. 4 (user, 2026-12-13: "try to reproduce their result
+        # exactly"): the PUBLISHED Hunter+24 bar (S = bar_frac = v_c scale = 1), Omega_b 32.5 at the fiducial time, Sun 30 deg from the bar
+        "dillamore2025": dict(galaxy="mw", label="Dillamore et al. 2025 (published Hunter+24)",
+                              fixed=dict(Omega=32.5, phi_b=30.0, S=1.0, f=1.0, vc=1.0))}
 T1, T2, T_STEADY = 2.0, 3.0, 4.0                     # kpc/(km/s) (= 0.978 Gyr)
 OMEGA_I, ETA = 60.0, 0.003
 WINDOW = {"slowing": (0.15, 31), "constant": (0.30, 31)}     # half-width [kpc/(km/s)], number of snapshots
@@ -70,6 +74,11 @@ OMEGA_OVERRIDE = None    # --omega: today's pattern speed for the (Omega_b, eta)
 
 
 def fit(k):
+    if "fixed" in FITS[k]:
+        b = dict(FITS[k]["fixed"])
+        if OMEGA_OVERRIDE is not None:
+            b["Omega"] = float(OMEGA_OVERRIDE)
+        return b
     if "chain_file" in FITS[k]:
         m = np.median(np.load(RESULTS_DIR / FITS[k]["chain_file"]), 0)       # columns Omega, phi_b, S, bar_frac, vc_scale
         return dict(Omega=float(m[0]) if OMEGA_OVERRIDE is None else float(OMEGA_OVERRIDE), phi_b=float(m[1]), S=float(m[2]), f=float(m[3]),

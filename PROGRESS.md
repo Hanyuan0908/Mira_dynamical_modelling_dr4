@@ -17572,6 +17572,78 @@ setup for us can't reproduce their results? And we see the mismatch between the 
 - (b) Whether our pipeline reproduces their simulation panel when given their configuration AND their eccentric-orbit DF: one forward run,
   ~1 h. This would validate our pipeline against theirs.
 
+## 2026-12-13 — Exact reproduction of Dillamore et al. (2025) Figs. 4 and 6 with our pipeline; what separates their figure from ours
+
+**User:** "To show your point, try to reproduce their result exactly and then you can tell the difference". Also: "the CR halo R-vR
+signature also deviate from the theoretical track" in the two-panel paper figure.
+
+**Set-up = theirs** (from the paper text). Script changes:
+- `solar_neighbourhood_resonances_test_particles.py`: new fixed model `dillamore2025` (`fit()` accepts `fixed`): published Hunter+24
+  (S = f = vc = 1), Ω_b 32.5 at t_f 7.201 kpc/(km/s) (their "t ≈ 7.2"), Sun 30° from the bar, η 0.003 from Ω_i 60 (the module's
+  history recipe is theirs).
+- Their DF is our 'hot' (Exponential J_φ0 500, J_r0 800, J_z0 200) + 'halo' (DoublePowerLaw J0 500, Γ 1, B 4, h_r 0.2, h_z 2.5); equal
+  numbers = equal mass; no cold disc.
+- Run `run_dillamore2025_reproduction.sh`: 600k + 600k, 11:08–11:45 (36.4 min), exit 0, 4.64 M stacked samples, no memory pause. The
+  module keeps R 3–14 kpc, so the 0–20 kpc of their Fig. 6 cannot be shown fully.
+
+**Decelerating-bar separatrices** (`scripts/resonance_separatrices_decelerating_bar.py`).
+- Dillamore's recipe, with the bar slowing over the 4 Gyr forward integration (Ω_b 32.5 → 23.2).
+- Validation: run with a constant bar, it matches the independent steady code (clockwise rotating frame) in 100% of pixels for CR, OLR,
+  1:1 and 3:2.
+- Trapped fractions:
+
+  | configuration | CR | OLR | 1:1 | 3:2 |
+  |---|---|---|---|---|
+  | Dillamore, constant | 0.058 | 0.031 | 0.023 | 0.036 |
+  | Dillamore, slowing | 0.043 | 0.019 | 0.011 | 0.012 |
+  | our bar, slowing | 0.048 | 0.026 | 0.016 | 0.016 |
+
+  The slowing-bar pockets are smaller, as their caption says.
+
+**Reproduction figure** (`scripts/reproduce_dillamore2025_fig4_fig6.py` → `figures/dillamore2025_reproduction_fig4_fig6_vs_original.png`,
+next to their original Figs. 4 and 6).
+- By eye, the simulation panel reproduces theirs:
+  - Beret island on the left OLR crescent (v_R ≈ −270);
+  - Iphicles island in the small CR loop (v_R ≈ −140, L_z/R0 20–60);
+  - Hercules blob in the upper CR arc;
+  - the OLR arc at v_R +150…+300.
+- The separatrix outlines match their shapes.
+- Significance in the stacked simulation: counts × distinct particles / samples (0.52). A first try divided by the 31 snapshots and was
+  far too strict: a particle almost never falls in the same 10 km/s pixel twice (291,109 samples, 282,363 distinct particle–pixel pairs,
+  160,209 particles).
+- A MAD-calibrated noise test was rejected: DR4's real structure inflates its "noise" to 1.83 and erases the Beret.
+- Also rendered: our adopted bar with their tracers,
+  `figures/dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png`.
+
+**Step by step against DR4** (`scripts/compare_dillamore2025_reproduction_to_our_model_step_by_step.py` →
+`results/dillamore2025_to_our_model_step_by_step.json`; disc = sign agreement in DR4's significant pixels; corr = correlation of the signed
+asymmetry A inside DR4's footprint; halo = model − DR4 stream peak, positive = model inside):
+
+| step | disc signs (L_z ≥ 150) | low-L_z signs | corr(A) | Iphicles | Beret |
+|---|---|---|---|---|---|
+| A their bar + their DF, true positions | 0.57 | 0.91 | +0.54 | +25.2 | +22.0 |
+| B our bar + their DF, true positions | 0.63 | 0.93 | +0.59 | +11.6 | +14.1 |
+| C our bar, all populations, scattered + reweighted (paper pipeline) | 0.64 | 0.91 | +0.42 | +18.4 | +14.9 |
+| D C + slow spiral #69 | 0.77 | 0.89 | +0.50 | +14.6 | +14.5 |
+
+**Answers.**
+1. **We can reproduce their figure with our pipeline.** Their set-up does not match DR4 better than ours.
+   - Their own text says the disc features (Sirius, Horn, part of the Hat) are missing.
+   - Measured on DR4: their set-up agrees in 57% of disc pixels, and its streams sit 25 / 22 km/s inside DR4's.
+2. **Their figure looks closer because of the tracers and the error-free display.** Their DF (σ_r ≈ 100 km/s hot disc + radially
+   anisotropic halo, equal mass) fills the low-L_z region. Going to DR4-like tracers with DR4 distance errors (B → C) lowers corr(A) from
+   +0.59 to +0.42 and leaves the low-L_z islands below significance in our figure.
+3. **Our bar fits DR4 better than theirs** (A → B): disc signs 0.57 → 0.63, streams +25/+22 → +12/+14 km/s.
+4. **The slow spiral is what brings the disc to 0.77** (C → D).
+5. **The CR stream off the exact track is generic to a slowing bar.**
+   - In their own set-up the simulated Iphicles peaks lie +23…+38 (mean +30.5) km/s inside the exact L_z = 250 CR orbit, and the Beret
+     +12…+16 (mean +14.6) inside the OLR orbit.
+   - This is the deceleration offset of 2026-12-09 (constant bar ≈ +3). Dillamore et al. absorb it in their fit with offsets (m_l, c_l)
+     calibrated on this simulation.
+   - DR4 against their exact tracks: Iphicles +5.3, Beret −7.4.
+
+**Proposed (not done):** draw the slowing-bar separatrices in our paper figure, to be consistent with its η 0.003 model.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -17822,6 +17894,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dillamore_style_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 6 style): DR4 / model n(R, v_R) and positive v_R excess, exact resonant orbits at L_z 250 (2026-12-12) |
 | `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.003 + slow m = 2 spiral #69 (2026-12-12; η 0.0015 version via the default --run-file) |
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}` | PAPER (two panels): (a) DR4 v_R excess + bar CR/OLR/1:1 trapping regions + slow-spiral-induced signature; (b) halo R–v_R, DR4 (orange) vs model (resonance colours) stream peaks with feature-width error bars; model bar η 0.003 + spiral #69 (2026-12-13) |
+| `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
+| `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
