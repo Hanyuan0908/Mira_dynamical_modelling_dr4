@@ -1,0 +1,56 @@
+{
+ "adopted (\u03a9_b 32.91, \u03c6_b 24\u00b0, rescaled bar)": {
+  "Iphicles / CR": {
+   "share_inside": 0.6328633946444538,
+   "pocket_pixels_in_box": 79
+  },
+  "Hercules / CR": {
+   "share_inside": 0.8830661469699123,
+   "pocket_pixels_in_box": 157
+  },
+  "Beret / OLR": {
+   "share_inside": 0.41792987017398947,
+   "pocket_pixels_in_box": 27
+  },
+  "Hat / OLR": {
+   "share_inside": 0.25470588079394024,
+   "pocket_pixels_in_box": 31
+  }
+ },
+ "adopted bar, \u03c6_b 30\u00b0": {
+  "Iphicles / CR": {
+   "share_inside": 0.6433718710141879,
+   "pocket_pixels_in_box": 86
+  },
+  "Hercules / CR": {
+   "share_inside": 0.8831707901395376,
+   "pocket_pixels_in_box": 162
+  },
+  "Beret / OLR": {
+   "share_inside": 0.41792987017398947,
+   "pocket_pixels_in_box": 28
+  },
+  "Hat / OLR": {
+   "share_inside": 0.25470588079394024,
+   "pocket_pixels_in_box": 33
+  }
+ },
+ "Dillamore 2025 (published H24, \u03a9_b 32.5, \u03c6_b 30\u00b0)": {
+  "Iphicles / CR": {
+   "share_inside": 0.5599317623188225,
+   "pocket_pixels_in_box": 68
+  },
+  "Hercules / CR": {
+   "share_inside": 0.8856781166480852,
+   "pocket_pixels_in_box": 138
+  },
+  "Beret / OLR": {
+   "share_inside": 0.1844832594914073,
+   "pocket_pixels_in_box": 23
+  },
+  "Hat / OLR": {
+   "share_inside": 0.6300227097866231,
+   "pocket_pixels_in_box": 19
+  }
+ }
+}

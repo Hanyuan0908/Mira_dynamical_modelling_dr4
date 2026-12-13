@@ -17524,6 +17524,54 @@ The model is the previous best: bar η 0.003 + spiral #69.
 - **Figure:** `figures/paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}`
   (7.1 × 4.25 in).
 
+## 2026-12-13 — Why our model does not look like Dillamore et al. (2025) Fig. 4, and the CR trapping region vs DR4
+
+**User:** "If you see Dillamore+2025's Fig.4, the model matches DR4 very closely with pattern speed 32.5 and eta=0.003, but why the same
+setup for us can't reproduce their results? And we see the mismatch between the CR contour and data?"
+
+**Their set-up, from the paper (arXiv:2503.02926, Sect. Simulation / Data / Calculation of separatrices).**
+- Potential: axisymmetrised Hunter+24 + the Hunter+24 bar harmonics.
+- Bar history: grown over 0–2 Gyr, decelerating from t1 ≈ 2 to t2 ≈ 3 Gyr, then constant η 0.003 from Ω_i 60; length scaled by Ω0/Ω_b(t).
+  Fiducial snapshot Ω_b 32.5 at t ≈ 7.2 Gyr. Our test-particle module copies this recipe.
+- Frame: Sun at R0 8.178, 30° from the bar, (v_R, v_φ, v_z) = (−11.1, 247.4, 7.25).
+- Tracers: a disc Exponential DF with J_φ,0 500, J_r,0 800, J_z,0 200 kpc km/s ("The large value of J_r,0 ensures that we generate a
+  large number of stars on eccentric orbits"; parameters chosen "instead of aiming to accurately model the distribution of stars in the
+  Milky Way"), plus a halo DF.
+- Separatrices: for the decelerating bar (η 0.003), "so enclose smaller volumes than in the steadily rotating case".
+
+**Answers.**
+1. **Their simulation does not reproduce DR4's disc structure either.** In their words: "not all features are reproduced by the
+   simulation; most notably, the observed peaks at L_z/R0 ≳ 200 km/s with v_R < 0 are not seen in the simulation", and "the inward-moving
+   features in the disc such as the Sirius moving group, the Horn and part of the Hat do not have analogues in the simulation". This is
+   the same as our bar-only model.
+2. **Their strong low-L_z islands (Iphicles, Beret) come from their tracer DF,** built for eccentric orbits. Our tracers are fitted to
+   DR4's mix (97% cold disc). Measured 2026-12-12: our Iphicles signal is 83% of DR4's but has 18% of DR4's stars per pixel, so it is not
+   significant.
+3. **The CR mismatch is not caused by our bar parameters.**
+   - Test: `scripts/resonance_separatrices_adopted_model.py` (new options `--omega --phib --S --f --vc --tag`; loop-variable bug fixed),
+     ~1.7 min per set.
+   - Comparison: `scripts/compare_trapping_regions_adopted_vs_dillamore2025_configuration.py` →
+     `results/trapping_regions_adopted_vs_dillamore2025_configuration.json`,
+     `figures/trapping_regions_on_dr4_adopted_bar_vs_dillamore2025_configuration.png`.
+   - Share of DR4's significant excess inside each steady-bar trapping region:
+
+     | configuration | Iphicles / CR | Hercules / CR | Beret / OLR | Hat / OLR |
+     |---|---|---|---|---|
+     | adopted (Ω_b 32.914, φ_b 24.05, S_L 1.173, S_A 1.066, S_Vc 1.026) | 0.63 | 0.88 | 0.42 | 0.25 |
+     | adopted, φ_b 30 | 0.64 | 0.88 | 0.42 | 0.25 |
+     | Dillamore (published H24: S = f = vc = 1; Ω_b 32.5, φ_b 30) | 0.56 | 0.89 | 0.18 | 0.63 |
+
+   - The Sun–bar angle changes nothing.
+   - Their configuration gives the same CR pockets. Both miss DR4's Iphicles excess at v_R ≈ −200…−150, L_z/R0 ≈ 0–50, outside the
+     pocket's lower-left edge.
+   - The configurations differ only at the OLR: theirs fits the Hat better (0.63 vs 0.25) and the Beret worse (0.18 vs 0.42).
+
+**Not yet tested.**
+- (a) Our figure draws STEADY pockets; theirs are decelerating (η 0.003), smaller and differently shaped. Decelerating-bar separatrices
+  need orbits integrated 4 Gyr forward in the slowing bar; the history tables currently end just after t_f.
+- (b) Whether our pipeline reproduces their simulation panel when given their configuration AND their eccentric-orbit DF: one forward run,
+  ~1 h. This would validate our pipeline against theirs.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
