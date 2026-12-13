@@ -17704,6 +17704,38 @@ seems to be higher than the observed signature".
 **Proposed (not run):** a forward run of our bar (+ spiral #69) with v_c ×1 (~40–60 min), to measure the disc shift (expected ≈ 0) and the
 halo cost directly.
 
+## 2026-12-13 — "But Dillamore et al. also refit the rotation curve and ours agreed": yes, but their Fig. 4 is drawn WITHOUT the refit
+
+**User:** "But Dillamore et al. also refit the rotation curve and ours agreed with their rotation curve very nicely, no?"
+
+**Yes, for the refit.**
+- Their halo-stream fit (Sect. 6: NFW halo + fixed Hunter+24 baryons, priors v_c0 229 ± 6) gives v_c(R0) 233.1 (+5.7/−5.8), M_20 2.17,
+  Ω_b 31.9.
+- Ours: 234.8 at Ω_b 32.914. On 2026-12-09 our track and theirs (with offsets) nearly coincided.
+
+**But their Fig. 4 is not drawn with the refit.** Its simulation and separatrices use the axisymmetrised Hunter+24 potential as published
+("a circular speed at the Sun's radius of v_c(R0) = 229 km/s"; our module gives 228.8) at Ω_b 32.5.
+
+**Circular-orbit resonances, L_z/R0** (`results/resonance_heights_dillamore2025_fitted_potentials.json`; each refit approximated as a
+uniform v_c scaling of Hunter+24 to their v_c(R0), whereas they replace the halo by an NFW):
+
+| potential | Ω_b | v_c(R0) | CR | 4:1 OLR | OLR |
+|---|---|---|---|---|---|
+| their Fig. 4 (H24) | 32.5 | 229.0 | 197.5 | 261.6 | 314.0 |
+| their fit, Eilers prior (main) | 31.9 | 233.1 | 208.6 | 274.6 | 328.8 |
+| their fit, GRAVITY prior | 33.1 | 239.0 | 211.3 | 278.7 | 334.0 |
+| their fit, uniform prior | 37.0 | 260.0 | 223.6 | 296.3 | 355.8 |
+| ours (adopted) | 32.914 | 234.8 | 205.1 | 271.1 | 325.1 |
+
+**Reading.**
+- Their own halo-fitted potential would put the disc CR at 208.6, 3.5 above ours and 11 above their Fig. 4. The OLR moves the same way.
+- So the disc–halo tension in v_c is present in their work too. It is not visible in their Fig. 4 because that figure uses the unrefitted
+  curve.
+- Their sim test notes the inferred v_c depends on the stream-to-orbit offsets (doubling the offset priors overestimates v_c by ~10
+  km/s). Those offsets come from the deceleration (2026-12-09).
+- *Hypothesis, untested:* with a weaker deceleration (smaller offsets) the halo streams would also prefer a lower v_c, closer to what the
+  disc resonance heights want.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
