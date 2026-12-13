@@ -1,0 +1,74 @@
+"""Bar-only resonance trapping regions at Omega_b 32.9 (solid; our measurement) and 35 (dashed) on DR4's v_R excess in the v_R-v_phi plane.
+
+Asked by the user (2026-12-13): "If we ignore the slow spiral and don't match the Sirius structure, just in the vR-vphi plot, can you show me
+the contour of the bar resonances with pattern speed of 35 and 32.9 as we measured with the former in dashed line and latter in solid line to
+see how much difference and whether we can explain better with 35".
+Background: DR4's significant positive v_R excess (Dillamore Fig. 4 volume; the functions of the paper figure). Trapping regions: the adopted
+bar (S_L 1.173, S_A 1.066, v_c x 1.026, phi_b 24.05), STEADY at each Omega_b (resonance_separatrices_adopted_model.py), CR / OLR / 1:1.
+Measure: the share of DR4's significant excess in each feature box inside the matching trapping region (as
+compare_trapping_regions_adopted_vs_dillamore2025_configuration.py), and the mean L_z/R0 of the upper CR / OLR regions at v_R 0-150.
+Run: python plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py
+Out: figures/bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png, results/bar_trapping_regions_omega32p9_vs_35_on_dr4.json
+"""
+import json
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.lines import Line2D
+from scipy.ndimage import gaussian_filter
+
+import dillamore_fig4_full_plane_gaia_dr4_vs_bar_and_spiral_models as D
+import plot_paper_dillamore_style_resonances_dr4_vs_best_model as F
+import plot_solar_neighbourhood_resonances_data_vs_test_particles as P
+from compare_trapping_regions_adopted_vs_dillamore2025_configuration import BOX
+from common import INK, RESULTS_DIR, savefig, set_style
+
+FILES = {"32.9": ("resonance_separatrices_adopted_model_constant_omega32.914.npz", "-"),
+         "35": ("resonance_separatrices_adopted_model_constant_omega35.000_adopted_bar_omega35.npz", "--")}
+RES = (("CR", "tab:blue"), ("OLR", "tab:orange"), ("1:1", "tab:green"))
+
+
+def main():
+    C = np.load(P.CACHE)
+    ex = F.excess(C["dill_n"].astype(float))
+    xc, yc = 0.5 * (D.VB[0][1:] + D.VB[0][:-1]), 0.5 * (D.VB[1][1:] + D.VB[1][:-1])
+    out = {}
+    for om, (fn, _) in FILES.items():
+        S = np.load(RESULTS_DIR / fn)
+        iv = np.clip(np.searchsorted(S["vR"], xc), 0, len(S["vR"]) - 1)
+        ip = np.clip(np.searchsorted(S["vphi"], yc), 0, len(S["vphi"]) - 1)
+        VR, VP = np.meshgrid(S["vR"], S["vphi"], indexing="ij")
+        o = {}
+        for bn, (res, vr, lz) in BOX.items():
+            box = ((xc >= vr[0]) & (xc < vr[1]))[:, None] & ((yc >= lz[0]) & (yc < lz[1]))[None, :]
+            o[bn] = float(ex[box & S[res][np.ix_(iv, ip)]].sum() / ex[box].sum())
+        for res in ("CR", "OLR"):
+            m = S[res] & (VR >= 0) & (VR <= 150) & (VP > 100)
+            o[f"{res}_upper_mean_Lz_over_R0"] = float(VP[m].mean())
+        out[om] = o
+        print(f"Omega_b {om}: " + "; ".join(f"{k} {v:.2f}" if v < 2 else f"{k} {v:.1f}" for k, v in o.items()))
+    json.dump(out, open(RESULTS_DIR / "bar_trapping_regions_omega32p9_vs_35_on_dr4.json", "w"), indent=1)
+
+    set_style()
+    fig, ax = plt.subplots(figsize=(7.2, 5.4), layout="constrained")
+    ax.contour(xc, yc, ex.T, levels=ex.max() * np.logspace(-4.0, -0.05, 20), colors=INK, linewidths=0.5)
+    for om, (fn, ls) in FILES.items():
+        S = np.load(RESULTS_DIR / fn)
+        for nm, col in RES:
+            ax.contour(S["vR"], S["vphi"], gaussian_filter(S[nm.replace(":", "to")].astype(float), 0.7).T, levels=[0.5], colors=[col],
+                       linewidths=1.7, linestyles=ls)
+    for txt, xy, kw in (("Hercules", (190, 62), dict(ha="center")), ("Sirius/Horn", (-150, 300), dict(ha="right")), ("Hat", (75, 335), {}),
+                        ("Iphicles", (-120, -55), dict(fontweight="bold", ha="center")), ("Beret", (-318, -32), dict(fontweight="bold", ha="center"))):
+        ax.text(*xy, txt, fontsize=10, color=INK, va="center", **kw)
+    hs = [Line2D([], [], color=INK, lw=0.8, label=r"DR4 $v_R$ excess")]
+    hs += [Line2D([], [], color=col, lw=1.7, label=nm) for nm, col in RES]
+    hs += [Line2D([], [], color="0.3", lw=1.7, ls="-", label=r"$\Omega_b = 32.9$ (measured)"),
+           Line2D([], [], color="0.3", lw=1.7, ls="--", label=r"$\Omega_b = 35$")]
+    ax.legend(handles=hs, loc="lower right", fontsize=9.5, ncol=2, frameon=True, framealpha=0.9)
+    ax.set(xlim=(-400, 400), ylim=(-150, 350), xlabel=r"$v_R$ [km s$^{-1}$]", ylabel=r"$L_z / R_0$ [km s$^{-1}$]",
+           title=r"Bar trapping regions (steady; adopted bar, $v_c \times 1.026$) on DR4, $|R - R_0| < 1$ kpc")
+    savefig(fig, "bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess")
+
+
+if __name__ == "__main__":
+    main()

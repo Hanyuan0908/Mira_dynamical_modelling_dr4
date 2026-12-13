@@ -17806,6 +17806,38 @@ best, right?"
 - It is our best model with the Mira-measured rotation curve (S_Vc 1.026 ± 0.010), and the best of all tested on the halo streams.
 - The same model with v_c × 1 scores better on the disc even with the spiral tuned for × 1.026.
 
+## 2026-12-13 — Bar-only trapping regions at Ω_b 35 (dashed) vs 32.9 (solid) on DR4's v_R–v_φ excess
+
+**User:** "If we ignore the slow spiral and don't match the Sirius structure, just in the vR-vphi plot, can you show me the contour of the
+bar resonances with pattern speed of 35 and 32.9 as we measured with the former in dashed line and latter in solid line to see how much
+difference and whether we can explain better with 35".
+
+**Set-up.**
+- Pockets: our adopted bar (S_L 1.173, S_A 1.066, v_c × 1.026, φ_b 24.05), steady trapping regions at Ω_b 35 (new; 2.5 min; 99.8% finite;
+  CR 0.066, OLR 0.037, 1:1 0.025) and at 32.914.
+- Drawn on DR4's significant positive v_R excess (Dillamore Fig. 4 volume).
+- Script `scripts/plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py` → `figures/bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png`,
+  `results/bar_trapping_regions_omega32p9_vs_35_on_dr4.json`.
+
+**Share of DR4's significant excess inside the matching trapping region:**
+
+| | Ω_b 32.9 | Ω_b 35 |
+|---|---|---|
+| Hercules / CR | 0.88 | 0.88 |
+| Hat / OLR | 0.25 | 0.68 |
+| Iphicles / CR | 0.63 | 0.54 |
+| Beret / OLR | 0.42 | 0.18 |
+| upper CR region, mean L_z/R0 (v_R 0–150) | 178.4 | 168.3 |
+| upper OLR region, mean L_z/R0 (v_R 0–150) | 286.4 | 278.2 |
+
+**Reading.**
+- Ω_b 35 lowers the disc resonances by 8–10 km/s in L_z/R0 and fits the Hat much better (0.68 vs 0.25), with Hercules unchanged (0.88).
+- The low-L_z halo features get worse: Iphicles 0.54, Beret 0.18.
+- This is the same pattern as Dillamore's configuration (Hat 0.63, Beret 0.18) and as v_c × 1 (CR region 169.5 at Ω_b 32.9).
+- For the disc, Ω_b 35 at v_c × 1.026 acts like Ω_b 32.9 at v_c × 1. This is consistent with the 2026-12-11 (Ω_b, η) grid, where the
+  disc plane wanted Ω_b ≈ 34.2.
+- 35 lies above our Mira 84th percentile (34.04).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18057,6 +18089,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/disc_velocity_plane_and_halo_radial_phase_space_dr4_vs_bar_plus_slow_spiral.{png,pdf}` | PAPER: (a) DR4 / (b) model v_R–v_φ in the Dillamore Fig. 4 style (excess contours + trapping regions); (c) halo R–v_R with stream peaks; model bar Ω_b 32.914, η 0.003 + slow m = 2 spiral #69 (2026-12-12; η 0.0015 version via the default --run-file) |
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model.{png,pdf}` | PAPER (two panels): (a) DR4 v_R excess + bar CR/OLR/1:1 trapping regions + slow-spiral-induced signature; (b) halo R–v_R, DR4 (orange) vs model (resonance colours) stream peaks with feature-width error bars; model bar η 0.003 + spiral #69 (2026-12-13) |
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model_original_hunter24_rotation_curve.{png,pdf}` | the same with the original Hunter+24 rotation curve (v_c(R0) 228.8): disc shift +3, signs 0.84, Sirius −0.10/−0.12; halo streams +22/+25 (2026-12-13) |
+| `bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32.9 (solid) vs 35 (dashed) on DR4's v_R excess; Hat in OLR 0.25 → 0.68, Beret 0.42 → 0.18 (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
