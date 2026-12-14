@@ -29,7 +29,8 @@ Upper-triangle panels:
   the x1 panel carries "R_x1 = X.X kpc".
 Cache: data/final_model_corner_insets_cache.npz.
 Figure: figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}
-Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py [--replot] [--vc-fixed-at-1]
+Run: python scripts/plot_final_model_corner_hunter24_vc_rescaled.py [--replot] [--vc-fixed-at-1] [--single-column]
+     (--single-column: 3.6 in wide at print font sizes -> <figure>_single_column.{png,pdf}; user 2026-12-14)
      (--vc-fixed-at-1: S_Vc = 1 chain, 4 x 4 -> figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf})
 """
 import argparse
@@ -97,6 +98,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replot", action="store_true")
     ap.add_argument("--vc-fixed-at-1", action="store_true", help="the S_Vc = 1 posterior (4 x 4 corner)")
+    ap.add_argument("--single-column", action="store_true", help="3.6 in wide at print font sizes; file name + _single_column")
     a = ap.parse_args()
     chain, x1_json, cache, fig_name = ((CHAIN_VC1, X1_JSON_VC1, CACHE_VC1, FIG_VC1) if a.vc_fixed_at_1 else (CHAIN, X1_JSON, CACHE, FIG))
     ch_all = np.load(chain).astype(float)
@@ -122,73 +124,131 @@ def main():
     print(f"x1: design point {int(D['x1_idx'])}, {int(D['x1_n'])} orbits, R_x1 = {float(D['R_x1']):.2f} kpc; snapshots {float(D['t_lo']):.2f}-"
           f"{float(D['t_hi']):.2f} Gyr")
 
+    # sizes: the full-page figure (11 in) or the single-column one (3.6 in, true print size; user, 2026-12-14: "make the words in the corner
+    # plots in larger fontsize? I'm using that plot as a single columned figure"); in inches so the layout holds for 4 x 4 and 5 x 5
+    sc = a.single_column
+    Z = (dict(W=3.6, lab=10.0, tick=7.5, diag=7.5, leg=7.0, tag=8.5, txt=7.0, hist=0.9, cont=0.7, l1=1.2, l2=1.0, l3=0.9, nt=3, mar=0.52,
+              ylab_in=0.34, xlab_in=0.27, tickspace_in=0.27, pad=0.03, dpi=400)
+         if sc else
+         dict(W=11.0, lab=14.0, tick=10.5, diag=11.5, leg=10.5, tag=13.0, txt=10.5, hist=1.6, cont=1.2, l1=2.0, l2=1.5, l3=1.3, nt=4, mar=0.99,
+              ylab_in=0.66, xlab_in=0.57, tickspace_in=None, pad=0.15, dpi=None))
+    W = Z["W"]
+    if sc and fig_name == FIG:
+        fig_name = FIG + "_single_column"
+    elif sc:
+        fig_name = fig_name + "_single_column"
     set_style()
-    plt.rcParams.update({"axes.labelsize": 14, "xtick.labelsize": 10.5, "ytick.labelsize": 10.5})
+    plt.rcParams.update({"axes.labelsize": Z["lab"], "xtick.labelsize": Z["tick"], "ytick.labelsize": Z["tick"]})
+    if sc:
+        plt.rcParams.update({"lines.linewidth": 0.8})            # corner's dashed 16/50/84% lines use the default width
     col = BLUE_RAMP[5]
-    fig = corner.corner(ch, labels=LABELS[:n], bins=30, smooth=1.0, color=col, quantiles=[0.16, 0.5, 0.84], plot_datapoints=False,
+    lft, rgt, top_m, ws = Z["mar"] / W, 0.99 if sc else 0.985, 0.99 if sc else 0.985, 0.06 if sc else 0.05
+    cell = W * (rgt - lft) / (n + ws * (n - 1))
+    # corner puts the axis labels at -(0.3 + labelpad) panel sizes: single column, just outside the rotated tick labels (tickspace_in);
+    # full page, the 5 x 5 distance (0.10) kept in inches for 4 x 4
+    lp = (Z["tickspace_in"] / cell - 0.3) if sc else 0.4 * (n + 0.05 * (n - 1)) / 5.2 - 0.3
+    labels = list(LABELS[:n])
+    if sc:                                                       # the long unit on two lines (it would run into the next label)
+        labels[0] = r"$\Omega_b$" + "\n" + r"[km s$^{-1}$ kpc$^{-1}$]"
+    fig = corner.corner(ch, labels=labels, bins=30, smooth=1.0, color=col, quantiles=[0.16, 0.5, 0.84], plot_datapoints=False,
                         fill_contours=True, levels=(0.393, 0.865), truths=None,   # Hunter+24 reference lines removed (user, 2026-12-11)
-                        label_kwargs=dict(fontsize=14), labelpad=0.4 * (n + 0.05 * (n - 1)) / 5.2 - 0.3, max_n_ticks=4, hist_kwargs=dict(lw=1.6),
-                        # corner puts the labels at -(0.3 + labelpad) panel sizes; this keeps the 5 x 5 distance (0.10) in inches for 4 x 4
-                        contour_kwargs=dict(linewidths=1.2))
-    fig.set_size_inches(11.0, 11.0)
-    fig.subplots_adjust(left=0.09, bottom=0.09, right=0.985, top=0.985, wspace=0.05, hspace=0.05)
+                        label_kwargs=dict(fontsize=Z["lab"]), labelpad=lp, max_n_ticks=Z["nt"], hist_kwargs=dict(lw=Z["hist"]),
+                        contour_kwargs=dict(linewidths=Z["cont"]))
+    fig.set_size_inches(W, W)
+    fig.subplots_adjust(left=lft, bottom=lft, right=rgt, top=top_m, wspace=ws, hspace=ws)
     axes = np.array(fig.axes).reshape(n, n)
+    if sc:
+        for ax in fig.axes:
+            ax.tick_params(length=2.5, width=0.6, pad=1.5)
+            for sp in ax.spines.values():
+                sp.set_linewidth(0.6)
+    rend = fig.canvas.get_renderer()
     for i in range(n):                                   # median and 16-84% INSIDE the diagonal panel (frees the cell above for the insets)
         ax = axes[i, i]
         ax.set_ylim(0, ax.get_ylim()[1] * 1.45)
         lo, md, hi = q[:, i]
         fmt = ".1f" if i in (0, 1) else ".2f" if i in (2, 3) else ".3f"
-        ax.text(0.5, 0.97, f"{SHORT[i]} = {md:{fmt}}" + rf"$^{{+{hi - md:{fmt}}}}_{{-{md - lo:{fmt}}}}$" + UNITS[i], transform=ax.transAxes,
-                ha="center", va="top", fontsize=11.5, color=INK, zorder=10,
-                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))   # over the dashed quantile lines
+        num = f"{md:{fmt}}" + rf"$^{{+{hi - md:{fmt}}}}_{{-{md - lo:{fmt}}}}$" + UNITS[i]
+        # single column: the number only (the column's axis label names the parameter), shrunk if wider than 95% of the panel
+        s_txt, fs = (num, Z["diag"]) if sc else (f"{SHORT[i]} = " + num, Z["diag"])
+        tx = ax.text(0.5, 0.97, s_txt, transform=ax.transAxes, ha="center", va="top", fontsize=fs, color=INK, zorder=10,
+                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))   # over the dashed quantile lines
+        while sc and tx.get_window_extent(rend).width > 0.95 * ax.get_window_extent(rend).width and fs > 5.5:
+            fs -= 0.25
+            tx.set_fontsize(fs)
 
-    def box(r0, c0, r1, c1, pl=0.0, pb=0.0, pt=0.0, pr=0.0):
-        p0, p1 = axes[r0, c0].get_position(), axes[r1, c1].get_position()
-        x0, x1_, y1, y0 = p0.x0 + pl, p1.x1 - pr, p0.y1 - pt, p1.y0 + pb
-        return fig.add_axes([x0, y0, x1_ - x0, y1 - y0])
-
-    # the two panels stacked vertically in the free block rows 0-2 x columns 3-4, 1.5 cells tall each (user, 2026-12-11: "Make the two
-    # additional panels larger and maybe stack them vertically. In the bar length one, also label R_x1 = X.X kpc")
-    c0 = n - 2                                                    # 5 x 5: rows 0-2 x columns 3-4; 4 x 4: rows 0-1 x columns 2-3
+    # the two panels stacked vertically in the free block of the upper triangle (5 x 5: rows 0-2 x columns 3-4; 4 x 4: rows 0-1 x columns
+    # 2-3) (user, 2026-12-11: "Make the two additional panels larger and maybe stack them vertically. In the bar length one, also label
+    # R_x1 = X.X kpc")
+    c0 = n - 2
     top, bot = axes[0, c0].get_position().y1, axes[n - 3, c0].get_position().y0
-    xl, xr = axes[0, c0].get_position().x0 + 0.06, axes[0, n - 1].get_position().x1 - 0.005
+    xl, xr = axes[0, c0].get_position().x0 + Z["ylab_in"] / W, axes[0, n - 1].get_position().x1 - 0.005
     mid = 0.5 * (top + bot)
-    gap_lab = 0.052                                               # room for the upper panel's x label
-    ax = fig.add_axes([xl, mid + gap_lab, xr - xl, top - 0.006 - mid - gap_lab])
+    gap_lab = Z["xlab_in"] / W                                    # room for the upper panel's x label
+    pos_a = [xl, mid + gap_lab, xr - xl, top - 0.006 - mid - gap_lab]
+    pos_b = [xl, bot + gap_lab, xr - xl, mid - 0.012 - bot - gap_lab]
+    if sc and n == 5:
+        # single column, 5 x 5: the stacked block (2 cells wide) is too narrow at 3.6 in; (a) across row 0 x columns 2-4, (b) in rows 1-2 x
+        # columns 3-4 (all free cells of the upper triangle)
+        r0, r2 = axes[0, 2].get_position(), axes[2, 3].get_position()
+        xa = r0.x0 + Z["ylab_in"] / W
+        pos_a = [xa, r0.y0, xr - xa, r0.y1 - 0.006 - r0.y0]
+        xb = axes[0, 3].get_position().x0 + Z["ylab_in"] / W
+        yb1 = r0.y0 - gap_lab
+        pos_b = [xb, r2.y0 + gap_lab, xr - xb, yb1 - r2.y0 - gap_lab]
+    ax = fig.add_axes(pos_a)
     R = D["R_a2"]
     ax.fill_between(R, D["a2_q"][0], D["a2_q"][2], color=col, alpha=0.25, lw=0)
-    ax.plot(R, D["a2_q"][1], color=col, lw=2.0, label="this work")
-    ax.plot(R, D["a2_h24"], color=INK, lw=1.5, ls="--", label="Hunter+24")
-    ax.legend(loc="upper right", frameon=False, fontsize=10.5, handlelength=1.6, borderaxespad=0.3)
+    ax.plot(R, D["a2_q"][1], color=col, lw=Z["l1"], label="this work")
+    ax.plot(R, D["a2_h24"], color=INK, lw=Z["l2"], ls="--", label="Hunter+24")
+    ax.legend(loc="upper right", frameon=False, fontsize=Z["leg"], handlelength=1.4 if sc else 1.6, borderaxespad=0.15 if sc else 0.3,
+              labelspacing=0.1 if sc else 0.5, borderpad=0.1 if sc else 0.4)
     ax.set_xlim(0, 8)
-    ax.set_ylim(0, 0.6)
-    ax.set_xlabel(r"$R$ [kpc]")
-    ax.set_ylabel(r"$A_2/A_0$")
-    ax.text(0.03, 0.96, "(a)", transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)   # user, 2026-12-12
+    ax.set_ylim(0, 0.9 if sc else 0.6)              # single column: room above the curves (band <= 0.48) for the two-line legend
+    if sc:
+        ax.set_yticks([0, 0.4, 0.8])
+    ax.set_xlabel(r"$R$ [kpc]", labelpad=1 if sc else 4)
+    ax.set_ylabel(r"$A_2/A_0$", labelpad=1 if sc else 4)
+    ax.text(0.03, 0.96, "(a)", transform=ax.transAxes, ha="left", va="top", fontsize=Z["tag"], fontweight="bold", color=INK)   # user, 2026-12-12
+    insets = [ax]
     # x1 orbits (lower half): bar length; equal scale, the box decides the y range
-    ax = fig.add_axes([xl, bot + gap_lab, xr - xl, mid - 0.012 - bot - gap_lab])
+    ax = fig.add_axes(pos_b)
     ex, ey = np.linspace(-6, 6, 121), np.linspace(-4, 4, 81)
     h = np.histogram2d(D["xy"][:, 0], D["xy"][:, 1], bins=[ex, ey])[0]
     ax.pcolormesh(ex, ey, np.where(h > 0, h, np.nan).T, cmap=CMAP_SEQ_W, norm=LogNorm(vmin=1, vmax=h.max()), rasterized=True)
     Rx1 = float(D["R_x1"])
     for s in (-1, 1):
-        ax.axvline(s * Rx1, color=INK, lw=1.3, ls="--")
+        ax.axvline(s * Rx1, color=INK, lw=Z["l3"], ls="--")
     ax.set_xlim(-6, 6)
     ax.set_ylim(-4, 4)
     ax.set_aspect("equal", adjustable="datalim")
-    ax.text(Rx1 - 0.15, 0.95, rf"$R_{{x1}} = {Rx1:.1f}$ kpc", transform=ax.get_xaxis_transform(), ha="right", va="top", fontsize=11.5,
-            color=INK, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
-    ax.set_xlabel(r"$x$ [kpc]")
-    ax.set_ylabel(r"$y$ [kpc]")
+    # x_1, not x1 (user, 2026-12-14: "and x1 orbits is x_1, not x1")
+    # full page: right-aligned at the +R_x1 line, top. Single column, 5 x 5 (taller, narrower panel): centred at the bottom, "(b)" and
+    # "x_1 orbits" on the top row; 4 x 4 (short, wide panel: empty sides): centred at the top, "x_1 orbits" bottom left
+    lay5 = sc and n == 5
+    ax.text(0.0 if sc else Rx1 - 0.15, 0.04 if lay5 else 0.95, rf"$R_{{x_1}} = {Rx1:.1f}$ kpc", transform=ax.get_xaxis_transform(),
+            ha="center" if sc else "right", va="bottom" if lay5 else "top", fontsize=Z["txt"] + (0 if sc else 1), color=INK, zorder=10,
+            bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.9))
+    ax.set_xlabel(r"$x$ [kpc]", labelpad=1 if sc else 4)
+    ax.set_ylabel(r"$y$ [kpc]", labelpad=1 if sc else 4)
     ax.set_xticks([-5, 0, 5])
-    ax.text(0.03, 0.96, "(b)", transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold", color=INK, zorder=10,
+    ax.set_yticks([-4, 0, 4] if sc else [-4, -2, 0, 2, 4])
+    ax.text(0.03, 0.96, "(b)", transform=ax.transAxes, ha="left", va="top", fontsize=Z["tag"], fontweight="bold", color=INK, zorder=10,
             bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
-    ax.text(0.03, 0.05, "x1 orbits", transform=ax.transAxes, ha="left", va="bottom", fontsize=10.5, color=INK,
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
+    ax.text(0.97 if lay5 else 0.03, 0.96 if lay5 else 0.05, r"$x_1$ orbits", transform=ax.transAxes, ha="right" if lay5 else "left",
+            va="top" if lay5 else "bottom", fontsize=Z["txt"], color=INK, zorder=10, bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
+    insets.append(ax)
+    if sc:
+        for ax in insets:
+            ax.tick_params(length=2.5, width=0.6, pad=1.5, labelsize=Z["tick"] - 0.5)
+            ax.xaxis.label.set_size(Z["lab"] - 1.5)
+            ax.yaxis.label.set_size(Z["lab"] - 1.5)
+            for sp in ax.spines.values():
+                sp.set_linewidth(0.6)
 
     out = FIG_DIR / f"{fig_name}.png"
     for ext in (".png", ".pdf"):
-        fig.savefig(out.with_suffix(ext), pad_inches=0.15)     # house style crops tight; a small pad keeps the edge labels whole
+        fig.savefig(out.with_suffix(ext), pad_inches=Z["pad"], dpi=Z["dpi"])   # house style crops tight; a small pad keeps the edge labels whole
     print(f"saved figures/{fig_name}.png")
 
 

@@ -18005,6 +18005,33 @@ vc(R0) = 228.8 km s-1, original Hunter+24), |R - R0| < 1 kpc' is not needed 3. p
 - The rotation curve is no longer stated on the figure; it must go in the caption (v_c(R0) 234.8 adopted, or 228.8 for the original
   Hunter+24 version).
 
+## 2026-12-14 — Single-column versions of the paper corner plots; x_1 notation
+
+**User:** "Can you make the words in the corner plots in larger fontsize? I'm using that plot as a single columned figure", and "x1 orbits
+is x_1, not x1".
+
+**What changed** (`scripts/plot_final_model_corner_hunter24_vc_rescaled.py`):
+- New option `--single-column`: the figure is built at its print size, 3.6 in wide (as the literature figure), rather than at 11 in and
+  shrunk 3×, where 14 pt labels would print at ~4.5 pt.
+- Print sizes: axis labels 10 pt, ticks 7.5 pt, diagonal numbers 7.5 pt, inset text 7 pt, dashed 16/50/84% lines 0.8 pt, PNG at 400 dpi.
+- Axis labels sit just outside the rotated tick labels: corner's labelpad is derived from the panel size.
+- The Ω_b unit is on a second line (it ran into the next label).
+- The diagonal numbers drop the symbol, since the column's axis label names it. Each is shrunk if wider than 95% of its panel; none was.
+- Insets:
+  - 4 × 4 (S_Vc = 1): the stacked block in rows 0–1 × columns 2–3. Panel (b) has "(b)" and R_{x_1} along the top and "x_1 orbits" at the
+    bottom left.
+  - 5 × 5 (adopted): (a) across row 0 × columns 2–4, (b) in rows 1–2 × columns 3–4; the stacked block was too narrow at 3.6 in. Panel
+    (b) has "(b)" and "x_1 orbits" along the top and R_{x_1} at the bottom.
+  - A₂/A₀ y-range 0–0.9 so the two-line legend clears the band (≤ 0.48).
+- x_1 notation ("$x_1$ orbits", "$R_{x_1}$") in all four figures. The full-page versions were re-rendered with only this change.
+
+**Figures** (`figures/paper/`):
+- `final_model_corner_hunter24_bar_and_rotation_curve_rescaled_single_column.{png,pdf}` (adopted, 5 × 5);
+- `final_model_corner_hunter24_bar_without_rotation_curve_rescaling_single_column.{png,pdf}` (S_Vc = 1, 4 × 4);
+- the full-page `final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` and
+  `final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}` (x_1 only).
+- Numbers unchanged (same chains and inset caches).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18261,6 +18288,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 32.9 / 35 on DR4's v_R excess, three panels; v_c × 1.026 and × 1 versions (2026-12-14) |
 | `paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
+| `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column.{png,pdf}` | PAPER: single-column (3.6 in, print fonts) corner plots, adopted 5 × 5 and S_Vc = 1 4 × 4 (2026-12-14) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): literature comparison with This work from S_Vc = 1, Ω_b 33.01, R_x1 4.15 (2026-12-14) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
