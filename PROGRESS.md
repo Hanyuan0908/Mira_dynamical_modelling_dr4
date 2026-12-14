@@ -18129,6 +18129,22 @@ moved ("Iphicles" to (−60, −42), Beret arrow from (−338, −62) to (−302
 
 - The two-panel paper resonance figure (with the slow spiral) still uses the old `excess()` style.
 
+## 2026-12-14 — Earlier contour style kept as a second version of the paper trapping-region figure, Beret circled
+
+**User:** "Let's keep the previous version too, but do try to label Beret more obviously on that version too".
+
+**Two versions** of the three-pattern-speed figure (Ω_b 31 / 33.0 / 35, S_Vc = 1 posterior bar). One run of
+`scripts/plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py` makes both:
+- `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}`: Dillamore+25 style (G); unchanged.
+- `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane_significant_pixels_only.{png,pdf}`: the earlier style
+  (10 km/s, p < 0.01 pixels in islands ≥ 4 px, 4 decades; `excess()`).
+  - The Beret's 5 pixels (centre v_R −290, L_z/R0 32) are circled by a dashed 70 × 60 km/s ellipse in every panel, so the OLR crescent can
+    be followed across Ω_b.
+  - In (a): a bold 9.5 pt "Beret" with an arrow to the ellipse.
+- `results/paper_bar_trapping_regions_at_three_pattern_speeds.json` holds the shares on both maps. Earlier style at Ω_b 31 / 33.0 / 35:
+  Hercules 0.84 / 0.83 / 0.81, Hat 0.28 / 0.71 / 0.60, Iphicles 0.53 / 0.57 / 0.42, Beret 0.42 / 0.18 / 0.00. These equal the numbers
+  before the style change.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18384,6 +18400,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 33.0 (this work) / 35 on DR4's v_R excess, the S_Vc = 1 posterior bar with v_c × 1 (remade 2026-12-14; the v_c × 1.026 and adopted-shape v_c × 1 versions deleted) |
+| `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane_significant_pixels_only.{png,pdf}` | PAPER (alternative): the same in the earlier contour style (p < 0.01 pixels only), Beret circled in every panel (2026-12-14) |
 | `contour_style_options_for_beret_prominence_dr4_vR_excess.png` | six ways of contouring DR4's v_R excess (A current … G adopted, Dillamore+25-like); Beret 2 → 6 levels with G (2026-12-14) |
 | ~~`paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`~~ DELETED 2026-12-14 (user: keep only the single-column version) | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
 | `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column.{png,pdf}` | PAPER: single-column (3.6 in, print fonts) corner plots, adopted 5 × 5 and S_Vc = 1 4 × 4 (2026-12-14) |
