@@ -1,0 +1,39 @@
+{
+ "partial": false,
+ "chain": "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy",
+ "k": 12,
+ "adopted_model": {
+  "params": [
+   "S_L",
+   "S_A"
+  ],
+  "coef": [
+   0.8702780761745533,
+   1.583751361866787,
+   1.3696159497608622
+  ],
+  "rms": 0.2192452981814179,
+  "loo_rms": 0.3237894060193503
+ },
+ "R_x1_adopted_no_scatter_q16_50_84": [
+  3.9142340022389366,
+  4.129502522648236,
+  4.376606211110069
+ ],
+ "R_x1_adopted_q16_50_84": [
+  3.7627001485273555,
+  4.146952430663457,
+  4.546285680232349
+ ],
+ "check_S_L_S_A_S_Vc_model_q16_50_84": [
+  3.8289894437239,
+  4.235596760653252,
+  4.658179529229091
+ ],
+ "adopted_chain_R_x1_q16_50_84": [
+  3.8321943715219526,
+  4.21737500263195,
+  4.606336717285798
+ ],
+ "adopted": "linear fit in S_L+S_A from x1_dynamical_length_posterior_spread.json (K = 12 design points), the S_Vc = 1 chain propagated, Gaussian scatter = leave-one-out rms (0.324 kpc) added"
+}

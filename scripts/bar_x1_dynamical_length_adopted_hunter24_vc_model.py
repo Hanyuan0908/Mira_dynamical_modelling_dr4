@@ -10,7 +10,8 @@ x vc_scale^2); the same per-orbit analysis (analyse_chunk: complex-signal freque
 shape windows), classify (tol 0.1, drift <= -1.2, >= 90% x1 windows), second-peak removal (x1_main_body.main_body_cut), R_x1 = p99 of the
 x1 R_apo (L_PCT).
 Output: ~/mira_dr4_runs/<run>/x1_filter_NNNN.npz (per-orbit table), results/<run>/x1_adopted_model_point.json
-Run: python scripts/bar_x1_dynamical_length_adopted_hunter24_vc_model.py [--threads 6]
+Run: python scripts/bar_x1_dynamical_length_adopted_hunter24_vc_model.py [--threads 6] [--vc-fixed-at-1]
+     (--vc-fixed-at-1: the S_Vc = 1 chain -> results/<run>/x1_vc_fixed_at_1_model_point.json; user 2026-12-14)
 """
 import argparse
 import json
@@ -27,16 +28,23 @@ from bar_x1_regular_and_shape_filter_dr4_frame8 import analyse_chunk, classify, 
 from x1_main_body import main_body_cut
 
 CHAIN = vc.OUT / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"
+# the same fit with S_Vc fixed at 1 (user, 2026-12-14: "another version of the corner plots and pattern speed/bar length comparison plot with
+# our final version of the posterior without Vc rescaling")
+CHAIN_VC1 = vc.OUT / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy"
+POINT_JSON = {CHAIN.name: "x1_adopted_model_point.json", CHAIN_VC1.name: "x1_vc_fixed_at_1_model_point.json"}
 
 
-def pick_point():
-    ch = np.load(CHAIN).astype(float)                                   # Omega, phi_b, S, bar_frac, vc_scale
+def pick_point(chain=CHAIN, force_idx=None):
+    ch = np.load(chain).astype(float)                                   # Omega, phi_b, S, bar_frac, vc_scale
     q = np.percentile(ch, [16, 50, 84], axis=0)
     half = 0.5 * (q[2] - q[0])
+    if np.any(half <= 0):                  # a fixed column (S_Vc = 1): measure its distance in the free chain's half-width instead
+        qf = np.percentile(np.load(CHAIN).astype(float), [16, 84], axis=0)
+        half = np.where(half > 0, half, 0.5 * (qf[1] - qf[0]))
     d = pd.read_csv(vc.OUT / "design.csv")
     X = np.column_stack([d.Omega_abs, d.phi_b_deg, np.exp(d.lnS), np.exp(d.lnf), d.vc_scale])
     dist = np.sqrt(np.sum(((X - q[1]) / half) ** 2, axis=1))
-    k = int(np.argmin(dist))
+    k = int(np.argmin(dist)) if force_idx is None else int(np.flatnonzero(d.idx.values == force_idx)[0])
     row = d.iloc[k]
     ev = pd.read_csv(vc.OUT / "evals_sym.csv")
     col = [c for c in ev.columns if c.startswith("chi2_B") and "r0.3_z2_dz2" in c][0]
@@ -91,8 +99,14 @@ def x1_length(out_file):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads", type=int, default=6)
+    ap.add_argument("--vc-fixed-at-1", action="store_true", help="use the S_Vc = 1 chain (CHAIN_VC1)")
+    # 2026-12-14, S_Vc = 1 chain: the nearest point (idx 306, 1.98 half-widths) has S_A 0.83 vs the median 1.08 and chi2 +91.6 above the
+    # run's best; idx 973 is as near (2.08), the run's best point, and nearer in (S_L, S_A) (1.07 vs 1.75 half-widths) -> --idx 973
+    ap.add_argument("--idx", type=int, default=None, help="use this design point instead of the nearest one")
     a = ap.parse_args()
-    idx, p, dist, dchi2, q = pick_point()
+    chain = CHAIN_VC1 if a.vc_fixed_at_1 else CHAIN
+    out_json = vc.OUT / POINT_JSON[chain.name]
+    idx, p, dist, dchi2, q = pick_point(chain, a.idx)
     print(f"adopted posterior median: Omega {q[1, 0]:.2f}, phi {q[1, 1]:.1f}, S {q[1, 2]:.3f}, bar_frac {q[1, 3]:.3f}, vc {q[1, 4]:.4f}")
     print(f"closest design point idx {idx}: Omega {p.Omega_abs:.2f}, phi {p.phi_b_deg:.1f}, S {np.exp(p.lnS):.3f}, bar_frac {np.exp(p.lnf):.3f}, "
           f"vc {p.vc_scale:.4f}; distance {dist:.2f} half-widths; chi2 above the run's best {dchi2:.1f}")
@@ -103,10 +117,12 @@ def main():
                n_regular=int(reg.sum()), n_x1=int(x1.sum()), second_peak_cut_kpc=(None if not np.isfinite(cut) else cut), n_removed=nrem,
                n_x1_main=int(keep_x1.sum()), R_x1_p99=L["p99"], R_x1_p995=L["p995"], R_x1_max=L["max"],
                x1_stars=[int(s) for s in T[keep_x1, 0]])
-    json.dump(res, open(vc.OUT / "x1_adopted_model_point.json", "w"), indent=1)
+    res["chain"] = chain.name
+    res["chosen_by"] = "nearest design point" if a.idx is None else f"--idx {a.idx} (forced; see the comment at --idx)"
+    json.dump(res, open(out_json, "w"), indent=1)
     print(f"orbits {len(T):,}: bar candidates {cand.sum():,}, regular {reg.sum():,}, x1 {x1.sum():,}; second-peak cut "
           f"{'none' if not np.isfinite(cut) else f'{cut:.1f} kpc'} (removed {nrem}); x1 main body {keep_x1.sum():,}: "
-          f"R_x1 = p{L_PCT} {L['p99']:.2f} kpc (p99.5 {L['p995']:.2f}, max {L['max']:.2f}) -> {vc.OUT / 'x1_adopted_model_point.json'}")
+          f"R_x1 = p{L_PCT} {L['p99']:.2f} kpc (p99.5 {L['p995']:.2f}, max {L['max']:.2f}) -> {out_json}")
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ Values are as published: no rescaling to a common R0 or v_c.
 This work: Omega_b = 16/50/84% of the adopted chain; R_x1 = weighted 16/50/84% over the design points standing in for the posterior
 (results/<run>/x1_dynamical_length_posterior_spread.json, bar_x1_dynamical_length_posterior_spread_hunter24_vc_model.py).
 
-Run: python plot_literature_bar_pattern_speed_and_length_comparison.py
+Run: python plot_literature_bar_pattern_speed_and_length_comparison.py [--vc-fixed-at-1]   (S_Vc = 1 posterior; output names end in _without_rotation_curve_rescaling)
 Out: figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}
      results/literature_bar_pattern_speed_and_half_length_compilation.csv
 """
@@ -48,6 +48,11 @@ CHAIN = RESULTS_DIR / RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potentia
 X1_SPREAD = RESULTS_DIR / RUN / "x1_dynamical_length_posterior_spread.json"
 X1_POINT = RESULTS_DIR / RUN / "x1_adopted_model_point.json"
 FIG = "paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method"
+# the final fit WITHOUT the rotation-curve rescaling, S_Vc = 1 (user, 2026-12-14): --vc-fixed-at-1 swaps "This work" and the output names
+CHAIN_VC1 = RESULTS_DIR / RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy"
+X1_SPREAD_VC1 = RESULTS_DIR / RUN / "x1_dynamical_length_posterior_spread_vc_fixed_at_1.json"
+X1_POINT_VC1 = RESULTS_DIR / RUN / "x1_vc_fixed_at_1_model_point.json"
+SFX_VC1 = "_without_rotation_curve_rescaling"
 CSV = RESULTS_DIR / "literature_bar_pattern_speed_and_half_length_compilation.csv"
 
 # method groups: colour (colour-blind check in PROGRESS 2026-12-12) and marker shape (secondary encoding)
@@ -169,7 +174,7 @@ def this_work():
     s = json.load(open(X1_SPREAD)) if X1_SPREAD.exists() else {"partial": True}
     if not s.get("partial", True):
         r = s["R_x1_adopted_q16_50_84"]
-        src = f"{rel(X1_SPREAD)} (linear fit in S_L, Omega_b over {s['k']} design points, chain propagated + rms residual)"
+        src = f"{rel(X1_SPREAD)} ({s['adopted']})"
     else:
         v = json.load(open(X1_POINT))["R_x1_p99"]
         r = [v, v, v]
@@ -240,6 +245,13 @@ def text_width_in(fig, s, **kw):
 
 
 def main():
+    global CHAIN, X1_SPREAD, X1_POINT, FIG, CSV
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vc-fixed-at-1", action="store_true", help="This work from the S_Vc = 1 posterior (user 2026-12-14)")
+    if ap.parse_args().vc_fixed_at_1:
+        CHAIN, X1_SPREAD, X1_POINT = CHAIN_VC1, X1_SPREAD_VC1, X1_POINT_VC1
+        FIG, CSV = FIG + SFX_VC1, CSV.with_name(CSV.stem + SFX_VC1 + ".csv")
     set_style()
     # single-column figure (user 2026-12-12: "make the legend and label fontsize to be larger. This is a single column plot"); the other
     # single-column paper figures are 3.6 in wide with axis labels 15, ticks 13, legend 11.5 pt

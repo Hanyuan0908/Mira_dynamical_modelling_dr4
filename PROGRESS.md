@@ -17942,6 +17942,53 @@ crescents (now arrowed). Script `scripts/check_beret_visibility_velocity_plane_v
 | upper CR region, mean L_z/R0 | 191.3 | 178.4 | 168.3 | 180.7 | 169.5 | 160.2 |
 | upper OLR region, mean L_z/R0 | 295.4 | 286.4 | 278.2 | 283.9 | 274.6 | 265.9 |
 
+## 2026-12-14 — Paper corner and literature figures from the final fit WITHOUT the rotation-curve rescaling (S_Vc = 1)
+
+**User:** "Can you make another version of the corner plots and pattern speed/bar length comparison plot with our final version of the
+posterior without Vc rescaling?"
+
+**Chain.**
+- `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy`
+  (24,000 samples). Same library, symmetrised χ², 0.3 kpc rings, scheme B at T1 and ±30% potential-bar prior as the adopted chain; only
+  S_Vc = 1.
+- The older Hunter+24 "final fit" chain (`results/potential_bar_prior_chain_dr4_h24_potbar_prior_0p7_to_1p3.npy`, 4D library) agrees:
+  Ω_b 32.94 (30.91–34.69), φ_b 23.56, S 1.105, bar_frac 1.100.
+
+| (16 / 50 / 84%) | S_Vc = 1 | adopted (S_Vc free) |
+|---|---|---|
+| Ω_b | 33.01 (31.40–34.57) | 32.91 (31.71–34.04) |
+| φ_b | 23.4 (20.3–26.3) | 24.0 (21.1–26.8) |
+| S_L | 1.108 (0.987–1.249) | 1.173 (1.047–1.306) |
+| S_A | 1.082 (0.953–1.257) | 1.066 (0.936–1.230) |
+| S_Vc | 1 (fixed; v_c(R0) 228.9) | 1.026 (1.017–1.036) |
+| A₂/A₀ peak (R 3.3 kpc), 300 draws | 0.375 (0.285–0.442) | 0.352 (0.242–0.434) |
+| R_x1 (chain propagated + LOO scatter) | **4.15 (3.76–4.55)** | 4.22 (3.83–4.61) |
+
+**R_x1.** `scripts/bar_x1_dynamical_length_posterior_spread_vc_fixed_at_1.py` →
+`results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30/x1_dynamical_length_posterior_spread_vc_fixed_at_1.json`. No new orbit runs.
+- The adopted linear model R_x1 = 0.870 + 1.584 S_L + 1.370 S_A (12 design points with S_Vc 0.994–1.055; LOO rms 0.324) is applied to the
+  S_Vc = 1 chain, with Gaussian LOO scatter, seed 12.
+- Check with S_Vc in the model (LOO rms 0.341): 4.24 (3.83–4.66).
+
+**x1 inset.** `bar_x1_dynamical_length_adopted_hunter24_vc_model.py --vc-fixed-at-1 --idx 973` →
+`results/.../x1_vc_fixed_at_1_model_point.json`.
+- The nearest design point to the S_Vc = 1 median is idx 306 (1.98 half-widths). It has S_A 0.83 against the median 1.08, χ² +91.6 above
+  the run's best, and R_x1 3.69.
+- idx 973 is nearly as near (2.08), is the run's best point (Δχ² 0), and is nearer in (S_L, S_A): 1.07 vs 1.75 half-widths. It was used,
+  recorded as forced. So the inset is the same as in the adopted figure (666 x1 orbits, R_x1 4.37 at that point, S_Vc 1.0115).
+- New options: `--vc-fixed-at-1`, `--idx`.
+
+**Figures.**
+- `figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`:
+  - `plot_final_model_corner_hunter24_vc_rescaled.py --vc-fixed-at-1`; a 4 × 4 corner (S_Vc fixed, so no column);
+  - insets in rows 0–1 × columns 2–3;
+  - label distance scaled to the 5 × 5 one.
+- `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}`:
+  - `plot_literature_bar_pattern_speed_and_length_comparison.py --vc-fixed-at-1`;
+  - CSV `results/literature_bar_pattern_speed_and_half_length_compilation_without_rotation_curve_rescaling.csv`.
+  - "This work": Ω_b 33.01 (+1.56 / −1.60), R_x1 4.15 (+0.40 / −0.38).
+- The default (adopted) figures are unchanged. The default CSV's R_x1 source text now quotes the spread file's own method string.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18197,6 +18244,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 32.9 / 35 on DR4's v_R excess, three panels; v_c × 1.026 and × 1 versions (2026-12-14) |
+| `paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
+| `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): literature comparison with This work from S_Vc = 1, Ω_b 33.01, R_x1 4.15 (2026-12-14) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
