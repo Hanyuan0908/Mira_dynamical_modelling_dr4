@@ -54,13 +54,16 @@ def main():
 
     set_style()
     plt.rcParams.update({"axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10})
-    W, H = 7.1, 3.05
-    l, b, w, h, gap = 0.60, 0.88, 2.10, 1.85, 0.09
+    W, H = 7.1, 2.85
+    l, b, w, h, gap = 0.60, 0.68, 2.10, 1.85, 0.09
     axs = [fig_ax for fig_ax in [None] * 3]
     fig = plt.figure(figsize=(W, H))
     for i in range(3):
         axs[i] = fig.add_axes([(l + i * (w + gap)) / W, b / H, w / W, h / H])
-    titles = {"31": r"(a) $\Omega_b = 31$", "32.9": r"(b) $\Omega_b = 32.9$ (this work)", "35": r"(c) $\Omega_b = 35$"}
+    # units in every title (user, 2026-12-14); at 10 pt title (b) is 2.18 in over a 2.10 in panel: it reaches 0.04 in into each 0.09 in gap,
+    # where the neighbouring titles (1.41 in) leave room
+    U = r" km s$^{-1}$ kpc$^{-1}$"
+    titles = {"31": r"(a) $\Omega_b = 31$" + U, "32.9": r"(b) $\Omega_b = 32.9$" + U + " (this work)", "35": r"(c) $\Omega_b = 35$" + U}
     for i, (ax, (om, fn)) in enumerate(zip(axs, files.items())):
         S = np.load(RESULTS_DIR / fn)
         ax.contour(xc, yc, ex.T, levels=ex.max() * np.logspace(-4.0, -0.05, 20), colors=INK, linewidths=0.4)
@@ -69,7 +72,7 @@ def main():
                        linewidths=1.3)
         ax.set(xlim=(-400, 400), ylim=(-150, 350), xlabel=r"$v_R$ [km s$^{-1}$]")
         ax.set_xticks([-300, -150, 0, 150, 300])
-        ax.set_title(titles[om], fontsize=11, pad=4)
+        ax.set_title(titles[om], fontsize=10, pad=4)
         if i == 0:
             ax.set_ylabel(r"$L_z / R_0$ [km s$^{-1}$]")
             for txt, xy, kw in (("Hercules", (195, 55), dict(ha="center")), ("Sirius/Horn", (-152, 255), dict(ha="right")),
@@ -81,14 +84,12 @@ def main():
         else:
             ax.tick_params(labelleft=False)
     hs = [Line2D([], [], color=INK, lw=0.8, label=r"Gaia DR4 $v_R$ excess")] + [Line2D([], [], color=col, lw=1.3, label=nm) for nm, col in RES]
-    vc = r"$v_c(R_0) = 228.8$ km s$^{-1}$, original Hunter+24" if sfx else r"$v_c(R_0) = 234.8$ km s$^{-1}$"
     fig.legend(handles=hs, loc="lower center", bbox_to_anchor=(0.5 + 0.5 * (l - 0.12) / W, 0.0), ncol=4, handlelength=1.6, handletextpad=0.4,
-               columnspacing=1.2, fontsize=9.5, borderaxespad=0.1, frameon=False,
-               title=r"bar trapping regions (steady; $\Omega_b$ in km s$^{-1}$ kpc$^{-1}$; " + vc + r"), $|R - R_0| < 1$ kpc", title_fontsize=9)
+               columnspacing=1.2, fontsize=9.5, borderaxespad=0.1, frameon=False)   # no legend title (user, 2026-12-14)
     out = FIG_DIR / f"{FIG}{sfx}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     for ext_ in (".png", ".pdf"):
-        fig.savefig(out.with_suffix(ext_), pad_inches=0.04, bbox_inches="tight")
+        fig.savefig(out.with_suffix(ext_), pad_inches=0.04, bbox_inches="tight", dpi=400)   # PNG at 400 dpi (user, 2026-12-14: "resolution")
     print(f"saved {rel(out)} (+ .pdf)")
 
 

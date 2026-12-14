@@ -17989,6 +17989,22 @@ posterior without Vc rescaling?"
   - "This work": Ω_b 33.01 (+1.56 / −1.60), R_x1 4.15 (+0.40 / −0.38).
 - The default (adopted) figures are unchanged. The default CSV's R_x1 source text now quotes the spread file's own method string.
 
+## 2026-12-14 — Paper trapping-region figure (Ω_b 31 / 32.9 / 35): resolution, legend line, units
+
+**User:** "there are couples of problem: 1. resolution seems quite poor, 2. this line 'bar trapping regions (steady; Ω_b in km s-1 kpc-1;
+vc(R0) = 228.8 km s-1, original Hunter+24), |R - R0| < 1 kpc' is not needed 3. panel title has no unit on the pattern speed."
+
+**Changes** in `scripts/plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py`; both versions re-rendered:
+1. PNG at 400 dpi: 2853 × 1109 px, against 200 dpi before. The PDF is vector.
+   - The stepped edges of the DR4 contours come from the 10 km/s pixels of the data map, not from the image resolution.
+2. Legend title removed; the figure is 0.2 in shorter.
+3. Titles carry "km s⁻¹ kpc⁻¹", at 10 pt (was 11).
+   - Title (b), "(this work)" included, is 2.18 in over a 2.10 in panel. It reaches 0.04 in into each 0.09 in gap, where the neighbouring
+     titles (1.41 in) leave room; checked on the rendered figure.
+- Outputs: `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}`.
+- The rotation curve is no longer stated on the figure; it must go in the caption (v_c(R0) 234.8 adopted, or 228.8 for the original
+  Hunter+24 version).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
