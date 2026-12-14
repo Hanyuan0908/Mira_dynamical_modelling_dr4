@@ -18032,6 +18032,31 @@ is x_1, not x1".
   `final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}` (x_1 only).
 - Numbers unchanged (same chains and inset caches).
 
+## 2026-12-14 — Corner plots: single column only; inset axis limits set from the data
+
+**User:** "Don't save so many version. Delete the original one and we only keep the single column one. Also, now the small panels on the top
+right are too small. The information in the panel are non-readble. I think this is because the choice of the axis limit is bad."
+
+**Deleted.** The full-page (11 in) corner plots, `git rm`:
+- `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`;
+- `figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`.
+The paper repo (`~/Desktop/PhD_projects/Mira_bar_modelling_DR4_paper`) references neither. The script now makes only the single-column
+layout; `--single-column` was removed.
+
+**Inset limits from the data** (16–84% band and orbit extents read from the inset caches):
+- A₂/A₀ is ≤ 0.18 beyond R 6 kpc (median 0.09–0.12, Hunter+24 0.04); the band peaks at 0.44 (adopted) and 0.49 (S_Vc = 1).
+  - Axis R 0–6 kpc and 0–0.7, was 0–8 and 0–0.9. Ticks 0/2/4/6 and 0/0.2/0.4/0.6.
+- x_1 orbits: |x| < 4.24 and |y| < 2.66 kpc (99.9%), R_x1 4.37.
+  - Axis x ±5 and y ±3 at equal aspect (adjustable box), was x stretched to about ±10 by the aspect.
+  - "(b) x_1 orbits" top left, R_{x_1} bottom centre.
+- 4 × 4 (S_Vc = 1): a 0.4 in strip above the grid gives the stacked insets room. The figure is 3.6 × 3.96 in; inset (b) is 0.66 in tall.
+- 5 × 5 (adopted): (a) across row 0 × columns 2–4, (b) in rows 1–2 × columns 3–4; 3.6 × 3.6 in.
+
+**Kept:**
+- `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled_single_column.{png,pdf}` (adopted);
+- `figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling_single_column.{png,pdf}` (S_Vc = 1).
+- Numbers unchanged.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18275,7 +18300,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}` | PAPER: concept, compact: the shared t = 0 map once, then t = 1 Gyr in the three potentials, and the quadrupole strength vs time (2026-12-11) |
 | `paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_start_map_on_top_three_arrows.{png,pdf}` | REMOVED by the user (2026-12-11); PAPER: concept, tree layout: t = 0 map on top, arrows to wrong Ω_b / true / wrong bar strength at 1 Gyr, ±10/±20 contours, quadrupole strength vs time (2026-12-11) |
 | `paper/mock_validation_pattern_speed_recovery_25_galaxies_and_t7_bar_strength_profile.{png,pdf}` | PAPER (single column): Ω_b recovered vs true for the 25 G < 16 mocks (geo20, T1; N-body vs Auriga) and t = 7's A2/A0(R) with the 16–84% band (2026-12-11) |
-| `paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}` | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
+| ~~`paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled.{png,pdf}`~~ DELETED 2026-12-14 (user: keep only the single-column version) | PAPER: corner plot of the adopted final model (Ω_b, φ_b, S_L, S_A, S_Vc) with A2/A0(R) vs Hunter+24 and the x1 orbits with R_x1 (4.37 kpc) in the top row (2026-12-11; V_c panel removed) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method.{png,pdf}` | PAPER (single column): literature Ω_b (37 refs) and bar half-length (10 refs) by method; solid = fit, light = qualitative, faded = pre-Gaia, † = dynamical length; this work Ω_b 32.9 +1.1 −1.2, R_x1 4.22 (3.83–4.61) kpc (2026-12-12) |
 | `paper/local_resonances_disc_velocity_plane_asymmetry_and_halo_radial_phase_space_dr4_vs_best_model.{png,pdf}` | PAPER: best model (Ω_b 32.91, η 0.0015) vs DR4: (a) disc v_R asymmetry in (v_R, L_z/R0), 1 kpc volume; (b) halo R–v_R with stream peaks; DR4 colour, model contours (2026-12-12) |
 | `paper/dillamore_style_disc_velocity_plane_antisymmetric_excess_dr4_vs_best_model.{png,pdf}` | PAPER (Dillamore+25 Fig. 4 style): DR4 vs best model positive v_R excess (contours) in (v_R, L_z/R0) with the adopted bar's trapping regions (2026-12-12) |
@@ -18287,7 +18312,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 32.9 / 35 on DR4's v_R excess, three panels; v_c × 1.026 and × 1 versions (2026-12-14) |
-| `paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
+| ~~`paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`~~ DELETED 2026-12-14 (user: keep only the single-column version) | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
 | `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column.{png,pdf}` | PAPER: single-column (3.6 in, print fonts) corner plots, adopted 5 × 5 and S_Vc = 1 4 × 4 (2026-12-14) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): literature comparison with This work from S_Vc = 1, Ω_b 33.01, R_x1 4.15 (2026-12-14) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
