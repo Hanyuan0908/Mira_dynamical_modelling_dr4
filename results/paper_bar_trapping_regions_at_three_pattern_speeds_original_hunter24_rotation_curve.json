@@ -1,0 +1,29 @@
+{
+ "rotation_curve": "original",
+ "shares": {
+  "31": {
+   "Iphicles / CR": 0.5991895783217356,
+   "Hercules / CR": 0.8850390932450042,
+   "Beret / OLR": 0.41792987017398947,
+   "Hat / OLR": 0.3078124431151059,
+   "CR_upper_mean_Lz_over_R0": 180.65464895635674,
+   "OLR_upper_mean_Lz_over_R0": 283.85185185185185
+  },
+  "32.9": {
+   "Iphicles / CR": 0.5943635691140626,
+   "Hercules / CR": 0.8617277749750933,
+   "Beret / OLR": 0.1844832594914073,
+   "Hat / OLR": 0.7595729886195663,
+   "CR_upper_mean_Lz_over_R0": 169.50819672131146,
+   "OLR_upper_mean_Lz_over_R0": 274.6478873239437
+  },
+  "35": {
+   "Iphicles / CR": 0.44439642230249476,
+   "Hercules / CR": 0.8020460652749419,
+   "Beret / OLR": 0.0,
+   "Hat / OLR": 0.6040585015054656,
+   "CR_upper_mean_Lz_over_R0": 160.21042084168337,
+   "OLR_upper_mean_Lz_over_R0": 265.93959731543623
+  }
+ }
+}

@@ -17915,6 +17915,33 @@ crescents (now arrowed). Script `scripts/check_beret_visibility_velocity_plane_v
 - Same stars, same signal: Fig. 6 stars at |R − R0| < 1 and v_R −320…−250 number 2,897 vs a mirror of 2,536 (p 5e−7).
 - So the faintness comes from how the v_R–v_φ plane is drawn, not from the data.
 
+## 2026-12-14 — Paper figure: bar trapping regions at Ω_b 31 / 32.9 (this work) / 35 on DR4's v_R–v_φ excess
+
+**User:** "Let's make a paper version of this vR-vphi plane. Make three panels in a row shows Pattern speed of 31, 32.9 (this work), and 35".
+
+**Set-up.**
+- New steady trapping regions at Ω_b 31 (adopted bar shape and angle): v_c × 1.026 (1.7 min; CR 0.057, OLR 0.033, 1:1 0.024) and v_c × 1
+  (1.7 min; 0.056 / 0.032 / 0.023).
+- Script `scripts/plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py [--rotation-curve original]`, in the style of panel (a) of the
+  current paper figure: DR4 significant excess in black, CR / OLR / 1:1 in blue / orange / green, feature names and the Beret arrow in (a),
+  legend below.
+- The share measure was factored into `shares()` of `plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py`.
+
+**Figures** (both versions, since we just compared the rotation curves; which goes in the paper is the user's choice):
+- `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}`: adopted v_c × 1.026, v_c(R0) 234.8.
+- `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane_original_hunter24_rotation_curve.{png,pdf}`: v_c × 1,
+  v_c(R0) 228.8.
+- Shares in `results/paper_bar_trapping_regions_at_three_pattern_speeds[_original_hunter24_rotation_curve].json` (not drawn).
+
+| share inside its resonance | v_c × 1.026: Ω_b 31 | 32.9 | 35 | v_c × 1: Ω_b 31 | 32.9 | 35 |
+|---|---|---|---|---|---|---|
+| Hercules / CR | 0.79 | 0.88 | 0.88 | 0.89 | 0.86 | 0.80 |
+| Hat / OLR | 0.07 | 0.25 | 0.68 | 0.31 | 0.76 | 0.60 |
+| Iphicles / CR | 0.53 | 0.63 | 0.54 | 0.60 | 0.59 | 0.44 |
+| Beret / OLR | 0.87 | 0.42 | 0.18 | 0.42 | 0.18 | 0.00 |
+| upper CR region, mean L_z/R0 | 191.3 | 178.4 | 168.3 | 180.7 | 169.5 | 160.2 |
+| upper OLR region, mean L_z/R0 | 295.4 | 286.4 | 278.2 | 283.9 | 274.6 | 265.9 |
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18169,6 +18196,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32.9 (solid) vs 35 (dashed) on DR4's v_R excess; Hat in OLR 0.25 → 0.68, Beret 0.42 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
+| `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 32.9 / 35 on DR4's v_R excess, three panels; v_c × 1.026 and × 1 versions (2026-12-14) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |

@@ -43,6 +43,22 @@ LABELS = (("Hercules", (190, 62), dict(ha="center")), ("Sirius/Horn", (-160, 300
           ("Iphicles", (-120, -55), dict(fontweight="bold", ha="center")))
 
 
+def shares(S, ex, xc, yc):
+    """Share of DR4's significant excess in each feature box (BOX) inside the matching trapping region of S, and the mean L_z/R0 of the
+    upper CR / OLR regions at v_R 0-150."""
+    iv = np.clip(np.searchsorted(S["vR"], xc), 0, len(S["vR"]) - 1)
+    ip = np.clip(np.searchsorted(S["vphi"], yc), 0, len(S["vphi"]) - 1)
+    VR, VP = np.meshgrid(S["vR"], S["vphi"], indexing="ij")
+    o = {}
+    for bn, (res, vr, lz) in BOX.items():
+        box = ((xc >= vr[0]) & (xc < vr[1]))[:, None] & ((yc >= lz[0]) & (yc < lz[1]))[None, :]
+        o[bn] = float(ex[box & S[res][np.ix_(iv, ip)]].sum() / ex[box].sum())
+    for res in ("CR", "OLR"):
+        m = S[res] & (VR >= 0) & (VR <= 150) & (VP > 100)
+        o[f"{res}_upper_mean_Lz_over_R0"] = float(VP[m].mean())
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rotation-curve", choices=("rescaled", "original"), default="rescaled",
@@ -57,17 +73,7 @@ def main():
     xc, yc = 0.5 * (D.VB[0][1:] + D.VB[0][:-1]), 0.5 * (D.VB[1][1:] + D.VB[1][:-1])
     out = {}
     for om, fn in files_all.items():
-        S = np.load(RESULTS_DIR / fn)
-        iv = np.clip(np.searchsorted(S["vR"], xc), 0, len(S["vR"]) - 1)
-        ip = np.clip(np.searchsorted(S["vphi"], yc), 0, len(S["vphi"]) - 1)
-        VR, VP = np.meshgrid(S["vR"], S["vphi"], indexing="ij")
-        o = {}
-        for bn, (res, vr, lz) in BOX.items():
-            box = ((xc >= vr[0]) & (xc < vr[1]))[:, None] & ((yc >= lz[0]) & (yc < lz[1]))[None, :]
-            o[bn] = float(ex[box & S[res][np.ix_(iv, ip)]].sum() / ex[box].sum())
-        for res in ("CR", "OLR"):
-            m = S[res] & (VR >= 0) & (VR <= 150) & (VP > 100)
-            o[f"{res}_upper_mean_Lz_over_R0"] = float(VP[m].mean())
+        o = shares(np.load(RESULTS_DIR / fn), ex, xc, yc)
         out[om] = o
         print(f"Omega_b {om}: " + "; ".join(f"{k} {v:.2f}" if v < 2 else f"{k} {v:.1f}" for k, v in o.items()))
     json.dump(out, open(RESULTS_DIR / f"bar_trapping_regions_omega32p9_vs_35_on_dr4{sfx}.json", "w"), indent=1)
