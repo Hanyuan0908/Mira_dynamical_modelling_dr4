@@ -6,8 +6,10 @@ Asked by the user (2026-12-14): "Let's make a paper version of this vR-vphi plan
 matter" -> ONE version, the bar of the final fit WITHOUT the rotation-curve rescaling (S_Vc = 1 posterior medians: Omega_b 33.005,
 phi_b 23.38, S_L 1.108, S_A 1.082, v_c x 1 = original Hunter+24, v_c(R0) 228.8); the v_c x 1.026 and the adopted-shape v_c x 1 versions
 were deleted.
-Background: DR4's significant positive antisymmetric excess n(v_R) - n(-v_R) (Dillamore et al. 2025 Fig. 4 volume and contour levels,
-plot_paper_dillamore_style_resonances_dr4_vs_best_model.excess). Trapping regions: that bar, steady at each Omega_b
+Background: DR4's positive antisymmetric excess n(v_R) - n(-v_R) in the Dillamore et al. 2025 Fig. 4 volume, drawn in THEIR style
+(user, 2026-12-14: "make Beret more prominent, similar to Dillamore et al. 2025"): smoothed 10 km/s, kept where our 10 km/s OR their
+20 km/s significance test passes (p < 0.01, soft edges), 20 log levels over 5 decades (plot_paper_dillamore_style_resonances_dr4_vs_best_model.
+excess_dillamore2025_style; the styles compared in check_contour_style_beret_prominence.py). The shares use the same map. Trapping regions: that bar, steady at each Omega_b
 (resonance_separatrices_adopted_model.py --phib 23.3814 --S 1.108 --f 1.0821 --vc 1.0 --tag _vc_fixed_at_1_posterior_bar); CR, OLR, 1:1.
 Style: panel (a) of the paper resonance figure; 7.1 in wide, PNG 400 dpi, units in the titles, no legend title (user, 2026-12-14).
 Run: python plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py
@@ -41,7 +43,7 @@ def main():
     files = FILES
 
     C = np.load(P.CACHE)
-    ex = F.excess(C["dill_n"].astype(float))
+    ex, LEV = F.excess_dillamore2025_style(C["dill_n"].astype(float))   # Dillamore+25 Fig. 4 style (user, 2026-12-14)
     xc, yc = 0.5 * (D.VB[0][1:] + D.VB[0][:-1]), 0.5 * (D.VB[1][1:] + D.VB[1][:-1])
     out = {om: shares(np.load(RESULTS_DIR / fn), ex, xc, yc) for om, fn in files.items()}
     for om, o in out.items():
@@ -63,7 +65,7 @@ def main():
     titles = {"31": r"(a) $\Omega_b = 31$" + U, "33.0": r"(b) $\Omega_b = 33.0$" + U + " (this work)", "35": r"(c) $\Omega_b = 35$" + U}
     for i, (ax, (om, fn)) in enumerate(zip(axs, files.items())):
         S = np.load(RESULTS_DIR / fn)
-        ax.contour(xc, yc, ex.T, levels=ex.max() * np.logspace(-4.0, -0.05, 20), colors=INK, linewidths=0.4)
+        ax.contour(xc, yc, ex.T, levels=LEV, colors=INK, linewidths=0.4)
         for nm, col in RES:
             ax.contour(S["vR"], S["vphi"], gaussian_filter(S[nm.replace(":", "to")].astype(float), 0.7).T, levels=[0.5], colors=[col],
                        linewidths=1.3)
@@ -74,9 +76,9 @@ def main():
             ax.set_ylabel(r"$L_z / R_0$ [km s$^{-1}$]")
             for txt, xy, kw in (("Hercules", (195, 55), dict(ha="center")), ("Sirius/Horn", (-152, 255), dict(ha="right")),
                                 ("Hat", (88, 333), dict(bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=0.85))),
-                                ("Iphicles", (-120, -55), dict(fontweight="bold", ha="center"))):
+                                ("Iphicles", (-60, -42), dict(fontweight="bold", ha="center"))):
                 ax.text(*xy, txt, fontsize=8.5, color=INK, va="center", zorder=5, **kw)
-            ax.annotate("Beret", xy=(-287, 30), xytext=(-325, -50), fontsize=8.5, fontweight="bold", ha="center", va="center", color=INK,
+            ax.annotate("Beret", xy=(-302, 12), xytext=(-338, -62), fontsize=8.5, fontweight="bold", ha="center", va="center", color=INK,
                         arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.7, shrinkA=1, shrinkB=1, mutation_scale=7))
         else:
             ax.tick_params(labelleft=False)

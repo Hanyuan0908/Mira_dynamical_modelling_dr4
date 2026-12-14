@@ -100,6 +100,33 @@ def excess(n, var=None, smooth=0.8, sig=True):
     return np.where(keep, ex, 0.0)
 
 
+def excess_dillamore2025_style(n):
+    """Positive antisymmetric excess drawn so that the Beret shows as in Dillamore et al. (2025) Fig. 4 (user, 2026-12-14: "make Beret more
+    prominent, similar to Dillamore et al. 2025"). Dillamore: smooth contours of the positive antisymmetric part, no mask, log levels; their
+    significance test (binomial p < 0.01) uses 20 km/s cells. Here (style G, check_contour_style_beret_prominence.py and PROGRESS
+    2026-12-14): n smoothed by 1 px (10 km/s) before the difference; kept where EITHER our 10 km/s test (p < 0.01, islands >= 4 px) OR
+    their 20 km/s test (p < 0.01 in 2 x 2 rebinned cells, islands >= 2 cells) passes; the mask is smoothed by 0.7 px so the contours round
+    off. Returns (map, levels): 20 log-spaced levels over 5 decades below the peak.
+    Why both tests: the 20 km/s test alone (style E) brings out the Beret but washes out the narrow Hat arc along the OLR (Hat share inside
+    the OLR at Omega_b 33.0: 0.15 vs 0.71); with both, DR4's Beret reaches 6 levels (2 with excess()), Iphicles 9 (6), the Hat arc 14 (13),
+    and the Hat share is 0.69."""
+    from scipy.stats import binom
+
+    def islands(k, nmin):
+        lab, q = label(k, structure=np.ones((3, 3)))
+        return k & (np.bincount(lab.ravel(), minlength=q + 1)[lab] >= nmin)
+    s = gaussian_filter(n, 1.0)
+    anti = np.clip(s - s[::-1], 0, None)
+    nv, nl = n.shape
+    m = np.pad(n, ((0, 0), (0, nl % 2)))
+    r = m.reshape(nv // 2, 2, m.shape[1] // 2, 2).sum(axis=(1, 3))
+    k20 = islands(binom.sf(np.round(r) - 1, np.round(r + r[::-1]), 0.5) < 0.01, 2)
+    k20 = np.repeat(np.repeat(k20, 2, 0), 2, 1)[:, :nl]
+    k10 = islands(D.maps_from(n)["p"] < 0.01, 4)
+    ex = anti * gaussian_filter((k10 | k20).astype(float), 0.7)
+    return ex, ex.max() * np.logspace(-5.0, -0.05, 20)
+
+
 def fig4(M):
     Z = np.load(SEPS)
     W, H = 7.1, 3.35

@@ -18082,6 +18082,53 @@ S_A 1.082, v_c × 1 (v_c(R0) 228.8). Cost: 3 runs of `resonance_separatrices_ado
 - The middle panel moves by ≤ 0.05 in every share and by 1.7–1.8 km/s in L_z/R0 against the old one, less than one 10 km/s pixel. The
   user's "too small to matter" holds.
 
+## 2026-12-14 — Contours drawn as in Dillamore et al. (2025) Fig. 4 so the Beret shows; paper trapping-region figure redrawn
+
+**User:** "Can we change the plotting style to make Beret more prominate, similar to Dillamore et al. 2025. How did they draw the contour
+that makes Beret so prominant?"
+
+**What Dillamore et al. did** (arXiv:2503.02926, read from the LaTeX source and their figure files `data_sim.pdf`, `data_sim_seps.pdf`):
+- Fig. 3: the positive antisymmetric part n(v_R) − n(−v_R) as grey pixels (~10 km/s). Their significance test is a separate column: binomial,
+  p < 0.01, in **20 km/s** bins ("We use bins of width 20 km/s").
+- Fig. 4 data panel (a raster image in the PDF): smooth contours of the positive antisymmetric part, on log-spaced levels, **without** the
+  significance mask. The Beret carries ~5 levels and Iphicles ~8, and noise islands appear (e.g. at L_z < 0, v_R > 0).
+- In their own test (Fig. 3) the DR3 Beret is significant only as a thin column at v_R ≈ −290. It is weak per pixel there too; the drawing
+  makes it prominent.
+- Ours did the opposite on all three counts: 10 km/s pixels, only p < 0.01 pixels in islands ≥ 4 px, levels over 4 decades. DR4's Beret
+  kept 5 pixels; its peak (21 stars) is 2.2e−4 of Hercules, so it reached 1–2 levels.
+
+**Styles compared.** `scripts/check_contour_style_beret_prominence.py` →
+`figures/contour_style_options_for_beret_prominence_dr4_vR_excess.png`, `results/contour_style_options_for_beret_prominence.json`.
+Levels reached; Hat share inside the OLR at Ω_b 33.0 (S_Vc = 1 bar); area drawn outside the feature boxes at L_z/R0 < 120:
+
+| style | Beret | Iphicles | Hat arc | Hat share | drawn outside |
+|---|---|---|---|---|---|
+| A current (10 km/s, p < 0.01 mask, 4 decades) | 2 | 6 | 13 | 0.71 | 1.8% |
+| B Dillamore-like (15 km/s smoothing, no mask, 5 decades) | 6 | 10 | 12 | 0.15 | 38.5% |
+| C as B, 20 km/s significance p < 0.05 | 6 | 10 | 9 | 0.12 | 10.5% |
+| D as B, levels from 3 × noise rms | 1 | 6 | 10 | 0.15 | 8.4% |
+| E as B, 20 km/s p < 0.01, ≥ 2 cells, soft edges | 6 | 10 | 11 | 0.15 | 14.1% |
+| **G adopted:** 10 km/s smoothing, 10 OR 20 km/s test (p < 0.01), soft edges, 5 decades | **6** | 9 | 14 | **0.69** | 11.6% |
+
+- D: the Beret's smoothed peak is ~4.6 × the noise rms, so a noise floor removes it.
+- B, C, E: the 15 km/s smoothing and 20 km/s cells wash out the narrow Hat arc along the OLR (Hat share 0.12–0.15 against 0.71).
+- G keeps both: the Beret at 6 levels and the Hat share at 0.69.
+- The islands at L_z < 0, v_R > 0 (≈ (130, −40), (270, −50)) are at the places of the patches in Dillamore's Fig. 4.
+- G is `excess_dillamore2025_style()` in `scripts/plot_paper_dillamore_style_resonances_dr4_vs_best_model.py`. It returns (map, levels),
+  with 20 log levels over 5 decades.
+
+**Paper figure redrawn with G:** `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}`; labels
+moved ("Iphicles" to (−60, −42), Beret arrow from (−338, −62) to (−302, 12)). Shares are now measured on the drawn (G) map:
+
+| share inside its resonance | Ω_b 31 | 33.0 | 35 |
+|---|---|---|---|
+| Hercules / CR | 0.82 | 0.86 | 0.82 |
+| Hat / OLR | 0.42 | 0.69 | 0.47 |
+| Iphicles / CR | 0.43 | 0.50 | 0.42 |
+| Beret / OLR | 0.43 | 0.18 | 0.03 |
+
+- The two-panel paper resonance figure (with the slow spiral) still uses the old `excess()` style.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18337,6 +18384,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 33.0 (this work) / 35 on DR4's v_R excess, the S_Vc = 1 posterior bar with v_c × 1 (remade 2026-12-14; the v_c × 1.026 and adopted-shape v_c × 1 versions deleted) |
+| `contour_style_options_for_beret_prominence_dr4_vR_excess.png` | six ways of contouring DR4's v_R excess (A current … G adopted, Dillamore+25-like); Beret 2 → 6 levels with G (2026-12-14) |
 | ~~`paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`~~ DELETED 2026-12-14 (user: keep only the single-column version) | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
 | `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column.{png,pdf}` | PAPER: single-column (3.6 in, print fonts) corner plots, adopted 5 × 5 and S_Vc = 1 4 × 4 (2026-12-14) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): literature comparison with This work from S_Vc = 1, Ω_b 33.01, R_x1 4.15 (2026-12-14) |

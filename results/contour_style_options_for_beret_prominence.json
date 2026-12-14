@@ -1,0 +1,110 @@
+{
+ "A current (10 km/s, p < 0.01 mask, 4 decades)": {
+  "lowest_level": 9.778202739305215,
+  "hercules_peak": 97782.02739305215,
+  "Beret_peak": 21.068011562596325,
+  "Beret_levels_reached": 2,
+  "Iphicles_peak": 142.90684115490643,
+  "Iphicles_levels_reached": 6,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 1.7603911980440097,
+  "Hat_arc_levels_reached": 13,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.5744704491171445,
+   "Hercules / CR": 0.830615119600412,
+   "Beret / OLR": 0.1844832594914073,
+   "Hat / OLR": 0.7064664262984005,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ },
+ "B Dillamore-like (15 km/s smoothing, no mask, 5 decades)": {
+  "lowest_level": 0.48154152933255656,
+  "hercules_peak": 48154.15293325565,
+  "Beret_peak": 14.03446380859144,
+  "Beret_levels_reached": 6,
+  "Iphicles_peak": 126.85302536573982,
+  "Iphicles_levels_reached": 10,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 38.53300733496332,
+  "Hat_arc_levels_reached": 12,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.40008633323326226,
+   "Hercules / CR": 0.8775480626788609,
+   "Beret / OLR": 0.2279957244006046,
+   "Hat / OLR": 0.14892536989497793,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ },
+ "C as B, masked by 20 km/s significance (p < 0.05)": {
+  "lowest_level": 0.48154152933255656,
+  "hercules_peak": 48154.15293325565,
+  "Beret_peak": 14.03446380859144,
+  "Beret_levels_reached": 6,
+  "Iphicles_peak": 126.85302536573982,
+  "Iphicles_levels_reached": 10,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 10.513447432762836,
+  "Hat_arc_levels_reached": 9,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.45782076805257615,
+   "Hercules / CR": 0.8816995849121921,
+   "Beret / OLR": 0.16892467739155909,
+   "Hat / OLR": 0.1238426305914807,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ },
+ "D as B, levels from a 3 x noise floor": {
+  "lowest_level": 9.20550505771106,
+  "hercules_peak": 48154.15293325565,
+  "Beret_peak": 14.03446380859144,
+  "Beret_levels_reached": 1,
+  "Iphicles_peak": 126.85302536573982,
+  "Iphicles_levels_reached": 6,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 8.361858190709047,
+  "Hat_arc_levels_reached": 10,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.40008633323326226,
+   "Hercules / CR": 0.8775480626788609,
+   "Beret / OLR": 0.2279957244006046,
+   "Hat / OLR": 0.14892536989497793,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ },
+ "E as B, 20 km/s p < 0.01, islands >= 2 cells, soft edges": {
+  "lowest_level": 0.4434428660408272,
+  "hercules_peak": 44344.28660408272,
+  "Beret_peak": 11.655956032582825,
+  "Beret_levels_reached": 6,
+  "Iphicles_peak": 126.85030353427214,
+  "Iphicles_levels_reached": 10,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 14.083129584352077,
+  "Hat_arc_levels_reached": 11,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.5006111780143775,
+   "Hercules / CR": 0.8834656816002288,
+   "Beret / OLR": 0.23190833542851236,
+   "Hat / OLR": 0.14545825407384316,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ },
+ "G adopted: 10 km/s, 10 OR 20 km/s test, soft edges": {
+  "lowest_level": 0.7835795500266511,
+  "hercules_peak": 78357.95500266511,
+  "Beret_peak": 18.495503892324177,
+  "Beret_levels_reached": 6,
+  "Iphicles_peak": 137.01379820929853,
+  "Iphicles_levels_reached": 9,
+  "drawn_outside_boxes_pct_of_low_Lz_plane": 11.638141809290953,
+  "Hat_arc_levels_reached": 14,
+  "shares_at_Omega_33.0": {
+   "Iphicles / CR": 0.49814699288442194,
+   "Hercules / CR": 0.8613478272231815,
+   "Beret / OLR": 0.18234596418385549,
+   "Hat / OLR": 0.6893881571656904,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
+  }
+ }
+}
