@@ -14,7 +14,7 @@ excess_dillamore2025_style; the styles compared in check_contour_style_beret_pro
 Style: panel (a) of the paper resonance figure; 7.1 in wide, PNG 400 dpi, units in the titles, no legend title (user, 2026-12-14).
 Two contour styles, both kept (user, 2026-12-14: "Let's keep the previous version too, but do try to label Beret more obviously on that
 version too"): the Dillamore+25 style above, and the earlier one (only p < 0.01 pixels at 10 km/s, islands >= 4 px, 4 decades:
-plot_paper_dillamore_style_resonances_dr4_vs_best_model.excess) with the Beret circled by a dashed ellipse in every panel.
+plot_paper_dillamore_style_resonances_dr4_vs_best_model.excess) with the Beret labelled larger, with an arrow (no ellipse: user, 2026-12-14).
 Run: python plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py
 Out: figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf} (Dillamore+25 style),
      figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane_significant_pixels_only.{png,pdf} (earlier style),
@@ -26,7 +26,6 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.patches import Ellipse
 from scipy.ndimage import gaussian_filter
 
 import dillamore_fig4_full_plane_gaia_dr4_vs_bar_and_spiral_models as D
@@ -52,7 +51,8 @@ def main():
     # that version too"):
     #   dillamore: Dillamore+25 Fig. 4 style (10 km/s smoothing, 10 OR 20 km/s significance, 5 decades)  -> FIG
     #   significant_pixels_only: the earlier style (10 km/s, p < 0.01 pixels in islands >= 4 px, 4 decades) -> FIG + SFX_STRICT; the
-    #     Beret (5 pixels) is circled by a dashed ellipse in every panel and labelled in (a)
+    #     Beret (5 pixels) labelled in (a) by a larger bold label and an arrow (a dashed ellipse around it in every panel was tried and
+    #     withdrawn, user 2026-12-14: "remove that dashed circle. That's too weird")
     ex_d, lev_d = F.excess_dillamore2025_style(n)
     ex_s = F.excess(n)
     lev_s = ex_s.max() * np.logspace(-4.0, -0.05, 20)
@@ -69,9 +69,8 @@ def main():
     bx = ((xc >= -330) & (xc < -240))[:, None] & ((yc >= 0) & (yc < 70))[None, :] & (ex_s > 0)
     VX, VY = np.meshgrid(xc, yc, indexing="ij")
     b_c = (float(np.average(VX[bx], weights=ex_s[bx])), float(np.average(VY[bx], weights=ex_s[bx])))
-    b_w = float(VX[bx].max() - VX[bx].min()) + 40.0
-    b_h = float(VY[bx].max() - VY[bx].min()) + 40.0
-    print(f"Beret in the strict map: {int(bx.sum())} pixels, centre ({b_c[0]:.0f}, {b_c[1]:.0f}), ellipse {b_w:.0f} x {b_h:.0f} km/s")
+    b_y0 = float(VY[bx].min())
+    print(f"Beret in the strict map: {int(bx.sum())} pixels, centre ({b_c[0]:.0f}, {b_c[1]:.0f}), lowest pixel at L_z/R0 {b_y0:.0f}")
 
     set_style()
     plt.rcParams.update({"axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10})
@@ -91,8 +90,6 @@ def main():
             for nm, col in RES:
                 ax.contour(S["vR"], S["vphi"], gaussian_filter(S[nm.replace(":", "to")].astype(float), 0.7).T, levels=[0.5], colors=[col],
                            linewidths=1.3)
-            if strict:                                           # the Beret circled in every panel
-                ax.add_patch(Ellipse(b_c, b_w, b_h, fill=False, ec=INK, lw=0.9, ls=(0, (3, 2)), zorder=6))
             ax.set(xlim=(-400, 400), ylim=(-150, 350), xlabel=r"$v_R$ [km s$^{-1}$]")
             ax.set_xticks([-300, -150, 0, 150, 300])
             ax.set_title(titles[om], fontsize=10, pad=4)
@@ -102,8 +99,8 @@ def main():
                                     ("Hat", (88, 333), dict(bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none", alpha=0.85))),
                                     ("Iphicles", (-60, -42) if not strict else (-120, -55), dict(fontweight="bold", ha="center"))):
                     ax.text(*xy, txt, fontsize=8.5, color=INK, va="center", zorder=5, **kw)
-                if strict:                                       # larger label, arrow to the ellipse's lower edge
-                    ax.annotate("Beret", xy=(b_c[0], b_c[1] - 0.5 * b_h), xytext=(-330, -72), fontsize=9.5, fontweight="bold", ha="center",
+                if strict:                                       # larger label, arrow to just below the Beret's lowest drawn pixel
+                    ax.annotate("Beret", xy=(b_c[0], b_y0 - 6.0), xytext=(-330, -72), fontsize=9.5, fontweight="bold", ha="center",
                                 va="center", color=INK, arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.8, shrinkA=1, shrinkB=1,
                                                                         mutation_scale=8))
                 else:
