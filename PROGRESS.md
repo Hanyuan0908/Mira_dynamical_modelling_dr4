@@ -18057,6 +18057,31 @@ layout; `--single-column` was removed.
 - `figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling_single_column.{png,pdf}` (S_Vc = 1).
 - Numbers unchanged.
 
+## 2026-12-14 — Paper trapping-region figure remade for Ω_b = 33.0 (the S_Vc = 1 posterior); one version kept
+
+**User:** "Remake the resonance plot (or just relabel the middle panel as 33.0). The difference is too small to matter."
+
+**Reading of the request:** the paper's "this work" is now the fit without the rotation-curve rescaling (Ω_b 33.0; 2026-12-14 entries
+above). Remade rather than relabelled: all three panels use that posterior's bar, at medians Ω_b 33.005, φ_b 23.38, S_L 1.108,
+S_A 1.082, v_c × 1 (v_c(R0) 228.8). Cost: 3 runs of `resonance_separatrices_adopted_model.py --phib 23.3814 --S 1.108 --f 1.0821 --vc 1.0
+--tag _vc_fixed_at_1_posterior_bar`, 1.5 / 2.0 / 2.8 min, 99.5% finite.
+
+**Figure:** `figures/paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}`.
+- Script `scripts/plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py`; its `--rotation-curve` option was removed (one version).
+- Deleted (`git rm`): the `_original_hunter24_rotation_curve` png / pdf and its JSON. The v_c × 1.026 version was overwritten.
+
+| share inside its resonance | Ω_b 31 | **33.0 (this work)** | 35 | old middle panel: adopted shape, v_c × 1, Ω_b 32.9 |
+|---|---|---|---|---|
+| Hercules / CR | 0.84 | 0.83 | 0.81 | 0.86 |
+| Hat / OLR | 0.28 | 0.71 | 0.60 | 0.76 |
+| Iphicles / CR | 0.53 | 0.57 | 0.42 | 0.59 |
+| Beret / OLR | 0.42 | 0.18 | 0.00 | 0.18 |
+| upper CR region, mean L_z/R0 | 178.9 | 167.8 | 158.4 | 169.5 |
+| upper OLR region, mean L_z/R0 | 282.4 | 272.8 | 264.5 | 274.6 |
+
+- The middle panel moves by ≤ 0.05 in every share and by 1.7–1.8 km/s in L_z/R0 against the old one, less than one 10 km/s pixel. The
+  user's "too small to matter" holds.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18311,7 +18336,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32.9 (solid) vs 35 (dashed) on DR4's v_R excess; Hat in OLR 0.25 → 0.68, Beret 0.42 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
-| `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane[_original_hunter24_rotation_curve].{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 32.9 / 35 on DR4's v_R excess, three panels; v_c × 1.026 and × 1 versions (2026-12-14) |
+| `paper/bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.{png,pdf}` | PAPER: bar trapping regions at Ω_b 31 / 33.0 (this work) / 35 on DR4's v_R excess, the S_Vc = 1 posterior bar with v_c × 1 (remade 2026-12-14; the v_c × 1.026 and adopted-shape v_c × 1 versions deleted) |
 | ~~`paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling.{png,pdf}`~~ DELETED 2026-12-14 (user: keep only the single-column version) | PAPER (alternative): 4 × 4 corner of the S_Vc = 1 posterior, Ω_b 33.0 ± 1.6, insets A₂/A₀ and x1 (2026-12-14) |
 | `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column.{png,pdf}` | PAPER: single-column (3.6 in, print fonts) corner plots, adopted 5 × 5 and S_Vc = 1 4 × 4 (2026-12-14) |
 | `paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method_without_rotation_curve_rescaling.{png,pdf}` | PAPER (alternative): literature comparison with This work from S_Vc = 1, Ω_b 33.01, R_x1 4.15 (2026-12-14) |

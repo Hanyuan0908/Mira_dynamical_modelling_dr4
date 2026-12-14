@@ -1,29 +1,29 @@
 {
- "rotation_curve": "rescaled",
+ "bar": "S_Vc = 1 posterior medians (Omega_b 33.005, phi_b 23.38, S_L 1.108, S_A 1.082, v_c x 1)",
  "shares": {
   "31": {
-   "Iphicles / CR": 0.5260149741214253,
-   "Hercules / CR": 0.790727448202539,
-   "Beret / OLR": 0.8732582152014018,
-   "Hat / OLR": 0.0711357723110014,
-   "CR_upper_mean_Lz_over_R0": 191.3102119460501,
-   "OLR_upper_mean_Lz_over_R0": 295.44
-  },
-  "32.9": {
-   "Iphicles / CR": 0.6328633946444538,
-   "Hercules / CR": 0.8830661469699123,
+   "Iphicles / CR": 0.534053899255903,
+   "Hercules / CR": 0.8435753168507334,
    "Beret / OLR": 0.41792987017398947,
-   "Hat / OLR": 0.25470588079394024,
-   "CR_upper_mean_Lz_over_R0": 178.3963963963964,
-   "OLR_upper_mean_Lz_over_R0": 286.3768115942029
+   "Hat / OLR": 0.2829181298136272,
+   "CR_upper_mean_Lz_over_R0": 178.8843813387424,
+   "OLR_upper_mean_Lz_over_R0": 282.39130434782606
+  },
+  "33.0": {
+   "Iphicles / CR": 0.5744704491171445,
+   "Hercules / CR": 0.830615119600412,
+   "Beret / OLR": 0.1844832594914073,
+   "Hat / OLR": 0.7064664262984005,
+   "CR_upper_mean_Lz_over_R0": 167.78301886792454,
+   "OLR_upper_mean_Lz_over_R0": 272.8455284552846
   },
   "35": {
-   "Iphicles / CR": 0.5405626590183334,
-   "Hercules / CR": 0.8840367413907658,
-   "Beret / OLR": 0.1844832594914073,
-   "Hat / OLR": 0.6831292721077887,
-   "CR_upper_mean_Lz_over_R0": 168.2737030411449,
-   "OLR_upper_mean_Lz_over_R0": 278.2119205298013
+   "Iphicles / CR": 0.4241815558357066,
+   "Hercules / CR": 0.8080130861691814,
+   "Beret / OLR": 0.0,
+   "Hat / OLR": 0.5974458708126678,
+   "CR_upper_mean_Lz_over_R0": 158.42915811088295,
+   "OLR_upper_mean_Lz_over_R0": 264.4573643410853
   }
  }
 }
