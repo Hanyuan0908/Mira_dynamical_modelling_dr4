@@ -1,0 +1,122 @@
+{
+ "n_halo_sample": 30728569,
+ "features": {
+  "Beret": {
+   "vR": [
+    -330,
+    -240
+   ],
+   "Lz_over_R0": [
+    0,
+    70
+   ],
+   "n": 3955,
+   "n_mirror": 3506,
+   "excess": 449,
+   "frac_excess": 0.11352718078381795,
+   "p_box": 1.0624612884358286e-07,
+   "pixels": 63,
+   "mean_n_per_pixel": 62.77777777777778,
+   "pixels_p_lt_0p01": 7,
+   "pixels_kept_in_contours": 5,
+   "share_of_all_contoured_excess": 3.0305272095895625e-05
+  },
+  "Iphicles": {
+   "vR": [
+    -200,
+    -40
+   ],
+   "Lz_over_R0": [
+    0,
+    100
+   ],
+   "n": 56595,
+   "n_mirror": 46722,
+   "excess": 9873,
+   "frac_excess": 0.17445003975616222,
+   "p_box": 9.346731694834203e-208,
+   "pixels": 160,
+   "mean_n_per_pixel": 353.71875,
+   "pixels_p_lt_0p01": 86,
+   "pixels_kept_in_contours": 85,
+   "share_of_all_contoured_excess": 0.002575490656981415
+  },
+  "Hercules": {
+   "vR": [
+    20,
+    200
+   ],
+   "Lz_over_R0": [
+    120,
+    230
+   ],
+   "n": 5929688,
+   "n_mirror": 5023345,
+   "excess": 906343,
+   "frac_excess": 0.15284834547787338,
+   "p_box": 0.0,
+   "pixels": 198,
+   "mean_n_per_pixel": 29947.91919191919,
+   "pixels_p_lt_0p01": 118,
+   "pixels_kept_in_contours": 116,
+   "share_of_all_contoured_excess": 0.3783980883479196
+  },
+  "Hat": {
+   "vR": [
+    0,
+    150
+   ],
+   "Lz_over_R0": [
+    270,
+    340
+   ],
+   "n": 672333,
+   "n_mirror": 596593,
+   "excess": 75740,
+   "frac_excess": 0.1126525099913287,
+   "p_box": 0.0,
+   "pixels": 105,
+   "mean_n_per_pixel": 6403.171428571429,
+   "pixels_p_lt_0p01": 34,
+   "pixels_kept_in_contours": 31,
+   "share_of_all_contoured_excess": 0.01383491980605023
+  }
+ },
+ "fig6": {
+  "n_fig6": 287978,
+  "R": [
+   6.25,
+   6.75,
+   7.25,
+   7.75,
+   8.25,
+   8.75,
+   9.25,
+   9.75
+  ],
+  "beret_peak_vR": [
+   -326.0,
+   -320.0,
+   -307.0,
+   -296.0,
+   -285.0,
+   -273.0,
+   -260.0,
+   -233.0
+  ],
+  "slope_km_s_per_kpc_within_1kpc": 22.599999999999948,
+  "vR_range_within_1kpc": [
+   -307.0,
+   -273.0
+  ],
+  "within_1kpc_box": {
+   "vR": [
+    -320,
+    -250
+   ],
+   "n": 2897,
+   "n_mirror": 2536,
+   "p": 5.150657206323566e-07
+  }
+ }
+}

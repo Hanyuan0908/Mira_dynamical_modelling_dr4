@@ -17866,6 +17866,55 @@ difference and whether we can explain better with 35".
 - Hercules sits inside the large CR region at every Ω_b (0.88), so it does not discriminate.
 - The disc Hat favours ≥ 35, the halo Beret ≤ 32. Our Mira value 32.9 (31.7–34.0) lies between them.
 
+## 2026-12-14 — Trapping regions at Ω_b 32 / 32.9 / 35 / 36 with the original Hunter+24 rotation curve; where the Beret is in the v_R–v_φ plane
+
+**User:** "How about the same plot with rotation curve in Hunter+24 [the four-panel figure]. And where is Beret in this vR-vphi? Why we
+can't see it here?"
+
+**Original rotation curve (v_c × 1, v_c(R0) 228.8).**
+- New steady trapping regions of the adopted bar shape and angle at Ω_b 32, 35, 36 (1.5–2.6 min each; 99.4% finite). Ω_b 32.914 with v_c × 1
+  already existed.
+- Script: `scripts/plot_bar_trapping_regions_omega32p9_vs_35_on_dr4.py --rotation-curve original` →
+  `figures/bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png`,
+  `results/bar_trapping_regions_omega32p9_vs_35_on_dr4_original_hunter24_rotation_curve.json`.
+- The v_c × 1.026 figure was re-rendered with the feature names and an arrow to the Beret in the "measured" panel; its numbers are unchanged.
+
+| share inside its resonance | v_c × 1: Ω_b 32 | 32.9 | 35 | 36 | v_c × 1.026: Ω_b 32 | 32.9 | 35 | 36 |
+|---|---|---|---|---|---|---|---|---|
+| Hercules / CR | 0.83 | 0.86 | 0.80 | 0.82 | 0.88 | 0.88 | 0.88 | 0.89 |
+| Hat / OLR | 0.64 | **0.76** | 0.60 | 0.63 | 0.17 | 0.25 | 0.68 | 0.71 |
+| Iphicles / CR | 0.62 | 0.59 | 0.44 | 0.34 | 0.64 | 0.63 | 0.54 | 0.44 |
+| Beret / OLR | 0.42 | 0.18 | 0.00 | 0.00 | 0.65 | 0.42 | 0.18 | 0.18 |
+| upper CR region, mean L_z/R0 | 174.2 | 169.5 | 160.2 | 157.4 | 185.0 | 178.4 | 168.3 | 164.8 |
+| upper OLR region, mean L_z/R0 | 278.2 | 274.6 | 265.9 | 262.3 | 290.3 | 286.4 | 278.2 | 273.4 |
+
+**Reading (rotation curve).**
+- v_c × 1 lowers the disc resonances by ~9 km/s in L_z/R0 at fixed Ω_b, about what +2 km/s/kpc in Ω_b does at v_c × 1.026.
+- With v_c × 1 the Hat is best at the measured 32.9 (0.76, higher than any v_c × 1.026 case). Faster bars push the OLR below it (0.60–0.63).
+- The halo features lose out: the Beret falls to 0.18 at 32.9 and 0 at ≥ 35; Iphicles falls to 0.59 → 0.34.
+- The Beret share rests on the 5 contoured DR4 pixels (below), so it moves in coarse steps.
+
+**Where is the Beret in the v_R–v_φ plane?** It is the small contour at v_R ≈ −300 … −270, L_z/R0 ≈ 20–45, between the 1:1 and OLR
+crescents (now arrowed). Script `scripts/check_beret_visibility_velocity_plane_vs_radial_phase_space.py` →
+`results/beret_visibility_velocity_plane_vs_radial_phase_space.json`. Sample: |R − R0| < 1, 30.7 M stars, 10 × 10 km/s pixels.
+
+| feature box | n vs mirror | excess | p (box) | stars / pixel | pixels p < 0.01 | pixels contoured | peak / Hercules peak |
+|---|---|---|---|---|---|---|---|
+| Beret (v_R −330…−240, L_z/R0 0–70) | 3,955 vs 3,506 | +449 (11.4%) | 1.1e−7 | 63 | 7 | 5 | 2.2e−4 |
+| Iphicles (−200…−40, 0–100) | 56,595 vs 46,722 | +9,873 (17.4%) | 9e−208 | 354 | 86 | 85 | 1.5e−3 |
+| Hat (0…150, 270–340) | 672,333 vs 596,593 | +75,740 (11.3%) | 0 | 6,403 | 34 | 31 | 4.0e−2 |
+| Hercules (20…200, 120–230) | 5.93 M vs 5.02 M | +906,343 (15.3%) | 0 | 29,948 | 118 | 116 | 1 (97,782) |
+
+- The Beret is significant as a whole (p 1e−7) but holds only 63 stars per pixel, so 7 of its 63 pixels pass p < 0.01 on their own.
+- The contours span four decades below the Hercules peak (lowest level 1e−4 × 97,782 ≈ 10 stars). The Beret's strongest pixel (21 stars)
+  reaches only the lowest one or two levels.
+- In the R–v_R panel (Fig. 6 sample, 0 < L_z < 500, 287,978 stars) the colour is the excess divided by n(R) in each R column, so the
+  disc's counts do not set the scale.
+- Each R column also keeps the Beret sharp: its v_R moves from −307 at R 7.25 to −273 at R 8.75 (+22.6 km/s per kpc). Over |R − R0| < 1
+  this spreads it across ~35 km/s, about its own width (FWHM 34).
+- Same stars, same signal: Fig. 6 stars at |R − R0| < 1 and v_R −320…−250 number 2,897 vs a mirror of 2,536 (p 5e−7).
+- So the faintness comes from how the v_R–v_φ plane is drawn, not from the data.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18119,6 +18168,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `paper/resonances_dr4_velocity_plane_and_halo_radial_phase_space_with_bar_and_spiral_model_original_hunter24_rotation_curve.{png,pdf}` | the same with the original Hunter+24 rotation curve (v_c(R0) 228.8): disc shift +3, signs 0.84, Sirius −0.10/−0.12; halo streams +22/+25 (2026-12-13) |
 | `bar_trapping_regions_omega32p9_solid_vs_35_dashed_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32.9 (solid) vs 35 (dashed) on DR4's v_R excess; Hat in OLR 0.25 → 0.68, Beret 0.42 → 0.18 (2026-12-13) |
 | `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess.png` | bar-only steady trapping regions at Ω_b 32 / 32.9 / 35 / 36 on DR4's v_R excess, one panel each; Hat in OLR 0.17 → 0.71, Beret 0.65 → 0.18 (2026-12-13) |
+| `bar_trapping_regions_omega_32_32p9_35_36_on_dr4_vR_excess_original_hunter24_rotation_curve.png` | the same with v_c × 1 (228.8): Hat 0.64/0.76/0.60/0.63, Beret 0.42/0.18/0/0; Beret arrowed (2026-12-14) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original.png` | exact reproduction of Dillamore+25 Figs. 4/6 (their bar + DF) next to their originals; decelerating separatrices; stream offsets (2026-12-13) |
 | `dillamore2025_reproduction_fig4_fig6_vs_original_our_adopted_bar_with_their_tracers.png` | the same with our adopted bar and their tracers (step B) (2026-12-13) |
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
