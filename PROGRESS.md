@@ -18382,6 +18382,57 @@ exits.
   step's jitter trajectories), symmetrised posteriors.
 - Integration progress at 17:28: 158 / 1,024 points after 4.4 min (3 workers), no memory pauses; done ~17:53.
 
+
+## 2026-12-16 (18:21) — Library + DR4-readmitted stars, PLAIN result (preliminary): the posterior is unchanged, Ω_b 32.92 (31.27–34.46) vs 32.90 (31.38–34.27); profile of one point: symmetrised scoring 17 s (half of it the Fourier fit), not 40 s; the symmetrised chain is running
+
+**Chain** (`run_dr4_h24_bar4_vc_add_readmitted.sh`), all steps exit 0, 17:24–18:21:
+- integrate the 2,827 new stars at the 1,024 points: 22.2 min (3 workers);
+- plain re-score: 27.4 min (3 workers);
+- T1: 41 jitter runs, best still idx 973, so the old jitter trajectories were reused;
+- posteriors.
+
+**Control** (idx 973 re-scored with the OLD sample by the new code path): every χ² identical to the stored values to 4 decimals.
+- plain B r0.3 437.4506 vs 437.4506;
+- symmetrised B r0.3 427.2748 vs 427.2748;
+- the same for geo20 and noM0.
+
+**Profile** (`scripts/profile_library_scoring_plain_vs_symmetrised.py`, one process, machine idle, OMP 4, idx 973, old sample):
+
+| scoring | total | observed_library | ratio_tables | evaluate_ratio | prepare (ring binning) | fit (Fourier) | library samples | peak RSS |
+|---|---|---|---|---|---|---|---|---|
+| plain | 4.0 s | 0.5 | 0.2 | 0.2 | 1.1 | 1.9 | 5,248,500 | 1.7 GB |
+| symmetrised | 17.0 s | 2.1 | 0.7 | 0.6 | 4.8 | 8.5 | 20,994,000 | 5.2 GB |
+
+- Data() (300-bootstrap data fit, two grids) takes 5.1 s, once per worker.
+- So the symmetrised cost is the 4× sample count (four images) through the ring binning and the Fourier fit (78% of the time), on
+  both grids (geo20 and 0.3 kpc rings).
+- The 2026-12-08 symmetrised re-score averaged ~40 s per point per worker (2 workers, 5.7 h), twice this profile.
+  - *Hypothesis, untested:* memory pressure at the time. That entry notes desktop memory pressure slowing the workers.
+- Each symmetrised worker needs 5.2 GB, hence 2 workers.
+- Untested speed-ups: score only the 0.3 kpc grid (the adopted posterior uses it; geo20 is a check), which should roughly halve
+  binning + fit; a third worker if memory allows.
+
+**Plain posteriors, 0.3 kpc rings** (16 / 50 / 84%; old = 2026-12-08 evening, 34,990 stars; new = 37,447 stars):
+
+| metric, v_c | old Ω_b | new Ω_b | new φ_b / S / bar_frac / v_c scale | slow share (Ω < 30) old → new |
+|---|---|---|---|---|
+| B, free + potential-bar prior (adopted variant) | 32.90 (31.38–34.27) | **32.92 (31.27–34.46)** | 24.1 / 1.12 / 1.13 / 1.03 (1.01–1.04) | 0.04 → 0.05 |
+| B, = 1 + prior | 33.67 (32.06–35.14) | 33.83 (32.06–35.44) | 22.7 / 1.14 / 1.16 / 1 | 0.03 → 0.03 |
+| B, free | 31.37 (24.95–33.66) | 30.64 (24.53–33.70) | 24.0 / 1.14 / 0.88 / 1.02 | 0.40 → 0.46 |
+| B, = 1 | 25.56 (23.25–33.60) | 25.52 (23.26–33.82) | 23.3 / 1.15 / 0.58 / 1 | — → 0.68 |
+| noM0, free + prior | 31.18 (27.04–34.23) | 31.16 (27.42–34.51) | 24.3 / 1.07 / 1.12 / 1.02 | 0.38 → 0.38 |
+| noM0, = 1 + prior | 30.20 (27.23–32.76) | 30.01 (27.30–32.59) | 24.1 / 1.07 / 1.14 / 1 | — → 0.50 |
+
+- T1 (plain): B r0.3 12.11 → 13.38; noM0 r0.3 13.06 → 13.31; geo20 B 10.01 → 10.62; geo20 noM0 10.83 → 9.32.
+- Best point idx 973 in both; χ²_B,r0.3 437.45 (old sample) → 429.71 (new).
+- **Adding 7% more stars changes the plain posterior by ≤ 0.2 km/s/kpc in the medians.**
+- Figures:
+  - `figures/dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_{vc_scale_free,vc_scale_free_with_potential_bar_prior,vc_scale_fixed_at_1,vc_scale_fixed_at_1_with_potential_bar_prior}_plus_dr4_readmitted.png`;
+  - results in `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_plus_dr4_readmitted/`.
+
+**Symmetrised chain:** started 18:21:16 automatically, 2 workers, 52% memory free. Expected ~1,024 × 18 s / 2 ≈ 2.6 h, then T1 and
+posteriors: ~21:15.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18493,6 +18544,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `omega_eta_grid_1kpc_velocity_plane_signed_asymmetry_vs_gaia_dr4.png` | (Ω_b, η) grid, target 1: signed asymmetry in the Dillamore 1 kpc (v_R, L_z/R0) plane, DR4 + 9 models (2026-12-11) |
 | `omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png` | (Ω_b, η) grid, target 2: halo (R, v_R) antisymmetric part with DR4 and model stream peaks, DR4 + 9 models (2026-12-11) |
 | `halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets.png` | halo tracer compactness (J0 500 → 150, reweighted orbits): CR / OLR chevron strengths, stream offsets; (e) hot disc vs halo split of the chevrons (2026-12-11) |
+| `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_*_plus_dr4_readmitted.png` | adopted library + 2,827 DR4-readmitted stars, PLAIN library posteriors (four variants; scheme B vs no m0) (2026-12-16) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
