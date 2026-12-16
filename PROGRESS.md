@@ -52,6 +52,7 @@ figures, and the key numbers.
 | `data/gaia_edr3_bailer_jones_distances_for_dr4_miras.csv` | `scripts/test_mira_pl_relation_vs_bailer_jones_distances.py fetch` | Bailer-Jones (2021) EDR3 geometric / photogeometric distances and EDR3 astrometry for the 52,665 final-catalogue Miras (2026-12-03) |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v1.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` (default) | 48,859 Miras with full 6D from the mira_lc RV release v1 (2026-12-03); same columns as the v0 table |
 | `data/gaia_dr4_mira_6d_mira_lc_vlos_v0_20261203_1324.csv` | `scripts/dr4_mira_6d_and_kinematic_maps_mira_lc_vlos.py` | 45,997 Miras with full 6D: mira_lc V0 (snapshot 2026-12-03 13:24), ZS23 W_KJK distance (DR4 period), DR4 PMs, x..vz, vR, vphi; Gaia RV versions where valid (2026-12-03) |
+| `data/gaia_dr4_mira_candidates_readmitted_by_dr4_classifier.csv` (+ `_README.md`) | `scripts/make_dr4_readmitted_mira_candidates_table.py` | 7,117 XP O-rich Mira candidates that fail DR3 best_class_score > 0.8 but pass DR4 max(prob_lpv, prob_m) > 0.8: ids, DR4 astrometry, classifier scores, DR4 period / ΔG, 2MASS, LPV-release v0 (3,935 reliable), LMC W(0.686) distances, 6D, sample flags (2026-12-16) |
 | `data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv` | `scripts/make_dr4_large_amplitude_mira_candidate_catalogue.py` | 112,625 DR4 Mira candidates (ΔG ≥ 0.3): ids, positions, region, period, ΔG, chemical_type, 2MASS, Gaia–2MASS class, ZS23 distance, astrometry, Gaia RV, flags for the field O-rich table / DR3 Mira catalogue / mira_lc V0 / our 6D table (2026-12-03) |
 | `data/ogle3_lmc_lpv_remarks/remarks.txt` | downloaded 2026-12-02 from https://www.astrouw.edu.pl/ogle/ogle3/OIII-CVS/lmc/lpv/ | OGLE-III LMC LPV remarks (Soszyński et al. 2009): 6,951 LSP flags, ECL/ELL, RCB |
 | `data/gaia_dr4_galactic_field_orich_mira_candidates.csv` | `scripts/select_galactic_field_orich_miras_gaia_2mass.py field` | Galactic field O-rich Mira candidates (ΔG ≥ 0.3, ΔW < 0.8): source_id, DR3 id, l, b, period, ΔG, 2MASS, model BP/RP, ZS23 W_KJK distance, x, y, z, R. Rewritten on every run; full sky since 2026-12-02 18:55 (69,080 rows) |
@@ -18240,9 +18241,11 @@ that are not in our catalogue. Options (user to decide):
 - **Gaia DR4's own radial_velocity_single:** valid for 3,071, not usable for Miras (masers: 44.8% of valid values > 20 km/s off).
 - **What the reliable ones add:**
   - 2MASS A–C 3,768;
-  - Galactic 6D 3,336 (+6.8% on 49,373);
-  - modelling R < 8: 2,832 (+6.9% on 41,107);
-  - R < 8 and log P ≤ 2.6: **2,459 (+7.0% on 34,990)**, 1,970 of them at R < 5;
+  - Galactic 6D ~~3,336~~ 3,338 (+6.8% on 49,373);
+  - modelling R < 8: ~~2,832~~ 2,841 (+6.9% on 41,107);
+  - R < 8 and log P ≤ 2.6: **2,459 (+7.0% on 34,990)**, ~~1,970~~ 1,981 of them at R < 5;
+  - CORRECTED (next entry): the first run computed these distances from the DR3 period (a column-name clash in the merge), not from the
+    DR4 dominant period that the final catalogue uses.
   - median d_err/d 11.3% (ours 12.3%).
 
 **Bugs found on the way (fixed; no result reported before the fix):**
@@ -18253,6 +18256,37 @@ that are not in our catalogue. Options (user to decide):
 
 **So, for Sect. 2.1 option (c):** the DR4-classifier selection can be filled to 3,935 of its 7,117 extra stars with velocities we
 already have. The modelling sample would grow by 2,459 stars (+7.0%), which needs re-integrated libraries.
+
+## 2026-12-16 — Table and README of the 7,117 Mira candidates a DR4 YSO cut would add; 6,182 of them are in our DR4 Mira candidate catalogue, not all
+
+**User:** "Write a small markdown for these newly added object. These are all in our DR4 Mira candidate catalogue, right?"
+
+**Answer: no, 6,182 of 7,117.**
+- The DR4 Mira candidate catalogue (`data/gaia_dr4_large_amplitude_mira_candidates_delta_g_0.3.csv`, 112,625 DR4 LPVs with ΔG ≥ 0.3)
+  contains 6,182 of them, matched by exact int64 DR4 id.
+- The other 935 do not meet its ΔG ≥ 0.3 definition in DR4: 614 have DR4 ΔG < 0.3 (median 0.24, DR3 amplitude median 0.41), and 321 have
+  no DR4 G model.
+- None is in the DR3 Mira catalogue `gaia_dr3_lpv_mira.csv`, which applied the DR3 score cut.
+- Region, from DR4 astrometry: field 6,528, LMC 556, SMC 15, MC outskirts 18.
+
+**Files.**
+- **Script:** `scripts/make_dr4_readmitted_mira_candidates_table.py`.
+- **Outputs (data/, not in git):** `data/gaia_dr4_mira_candidates_readmitted_by_dr4_classifier.csv` (7,117 rows, 56 columns) and
+  `..._README.md`.
+- **Per star:** ids, DR4 astrometry, region, DR3 period / amplitude / score, DR4 classifier scores, XP class, DR4 dominant period and ΔG,
+  2MASS, catalogue and velocity-release membership, v0 / e_v0 / flag, distance (LMC W(0.686)), 6D for reliable velocities, sample flags.
+
+**Numbers in the README** (computed by the script):
+- median prob_lpv 1.000, prob_m 0.999, prob_yso 0.000; prob_yso > 0.5 for 1 star;
+- in the LPV velocity release 6,175; reliable 3,935 (field 3,543);
+- would add Galactic 6D 3,338, modelling R < 8 2,841, R < 8 and log P ≤ 2.6 2,459; median d_err/d 11.3%.
+
+**Correction found while cross-checking** the table against `check_rv_coverage_of_dr4_readmitted_mira_candidates.py` (3,336 / 2,832
+there):
+- That script took `period` after a merge in which the DR3 period kept the name and the release's DR4 dominant period became
+  `period_lpv`. So its distances used DR3 periods.
+- The proper motions and the release's DR4 periods are identical in both scripts (0 of 3,935 differ by > 1%).
+- Fixed. Both scripts now give 3,338 / 2,841 / 2,459 (R < 5: 1,981). Earlier entry corrected.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

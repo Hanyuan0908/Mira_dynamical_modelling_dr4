@@ -147,7 +147,9 @@ def main():
     g = a[rel.values].copy()
     q = g.ph_qual.fillna("XXX").astype(str)
     jk_ok = (q.str[0].isin(list("ABC")) & q.str[2].isin(list("ABC"))).to_numpy()
-    lp = np.log10(g.period.astype(float).to_numpy())
+    # the release's DR4 dominant period (period_lpv after the merge); `period` is the DR3 one from readmitted(), which the first
+    # run of 2026-12-16 used by mistake (6D 3,336 / R < 8 2,832 instead of 3,338 / 2,841)
+    lp = np.log10(g.period_lpv.astype(float).to_numpy())
     W = np.where(jk_ok, g.ks_m - r["e"] * (g.j_m - g.ks_m), np.nan)
     dm = W - mag(r, lp)
     dm_err = np.sqrt(sigma_dm(r, lp) ** 2 + ((1 + r["e"]) * g.ks_msigcom.fillna(0.03)) ** 2 + (r["e"] * g.j_msigcom.fillna(0.03)) ** 2)
