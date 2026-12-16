@@ -1,0 +1,19 @@
+                                       step  DR3 score (as built)  DR4 classifier (new sample)  change
+                     Gaia DR3 LPV catalogue               1720588                      1720588       0
+                              with a period                392240                       392240       0
+                            80 < P < 1000 d                311949                       311949       0
+               G semi-amplitude >= 0.35 mag                 95921                        95921       0
+       YSO cut (DR3 score / DR4 classifier)                 82978                        95570   12592
+                             2MASS J and Ks                 82756                        95286   12530
+                                  XP O-rich                 65548                        72515    6967
+                                  XP C-rich                  3126                         3978     852
+                                no XP class                 14082                        18793    4711
+     reliable systemic velocity (catalogue)                 52665                        56552    3887
+  with a distance (2MASS J, Ks quality A-C)                 49994                        53741    3747
+                         Galactic 6D sample                 49373                        52690    3317
+   modelling input: R < 8 kpc, dm_err < 0.4                 41107                        43934    2827
+                    log P <= 2.6 (modelled)                 34990                        37447    2457
+
+new XP O-rich set 72,515: DR4 LPV counterpart (DR4 x 2MASS file route, as the 2026-12-08 check) 72,506 (100.0%); chemical_type O 58,742 (81.0%), unclassified 13,707 (18.9%), C 57 (0.1%)
+old 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%
+new 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%

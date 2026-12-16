@@ -18567,6 +18567,58 @@ unchanged, asserted by value). Every readmitted star gets the catalogue's own tr
   - Noise at R 6–10 (v_R, Δv_φ, σ_R, frac): 5.47, 9.47, 9.25, 0.0283 → 4.75, 8.7, 9.22, 0.0273.
 - The adaptive-bin maps have no kernel and no spot (0.5–1 kpc blocks at R 2–4); unchanged.
 
+## 2026-12-16 (late night) — Mira selection cut flow, DR3 score vs DR4 classifier; paper Sect. 2.1 selection and counts updated to the new sample
+
+**User:**
+- "all the results has been redo, and nothing changed. So for now, just update the selection cut description and number counts for now."
+- "Show me a table (not in the paper) of the number count change after each cut."
+
+**Inputs.**
+- **Script:** `scripts/mira_selection_cutflow_dr3_score_vs_dr4_classifier.py` → `results/mira_selection_cutflow_dr3_score_vs_dr4_classifier.{csv,txt}`.
+- **2MASS:** the mira_lc files for the DR3-kept stars (as built), the DR4 LPV × 2MASS file for the DR3-rejected ones.
+- **Catalogue and modelling counts:** read from the built files and their `_plus_dr4_readmitted` versions. The 15 catalogue stars that fail
+  the DR4 cut are removed from the new column; none of them is in the 6D or modelling samples.
+
+```
+                                       step  DR3 score (as built)  DR4 classifier (new sample)  change
+                     Gaia DR3 LPV catalogue               1720588                      1720588       0
+                              with a period                392240                       392240       0
+                            80 < P < 1000 d                311949                       311949       0
+               G semi-amplitude >= 0.35 mag                 95921                        95921       0
+       YSO cut (DR3 score / DR4 classifier)                 82978                        95570   12592
+                             2MASS J and Ks                 82756                        95286   12530
+                                  XP O-rich                 65548                        72515    6967
+                                  XP C-rich                  3126                         3978     852
+                                no XP class                 14082                        18793    4711
+     reliable systemic velocity (catalogue)                 52665                        56552    3887
+  with a distance (2MASS J, Ks quality A-C)                 49994                        53741    3747
+                         Galactic 6D sample                 49373                        52690    3317
+   modelling input: R < 8 kpc, dm_err < 0.4                 41107                        43934    2827
+                    log P <= 2.6 (modelled)                 34990                        37447    2457
+
+new XP O-rich set 72,515: DR4 LPV counterpart (DR4 x 2MASS file route, as the 2026-12-08 check) 72,506 (100.0%); chemical_type O 58,742 (81.0%), unclassified 13,707 (18.9%), C 57 (0.1%)
+old 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%
+new 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%
+```
+
+**Checks.**
+- The same DR4-counterpart route on the OLD 65,548 reproduces the 2026-12-08 numbers exactly: 65,391; O 54,201, unclassified 11,137, C 53.
+- A first run of the chemistry line gave 73,068 counterparts for 72,515 stars: a left merge made the ids float and matched rounded ids to
+  several stars. Fixed with inner int64 merges plus an assert.
+- **Distance errors of the new 6D sample:** median 12.3%; 10.0% at P < 200 d; 18.6% at P > 500 d. Identical to the old sample, so the
+  text's 12% / 10% / 19% stand.
+
+**Paper** (`~/Desktop/PhD_projects/Mira_bar_modelling_DR4_paper`, pushed):
+- **Sect. 2.1 YSO cut:** "a probability above 0.8 of being an LPV or a Mira variable (`prob_lpv` or `prob_m`) in the Gaia DR4 variability
+  classification (Chornay et al. 2026), using the cross-validation scores for the training sources as in Mowlavi et al. (2026)".
+- **Counts:** 2MASS 82,756 → 95,286; O-rich 65,548 → 72,515; DR4 RP chemistry of the 72,506 with a counterpart (all but nine): O 81.0%,
+  C 57 (0.1%), unclassified 18.9% (was 82.9% / 53 / 17.0%).
+- `Chornay2026` added to ref.bib (in press; TODO for volume and pages). `Rimoldini2023` is no longer cited.
+
+**Not updated (still from the old catalogue, flagged to the user):**
+- the Bailer-Jones check (1,636 Miras): BJ distances exist only for the 52,665;
+- the PLR paragraph's 902-star ΔG ≥ 0.43 fit, against Fig. 1's ΔG > 0.35 fit (1,144), per the 2026-12-11 decision.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
