@@ -18536,6 +18536,37 @@ unchanged, asserted by value). Every readmitted star gets the catalogue's own tr
 - The maps change by < 1 km/s (median) inside R 5 kpc.
 - The new sample: 239 kinematic outliers removed (0.47%); 50,436 stars at |z| < 3 with a ring level.
 
+## 2026-12-16 (night) — The red dot in the ⟨v_R⟩ map's upper-right lobe: a one-kernel fluctuation at the smallest bandwidth; N_EFF 150 → 300 removes it
+
+**User:** "There is a little red dot in the upper right quadropole feature. Is that a kernel smoothing issue? Can we remove that problem?"
+
+**What it is** (`scripts/check_kinematic_map_red_spot_kernel_bandwidth.py` → `results/kinematic_map_red_spot_kernel_bandwidth_tests.json`):
+- ⟨v_R⟩ = +46.7 km/s at (x, y) = (2.3, 1.0) kpc against +19.0 in the 0.5–1 kpc annulus around it. The bandwidth there is at its floor
+  (h = 0.20 kpc = H_MIN), N_eff 144.
+- It was already in the original-sample map (+45.4 at (2.4, 1.0)), so the readmitted stars did not cause it.
+- The stars: 310 within 3h. They span l ≈ 5° and b −8° to +12° at d 10.3–10.6 kpc, i.e. one distance slice through the far-side bar,
+  not a sky clump; no cluster members.
+  - Plain mean of these 310 stars +29 (median +31); of the 703 stars at 0.5–1 kpc, +16.5.
+  - The 10 largest contributors carry 33% of the weighted sum.
+- Bootstrap (500): +46.7 ± 5.9 km/s, i.e. 4.7 SE above the annulus. It is the maximum among ~150 independent kernel patches inside R 5 kpc.
+- *Hypothesis, untested:* noise at the resolution limit, perhaps raised by distance errors that move stars along the line of sight.
+  Nothing marks it as a structure.
+
+**Kernel settings tested** (new sample, outliers removed):
+
+| N_EFF, H_MIN | spot (annulus) | excess | roughness R < 5 (vs 0.5 kpc smoothing) | v_R m = 2, R 1–4 | h at spot / median h at R < 2 |
+|---|---|---|---|---|---|
+| 150, 0.2 (before) | 46.7 (18.9) | 27.7 | 4.35 km/s | 22.5 at −19.0° | 0.20 / 0.20 |
+| **300, 0.2 (adopted)** | 37.0 (20.2) | 16.8 | **2.69** | **22.4 at −18.6°** | 0.28 / 0.20 |
+| 150, 0.3 | 36.7 (20.2) | 16.5 | 3.36 | 21.9 at −18.7° | 0.30 / 0.30 |
+| 300, 0.3 | 36.3 (20.8) | 15.5 | 2.46 | 22.0 at −18.5° | 0.31 / 0.30 |
+
+- N_EFF 300 keeps the 0.2 kpc resolution at the bar centre and the quadrupole amplitude. H_MIN 0.3 blurs the centre (m = 2 21.9).
+- Remade with N_EFF 300: `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_gaussian_kernel{,_with_vR_contours}.{png,pdf}`.
+  - Median h 0.20 (R < 2) / 0.47 (R 4–6) / 0.80 (R 8–10) kpc, against 0.20 / 0.33 / 0.66; mapped nodes unchanged (39,945).
+  - Noise at R 6–10 (v_R, Δv_φ, σ_R, frac): 5.47, 9.47, 9.25, 0.0283 → 4.75, 8.7, 9.22, 0.0273.
+- The adaptive-bin maps have no kernel and no spot (0.5–1 kpc blocks at R 2–4); unchanged.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

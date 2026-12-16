@@ -9,7 +9,7 @@ velocity draws a ring of one kernel radius around itself, most visibly in the di
      neighbours in (x, y) (bad RVs / distances); the number is printed.
   2. Gaussian weights w = exp(-d^2 / 2h^2) (truncated at 3h) with a smoothly varying bandwidth (balloon estimator): h(x) = clip(sqrt(N_EFF /
      (4 pi n(x))), H_MIN, H_MAX), n(x) the star density per kpc^2 on a 0.1 kpc grid smoothed with a 0.5 kpc Gaussian; 4 pi h^2 n is the
-     effective number (sum w)^2 / sum w^2 of a Gaussian kernel. N_EFF 150, H_MIN 0.2 kpc (FWHM 0.47 kpc, about the old 0.5 kpc pixel),
+     effective number (sum w)^2 / sum w^2 of a Gaussian kernel. N_EFF 300 (150 until 2026-12-16), H_MIN 0.2 kpc (FWHM 0.47 kpc, about the old 0.5 kpc pixel),
      H_MAX 0.8 kpc. Nodes every 0.1 kpc; nodes with N_eff < 50 are left blank.
   3. Per node: <v_R> and <v_phi - <v_phi>_{m=0}(R)> = kernel-weighted means; sigma_R deconvolved in the moment form of Zhang et al. (2024):
      sigma*^2 = Var_w(v_R) / (1 - sum w^2 / (sum w)^2) - <e_vR^2>_w (floored at 0; e_vR the Monte Carlo per-star errors of
@@ -62,7 +62,11 @@ ZH.ERR_FILE = DATA_DIR / (CAT.stem + "_velocity_errors_mc.csv")
 from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import robust_sd, BAR_DEG
 
 ZMAX, LIM, STEP = 3.0, 10.0, 0.1
-N_EFF, H_MIN, H_MAX, NEFF_MIN, K_OUT, OUT_SIG = 150, 0.2, 0.8, 50, 200, 5.0
+# N_EFF 300 (was 150; user, 2026-12-16: "There is a little red dot in the upper right quadrupole feature ... Can we remove that problem?"):
+# the dot was +46.7 +- 5.9 km/s at (2.3, 1.0) kpc against +19 around it, one kernel at h = 0.20 kpc; N_EFF 300 gives h 0.28 there, the
+# excess drops to 16.8, the roughness inside R 5 kpc 4.35 -> 2.69 km/s, and v_R m = 2 (R 1-4) stays 22.4 vs 22.5 km/s
+# (check_kinematic_map_red_spot_kernel_bandwidth.py); H_MIN 0.3 instead also removes it but lowers m = 2 to 21.9
+N_EFF, H_MIN, H_MAX, NEFF_MIN, K_OUT, OUT_SIG = 300, 0.2, 0.8, 50, 200, 5.0
 CMAP_DIV = mpl.colormaps["coolwarm"].copy()
 CMAP_DIV.set_bad((0, 0, 0, 0))
 CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2026-12-08: change its colour map)
