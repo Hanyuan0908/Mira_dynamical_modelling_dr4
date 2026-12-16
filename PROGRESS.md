@@ -18487,6 +18487,55 @@ posteriors: ~21:15.
 - the catalogue counts and the selection / Mira-distribution figures;
 - the paper text.
 
+## 2026-12-16 (night) — Density and kinematic map paper figures remade with the new sample (catalogue + DR4-readmitted Mira candidates)
+
+**User:** "Update the density and kinematic map plots with our new sample data/gaia_dr4_mira_candidates_readmitted_by_dr4_classifier_README.md."
+
+**New inputs** (`scripts/make_dr4_mira_samples_plus_dr4_readmitted.py`; data/, not in git; the original files untouched, their rows copied
+unchanged, asserted by value). Every readmitted star gets the catalogue's own treatment:
+- period: DR4 dominant, else the velocity release, else DR3. The release step changes no readmitted star's period (0 of 7,117).
+- distances: W(0.686) relation; 2MASS A–C for the 6D catalogue, A–F (measured) for positions, as the positions builder.
+- LMC aperture (270 < l < 290, −42 < b < −22, not ϖ/σ > 5): the release's flag for 6,175 stars, which agrees with the rule (DR4 parallaxes)
+  for 6,166; the rule for the other 942. 556 in the aperture.
+- GC membership from mira_lc `gc_mira_rv/gc_mira_reference.csv`: 0 members.
+- 6D: observe.to_galactocentric in the catalogue frame. It reproduces the readmitted table's 6D sample exactly (3,338; positions to
+  3e−14 kpc, v_R to 2e−12 km/s). The Monte Carlo error step checks pml / pmb (1e−14 mas/yr) and the velocities (6e−13 km/s) for all rows.
+- Duplicates dropped by DR3 or DR4 id: 34 in the 6D catalogue (21 of the readmitted 6D stars); 22 in the positions file.
+- Out:
+  - `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_plus_dr4_readmitted.csv`: 59,748 rows; Galactic 6D sample
+    49,373 + 3,317 = **52,690**.
+  - `data/gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation_plus_dr4_readmitted.csv`: figure sample
+    67,053 + 6,287 = **73,340**.
+- Not the modelling input: the library run uses `mock/..._observed_R8_plus_dr4_readmitted.hdf5` (2026-12-16 evening; 14 duplicates among its
+  R < 8 stars).
+
+**Figures remade** (same names, overwritten):
+- `figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}` (`plot_mira_sample_distribution_sky_side_face_on.py`,
+  CAT switched to the new positions file);
+- `figures/paper/dr4_mira_bar_kinematic_maps_vR_vphi_m_above_0_sigmaR_vR_fraction_{gaussian_kernel,adaptive_bins}{,_with_vR_contours}.{png,pdf}`
+  (`plot_dr4_mira_bar_kinematic_maps_publication.py --binning gaussian|adaptive --vr-contours`).
+  - CAT switched to the new catalogue.
+  - Per-star errors and computed maps go to their own files (`..._plus_dr4_readmitted_velocity_errors_mc.csv`, `..._plus_dr4_readmitted.npz`),
+    so the original caches stay valid.
+  - The adaptive run's "Gaussian kernel" reference numbers were hard-coded for the original sample; they are now read from the Gaussian
+    cache of the same sample.
+
+**What changes** (`scripts/compare_maps_adopted_sample_vs_plus_dr4_readmitted.py`; original → new):
+
+| quantity | original | new |
+|---|---|---|
+| density figure: all / R < 5 / \|b\| < 2° / far-side plane (1 < x < 8, \|z\| < 0.25) | 67,053 / 39,745 / 17,091 / 566 | 73,340 / 44,004 / 19,454 / 662 (readmitted 8.6 / 9.7 / 12.1 / 14.5%) |
+| 6D sample / \|z\| < 3 / R < 5 and \|z\| < 3 | 49,373 / 48,747 / 29,064 | 52,690 / 51,897 / 31,314 |
+| Gaussian kernel: ⟨v_R⟩ m = 2, R 1–4 kpc | 22.3 km/s at −18.8° | 22.5 km/s at −19.0° |
+| Gaussian kernel: noise at R 6–10 (v_R, Δv_φ, σ_R, frac) | 5.23, 9.49, 9.26, 0.0269 | 5.47, 9.47, 9.25, 0.0283 |
+| adaptive bins: ⟨v_R⟩ m = 2 | 22.7 at −19.9° | 23.0 at −20.3° |
+| adaptive bins: noise | 6.67, 10.3, 9.6, 0.0297 | 6.97, 9.63, 10.1, 0.0324 |
+| median \|new − old\| inside R < 5 kpc (Gaussian; v_R, Δv_φ, σ_R, frac) | | 0.89, 0.86, 0.73 km/s, 0.0031 |
+
+- The readmitted stars are most common in the plane (12% at |b| < 2°, 14.5% in the far-side plane).
+- The maps change by < 1 km/s (median) inside R 5 kpc.
+- The new sample: 239 kinematic outliers removed (0.47%); 50,436 stars at |z| < 3 with a ring level.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

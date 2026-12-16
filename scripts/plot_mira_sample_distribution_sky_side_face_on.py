@@ -10,6 +10,7 @@ Frame (catalogue): Sun at x = -8.122 kpc, y towards l = 90 deg, z towards the NG
 Panels: (a) sky, l from 180 to -180 deg, |b| <= 60 deg, stars per deg^2 of sky (pixel solid angle with cos b); (b) side view x-z, x +-15,
   z +-5 kpc; (c) face-on x-y, +-15 kpc; (b) and (c) in stars per kpc^2 (projected). Log colour scales, house density colormap (CMAP_SEQ_W).
   Stars outside a panel's range are counted and printed (not drawn).
+Sample (2026-12-16): with the DR4-readmitted Mira candidates (YSO cut by the DR4 classifier), 67,053 + 6,287 = 73,340 stars.
 Figure: figures/paper/dr4_mira_sample_distribution_sky_side_and_face_on_views.{png,pdf}
 Run: python scripts/plot_mira_sample_distribution_sky_side_face_on.py
 """
@@ -27,7 +28,10 @@ from plot_dr4_mira_bar_kinematic_maps_publication import contrast_shade
 
 GC_COLOUR = "#ffcc1a"
 
-CAT = DATA_DIR / "gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation.csv"   # make_mira_selection_positions_with_and_without_rv.py
+# the NEW sample (user, 2026-12-16: "Update the density and kinematic map plots with our new sample"): the positions file + the DR4-readmitted
+# Mira candidates with the same cuts (make_dr4_mira_samples_plus_dr4_readmitted.py); before: ..._relation.csv (make_mira_selection_positions_
+# with_and_without_rv.py), 67,053 stars in the figure
+CAT = DATA_DIR / "gaia_dr4_orich_mira_selection_positions_with_and_without_rv_lmc_wesenheit0686_relation_plus_dr4_readmitted.csv"
 R0 = 8.122
 LB, XLIM, ZLIM, XY_LIM = 60.0, 15.0, 5.0, 10.0          # face-on panel +-10 kpc (user, 2026-12-11; first version +-15)
 DL, DX = 2.0, 0.25                                            # pixel: 2 deg on the sky, 0.25 kpc in space

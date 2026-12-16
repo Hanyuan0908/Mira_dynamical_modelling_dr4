@@ -15,7 +15,9 @@ velocity draws a ring of one kernel radius around itself, most visibly in the di
      sigma*^2 = Var_w(v_R) / (1 - sum w^2 / (sum w)^2) - <e_vR^2>_w (floored at 0; e_vR the Monte Carlo per-star errors of
      dr4_mira_kinematic_maps_deconvolved_zhang2024.py); <|v_R| / v_xy> = weighted mean of the per-star ratio, v_xy = sqrt(v_x^2 + v_y^2).
      Ring level <v_phi>_{m=0}(R): equal-weight mean over 24 azimuthal sectors of the sector medians per 0.5 kpc ring.
-Data: the adopted catalogue (LMC W = Ks - 0.686 (J - Ks) distances), in_galactic_6d_sample, |z| < 3 kpc.
+Data: the adopted catalogue (LMC W = Ks - 0.686 (J - Ks) distances) PLUS the DR4-readmitted Mira candidates (since 2026-12-16, user: "Update
+the density and kinematic map plots with our new sample"; data/..._plus_dr4_readmitted.csv from make_dr4_mira_samples_plus_dr4_readmitted.py;
+49,373 + 3,317 Galactic 6D stars), in_galactic_6d_sample, |z| < 3 kpc. Caches and per-star errors: files with _plus_dr4_readmitted.
 Checks printed: v_R m = 2 at R 1-4 kpc from the map (as before: old pixels 20.0 km/s at -19.2 deg, top-hat kernel 20.1 at -19.7 deg); noise =
 robust sd of each map's residual from a per-1-kpc-ring m = 0, 2, 4 model at R 6-10 kpc (old pixels / top-hat kernel: V_R 13.1 / 8.6,
 sigma_R 12.3 / 11.1 km/s); the same for the Gaussian kernel without the outlier removal.
@@ -48,8 +50,15 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
 from common import CMAP_SIGMA, ACCENT, INK, INK_2, R0_KPC, DATA_DIR, set_style, savefig
-from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT, ring_m0
+from plot_dr4_mira_face_on_maps_m_above_0_residuals import CAT as CAT_ADOPTED, ring_m0
+import dr4_mira_kinematic_maps_deconvolved_zhang2024 as ZH
 from dr4_mira_kinematic_maps_deconvolved_zhang2024 import mc_errors
+
+# the NEW sample (user, 2026-12-16: "Update the density and kinematic map plots with our new sample"): the catalogue + the DR4-readmitted
+# Mira candidates (make_dr4_mira_samples_plus_dr4_readmitted.py); per-star velocity errors and computed maps in their own files so the
+# caches of the original catalogue stay valid
+CAT = CAT_ADOPTED.with_name(CAT_ADOPTED.stem + "_plus_dr4_readmitted.csv")
+ZH.ERR_FILE = DATA_DIR / (CAT.stem + "_velocity_errors_mc.csv")
 from dr4_mira_6d_and_kinematic_maps_mira_lc_vlos import robust_sd, BAR_DEG
 
 ZMAX, LIM, STEP = 3.0, 10.0, 0.1
@@ -59,7 +68,7 @@ CMAP_DIV.set_bad((0, 0, 0, 0))
 CMAP_FRAC = mpl.colormaps["viridis"].copy()                 # panel (d) (user, 2026-12-08: change its colour map)
 CMAP_FRAC.set_bad((0, 0, 0, 0))
 FRAC_RANGE = (0.1, 0.6)                                     # 0.8 tried, then reset to 0.6 (user, 2026-12-08)
-CACHE = DATA_DIR / "dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed.npz"   # computed maps, for --replot
+CACHE = DATA_DIR / "dr4_mira_bar_kinematic_maps_gaussian_kernel_outliers_removed_plus_dr4_readmitted.npz"   # computed maps, for --replot
 LAYOUT = "row"                                              # "row": 1 x 4 with colour bars below (user, 2026-12-08); "2x2": the first layout
 
 
@@ -172,7 +181,7 @@ ADAPT_NMIN = 20                                             # minimum stars in a
 ADAPT_SE_MAX = 8.0                                          # km/s: a pixel is used if the standard error of its <v_R> is <= this, else its parent
                                                             # block (first version: a fixed 40 stars, which left 0.25 kpc pixels with ~16 km/s
                                                             # errors in the bar region, where sigma_R ~ 100 km/s)
-CACHE_ADAPT = DATA_DIR / "dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed.npz"
+CACHE_ADAPT = DATA_DIR / "dr4_mira_bar_kinematic_maps_adaptive_bins_outliers_removed_plus_dr4_readmitted.npz"
 
 
 def adaptive_maps(s):
@@ -237,10 +246,15 @@ def compute(binning="gaussian"):
         far = np.isfinite(mp["vR"]) & (X > 2) & (X < 7) & (Y > 1) & (Y < 6)
         print(f"  far-side tail region (x 2-7, y 1-6): pixel sizes " + ", ".join(f"{sz:g} kpc {100 * np.mean(mp['level'][far] == sz):.0f}%" for sz in ADAPT_LEVELS))
         a, nd = m024(X, Y, mp["vR"], 1, 4)
-        print(f"  V_R m = 2 at R 1-4 kpc (map): {a:.1f} km/s at {nd:+.1f} deg (Gaussian kernel: 22.3 at -18.8)")
+        # the Gaussian-kernel reference numbers of the SAME sample, from its cache (they were hard-coded for the original catalogue)
+        gk = np.load(CACHE) if CACHE.exists() else {}
+        ref_m2 = (f"Gaussian kernel: {gk['summary_m2'][0]:.1f} at {gk['summary_m2'][1]:+.1f}" if "summary_m2" in gk
+                  else "Gaussian kernel: not computed for this sample")
+        ref_ns = (("Gaussian kernel: " + ", ".join(f"{k} {v:.3g}" for k, v in zip(["vR", "dvphi", "sigR", "frac"], gk["summary_noise"])))
+                  if "summary_noise" in gk else "Gaussian kernel: not computed for this sample")
+        print(f"  V_R m = 2 at R 1-4 kpc (map): {a:.1f} km/s at {nd:+.1f} deg ({ref_m2})")
         print("  noise (robust sd of the residual from a per-ring m = 0, 2, 4 model, R 6-10 kpc): " +
-              ", ".join(f"{k} {ring_residual_sd(X, Y, mp[k]):.3g}" for k in ["vR", "dvphi", "sigR", "frac"]) +
-              " (Gaussian kernel: vR 5.23, dvphi 9.49, sigR 9.26, frac 0.0269)")
+              ", ".join(f"{k} {ring_residual_sd(X, Y, mp[k]):.3g}" for k in ["vR", "dvphi", "sigR", "frac"]) + f" ({ref_ns})")
         np.savez_compressed(CACHE_ADAPT, c=c, **mp)
         print(f"wrote {CACHE_ADAPT}")
         plot(c, mp, step=ADAPT_LEVELS[0], name_suffix="_adaptive_bins")
@@ -267,7 +281,9 @@ def compute(binning="gaussian"):
               f"{int((mp['sigR'][f] == 0).sum())}; <|v_R|/v_xy> percentiles 2/50/98 {np.percentile(mp['frac'][f], [2, 50, 98]).round(3)}")
 
     X, Y, mp, H = res["outliers removed"]
-    np.savez_compressed(CACHE, c=c, H=H, **mp)
+    summary_m2 = np.array(m024(X, Y, mp["vR"], 1, 4))
+    summary_noise = np.array([ring_residual_sd(X, Y, mp[k]) for k in ["vR", "dvphi", "sigR", "frac"]])
+    np.savez_compressed(CACHE, c=c, H=H, summary_m2=summary_m2, summary_noise=summary_noise, **mp)
     print(f"wrote {CACHE}")
     plot(c, mp)
 
@@ -369,7 +385,7 @@ def main():
     kw = {} if a.binning == "gaussian" else dict(step=ADAPT_LEVELS[0], name_suffix="_adaptive_bins")
     if a.replot and cache.exists():
         f = np.load(cache)
-        mp = {k: f[k] for k in f.files if k not in ("c", "H")}
+        mp = {k: f[k] for k in f.files if k not in ("c", "H", "summary_m2", "summary_noise")}
         plot(f["c"], mp, **kw)
         if a.vr_contours:
             plot(f["c"], mp, vr_contours=True, **kw)
@@ -377,7 +393,7 @@ def main():
         compute(a.binning)
         if a.vr_contours:
             f = np.load(cache)
-            plot(f["c"], {k: f[k] for k in f.files if k not in ("c", "H")}, vr_contours=True, **kw)
+            plot(f["c"], {k: f[k] for k in f.files if k not in ("c", "H", "summary_m2", "summary_noise")}, vr_contours=True, **kw)
 
 
 if __name__ == "__main__":
