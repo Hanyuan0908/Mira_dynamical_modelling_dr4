@@ -18288,6 +18288,52 @@ there):
 - The proper motions and the release's DR4 periods are identical in both scripts (0 of 3,935 differ by > 1%).
 - Fixed. Both scripts now give 3,338 / 2,841 / 2,459 (R < 5: 1,981). Earlier entry corrected.
 
+
+## 2026-12-16 — Adding the 2,459 readmitted stars to the adopted library without re-integrating the 41,107: what it takes. Check: the readmitted LMC stars sit on our Mira relation (DM 18.453 vs 18.477, robust σ 0.21 mag)
+
+**User:** "we actually missed ~2500 stars from the last integration … we just need to add these 2500 stars into the library by just
+integrating them in the same grid, no? And all we need is to re-evaluate the posterior and remake the corner plot. Any problem?"
+
+**How the adopted library works** (`scripts/dr4_h24_bar4_vc_search.py`; run `gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30`;
+~/mira_dr4_runs/<run> 24 GB):
+- At each of the 1,024 Sobol points, all 41,107 R < 8 stars of `mock/gaia_dr4_mira_lmcw0686_observed_R8.hdf5` are integrated
+  (dense_pass, 1001 snapshots). On disk:
+  - `traj_NNNN.npy` (thinned to 21 snapshots, 50 Myr);
+  - `freq_NNNN.npz`;
+  - `point_*` / `sym_*` scores.
+- Scoring (`score_traj` → `rescore_symmetrized.library_fit`) uses the log P ≤ 2.6 mask (34,990 stars):
+  - sfratio weights ρ_obs/ρ_lib per HEALPix × 1 kpc cell, from the whole sample;
+  - K = 10 distance draws with ONE seed (11) over the whole trajectory array and one global σ_DM (file attribute);
+  - the data Fourier moments come from 300 bootstraps of all kept stars.
+- T1: 41 jitter runs around the best point (idx 973), integrated in full.
+
+**Answer: integrating only the new stars is valid** (test particles in a fixed potential, each star independent). It is not sufficient
+on its own. Needed:
+1. A new observed file and mask: the old 41,107 rows unchanged and first (asserted), the 2,841 new R < 8 rows appended (same frame
+   R0 8.122, same cuts), mask log P ≤ 2.6 → 34,990 + 2,459.
+2. Integrate the 2,841 new stars at the 1,024 points with the same `potential(p)`, `rotate_z(φ_b)`, `dense_pass(n_snap=1001,
+   thin_to=21)`. Save their own traj / freq files, then concatenate with the old ones at scoring.
+3. RE-SCORE ALL 1,024 points, plain and symmetrised. The data moments, the sfratio weights and the distance draws all depend on the
+   whole sample. No re-integration is needed: the old trajectories are on disk.
+   - The draws of the old stars change too (one seed over a longer array). This is a new Monte Carlo realisation, common to all
+     points, so the emulator stays smooth.
+   - Control: re-scoring idx 973 with the old sample alone must reproduce `evals_sym.csv` exactly.
+4. T1 again:
+   - if the best point stays idx 973, integrate the new stars in the same 41 jitter runs (same rng 2123 offsets);
+   - if it moves, rerun the 41 in full (~30 min).
+5. Posteriors (S_Vc free and fixed at 1, potential-bar prior), corner plots, R_x1 (the new stars' freq at the 12 design points
+   + idx 973), A2/A0 draws, and every number and figure that quotes Ω_b.
+
+**Data check: do the readmitted stars follow our Mira PL relation?**
+- 547 readmitted LMC stars with a distance: DM median 18.453 (16–84% 18.255–18.686), robust σ 0.206 mag, against the calibration DM
+  18.477.
+- By DR3 amplitude: 0.35–0.45 18.429 (σ 0.19, n 199); 0.45–0.6 18.482 (σ 0.20, n 247); ≥ 0.6 18.426 (σ 0.24, n 101).
+- So they are on the relation to −0.02 mag (1% in distance), and the scatter (0.21 mag ≈ 10%) is below the assigned errors (median 11.3%).
+- Caveat: tested in the LMC only (a different metallicity and age mix from the field).
+
+**Cost estimate (not started):** new-star integration ~1 h (3 workers); plain re-score ~2 h; symmetrised re-score ~6 h (as on
+2026-12-08: 5.7 h with 2 workers); T1 ≤ 1 h; posteriors ~0.5 h. About 10 h, overnight. Disk +~1.7 GB.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
