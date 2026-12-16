@@ -101,8 +101,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replot", action="store_true")
     ap.add_argument("--vc-fixed-at-1", action="store_true", help="the S_Vc = 1 posterior (4 x 4 corner)")
+    ap.add_argument("--readmitted", action="store_true",
+                    help="the posterior WITH the 2,827 DR4-readmitted stars (dr4_h24_bar4_vc_add_readmitted_stars.py, 2026-12-16): chain from "
+                         "results/<RUN>_plus_dr4_readmitted/, figure and cache names + '_plus_dr4_readmitted'; the x1 inset (orbits of the "
+                         "old library stars at the adopted design point) is unchanged")
     a = ap.parse_args()
     chain, x1_json, cache, fig_name = ((CHAIN_VC1, X1_JSON_VC1, CACHE_VC1, FIG_VC1) if a.vc_fixed_at_1 else (CHAIN, X1_JSON, CACHE, FIG))
+    if a.readmitted:
+        chain = RESULTS_DIR / f"{RUN}_plus_dr4_readmitted" / chain.name
+        cache = cache.with_name(cache.stem + "_plus_dr4_readmitted.npz")
+        fig_name = fig_name + "_plus_dr4_readmitted"
     ch_all = np.load(chain).astype(float)
     n = 4 if a.vc_fixed_at_1 else 5
     ch = ch_all[:, :n]

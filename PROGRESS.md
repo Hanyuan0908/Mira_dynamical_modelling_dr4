@@ -18433,6 +18433,60 @@ exits.
 **Symmetrised chain:** started 18:21:16 automatically, 2 workers, 52% memory free. Expected ~1,024 × 18 s / 2 ≈ 2.6 h, then T1 and
 posteriors: ~21:15.
 
+
+## 2026-12-16 (21:35) — Library + DR4-readmitted stars, FINAL (symmetrised) posterior: Ω_b 33.04 (31.74–34.28) against the adopted 32.91 (31.71–34.04); with S_Vc = 1, 33.41 (31.80–34.92) against 33.01 (31.40–34.57). All other parameters within 0.03 of their adopted values; R_x1 4.26 vs 4.22
+
+**Chain** (`run_dr4_h24_bar4_vc_add_readmitted_sym.sh`, started automatically 18:21:16, exit 0 at 21:34:46):
+- symmetrised re-score of the 1,024 points: 183 min, 2 workers, ~21.5 s per point per worker, peak RSS 6.2 GB;
+- one 15 s watchdog pause at 19:06 (pressure level 4), resumed;
+- T1 from 41 jitter runs at the best point (still idx 973);
+- posteriors.
+- Best point χ²_B,r0.3 (symmetrised): 427.27 (old sample) → 394.77 (new); N_data 340 unchanged.
+- T1 (symmetrised): B r0.3 8.17 → **9.52**; noM0 r0.3 8.91 → 8.02; geo20 B 7.78 → 8.35; geo20 noM0 6.83 → 6.81.
+
+**Symmetrised posteriors, 0.3 kpc rings** (16 / 50 / 84%; old = 2026-12-08 night, 34,990 stars; new = 37,447):
+
+| metric, v_c | old Ω_b | new Ω_b | new φ_b / S_L / S_A / S_Vc | slow / weak share (new) |
+|---|---|---|---|---|
+| **B, free + potential-bar prior (ADOPTED)** | 32.91 (31.71–34.04) | **33.04 (31.74–34.28)** | 24.14 / 1.178 / 1.088 / 1.026 (1.016–1.036) | 0.02 / 0.00 |
+| **B, = 1 + prior (paper's S_Vc = 1 version)** | 33.01 (31.40–34.57) | **33.41 (31.80–34.92)** | 23.34 / 1.138 / 1.108 / 1 | 0.03 / 0.00 |
+| B, free | 31.35 (25.39–33.47) | 31.39 (25.53–33.70) | 24.0 / 1.18 / 0.90 / 1.02 | 0.42 / 0.32 |
+| B, = 1 | 25.45 (24.05–31.46) | 26.28 (24.17–33.05) | 23.4 / 1.16 / 0.61 / 1 | 0.71 / 0.59 |
+| noM0, free | 28.95 (25.41–32.72) | 28.68 (25.60–32.76) | 24.4 / 1.12 / 0.83 / 1.04 | 0.61 / 0.35 |
+| noM0, free + prior | 31.47 (28.11–33.82) | 31.72 (28.57–34.12) | 24.2 / 1.10 / 1.08 / 1.02 | 0.29 / 0.00 |
+| noM0, = 1 | 28.51 (24.93–31.68) | 28.68 (25.61–31.80) | 23.9 / 1.10 / 0.96 / 1 | 0.64 / 0.17 |
+| noM0, = 1 + prior | 30.64 (28.23–32.50) | 30.63 (28.25–32.53) | 23.9 / 1.09 / 1.11 / 1 | 0.40 / 0.00 |
+
+(geo20, v_c free: B 30.96 (25.40–33.45); noM0 28.35 (25.43–31.88).)
+
+**Adopted parameters, old → new:**
+- φ_b 24.0 (21.1–26.8) → 24.1 (21.2–26.9);
+- S_L 1.173 (1.047–1.306) → 1.178 (1.057–1.308);
+- S_A 1.066 (0.936–1.230) → 1.088 (0.947–1.270);
+- S_Vc 1.026 (1.017–1.036) → 1.026 (1.016–1.036);
+- A2/A0 peak 0.352 (0.242–0.434, R 3.3) → 0.360 (0.281–0.431, R 3.5).
+- **R_x1** (the adopted linear model R_x1 = 0.870 + 1.584 S_L + 1.370 S_A with LOO scatter 0.324, seed 12, applied to the chain):
+  - 4.22 (3.83–4.61) → **4.26 (3.87–4.66)**;
+  - S_Vc = 1: 4.15 (3.76–4.55) → 4.22 (3.82–4.63).
+  - The recipe reproduces the stored old values exactly.
+  - The linear model and the x1 inset still come from x1 orbits of the OLD library stars (12 design points + idx 973). The new stars'
+    freq tables exist (`freq_new_NNNN.npz`) if the x1 analysis is to be redone with them.
+- **Shift of Ω_b: +0.13 (adopted) and +0.40 (S_Vc = 1) km/s/kpc, 0.1 and 0.25 of the 1σ half-widths.**
+
+**Figures:**
+- `figures/dr4_mira_hunter24_bar4_vc_symmetrised_library_corner_regular_grid_{vc_scale_free,vc_scale_free_with_potential_bar_prior,vc_scale_fixed_at_1,vc_scale_fixed_at_1_with_potential_bar_prior}_plus_dr4_readmitted.png`;
+- paper corners remade (`plot_final_model_corner_hunter24_vc_rescaled.py --readmitted [--vc-fixed-at-1]`, the current paper files
+  untouched):
+  - `figures/paper/final_model_corner_hunter24_bar_and_rotation_curve_rescaled_single_column_plus_dr4_readmitted.png`;
+  - `figures/paper/final_model_corner_hunter24_bar_without_rotation_curve_rescaling_single_column_plus_dr4_readmitted.png`.
+- Results: `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_plus_dr4_readmitted/{evals,evals_sym,chi2_jitter,chi2_jitter_sym,posterior_summary,posterior_summary_sym}.*`.
+
+**Not updated yet** (user to decide whether the readmitted stars become the paper sample):
+- the literature-comparison figure;
+- the trapping-region figure (Ω_b 33.0);
+- the catalogue counts and the selection / Mira-distribution figures;
+- the paper text.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -18545,6 +18599,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `omega_eta_grid_halo_radial_phase_space_streams_vs_gaia_dr4.png` | (Ω_b, η) grid, target 2: halo (R, v_R) antisymmetric part with DR4 and model stream peaks, DR4 + 9 models (2026-12-11) |
 | `halo_tracer_compactness_reweighting_cr_olr_chevron_strengths_and_stream_offsets.png` | halo tracer compactness (J0 500 → 150, reweighted orbits): CR / OLR chevron strengths, stream offsets; (e) hot disc vs halo split of the chevrons (2026-12-11) |
 | `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_*_plus_dr4_readmitted.png` | adopted library + 2,827 DR4-readmitted stars, PLAIN library posteriors (four variants; scheme B vs no m0) (2026-12-16) |
+| `dr4_mira_hunter24_bar4_vc_symmetrised_library_corner_regular_grid_*_plus_dr4_readmitted.png` | adopted library + DR4-readmitted stars, SYMMETRISED posteriors (final; four variants) (2026-12-16) |
+| `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column_plus_dr4_readmitted.png` | paper corner plots remade with the posterior including the DR4-readmitted stars (2026-12-16) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
