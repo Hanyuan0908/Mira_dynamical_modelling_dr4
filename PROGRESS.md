@@ -18334,6 +18334,47 @@ on its own. Needed:
 **Cost estimate (not started):** new-star integration ~1 h (3 workers); plain re-score ~2 h; symmetrised re-score ~6 h (as on
 2026-12-08: 5.7 h with 2 workers); T1 ≤ 1 h; posteriors ~0.5 h. About 10 h, overnight. Disk +~1.7 GB.
 
+
+## 2026-12-16 (evening) — Adopted library + the DR4-readmitted stars: input file built and checked, integration of the new stars LAUNCHED (no re-integration of the old 41,107)
+
+**User:** "rescoring would be okay, as long as we don't reintegrate. Launch the integration now, so that we can see preliminary posterior
+already tonight. Why does the symmetrised re-score take so long? … That's 20 s per point!"
+
+**Script:** `scripts/dr4_h24_bar4_vc_add_readmitted_stars.py`.
+- It reuses dr4_h24_bar4_vc_search's `potential`, `dense_pass`, `Data`, `score_traj` and `posterior`; only the input file, mask and
+  output directories change.
+- Modes: --build / --check / --integrate / --control / --rescore [--sym] / --merge / --jitter / --sym-jitter / --posterior [--sym].
+- Chain: `scripts/run_dr4_h24_bar4_vc_add_readmitted.sh`; log `~/mira_dr4_runs/<run>_plus_dr4_readmitted.log`.
+
+**Input** (--build): `mock/gaia_dr4_mira_lmcw0686_observed_R8_plus_dr4_readmitted.hdf5` + mask
+`results/dr4_mira_masks/..._plus_dr4_readmitted__logp_le_2p6.npy`.
+- Readmitted 7,117 → in_galactic_6d_sample 3,338 → dm_err < 0.4, finite dm and v0: 3,275.
+- **14 already in our sample** (DR4 or DR3 id) are dropped.
+- Galactic proper motions from astropy (the table has ICRS only); l, b agree to 6e-14 deg.
+- d from dm vs d_kpc agrees to 2e-15; 6D recomputed with observe.to_galactocentric vs the table's x..vz: 4e-14 kpc, 1e-12 km/s.
+- **41,107 old + 2,827 new (R < 8) = 43,934**:
+  - old rows byte-identical (asserted);
+  - old mask = log10(period) ≤ 2.6 (asserted);
+  - log P ≤ 2.6: 34,990 + 2,457 = **37,447**.
+  - (README: 2,841 / 2,459 before removing the 14 duplicates.)
+- σ_DM by its definition (median dm_err before the R cut): 0.2664 → 0.2658.
+
+**Check** (--check):
+- 50 OLD stars integrated by this path at idx 973 equal the stored traj_0973 exactly (max |diff| 0).
+- The 2,827 new stars take 3.8 s per point (4 threads).
+
+**Chain** (launched 2026-12-16 evening):
+1. integrate the new stars at the 1,024 points (3 workers, ~25 min) → `~/mira_dr4_runs/<run>/readmitted/traj_new_NNNN.npy`,
+   `freq_new_NNNN.npz`;
+2. profile one point, plain vs symmetrised (`scripts/profile_library_scoring_plain_vs_symmetrised.py`);
+3. control: idx 973 re-scored with the old sample must reproduce point_0973 / sym_0973;
+4. plain re-score of all 1,024 points (3 workers);
+5. merge;
+6. plain T1 (41 jitter runs; the old jitter trajectories are reused if the best point is still idx 973);
+7. plain posteriors → `results/<run>_plus_dr4_readmitted/`, corner figures with suffix `_plus_dr4_readmitted`.
+
+The symmetrised re-score waits for the profile.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
