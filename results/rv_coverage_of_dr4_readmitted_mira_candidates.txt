@@ -1,0 +1,18 @@
+readmitted XP O-rich candidates with 2MASS J, Ks: 7,117  (DR4 counterpart: 7,117)
+1. in our Mira velocity release v2 (the RV targets): 56
+2. in the DR4 LPV velocity release v2: 6,175; reliable (flag 0): 3,935; a velocity at all (v0 finite): 6,081
+   flag bits among the 6,175 in the release: bit 1 (no velocity) 94, bit 2 (weak/unstable peak) 2,071, bit 4 (implausible) 247, bit 8 (G_RVS >= 14.5) 1,028, bit 16 (template conflict) 72
+   spectral chemistry chem_rvs: O 6,154, C 21; template set: O-rich 6,154, carbon 21
+   below_mira_amp (DR4 dominant dG < 0.45): 1,828
+   reliable fraction by G_RVS, readmitted vs our Mira release (its targets):
+     G_RVS  -inf - 11   : readmitted   379 stars,  99.7% reliable | ours 13,395 stars,  99.9% reliable
+     G_RVS    11 - 12   : readmitted   678 stars,  98.5% reliable | ours 12,492 stars,  99.8% reliable
+     G_RVS    12 - 13   : readmitted 1,208 stars,  97.1% reliable | ours 14,458 stars,  98.3% reliable
+     G_RVS    13 - 14   : readmitted 1,895 stars,  71.8% reliable | ours 13,042 stars,  79.6% reliable
+     G_RVS    14 - 14.5 : readmitted   987 stars,  36.1% reliable | ours  4,172 stars,  43.2% reliable
+     G_RVS  14.5 - inf  : readmitted 1,028 stars,   0.0% reliable | ours  2,110 stars,  19.6% reliable
+3. not in the LPV release: 942. Reasons, first that applies: no DR4 counterpart 0; no DR4 G model (no period) 321; DR4 amp_g_dom <= 0.3 614; no DR4 epoch RVS 7; other 0
+   DR4 amp_g_dom of the low-amplitude ones: median 0.24 (DR3 amplitude median 0.41)
+4. Gaia DR4 radial_velocity_single valid: 3,071 of 7,117 (not used: on masers 44.8% of valid values are > 20 km/s off; ours 1.3%)
+5. reliable readmitted stars: 3,935; 2MASS A-C (distance): 3,768; Galactic 6D: 3,336 (ours 49,373, +6.8%); modelling R < 8: 2,832 (ours 41,107, +6.9%); R < 8 and log P <= 2.6: 2,459 (ours 34,990, +7.0%)
+   their median d_err/d 11.3% (ours 12.3%); R < 5 among the modelling ones: 1,970

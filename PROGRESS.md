@@ -18193,15 +18193,66 @@ C 858, none 4,760; **XP O-rich with 2MASS J, Ks: 7,117** (the kept set has 65,39
   shorter periods than the kept 65,391: DR3 amplitude median 0.57 vs 1.03; P 246 d (148–394) vs 310 d (216–409); Ks 7.94 vs 7.26. Sky
   similar: |b| < 5° 0.73 vs 0.70, bulge box 0.45 vs 0.40.
   - *Hypothesis, untested:* the DR3 cut mostly removed lower-amplitude Miras / semi-regulars with uncertain DR3 light curves, not YSOs.
-- **Velocities:** 5,932 of the 7,117 are in mira_lc's DR4 LPV velocity release v2 (ΔG > 0.3, 2026-12-04); 3,761 have a reliable v0.
+- ~~**Velocities:** 5,932 of the 7,117 are in mira_lc's DR4 LPV velocity release v2 (ΔG > 0.3, 2026-12-04); 3,761 have a reliable v0.~~
+  WITHDRAWN (next entry): a float64-rounded DR4 id missed the stars whose DR4 id differs from the DR3 one. Correct: 6,175 in the release,
+  3,935 reliable.
 
 **Conclusion.** The DR4 classifier would not remove our stars (0 of the 6D and modelling samples with max(prob_lpv, prob_m) > 0.8 or
 prob_yso < 0.5). But it is a much weaker cut on these stars: a DR4-classifier selection yields ~7.1k more XP O-rich candidates (+10.9%)
 that are not in our catalogue. Options (user to decide):
 - (a) keep the DR3 score in the text for this one cut;
 - (b) switch to DR4 and state that the velocity targets were chosen with the DR3 score, i.e. our sample is the 90% subset;
-- (c) switch to DR4 and add the 3,761 stars with reliable v0 from the LPV release (catalogue +7%; the modelling libraries would need
-  re-integration).
+- (c) switch to DR4 and add the ~~3,761~~ 3,935 stars with reliable v0 from the LPV release (catalogue +7%; the modelling libraries would
+  need re-integration).
+
+## 2026-12-16 — Velocities of the 7,117 Mira candidates a DR4 YSO cut would readmit: 6,175 measured, 3,935 reliable (+6.8% to the 6D sample, +7.0% to the modelling sample)
+
+**User:** "Check if we have the RV measured for these ~7100 new targets?"
+
+**Inputs.**
+- **Script:** `scripts/check_rv_coverage_of_dr4_readmitted_mira_candidates.py` → `results/rv_coverage_of_dr4_readmitted_mira_candidates.{csv,txt}`.
+- **Stars:** the 7,117 XP O-rich candidates with 2MASS J, Ks that fail DR3 best_class_score > 0.8 and pass DR4 max(prob_lpv, prob_m) > 0.8
+  (entry above). All 7,117 have an exact DR4 LPV id; 326 of them have a DR4 id different from the DR3 one.
+- **Velocities:** mira_lc's DR4 LPV velocity release v2 (2026-12-04): every DR4 LPV with dominant G semi-amplitude > 0.3 and epoch RVS
+  spectra on disk; keyed by DR4 source_id; same O-rich pipeline as our Mira release (identical V0 for 47,659 of 49,747 common reliable stars).
+- **Distances and 6D:** as `make_final_mira_6d_catalogue.py` (LMC W(0.686) relation, 2MASS A–C, DR4 dominant period); modelling cuts
+  dm_err < 0.4, R < 8, log P ≤ 2.6.
+
+**Results.**
+- **In our Mira release v2:** 56 (maser / GC Miras that were added to the targets outside xp035).
+- **In the LPV release:** 6,175 (86.8%); a v0 for 6,081; **reliable 3,935** (55% of the 7,117, 64% of those measured).
+  - Flag bits: weak / unstable peak 2,071; G_RVS ≥ 14.5 1,028; implausible 247; no velocity 94; template conflict 72.
+  - Spectral chemistry: O 6,154, C 21. below_mira_amp (ΔG < 0.45): 1,828.
+- **Reliable fraction by G_RVS** (readmitted vs our Mira release targets):
+
+| G_RVS | readmitted | ours |
+|---|---|---|
+| < 11 | 379, 99.7% | 13,395, 99.9% |
+| 11–12 | 678, 98.5% | 12,492, 99.8% |
+| 12–13 | 1,208, 97.1% | 14,458, 98.3% |
+| 13–14 | 1,895, 71.8% | 13,042, 79.6% |
+| 14–14.5 | 987, 36.1% | 4,172, 43.2% |
+| ≥ 14.5 | 1,028, 0.0% | 2,110, 19.6% |
+
+  As reliable as ours at G_RVS < 13. Fainter they are 7–8 points lower; they are fainter overall (median Ks 7.94 vs 7.26).
+- **Not in the LPV release (942):** DR4 amp_g_dom ≤ 0.3 614 (median 0.24 against DR3 amplitude 0.41), no DR4 G model 321, no DR4 epoch
+  RVS 7. These fail the release's own DR4 amplitude cut, not a missing extraction.
+- **Gaia DR4's own radial_velocity_single:** valid for 3,071, not usable for Miras (masers: 44.8% of valid values > 20 km/s off).
+- **What the reliable ones add:**
+  - 2MASS A–C 3,768;
+  - Galactic 6D 3,336 (+6.8% on 49,373);
+  - modelling R < 8: 2,832 (+6.9% on 41,107);
+  - R < 8 and log P ≤ 2.6: **2,459 (+7.0% on 34,990)**, 1,970 of them at R < 5;
+  - median d_err/d 11.3% (ours 12.3%).
+
+**Bugs found on the way (fixed; no result reported before the fix):**
+- `readmitted()` first took the DR4 id from a left merge over all 95,921 DR3 ids (138 without a DR4 counterpart), which made it float64
+  and rounded it: 1,350 in the release, 880 reliable. `one_row_per_dr3` now returns a nullable Int64 id, and the script asserts it.
+- The earlier test's "added back, XP O-rich + 2MASS" column used the mira_lc 2MASS files (0% coverage of DR3-rejected stars). It now
+  uses the DR4 LPV × 2MASS file: 7,108 / 7,117 / 7,113 / 7,128 for the four DR4 cuts.
+
+**So, for Sect. 2.1 option (c):** the DR4-classifier selection can be filled to 3,935 of its 7,117 extra stars with velocities we
+already have. The modelling sample would grow by 2,459 stars (+7.0%), which needs re-integrated libraries.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

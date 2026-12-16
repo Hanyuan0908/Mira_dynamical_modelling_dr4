@@ -17,28 +17,28 @@ DR4: best class LPV or M, classifier_best_class_prob > 0.8: pass 95,488 of 95,92
     removes 13 of 49,373 (0.03%) from the Galactic 6D sample
     removes 12 of 41,107 (0.03%) from the modelling, R < 8
     removes 11 of 34,990 (0.03%) from the modelling, R < 8, log P <= 2.6
-    adds back 12,729 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+    adds back 12,729 that the DR3 cut removed, 7,108 of them XP O-rich with 2MASS J, Ks
 DR4: max(prob_lpv, prob_m) > 0.8: pass 95,570 of 95,921; same decision as DR3 for 86.5%
     removes 150 of 65,548 (0.23%) from the XP O-rich targets
     removes 15 of 52,665 (0.03%) from the final catalogue (reliable RV)
     removes 0 of 49,373 (0.00%) from the Galactic 6D sample
     removes 0 of 41,107 (0.00%) from the modelling, R < 8
     removes 0 of 34,990 (0.00%) from the modelling, R < 8, log P <= 2.6
-    adds back 12,773 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+    adds back 12,773 that the DR3 cut removed, 7,117 of them XP O-rich with 2MASS J, Ks
 DR4: prob_lpv > 0.8: pass 95,539 of 95,921; same decision as DR3 for 86.5%
     removes 155 of 65,548 (0.24%) from the XP O-rich targets
     removes 19 of 52,665 (0.04%) from the final catalogue (reliable RV)
     removes 4 of 49,373 (0.01%) from the Galactic 6D sample
     removes 4 of 41,107 (0.01%) from the modelling, R < 8
     removes 4 of 34,990 (0.01%) from the modelling, R < 8, log P <= 2.6
-    adds back 12,751 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+    adds back 12,751 that the DR3 cut removed, 7,113 of them XP O-rich with 2MASS J, Ks
 DR4: prob_yso < 0.5: pass 95,643 of 95,921; same decision as DR3 for 86.4%
     removes 143 of 65,548 (0.22%) from the XP O-rich targets
     removes 14 of 52,665 (0.03%) from the final catalogue (reliable RV)
     removes 0 of 49,373 (0.00%) from the Galactic 6D sample
     removes 0 of 41,107 (0.00%) from the modelling, R < 8
     removes 0 of 34,990 (0.00%) from the modelling, R < 8, log P <= 2.6
-    adds back 12,836 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+    adds back 12,836 that the DR3 cut removed, 7,128 of them XP O-rich with 2MASS J, Ks
 
 The 12,943 stars the DR3 cut removed, in DR4: best class LPV 12,768, none 86, YSO 40, SYST 23, RCB 11, CEP 8, MICROLENSING 3, L 3
   median prob_lpv 1.000, prob_m 1.000, prob_yso 0.000; prob_yso > 0.5: 57

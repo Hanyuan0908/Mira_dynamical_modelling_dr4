@@ -138,6 +138,9 @@ def one_row_per_dr3(arch):
     trained = arch.groupby("source_id").train.transform("any")
     arch = arch[(is_cv & trained) | (arch.classifier_name.eq("Ovr") & ~trained) | arch.classifier_name.isna()]
     arch = arch.sort_values(["dr3_source_id", "angular_distance"]).drop_duplicates("dr3_source_id")
+    # nullable Int64: a later LEFT merge onto all 95,921 DR3 ids (138 have no DR4 counterpart) would otherwise turn the 19-digit
+    # DR4 ids into float64 and round them (it did, in the first RV-coverage run of 2026-12-16)
+    arch["source_id"] = arch["source_id"].astype("Int64")
     return arch
 
 
@@ -146,9 +149,13 @@ def analyse():
     arch = one_row_per_dr3(pd.read_csv(ARCHIVE_CSV))
     d = d.merge(arch, on="dr3_source_id", how="left")
     x = pd.read_csv(LC / "mira_candidates_xp035.csv", usecols=["source_id", "C_or_O", "j_m", "ks_m"])
-    tm = (pd.concat([pd.read_parquet(LC / f"tmass_phot_{t}.parquet") for t in ("zs23", "extra")])
-          .drop_duplicates("source_id")[["source_id", "j_m", "ks_m"]])
-    d["has_2mass"] = d.dr3_source_id.isin(tm.source_id[tm.j_m.notna() & tm.ks_m.notna()])
+    # 2MASS from the DR4 LPV x 2MASS file (via DR3 neighbours): the mira_lc 2MASS files were fetched only for stars that PASSED the
+    # DR3 score cut (0% coverage of the rejected ones), which made the first "added back, XP O-rich + 2MASS" count 0
+    with fits.open(fx.MERGED, memmap=True) as h:
+        t = h[1].data
+        tm = pd.DataFrame({"dr3_source_id": np.asarray(t["dr3_source_id"]).astype(np.int64),
+                           "ok": np.isfinite(np.asarray(t["j_m"], float)) & np.isfinite(np.asarray(t["ks_m"], float))})
+    d["has_2mass"] = d.dr3_source_id.isin(tm.dr3_source_id[tm.ok])
     cat = pd.read_csv(CATALOGUE, usecols=["source_id", "in_galactic_6d_sample", "logp"])
     with h5py.File(MODEL_FILE) as f:
         mod_ids = f["source_id"][:].astype(np.int64)
