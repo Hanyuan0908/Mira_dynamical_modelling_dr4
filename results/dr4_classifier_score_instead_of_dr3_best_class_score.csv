@@ -1,0 +1,6 @@
+cut,pass_of_95921,agree_with_dr3,removed from XP O-rich targets,N XP O-rich targets,removed from final catalogue (reliable RV),N final catalogue (reliable RV),removed from Galactic 6D sample,N Galactic 6D sample,"removed from modelling, R < 8","N modelling, R < 8","removed from modelling, R < 8, log P <= 2.6","N modelling, R < 8, log P <= 2.6",added back (DR3 failed),"added back, XP O-rich + 2MASS"
+DR3: best_class_score > 0.8,82978,1.0,0,65548,42,52665,26,49373,16,41107,2,34990,0,0
+"DR4: best class LPV or M, classifier_best_class_prob > 0.8",95488,0.8650139177031099,171,65548,30,52665,13,49373,12,41107,11,34990,12729,0
+"DR4: max(prob_lpv, prob_m) > 0.8",95570,0.8649513662284588,150,65548,15,52665,0,49373,0,41107,0,34990,12773,0
+DR4: prob_lpv > 0.8,95539,0.865086894423536,155,65548,19,52665,4,49373,4,41107,4,34990,12751,0
+DR4: prob_yso < 0.5,95643,0.8643988282023749,143,65548,14,52665,0,49373,0,41107,0,34990,12836,0

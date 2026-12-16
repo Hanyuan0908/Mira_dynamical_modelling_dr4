@@ -1,0 +1,45 @@
+DR3 candidates before the score cut (80 < P < 1000 d, amplitude >= 0.35): 95,921
+  with a DR4 counterpart and classifier row: 95,706; route: local_lpv_2mass 95,326, dr3_neighbourhood 457
+  OvrCv (training) rows used: 74,468
+  DR3 best_class_name: LPV 95,888, SYST 33
+  DR4 classifier_best_class_name (top 8): LPV 95,535, none 258, SYST 47, YSO 44, RCB 20, CEP 9, MICROLENSING 4, L 3
+
+DR3: best_class_score > 0.8: pass 82,978 of 95,921; same decision as DR3 for 100.0%
+    removes 0 of 65,548 (0.00%) from the XP O-rich targets
+    removes 42 of 52,665 (0.08%) from the final catalogue (reliable RV)
+    removes 26 of 49,373 (0.05%) from the Galactic 6D sample
+    removes 16 of 41,107 (0.04%) from the modelling, R < 8
+    removes 2 of 34,990 (0.01%) from the modelling, R < 8, log P <= 2.6
+    adds back 0 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+DR4: best class LPV or M, classifier_best_class_prob > 0.8: pass 95,488 of 95,921; same decision as DR3 for 86.5%
+    removes 171 of 65,548 (0.26%) from the XP O-rich targets
+    removes 30 of 52,665 (0.06%) from the final catalogue (reliable RV)
+    removes 13 of 49,373 (0.03%) from the Galactic 6D sample
+    removes 12 of 41,107 (0.03%) from the modelling, R < 8
+    removes 11 of 34,990 (0.03%) from the modelling, R < 8, log P <= 2.6
+    adds back 12,729 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+DR4: max(prob_lpv, prob_m) > 0.8: pass 95,570 of 95,921; same decision as DR3 for 86.5%
+    removes 150 of 65,548 (0.23%) from the XP O-rich targets
+    removes 15 of 52,665 (0.03%) from the final catalogue (reliable RV)
+    removes 0 of 49,373 (0.00%) from the Galactic 6D sample
+    removes 0 of 41,107 (0.00%) from the modelling, R < 8
+    removes 0 of 34,990 (0.00%) from the modelling, R < 8, log P <= 2.6
+    adds back 12,773 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+DR4: prob_lpv > 0.8: pass 95,539 of 95,921; same decision as DR3 for 86.5%
+    removes 155 of 65,548 (0.24%) from the XP O-rich targets
+    removes 19 of 52,665 (0.04%) from the final catalogue (reliable RV)
+    removes 4 of 49,373 (0.01%) from the Galactic 6D sample
+    removes 4 of 41,107 (0.01%) from the modelling, R < 8
+    removes 4 of 34,990 (0.01%) from the modelling, R < 8, log P <= 2.6
+    adds back 12,751 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+DR4: prob_yso < 0.5: pass 95,643 of 95,921; same decision as DR3 for 86.4%
+    removes 143 of 65,548 (0.22%) from the XP O-rich targets
+    removes 14 of 52,665 (0.03%) from the final catalogue (reliable RV)
+    removes 0 of 49,373 (0.00%) from the Galactic 6D sample
+    removes 0 of 41,107 (0.00%) from the modelling, R < 8
+    removes 0 of 34,990 (0.00%) from the modelling, R < 8, log P <= 2.6
+    adds back 12,836 that the DR3 cut removed, 0 of them XP O-rich with 2MASS J, Ks
+
+The 12,943 stars the DR3 cut removed, in DR4: best class LPV 12,768, none 86, YSO 40, SYST 23, RCB 11, CEP 8, MICROLENSING 3, L 3
+  median prob_lpv 1.000, prob_m 1.000, prob_yso 0.000; prob_yso > 0.5: 57
+Kept by DR3: median prob_lpv 1.000, prob_m 1.000, prob_yso 0.000; prob_yso > 0.5: 6

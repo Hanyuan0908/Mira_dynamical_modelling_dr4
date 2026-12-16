@@ -18146,6 +18146,63 @@ moved ("Iphicles" to (−60, −42), Beret arrow from (−338, −62) to (−302
   Hercules 0.84 / 0.83 / 0.81, Hat 0.28 / 0.71 / 0.60, Iphicles 0.53 / 0.57 / 0.42, Beret 0.42 / 0.18 / 0.00. These equal the numbers
   before the style change.
 
+## 2026-12-16 — Can the Mira selection's YSO cut use the Gaia DR4 classifier instead of DR3's best_class_score > 0.8? It removes almost none of our stars, but readmits 12,773 of the 12,943 the DR3 cut rejected (7,117 XP O-rich with 2MASS)
+
+**User:** "we still say we use DR3 classification score to remove YSO, but can you check if we can switch that to DR4 without changing our
+catalogue significantly? What the classification score column called in DR4?" (Context: the user is rewriting Sect. 2.1 so that the
+selection reads as DR4-based.)
+
+**The DR4 column.** `gaiadr4.vari_classifier_result` (Chornay et al. 2026, DPACP-258 Sect. 7):
+- `classifier_best_class_prob` with `classifier_best_class_name`: DR3's `best_class_score` / `best_class_name`, renamed; filled for the
+  `Ovr` and `OvrCv` classifiers only.
+- One row per (source_id, `classifier_name`), with `classifier_name` Ovr / OvrCv / Multiclass / MulticlassCv. Use Ovr, and the OvrCv row
+  for training sources (`used_in_training`), as the DR4 LPV catalogue does (Mowlavi et al. 2026 Sect. 2.1).
+- 48 raw per-class scores `prob_<class>` (not normalised), incl. `prob_lpv`, `prob_m` (Mira is a subtype of LPV in DR4) and `prob_yso`.
+- `score_lpv` in the LPV table is a period-quality grade (1–4), not a class probability.
+
+**Method.**
+- **Script:** `scripts/test_dr4_classifier_score_instead_of_dr3_best_class_score.py fetch | analyse`.
+- **Stars:** the xp035 selection up to the score cut (DR3 80 < P < 1000 d, amplitude ≥ 0.35): 95,921, rebuilt from the mira_lc inputs.
+- **DR3 → DR4 ids:** local DR4 LPV × 2MASS file (95,326), else `gaiadr4.dr3_neighbourhood` (457); 138 have no DR4 counterpart < 200 mas.
+- **Archive rows:** `data/gaia_dr4_vari_classifier_result_for_dr3_mira_candidates_amplitude_0p35.csv` (170,255 rows; Ovr and OvrCv).
+  95,706 stars have a classifier row; 74,468 use the OvrCv row.
+- **Outputs:** `results/dr4_classifier_score_instead_of_dr3_best_class_score.{csv,txt}`.
+- **Bug found and fixed before any result was used:** the first fetch uploaded DR4 ids that had passed through float64 (a left merge
+  with NaN), so 72,115 of 111,550 matched nothing and some matched the wrong star. Fixed by an inner merge plus int64 asserts; the
+  re-fetch's ids are all exact LPV ids. The same float trap as the 2026-12-08 and 2026-12-11 cross-matches.
+- **Artefact found:** the mira_lc 2MASS files cover 0% of the DR3-rejected stars (fetched only for stars passing the score cut), so
+  the first count of readmitted "XP O-rich + 2MASS" stars (0) was wrong. 2MASS from the DR4 LPV × 2MASS file instead.
+
+**Removed from our samples** (stars that pass the DR3 cut but fail the DR4 one):
+
+| cut | pass of 95,921 | XP O-rich targets (65,548) | catalogue (52,665) | 6D (49,373) | modelling R < 8 (41,107) | log P ≤ 2.6 (34,990) |
+|---|---|---|---|---|---|---|
+| DR3 best_class_score > 0.8 | 82,978 | 0 | 42 * | 26 * | 16 * | 2 * |
+| DR4 best class LPV or M, classifier_best_class_prob > 0.8 | 95,488 | 171 | 30 | 13 | 12 | 11 |
+| DR4 max(prob_lpv, prob_m) > 0.8 | 95,570 | 150 | 15 | 0 | 0 | 0 |
+| DR4 prob_lpv > 0.8 | 95,539 | 155 | 19 | 4 | 4 | 4 |
+| DR4 prob_yso < 0.5 | 95,643 | 143 | 14 | 0 | 0 | 0 |
+
+\* maser / globular-cluster Miras added to the RV targets outside the xp035 selection.
+
+**Readmitted** (rejected by DR3, kept by DR4): 12,729–12,836 of the 12,943. For max(prob_lpv, prob_m) > 0.8: 12,773, of which XP O 7,155,
+C 858, none 4,760; **XP O-rich with 2MASS J, Ks: 7,117** (the kept set has 65,391 by the same route, so +10.9%).
+- **Not YSOs by DR4:** the 12,943 DR3-rejected stars have median prob_lpv 1.000, prob_m 1.000, prob_yso 0.000; only 57 have
+  prob_yso > 0.5 (6 among the 82,978 kept). DR4 best class: LPV 12,768, none 86, YSO 40, SYST 23, RCB 11.
+- **What the DR3 cut removed instead:** DR3 score median 0.725 (5–95% 0.37–0.80), just below 0.8. The 7,117 have lower amplitudes and
+  shorter periods than the kept 65,391: DR3 amplitude median 0.57 vs 1.03; P 246 d (148–394) vs 310 d (216–409); Ks 7.94 vs 7.26. Sky
+  similar: |b| < 5° 0.73 vs 0.70, bulge box 0.45 vs 0.40.
+  - *Hypothesis, untested:* the DR3 cut mostly removed lower-amplitude Miras / semi-regulars with uncertain DR3 light curves, not YSOs.
+- **Velocities:** 5,932 of the 7,117 are in mira_lc's DR4 LPV velocity release v2 (ΔG > 0.3, 2026-12-04); 3,761 have a reliable v0.
+
+**Conclusion.** The DR4 classifier would not remove our stars (0 of the 6D and modelling samples with max(prob_lpv, prob_m) > 0.8 or
+prob_yso < 0.5). But it is a much weaker cut on these stars: a DR4-classifier selection yields ~7.1k more XP O-rich candidates (+10.9%)
+that are not in our catalogue. Options (user to decide):
+- (a) keep the DR3 score in the text for this one cut;
+- (b) switch to DR4 and state that the velocity targets were chosen with the DR3 score, i.e. our sample is the 90% subset;
+- (c) switch to DR4 and add the 3,761 stars with reliable v0 from the LPV release (catalogue +7%; the modelling libraries would need
+  re-integration).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
