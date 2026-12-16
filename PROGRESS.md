@@ -18375,6 +18375,13 @@ already tonight. Why does the symmetrised re-score take so long? … That's 20 s
 
 The symmetrised re-score waits for the profile.
 
+**Queued (17:30):** `scripts/run_dr4_h24_bar4_vc_add_readmitted_sym.sh` starts automatically when the plain chain's bash (PID 64534)
+exits.
+- Waits on the PID, not pgrep (memory `feedback-pgrep-self-match`).
+- Steps: symmetrised re-score of the 1,024 points (2 workers, as on 2026-12-08), merge, symmetrised T1 (41 jitter runs on the plain
+  step's jitter trajectories), symmetrised posteriors.
+- Integration progress at 17:28: 158 / 1,024 points after 4.4 min (3 workers), no memory pauses; done ~17:53.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
