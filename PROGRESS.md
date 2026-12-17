@@ -19390,6 +19390,42 @@ orientation here".
 - The label is a small grey italic "bar" (9.5 pt) above the major axis near the tip, with no box.
 - Was a solid black 1.4 pt outline with a boxed label. Size unchanged (semi-axes 5.05 × 1.5 kpc).
 
+
+## 2026-12-17 (23:20) — Final-sample re-score, progress: the plain χ² now prefers design point 47 (the slow / weak mode, Ω 27.4, bar_frac 0.59) over 973 (Ω 32.1, bar_frac 1.04) by 20.3; yesterday 973 led by 16.7. The 37-unit swing is real: −15 from the 1,686 lost stars, −14 from the 84 stars moved by the period/distance fix, −7 from the 2,542 new stars
+
+**Progress** (`run_dr4_h24_bar4_vc_final_catalogue_sample.sh`):
+- integration done (24.5 min);
+- plain re-score done (28.3 min, 3 workers);
+- merge: best (B, 0.3 kpc rings) **idx 47, χ² 433.06**; idx 973 453.38 (+20.3). Next: 71 491.2, 744 491.6.
+- Because the best point moved, the 41 T1 jitter runs are integrated in full (no reuse), running at 23:20 (33 / 41).
+
+| design point | Ω_b | φ_b | S | bar_frac | v_c scale | χ²_B,r0.3 yesterday (37,447) | χ²_B,r0.3 final (38,303) |
+|---|---|---|---|---|---|---|---|
+| 47 | 27.42 | 26.54 | 1.054 | 0.594 | 1.0260 | 446.45 (+16.7) | **433.06 (best)** |
+| 973 | 32.12 | 27.01 | 1.243 | 1.040 | 1.0115 | **429.71 (best)** | 453.38 (+20.3) |
+
+**Attribution** (`scripts/diagnose_final_sample_chi2_swing.py` → `results/diagnose_final_sample_chi2_swing.json`).
+- Points 47 and 973 are scored (plain, scheme B) on samples going from yesterday's to the final one, one change at a time.
+- Steps A and D reproduce the chain's χ² exactly, so the pipeline is consistent.
+
+| step | sample | n | χ²(47) − χ²(973), r0.3 | change | geo20 |
+|---|---|---|---|---|---|
+| A | yesterday | 37,447 | +16.74 | | +7.38 |
+| B | − the 1,686 stars lost by the final catalogue (old 6D) | 35,761 | +1.52 | −15.2 | −16.22 |
+| C′ | + only the 84 stars moved by the period/distance fix | 35,761 | −12.57 | **−14.1** | −21.06 |
+| C | + also the 761 v3 velocity changes | 35,761 | −13.76 | −1.2 | −23.13 |
+| D | + the 2,542 new stars (= final) | 38,303 | −20.32 | −6.6 | −16.06 |
+
+**Reading:**
+- The swing is not a code artefact.
+- The largest single lever is the 84 stars whose distances were fixed. They had 38–77 d DR4 periods, i.e. ~40% of their true distance.
+  0.2% of the sample moves Δχ² by 14 (~1 T1).
+- The 1,686 lost stars (DR4 amplitude rule, v3 flags) moved it by another 15.
+- *Hypothesis, untested:* the 84 now sit at 2.5× their old distances, i.e. in the inner Galaxy inside the R < 6 kpc rings, where a few
+  stars with large velocities weigh on the Fourier moments. Test: their R, |v_R| and ring membership before and after.
+- **What matters for the adopted result:** the posterior with the potential-bar prior, which excludes the weak-bar mode. It comes from
+  the same chain: plain soon, symmetrised after ~3 h.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
