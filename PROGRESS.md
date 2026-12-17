@@ -18685,6 +18685,67 @@ new 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%
   ends at 45, so extend it or state the limit;
 - their v_c bears on the S_Vc choice (open with the user).
 
+## 2026-12-17 — Paper Sect. 2.2 (line-of-sight velocities) written; velocity numbers for the new sample; two catalogue issues found (inconsistent flag rules; 1,597 reliable velocities not used); the combined catalogue's source_id_dr4 column is stored as floats
+
+**User:**
+- "In section 2.2, we will describe how we get radial velocity for the Mira variable sample we constructed in section 2.1 using the new
+  epoch RVS spectrum in Gaia DR4 ... only the necessary content ... here is the pipeline: mira_lc/docs/dr4_rv_paper_reference.md".
+- "If you have any question, you can leave it in that markdown, and I will ask the other agent to answer it."
+
+**Paper** (commit 50bbf1d, pushed):
+- **Sect. 2.2, ~500 words with the caption:**
+  - why Gaia's own DR4 RVs fail on Miras: of the 753 maser Miras, 259 have a valid value; median +8.7, robust sd 11.1 km/s; 45% more than
+    20 km/s off;
+  - the pipeline: empirical DR4 templates from 7,693 bright Miras, 5 period bins; locate ±550 km/s; adaptive phase bins to S/N 6; Ca II-masked
+    correlation ±40 km/s; clipped mean; period-dependent zero point −0.9 → +1.5 km/s from masers and GC Miras; flags; carbon-template check;
+  - validation: 637 masers, +0.04 / 2.5 km/s, 1.3% beyond 20; hold-out +0.15 / 2.4; e_v0 1.9 → 3.4 km/s;
+  - counts: 72,515 → 72,464 with epoch RVS → 56,503 reliable, + 49 maser / GC calibrators = 56,552; Galactic 6D 52,690.
+- **Fig. vlos caption.**
+- **References:** EngelsBunzel2015, Stroh2019, VasilievBaumgardt2021 (DOIs from arXiv), Blomme2026 (DR4 DPACP-240, in press).
+- **TODO in the LaTeX:** unify the velocity catalogue (below).
+
+**Numbers** (`scripts/velocity_section_numbers_for_paper.py` → `results/velocity_section_numbers_for_paper.txt`):
+```
+new XP O-rich set: 72,515 (old kept by the DR4 cut 65,398 + readmitted 7,117)
+  with a DR4 LPV counterpart 72,506; with DR4 epoch RVS spectra 72,464 (99.9% of the set)
+  old part (65,398): measured in the Mira release 59,515, reliable 52,567
+  readmitted part (7,117): measured in the LPV release 6,175, reliable 3,935
+  reliable catalogue rows in the set: 56,503; outside it: 64 (maser-like 48, GC 1, DR3-score-only stars failing the DR4 cut 15)
+  transits per measured star of the set: median 23 (16-84% 14-38); total 1,701,672
+  reliable stars of the set by G_RVS: 0-11 13,735, 11-12 13,125, 12-13 15,363, 13-14 11,713, 14-14.5 2,155, 14.5-99 412
+  old reliable stars (52,665) in the LPV release: 50,463; in the 6D sample 47,376; in the modelled sample (R < 8, log P <= 2.6) 33,564
+  old reliable stars (52,665) LPV flag != 0: 587; in the 6D sample 549; in the modelled sample (R < 8, log P <= 2.6) 293
+  old reliable stars (52,665)   bit 8 (G_RVS >= 14.5): 408; in the 6D sample 394; in the modelled sample (R < 8, log P <= 2.6) 216
+  old reliable stars (52,665)   bit 16 (template conflict): 179; in the 6D sample 155; in the modelled sample (R < 8, log P <= 2.6) 77
+  old reliable stars (52,665)   bit 2/4/1 (measurement): 0; in the 6D sample 0; in the modelled sample (R < 8, log P <= 2.6) 0
+  old reliable stars (52,665) measured with carbon templates in the LPV release: 182; in the 6D sample 150; in the modelled sample (R < 8, log P <= 2.6) 31
+  old reliable stars (52,665) G_RVS >= 14.5 (Mira release value): 414; in the 6D sample 400; in the modelled sample (R < 8, log P <= 2.6) 219
+```
+
+**Catalogue issues** (questions Q1–Q4 left for the RV agent in `mira_lc/docs/dr4_rv_paper_reference.md` Sect. 15, not committed there):
+1. **Inconsistent flag rules.**
+   - The 52,665 old stars use Mira v2 (bits 1/2/4); the added stars use LPV v2 (plus bit 8, G_RVS ≥ 14.5, and bit 16, template conflict).
+   - Under LPV v2 rules, 587 old stars would be flagged (bit 8 408, bit 16 179); 293 of them are in the modelled sample (0.8% of 37,447).
+   - 2,202 old reliable stars are not in LPV v2.
+2. **Unused velocities.**
+   - 5,883 old candidates are absent from Mira v2: targets.csv grvs_est median 14.70; 4,231 ≥ 14.5; 1,513 < 14.
+   - 5,577 of them are in LPV v2, 1,597 with a reliable v0 (≈ +3% to the catalogue).
+   - List: `results/orich_candidates_missing_from_mira_vlos_release_v2.csv`.
+   - Of the 72,464 candidates with epoch RVS, 6,774 have no velocity in either release in use: G_RVS median 14.47 (3,297 ≥ 14.5).
+     The 933 readmitted among them all have DR4 ΔG ≤ 0.3 or no model.
+
+**Bug found (not fixed; another session's file):**
+- `data/gaia_dr4_mira_final_catalogue_v2_6d_lmc_wesenheit0686_relation_plus_dr4_readmitted.csv` stores `source_id_dr4` in float notation
+  (e.g. `2.743917596016435e+16`): 1.7e−5 of the values are exact DR4 ids. The original catalogue stores exact integers.
+- Impact checked with exact ids:
+  - the duplicate check of `make_dr4_mira_samples_plus_dr4_readmitted.py` (line 115, which also reads the original's column through float)
+    missed nothing: 34 duplicates by DR3 id, 34 by DR4 id, 0 DR4-only;
+  - the modelling input has 0 missed duplicates.
+- So the content is right and only the stored column is corrupt.
+- The first run of my velocity script merged on that column and got 52,677 "old" rows (12 duplicated by rounded-id collisions).
+  - Fixed: exact ids come from the original catalogue and the readmitted table, with an assert of 52,665.
+- **Proposed fix:** write `source_id_dr4` as Int64 in that script and regenerate (content unchanged).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

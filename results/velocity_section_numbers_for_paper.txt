@@ -1,0 +1,14 @@
+new XP O-rich set: 72,515 (old kept by the DR4 cut 65,398 + readmitted 7,117)
+  with a DR4 LPV counterpart 72,506; with DR4 epoch RVS spectra 72,464 (99.9% of the set)
+  old part (65,398): measured in the Mira release 59,515, reliable 52,567
+  readmitted part (7,117): measured in the LPV release 6,175, reliable 3,935
+  reliable catalogue rows in the set: 56,503; outside it: 64 (maser-like 48, GC 1, DR3-score-only stars failing the DR4 cut 15)
+  transits per measured star of the set: median 23 (16-84% 14-38); total 1,701,672
+  reliable stars of the set by G_RVS: 0-11 13,735, 11-12 13,125, 12-13 15,363, 13-14 11,713, 14-14.5 2,155, 14.5-99 412
+  old reliable stars (52,665) in the LPV release: 50,463; in the 6D sample 47,376; in the modelled sample (R < 8, log P <= 2.6) 33,564
+  old reliable stars (52,665) LPV flag != 0: 587; in the 6D sample 549; in the modelled sample (R < 8, log P <= 2.6) 293
+  old reliable stars (52,665)   bit 8 (G_RVS >= 14.5): 408; in the 6D sample 394; in the modelled sample (R < 8, log P <= 2.6) 216
+  old reliable stars (52,665)   bit 16 (template conflict): 179; in the 6D sample 155; in the modelled sample (R < 8, log P <= 2.6) 77
+  old reliable stars (52,665)   bit 2/4/1 (measurement): 0; in the 6D sample 0; in the modelled sample (R < 8, log P <= 2.6) 0
+  old reliable stars (52,665) measured with carbon templates in the LPV release: 182; in the 6D sample 150; in the modelled sample (R < 8, log P <= 2.6) 31
+  old reliable stars (52,665) G_RVS >= 14.5 (Mira release value): 414; in the 6D sample 400; in the modelled sample (R < 8, log P <= 2.6) 219
