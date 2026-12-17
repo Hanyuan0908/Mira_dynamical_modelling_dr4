@@ -18940,6 +18940,30 @@ same excess map (Dillamore+25 style) and region files as the paper figure; S_Vc 
 3. R_x1 is not mock-validated, and its linear model comes from x1 orbits of the earlier library.
 4. The Sormani+22 systematic value is from the earlier sample.
 
+## 2026-12-17 — Paper abstract and Conclusion written; full draft complete; one wording error in Sect. 4 corrected
+
+**User:** "Okay, now as we have composed the whole paper, based on our results write a conclusion of the paper, and also, write an abstract
+that summarise our main deliverables from the paper in a way that can attract attentions from the peers in teh field".
+
+**Paper** (commit df20c6e).
+- **Abstract:** 249 words, AAS limit 250. It runs: context → method (stationarity of the observed orbits, no weights, no selection model)
+  → data (72,515 candidates, LMC-calibrated PLR, epoch-RVS velocities at 2.5 km/s) → 52,690 6D Miras → mocks (−0.6%, 4.4%) → MW bar
+  (Ω_b 33.4 +1.5/−1.6, systematic 30.6–35.0, φ_b 23 ± 3°, |A2/A0| 0.39) → R_0.2 5.2 vs R_x1 4.2, fast by density / slow by dynamics
+  → resonances (Hercules and the Hat covered; Beret slower, disc slightly faster).
+- **Conclusion:** a recap paragraph, then results (i)–(vii), each pointing to its figure, then a two-sentence outlook (no weights or
+  selection model needed; test with a decelerating bar and spiral arms). The items are:
+  (i) velocities; (ii) quadrupole; (iii) mocks; (iv) Ω_b, φ_b, the prior and the systematics; (v) strength and lengths, with "we caution
+  that fast/slow depends on the definition"; (vi) literature; (vii) resonances.
+- **Introduction roadmap** updated to six sections, with \ref labels.
+- **Fixed:** a literal "\n" that my previous edit had left in Sect. 5.2. It would not have compiled.
+
+**Corrected in Sect. 4 (my wording of earlier today):** "longer and slightly stronger than the bar of Hunter+24, with S_L 1.14 and
+S_A 1.11" was misleading.
+- The stretch by S_L offsets the amplitude scaling: |A2/A0|_max is 0.39 (+0.10/−0.07) at 3.5 kpc against Hunter+24's 0.416 at 2.9 kpc
+  (`results/final_bar_parameters_plus_dr4_readmitted.txt`).
+- The text now says the potential is stretched by S_L and scaled by S_A, and that the bar is "as strong as that of Hunter+24 but extends
+  further out". The Conclusion uses the same wording.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -19211,8 +19235,7 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 ### Current status and next steps (2026-12-17) — paper draft through Sect. 5
 
-- **Paper.** Sects. 1–5 drafted. Sect. 4 is the MW bar (Ω_b 33.4 +1.5/−1.6 with S_Vc = 1; 33.0 free); Sect. 5 is the discussion. The
-  Conclusion and the abstract are still to write. The user reads everything after the full draft.
+- **Paper.** Full draft (abstract, Sects. 1–6) written on 2026-12-17; the user reads it next. Before that: Sect. 4 is the MW bar (Ω_b 33.4 +1.5/−1.6 with S_Vc = 1; 33.0 free); Sect. 5 is the discussion.
 - **To regenerate with the readmitted posterior:** the literature figure (add R_0.2 and Khoperskov+26) and the trapping-region figure.
 - **Open decisions (user):**
   - S_Vc = 1 vs free as the headline;
