@@ -1,0 +1,20 @@
+DR4 LPV catalogue 4,437,454 (Fourier model 1,208,338); DR3 LPV catalogue 1,720,588
+DR4 values pass (dominant fundamental 80-1000 d, semi-amplitude >= 0.35): 105,706
+DR3 values pass: 95,921
+  dr3_neighbourhood: cached data/final_mira_catalogue_query_dr3_neighbourhood.csv
+  global DR3<->DR4 map: 4,322,268 pairs (2MASS-file neighbour 4,321,701, gaiadr4.dr3_neighbourhood 392, mira_lc position map 175)
+  DR3-passing stars with a DR4 id: 95,893 (2MASS-file neighbour 95,326, gaiadr4.dr3_neighbourhood 392, mira_lc position map 175); without: 28
+  DR3-passing stars by DR4 status: DR4 88,192, DR3: no DR4 light-curve model 3,819, drop: DR4 amplitude < 0.35 3,204, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134
+  overlaps removed: DR4 id already selected 0; DR3 id already selected 0
+merged sample before the YSO cut: 110,231 (DR4 105,706, DR3: no DR4 light-curve model 3,819, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134, DR3: no DR4 counterpart 28)
+merged sample: 110,231; SM23 O-rich 72,847, C-rich 4,153, no class 33,231
+YSO probabilities from the new archive query (all DR4 ids): SM23 O-rich 72,847; pass 72,764; fail 47; NO PROBABILITY YET 36 (by values_source: DR3: no DR4 counterpart 26, DR3: no DR4 LPV row 10)
+SM23 O-rich, YSO cut passed: 72,764 -> reliable v3 velocity 57,906 -> distance (2MASS A-C) 54,889 -> 6D 54,889 -> origin MW and d < 30 (Galactic 6D sample) 53,782 -> R < 8 45,606 -> dm error < 0.4 45,027 -> log P <= 2.6 **38,303**
+  origin of the 6D stars: MW 53,907, LMC 802, Sgr 81, other 39, SMC 33, GC 27
+SM23 O-rich, YSO probability not yet available (would add at most): 36 -> reliable v3 velocity 0 -> distance (2MASS A-C) 0 -> 6D 0 -> origin MW and d < 30 (Galactic 6D sample) 0 -> R < 8 0 -> dm error < 0.4 0 -> log P <= 2.6 **0**
+  origin of the 6D stars: 
+
+new modelling sample 38,303; previous 37,447: kept 35,761; added 2,542; previous ids found in the merged O-rich YSO-passing set 36,073
+  previous ids in the merged selection (before YSO): 36,076; not in it: 1,371 (dropped by the DR4 amplitude rule, or ids not matched)
+  previous stars in the O-rich YSO-passing set but not modelled now: v3 velocity flagged 294, R >= 8 now 13, d >= 30 3, origin not MW 2
+  added stars by values_source: DR4 2,512, DR3: DR4 dominant period outside 80-1000 d 30

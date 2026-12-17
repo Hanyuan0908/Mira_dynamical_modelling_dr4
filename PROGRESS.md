@@ -19116,6 +19116,67 @@ Percentiles are 5 / 16 / 50 / 84 / 95.
 DR4-only stars (archive query); distances for stars without an O/C label or C-rich; v3 for the 6D columns with an in_modelling_sample
 flag; the 139 modelled stars not matched by DR3 id; Sect. 2.1 text and counts.
 
+## 2026-12-17 (night) — Final selection applied: the analysis sample is now 38,303 Miras (was 37,447)
+
+**Decision (user):** "Let's stick to DR4 period and amplitude as you suggested. Stick to the final version of the RV and its flag. Run the
+query and apply the same selection for the entire sample then for consistency. Make the final catalogue ... Keep distance empty for
+C-rich."
+- **Implemented as suggested:**
+  - DR4 dominant-fundamental period and amplitude decide wherever DR4 has a model with a period of 80–1000 d;
+  - DR3 values for stars with no DR4 LPV row, no DR4 model, or a DR4 dominant period outside 80–1000 d;
+  - DR4 amplitude < 0.35 drops the star.
+- Velocities: release v3. YSO: a new archive query of `gaiadr4.vari_classifier_result` for every DR4 id of the merged sample.
+
+**User:** "What are the number of stars that we use in the final analysis NOW!"
+
+**Scripts:**
+- `scripts/make_final_gaia_dr4_mira_candidate_catalogue.py`: the builder, in progress.
+  - The first fetch failed its uniqueness assert: two DR3 stars reached one DR4 source through different maps.
+  - Now one global one-to-one DR3↔DR4 map, in priority order: 2MASS-file neighbour 4,321,701, mira_lc position map 175,
+    dr3_neighbourhood 392.
+- `scripts/count_analysis_sample_with_final_selection.py` → `results/count_analysis_sample_with_final_selection.txt`: the same rules,
+  counted directly.
+
+**Merged selection before the YSO cut: 110,231**
+- DR4 values 105,706; DR3 fallback 4,525:
+  - no DR4 model 3,819;
+  - DR4 period outside 80–1000 d 544;
+  - no DR4 LPV row 134;
+  - no DR4 counterpart 28.
+- Dropped by the DR4 amplitude rule: 3,204.
+- SM23 O-rich 72,847, C-rich 4,153, no class 33,231.
+- YSO cut (new query) on the O-rich stars: pass 72,764, fail 47, no probability 36. None of the 36 has a v3 velocity, so the count
+  below is exact.
+
+**The analysis sample, step by step:**
+
+| step | stars |
+|---|---|
+| SM23 O-rich, YSO passed | 72,764 |
+| reliable v3 velocity | 57,906 |
+| distance (2MASS A–C) | 54,889 |
+| 6D | 54,889 |
+| Galactic 6D (origin MW, d < 30) | **53,782** (was 52,690) |
+| R < 8 | 45,606 |
+| dm error < 0.4 | 45,027 |
+| log P ≤ 2.6 | **38,303** |
+
+- Origin of the 54,889 6D stars: MW 53,907, LMC 802, Sgr 81, other 39, SMC 33, GC 27.
+
+**Against the previous 37,447:** kept 35,761; added 2,542 (DR4 values 2,512, period-outlier group with DR3 periods 30).
+
+| previous stars lost | count |
+|---|---|
+| not in the merged selection (DR4 amplitude rule, or ids not matched) | 1,371 |
+| fail the new YSO query | 3 |
+| v3 velocity flagged | 294 |
+| R ≥ 8 now | 13 |
+| d ≥ 30 | 3 |
+| origin not MW | 2 |
+
+- The losses add up: 37,447 − 1,371 − 3 − 294 − 13 − 3 − 2 = 35,761.
+- The 2,542 additions are not yet split by cause (newly selected by DR4 values / newly reliable in v3 / moved distance).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
