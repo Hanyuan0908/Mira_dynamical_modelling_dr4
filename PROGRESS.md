@@ -18964,6 +18964,56 @@ S_A 1.11" was misleading.
 - The text now says the potential is stretched by S_L and scaled by S_A, and that the bar is "as strong as that of Hunter+24 but extends
   further out". The Conclusion uses the same wording.
 
+## 2026-12-17 — Abstract rewritten to the user's brief; Sects. 4–6 restyled after re-reading the six style papers
+
+**User:**
+- "in some part it is too detail and one sentense I feel you are trying to seperate our work from Khoperskov's work ... '..., with no
+  orbit weights and no selection-function model'. These two are bad."
+- Wanted in the abstract: R_0.2 (where A2/A0 drops below 0.2), R_x1 (radial extent of the x1 orbits), R_CR, "the bar falls intermediate
+  with the slow/fast bar regime", R_CR/R_b in both definitions, and "we verified our bar pattern speed with bar-induced resonances in the
+  solar neighourhood, and they agree well".
+- Asked whether I had re-read the example papers after the compaction. **I had not**: Sects. 4–6 and the abstract were written from my
+  memory notes only. I have now re-read them (text extracted with fitz): the abstracts, results, discussions and conclusions of the user's
+  LA-LPV (MNRAS 533, 3395), chrono-kinematics and migration (ApJL 983, L10) papers, Belokurov 2022 / 2023 and Orkney & Laporte 2026.
+
+**Abstract** (242 words):
+- removed the method-contrast clause, the maser accuracy and the mock bias numbers ("We validate the method with 25 N-body and
+  cosmological mock galaxies", as in the user's own abstracts);
+- added R_0.2 = 5.2 +0.6/−0.5, R_x1 = 4.2 ± 0.4, R_CR = 6.8 ± 0.3 kpc, R_CR/R_b = 1.31 +0.18/−0.14 (1.62 +0.25/−0.17), "the bar lies
+  between the fast and slow regimes", and the resonance verification;
+- the systematic range 30.6–35.0 is kept on purpose: the statistical error alone would overstate the precision.
+
+**Sect. 5**, restructured as in the LA-LPV paper (opening sentence; 5.1 Pattern speed, 5.2 Bar length, 5.3 Resonances):
+- literature in prose by method, with no σ lists;
+- the discrepancies with Bovy+19 / Leung+23 (assumed density) and Sanders+19 (31 km/s/kpc with both sides of the bar; 5–10 systematic)
+  use the explanations of Zhang+24a, hedged;
+- Horta+24 and Byström+26 are lower; the kinematics alone also allow Ω ≈ 26 with a potential bar half the Miras' (Sect. 4);
+- Khoperskov+26 is compared on common ground: their slow solution has φ_b 23.8°, R_CR 6.66 kpc, v_c ~236 km/s (ours 234.8 with S_Vc
+  free), R 1.46. Fast 48.2 disfavoured (−Δln L 16.5 / 18.7 at 39–42 / 42–45).
+- Bar length:
+  - R_x1 is consistent with Zhang+24a (≈4.0 kinematic; R_x1 3.8 kpc in the S22 potential) and Vislosky+24's short bar (3.6);
+  - it is longer than Lucey+23's 3.5, with the user's earlier explanation (their Ω 41);
+  - Langford+26: in our chain, corr(Ω_b, S_L) = 0.17 and corr(Ω_b, S_A) = 0.42 (S_Vc = 1 chain, 24,000 samples, computed inline);
+  - R_0.2 agrees with Wegg+15.
+- Resonances: the same numbers as before, written as a verification.
+
+**Sect. 4:**
+- "We measure a pattern speed of …"; "consistent with 27 ± 2°" (no σ);
+- the S_L/S_A note: stretching lowers the bar density by a factor S_L² (Poisson's equation), so S_A > 1 does not by itself mean a stronger bar;
+- panel (b) is cited (R_x1 4.4 kpc at the design point shown);
+- "lies between the fast and slow regimes".
+
+**Sect. 6:** item (v) with the two ratios, (vi) without σ, (vii) "We verify …". The outlook no longer contrasts methods: Miras of
+different ages (period–age relation, Zhang+24b), and a decelerating bar with spirals for the disc/halo tension.
+
+**Paper commit:** a0ea141.
+
+**Memory:** `feedback-paper-writing-style` updated (re-read the papers after each compaction; discussion style; no method contrast with
+competing work; abstract scope).
+
+**Left as is, flagged to the user:** Sect. 3.1 (first half) still says "Unlike a Schwarzschild model, we do not fit weights to the
+orbits".
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
