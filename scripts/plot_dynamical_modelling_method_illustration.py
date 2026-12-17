@@ -30,7 +30,6 @@ import pandas as pd
 import h5py
 import agama
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, Ellipse
 from scipy.ndimage import gaussian_filter
 
 from common import ROOT, DATA_DIR, RESULTS_DIR, MOCK_DIR, ACCENT, INK, INK_2, INK_MUTED, set_style, savefig
@@ -50,8 +49,6 @@ GRIDS = RESULTS_DIR / f"{RUN}_logp_le_2p6_sym4" / "grid_strategies.csv"
 CHI2 = "chi2_fourier_stars_R0to6_vR_sigR_sigphi_m24_vphi_m024_sfratio_r0.3_z2_dz2_sym4_logp_le_2p6"
 CACHE = DATA_DIR / "dynamical_modelling_method_illustration_cache.npz"
 FIG = "paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood"
-R_CLIP = 5.85                              # kpc: circular panels clipped just inside the maps' R < 6 kpc mask (user, 2026-12-17)
-BAR_A, BAR_B = 5.05, 1.5                   # kpc: bar ellipse in panel (a) t = 0; BAR_A = true dynamical length of the t = 7 snapshot
 SNAP_K = (0, 20, 40)                       # t = 0, 0.5, 1 Gyr on the 41-snapshot grid of the N-body trajectories
 PIX, SMOOTH, RMAX, VLIM = 0.25, 0.5, 6.0, 40.0
 N_DRAW = 10
@@ -163,23 +160,7 @@ def plot(c):
         for j, (s, tlab) in enumerate(zip(SNAP_K, ["$t = 0$", "$t = 0.5$ Gyr", "$t = 1$ Gyr"])):
             ax = fig.add_subplot(top[row, j])
             im = ax.pcolormesh(e, e, c[f"nb_{case}"][j], cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
-            # CIRCULAR panels (user, 2026-12-17: "changing the upper panels into circular panels instead of box, and add dashed line for
-            # both x=0 and y=0"): the map clipped to a circle just inside R_MAX (hides the pixel steps of the R < R_MAX mask), no box
-            disk = Circle((0, 0), R_CLIP, transform=ax.transData)
-            im.set_clip_path(disk)
-            ax.add_patch(Circle((0, 0), R_CLIP, fill=False, ec=INK, lw=0.9, zorder=4))
-            for xy in (([-R_CLIP, R_CLIP], [0, 0]), ([0, 0], [-R_CLIP, R_CLIP])):
-                ax.plot(*xy, color=INK, lw=0.8, ls=(0, (4, 3)), alpha=0.75, zorder=3)
-            for sp in ax.spines.values():
-                sp.set_visible(False)
-            ax.tick_params(length=0, pad=2)
-            if row == 0 and j == 0:
-                # the bar (user: "add a bar ellipse to label the bar major axis in the left one"): semi-major axis = the true dynamical
-                # length of this N-body snapshot (t = 7, results/bar_dynamical_length.csv, L_true 5.05 kpc), along x_bar; the semi-minor
-                # axis (1.5 kpc) is illustrative only
-                ax.add_patch(Ellipse((0, 0), 2 * BAR_A, 2 * BAR_B, fill=False, ec=INK, lw=1.3, zorder=5))
-                ax.text(BAR_A - 0.1, BAR_B + 0.15, "bar", ha="right", va="bottom", fontsize=10.5, color=INK, zorder=6,
-                        bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
+            ax.axhline(0, color=INK, lw=0.8, ls=":", alpha=0.7)
             ax.set_xlim(-lim, lim)
             ax.set_ylim(-lim, lim)
             ax.set_aspect("equal")
@@ -192,9 +173,8 @@ def plot(c):
                 ax.set_xlabel(r"$x_\mathrm{bar}$ [kpc]")
             if j == 0:
                 ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
-                # row header left of the y label (the circular panels leave no free corner for it; 2026-12-17)
-                ax.text(-0.33, 0.5, lab, transform=ax.transAxes, ha="center", va="center", rotation=90, fontsize=11.5, color=col,
-                        fontweight="bold")
+                ax.text(0.04, 0.95, lab, transform=ax.transAxes, ha="left", va="top", fontsize=11, color=col, fontweight="bold",
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
             else:
                 ax.tick_params(labelleft=False)
             if row == 0 and j == 0:

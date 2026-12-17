@@ -19337,7 +19337,7 @@ Khoperskov+26, can you add these two measurements in the discussion section".
   - bib: `Dillamore2026` (arXiv; TODO journal).
 - Ours against Dillamore+26: 33.4 − 30.4 = 3.0 km/s/kpc, 1.5 times the facing errors in quadrature (1.6, 1.2). Not in the text.
 
-## 2026-12-17 — Method illustration figure: circular map panels, dashed axes, bar ellipse
+## ~~2026-12-17 — Method illustration figure: circular map panels, dashed axes, bar ellipse~~ WITHDRAWN: wrong figure, reverted (see the next entry)
 
 **User:** "In the method illustration figure, can we make it more beautiful by changing the upper panels into circular panels instead of
 box, and add dashed line for both x=0 and y=0, and add a bar ellipse to label the bar major axis in the left one".
@@ -19356,6 +19356,27 @@ box, and add dashed line for both x=0 and y=0, and add a bar ellipse to label th
 - **Row labels:** "true potential" and "wrong Ω_b (+27%)" are now vertical row headers left of the y labels; the circles leave no free
   corner.
 - Panels (c)–(f) unchanged; (d) and (e) are still square-framed maps.
+
+## 2026-12-17 — The paper's methodology figure (concept, compact layout): circular maps, dashed axes, bar ellipse; the wrong figure reverted
+
+**User:** "No this is the figure we use in the paper [dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_
+compact_single_start_map.png]. Gosh you are stupid". The previous entry's request applies to this figure.
+
+**Mistake, reverted.** The entry above edited `dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood` (not the
+paper's figure).
+- `scripts/plot_dynamical_modelling_method_illustration.py` and its png / pdf are restored from commit 0ee4122~1, byte for byte.
+- Memory: the paper's "method illustration figure" is the compact concept figure; check which file the paper uses before editing.
+
+**The paper figure** (`scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact` →
+`figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`):
+- (a)–(d): the ⟨v_R⟩ map and its ±5…±20 km/s contours clipped to a circle of R = 5.85 kpc (just inside the maps' R < 6 kpc mask), a
+  circular border, no box spines or tick marks (labels kept).
+- Dashed x_bar = 0 and y_bar = 0, replacing the dotted y = 0.
+- (a): the bar as an ellipse along x_bar, labelled "bar".
+  - Semi-major axis 5.05 kpc = the true dynamical length of this N-body snapshot (fiducial t = 7, |Ω_b| 26.02;
+    `results/bar_dynamical_length.csv`, row `nbody`).
+  - Semi-minor axis 1.5 kpc, illustrative (no bar axis ratio on record).
+- The grid and tree layouts of the script are unchanged; the numbers are unchanged.
 
 ## Figure index (Test 1b, N-body, perfect mock)
 

@@ -16,10 +16,13 @@ maps in one row, the quadrupole panel below -> ..._compact_single_start_map.{png
 --layout tree (user, 2026-12-11): the t = 0 map alone, centred on the top row, three arrows down to the t = 1 Gyr maps (wrong pattern speed
 left, true potential centre, wrong bar strength right), quadrupole panel below -> ..._start_map_on_top_three_arrows.{png,pdf}.
 Contours (compact and tree; user, 2026-12-11): <v_R> = +-5, +-10, +-15, +-20 km/s, red positive, blue negative.
+Compact layout (the paper figure), 2026-12-17 (user): circular map panels (clipped at R 5.85 kpc, no box), dashed x = 0 and y = 0, and in (a)
+the bar as an ellipse along x_bar (semi-major axis = the true dynamical length 5.05 kpc of the t = 7 N-body; semi-minor 1.5 kpc illustrative).
 Run: python scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py [--layout grid | compact | tree]
 """
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, Ellipse
 
 from common import ACCENT, INK, INK_2, INK_MUTED, set_style, savefig
 from make_animation_vR_quadrupole_correct_vs_wrong_potential import vR_map, quadrupole, OUT_DIR as ANIM_DIR
@@ -60,8 +63,29 @@ CONTOUR_WIDTHS = [0.8 + 0.7 * (abs(v) - 5) / 15 for v in CONTOUR_LEVELS]    # 0.
 
 def contours(ax, edges, M):
     c = 0.5 * (edges[1:] + edges[:-1])
-    ax.contour(c, c, M, levels=CONTOUR_LEVELS, colors=[CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS],
-               linewidths=CONTOUR_WIDTHS, linestyles="solid", alpha=0.75, zorder=3)
+    return ax.contour(c, c, M, levels=CONTOUR_LEVELS, colors=[CMAP_DIV(0.0) if v < 0 else CMAP_DIV(1.0) for v in CONTOUR_LEVELS],
+                      linewidths=CONTOUR_WIDTHS, linestyles="solid", alpha=0.75, zorder=3)
+
+
+# circular map panels (user, 2026-12-17, on this paper figure: "changing the upper panels into circular panels instead of box, and add
+# dashed line for both x=0 and y=0, and add a bar ellipse to label the bar major axis in the left one"): the map and its contours clipped
+# to a circle just inside the R < RMAX mask (hides the mask's pixel steps), a circular border, no box; dashed x = 0 and y = 0
+R_CLIP = RMAX - 0.15
+# the bar in panel (a): semi-major axis = the true dynamical length of this N-body snapshot (the fiducial t = 7, |Omega_b| 26.02;
+# results/bar_dynamical_length.csv, row nbody, L_true 5.05 kpc), along x_bar; the semi-minor axis (1.5 kpc) is illustrative only
+BAR_A, BAR_B = 5.05, 1.5
+
+
+def circular_map(ax, im, cs):
+    disk = Circle((0, 0), R_CLIP, transform=ax.transData)
+    im.set_clip_path(disk)
+    cs.set_clip_path(disk)
+    ax.add_patch(Circle((0, 0), R_CLIP, fill=False, ec=INK, lw=0.9, zorder=5))
+    for xy in (([-R_CLIP, R_CLIP], [0, 0]), ([0, 0], [-R_CLIP, R_CLIP])):
+        ax.plot(*xy, color=INK, lw=0.8, ls=(0, (4, 3)), alpha=0.75, zorder=4)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, pad=2)
 
 
 def style_map(ax, edges):
@@ -90,8 +114,14 @@ def plot_compact(edges, maps, qz, t):
     for k, (x0, (M, ttl, col)) in enumerate(zip(xs, panels)):
         ax = fig.add_axes([x0 / W, y_map / H, side / W, side / H])
         im = ax.pcolormesh(edges, edges, M, cmap=CMAP_DIV, vmin=-VLIM, vmax=VLIM, rasterized=True)
-        contours(ax, edges, M)
+        cs = contours(ax, edges, M)
         style_map(ax, edges)
+        ax.lines[0].remove()                                   # style_map's dotted y = 0: replaced by the dashed axes of circular_map
+        circular_map(ax, im, cs)
+        if k == 0:                                             # the bar's major axis, start map only
+            ax.add_patch(Ellipse((0, 0), 2 * BAR_A, 2 * BAR_B, fill=False, ec=INK, lw=1.4, zorder=6))
+            ax.text(BAR_A - 0.15, -BAR_B - 0.2, "bar", ha="right", va="top", fontsize=10.5, color=INK, zorder=7,
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
         ax.set_title(ttl, fontsize=11.5, color=col, pad=5, linespacing=1.15)
         if k == 0:
             ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")
