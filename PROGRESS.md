@@ -19318,6 +19318,25 @@ speed and bar length comparison figure".
   and their CSVs. 51 rows (39 Ω_b, 11 length references).
 - "This work" is unchanged (adopted 32.91; S_Vc = 1 33.01). The new-sample posterior (33.04 / 33.41, 2026-12-16) is not used yet.
 
+## 2026-12-17 (night) — Paper Sect. 5: Dillamore+26 and Khoperskov+26 added to the discussion
+
+**User:** "I've also updated the pattern speed and bar length comparison plot to include two results come out today. Dillamore+26 and
+Khoperskov+26, can you add these two measurements in the discussion section".
+- The figure (`plot_literature_bar_pattern_speed_and_length_comparison.py --vc-fixed-at-1`, commit 339f01e) now has:
+  - Khoperskov+26 in the bar-region group: Ω_b 35.4 / 48.2; long-bar lengths 4.60 (4.23–4.97) / 3.90 (3.50–4.37) kpc;
+  - Dillamore+26 in the halo group: 30.4 +1.2 / −1.1.
+- Copied to the paper. "This work" in it is still from the earlier libraries (33.0, R_x1 4.15); the TODO stays.
+- **Dillamore, Davies & Hunt 2026** (arXiv:2612.25297, abstract read):
+  - method: bar resonances located as the regions of frequency space where the Gaia DR4 halo's angle distribution is non-uniform;
+  - mocks recovered to ~0.5 km/s/kpc;
+  - results: Ω_b 30.4 +1.2 / −1.1; M(< 20 kpc) = (2.06 ± 0.07) × 10¹¹ M☉; "lower than a large majority of recent estimates".
+- **Paper** (commit 1f6c278):
+  - 5.1: Dillamore+26 joins Horta+24 and Byström+26 among the slower-bar measurements;
+  - 5.2: Khoperskov+26 long-bar lengths, 4.6 (slow, between our R_x1 4.2 and R_0.2 5.2) and 3.9 (fast);
+  - 5.3: Dillamore+26 with the Beret's preference for a slower bar;
+  - bib: `Dillamore2026` (arXiv; TODO journal).
+- Ours against Dillamore+26: 33.4 − 30.4 = 3.0 km/s/kpc, 1.5 times the facing errors in quadrature (1.6, 1.2). Not in the text.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
