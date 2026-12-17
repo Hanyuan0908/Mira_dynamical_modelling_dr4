@@ -105,12 +105,16 @@ def main():
                     help="the posterior WITH the 2,827 DR4-readmitted stars (dr4_h24_bar4_vc_add_readmitted_stars.py, 2026-12-16): chain from "
                          "results/<RUN>_plus_dr4_readmitted/, figure and cache names + '_plus_dr4_readmitted'; the x1 inset (orbits of the "
                          "old library stars at the adopted design point) is unchanged")
+    ap.add_argument("--final-catalogue", action="store_true",
+                    help="the posterior of the FINAL catalogue's modelling sample (38,303; dr4_h24_bar4_vc_final_catalogue_sample.py, "
+                         "2026-12-17): chain from results/<RUN>_final_catalogue/, names + '_final_catalogue'; x1 inset unchanged")
     a = ap.parse_args()
     chain, x1_json, cache, fig_name = ((CHAIN_VC1, X1_JSON_VC1, CACHE_VC1, FIG_VC1) if a.vc_fixed_at_1 else (CHAIN, X1_JSON, CACHE, FIG))
-    if a.readmitted:
-        chain = RESULTS_DIR / f"{RUN}_plus_dr4_readmitted" / chain.name
-        cache = cache.with_name(cache.stem + "_plus_dr4_readmitted.npz")
-        fig_name = fig_name + "_plus_dr4_readmitted"
+    for flag, sfx in ((a.readmitted, "_plus_dr4_readmitted"), (a.final_catalogue, "_final_catalogue")):
+        if flag:
+            chain = RESULTS_DIR / f"{RUN}{sfx}" / chain.name
+            cache = cache.with_name(cache.stem + f"{sfx}.npz")
+            fig_name = fig_name + sfx
     ch_all = np.load(chain).astype(float)
     n = 4 if a.vc_fixed_at_1 else 5
     ch = ch_all[:, :n]

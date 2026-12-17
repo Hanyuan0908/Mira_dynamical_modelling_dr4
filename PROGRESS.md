@@ -19220,6 +19220,39 @@ C-rich."
 **Next:** the user will ask the other agent to re-evaluate the results on this catalogue. Sect. 2.1 and 2.2 of the paper need the new rule
 and counts.
 
+
+## 2026-12-17 (late night) — Posterior with the FINAL catalogue's modelling sample (38,303): 34,916 stars reused bit-identically, 3,387 new or changed stars integrated; chain LAUNCHED
+
+**User:** "Can you again recompute the posterior with our latest updated sample: data/gaia_dr4_mira_candidate_catalogue_final_README.md"
+
+**Sample** (README: in_galactic_6d_sample & R < 8 & e_dm < 0.4 & logp ≤ 2.6): **38,303** stars.
+- Matched by DR4 source_id to the library file (old 41,107 + readmitted 2,827): 35,761 in it, all inside the old log P mask.
+- Of these, **34,916 have a bit-identical 6D** (|dx|, |dv| < 1e-9; the same count at 1e-6). Their stored trajectories are reused.
+- 845 changed:
+  - 761 velocity only (v3 vs v2; 99th percentile |dv| 0.33 km/s);
+  - 84 position (the period / distance fix).
+- **2,542 new.**
+- **To integrate: 3,387.**
+
+**Script:** `scripts/dr4_h24_bar4_vc_final_catalogue_sample.py`.
+- `--build` → `mock/gaia_dr4_mira_lmcw0686_final_catalogue_modelling_sample.hdf5` (catalogue order; per-row `library_row` /
+  `integration_row`), all-True mask `results/dr4_mira_masks/..._final_catalogue_modelling_sample__all.npy`.
+- Checks:
+  - recomputed 6D vs the catalogue's x..vz: 4e-15 kpc, 2e-13 km/s; d_kpc = 10^(dm/5−2) to 1e-15;
+  - 50 reused stars integrated fresh at idx 973 equal their stored rows exactly (max |diff| 0), so the id map and ICs are right;
+  - the 3,387 take 4.3 s per point.
+- σ_DM by the builder's definition (median e_dm of in_galactic_6d_sample & e_dm < 0.4, before the R cut): **0.2661** (0.2664 old
+  sample, 0.2658 old + readmitted).
+
+**Chain** `scripts/run_dr4_h24_bar4_vc_final_catalogue_sample.sh` (log `~/mira_dr4_runs/<run>_final_catalogue.log`):
+1. integrate (3 workers, ~25 min);
+2. plain re-score (3 workers, ~30 min), merge, plain T1, plain posteriors;
+3. symmetrised re-score (2 workers, ~3 h), merge, symmetrised T1, symmetrised posteriors;
+4. paper corners (`plot_final_model_corner_hunter24_vc_rescaled.py --final-catalogue [--vc-fixed-at-1]`, suffix `_final_catalogue`).
+
+- Outputs: `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/`; bulky files in `~/mira_dr4_runs/<run>/final_catalogue/`.
+- Expected done ~4.3 h after launch.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
