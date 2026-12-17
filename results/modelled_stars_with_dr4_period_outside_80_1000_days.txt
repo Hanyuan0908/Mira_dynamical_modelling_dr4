@@ -1,0 +1,8 @@
+modelled stars matched in the catalogue: 37,308; period_used outside 80-1000 d: 103
+  period_used_src of these: {'dr4_dominant': 103}
+  period_used percentiles 5/16/50/84/95: [37.6, 43.0, 59.7, 74.1, 77.4]
+  DR3 LPV period percentiles:           [125.0, 178.1, 187.1, 360.9, 380.8]
+  period_used / DR3 period: median 0.267; log P used median 1.78
+Galactic 6D sample matched: 52,690; period_used outside 80-1000 d: 123 ({'dr4_dominant': 123})
+
+all modelled stars matched (37,308): |log10(P used / P DR3)| <= 0.05: 36,694; 0.05-0.15: 80; > 0.15: 534 (of which P used inside 80-1000 d: 434); near 1/2: 135; near 2: 120

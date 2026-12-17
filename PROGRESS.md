@@ -19075,6 +19075,47 @@ more attractive."
 **Status:** findings and recommendations reported to the user. Decisions are asked for before building: row set (DR3-based / pure DR4
 / union with flags), chemistry precedence, distances for C-rich stars, the v2-vs-v3 velocities of the modelled sample.
 
+## 2026-12-17 — Final catalogue, decisions (user) on the DR3/DR4 merge; the DR3-only stars by reason; BUG FOUND: 103 modelled stars took a 38–77 d DR4 period for their distance
+
+**Decision (user):** "we should merge the DR3 and DR4 sample".
+- **No DR4 light-curve model:** use the DR3 values, as the paper describes. Keep them.
+- **Only in DR4:** keep. They have no SM23 O/C label: "that's okay".
+- **Chemistry:** record the SM23 class and keep the original Gaia column.
+- **Columns:** "keep all Gaia column, because this is a value-added catalogue".
+- **DR4 amplitude < 0.35:** to be decided from the percentiles (asked: 5-16-50-84-95 in DR4 and DR3).
+
+**Script:** `scripts/dr3_only_mira_candidates_failing_dr4_cuts_percentiles.py` → `results/dr3_only_mira_candidates_failing_dr4_cuts_percentiles.txt`.
+Percentiles are 5 / 16 / 50 / 84 / 95.
+
+| group | N | XP O-rich | Galactic 6D | modelled | DR4 amplitude | DR3 amplitude | ½ DR4 trimmed G range |
+|---|---|---|---|---|---|---|---|
+| DR4 A < 0.35 | 3,186 | 2,780 | 1,758 | 1,361 | 0.102 / 0.180 / 0.289 / 0.334 / 0.345 | 0.353 / 0.362 / 0.400 / 0.521 / 1.007 | 0.157 / 0.260 / 0.387 / 0.477 / 0.567 |
+| DR4 P outside 80–1000 d | 540 | 274 | 123 | 103 | 0.065 / 0.124 / 0.567 / 1.142 / 1.523 | 0.365 / 0.397 / 0.604 / 0.971 / 1.321 | — |
+| no DR4 Fourier model | 3,805 | 1,855 | 1,063 | 710 | — | 0.394 / 0.533 / 0.964 / 1.280 / 1.584 | 0.295 / 0.567 / 1.038 / 1.349 / 1.581 |
+| no DR4 LPV row (2MASS-file map) | 595 | 432 | 0 | 0 | — | 0.388 / 0.487 / 0.912 / 1.220 / 1.406 | — |
+| reference: pass in both | 87,795 | | | | 0.452 / 0.667 / 1.001 / 1.217 / 1.363 | 0.464 / 0.669 / 1.009 / 1.245 / 1.415 | |
+
+- **A < 0.35 group:** DR4 amplitude ≥ 0.30 for 1,394 (735 modelled), ≥ 0.25 for 2,173 (1,008), ≥ 0.20 for 2,562 (1,139). DR4 number
+  of frequencies: 2: 1,037; 4: 1,239; 6: 910.
+- **Period group:**
+  - DR4 dominant P is 41 / 58 / 1,219 / 2,681 / 3,995 d; DR3 P is 153 / 185 / 377 / 565 / 859 d;
+  - only 7 agree within 10% (3 near ½, 23 near 2×).
+- **No-row group:** v3's DR3→DR4 map (mira_lc position map) finds 170 of the 595 as DR4 LPV rows (123 reliable v3 velocities). The
+  2MASS-file neighbour map misses them, so the builder must use both maps. 280 of the 595 pass the YSO cut.
+
+**BUG in the analysis sample** (inline → `results/modelled_stars_with_dr4_period_outside_80_1000_days.txt`).
+- `make_final_mira_6d_catalogue.py` takes the DR4 dominant period whenever there is one.
+- **103 modelled stars** (123 in the Galactic 6D sample) used DR4 periods of 37.6 / 43.0 / 59.7 / 74.1 / 77.4 d, where their DR3 LPV
+  periods are 125 / 178 / 187 / 361 / 381 d. The median ratio is 0.267 (log P used 1.78).
+- With b = −4.126 the relation makes them ≈ 2 mag too faint, so they sit at ≈ 40% of their distance. They are 0.28% of the modelled stars.
+- **Impact on Ω_b: not measured.** Test proposed: correct the periods, re-integrate those stars and re-score (~3 h).
+- **Period disagreements inside the range**, all 37,308 matched modelled stars: |log P_used/P_DR3| ≤ 0.05 for 36,694; 0.05–0.15 for 80;
+  > 0.15 for 534 (434 with P_used inside 80–1000 d; near ½: 135, near 2×: 120). Which period is right is not established.
+
+**Still open for the catalogue:** the A < 0.35 rule; the period group (DR3 values, as for no model?); YSO probabilities for the 17,911
+DR4-only stars (archive query); distances for stars without an O/C label or C-rich; v3 for the 6D columns with an in_modelling_sample
+flag; the 139 modelled stars not matched by DR3 id; Sect. 2.1 text and counts.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

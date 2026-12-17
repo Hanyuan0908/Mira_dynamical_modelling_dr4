@@ -1,0 +1,31 @@
+percentiles [5, 16, 50, 84, 95]
+modelled sample ids: 37,447; of them in the DR3-based list 37,308
+
+amplitude (DR4 A < 0.35): 3,186; pass the YSO cut 3,186; XP O-rich 2,780; Galactic 6D 1,758; modelled 1,361
+  DR4 amplitude (dominant term): 0.102 / 0.180 / 0.289 / 0.334 / 0.345  (n 3,186)
+  DR3 amplitude:                 0.353 / 0.362 / 0.400 / 0.521 / 1.007  (n 3,186)
+  half DR4 trimmed G range:      0.157 / 0.260 / 0.387 / 0.477 / 0.567  (n 3,186)
+  DR4 number of frequencies: 2: 1,037, 4: 1,239, 6: 910
+  DR4 amplitude >= 0.30: 1,394; of these modelled 735
+  DR4 amplitude >= 0.25: 2,173; of these modelled 1,008
+  DR4 amplitude >= 0.20: 2,562; of these modelled 1,139
+
+period (DR4 P outside 80-1000 d): 540; pass the YSO cut 540; XP O-rich 274; Galactic 6D 123; modelled 103
+  DR4 amplitude (dominant term): 0.065 / 0.124 / 0.567 / 1.142 / 1.523  (n 540)
+  DR3 amplitude:                 0.365 / 0.397 / 0.604 / 0.971 / 1.321  (n 540)
+  half DR4 trimmed G range:      0.112 / 0.202 / 0.853 / 1.347 / 1.679  (n 540)
+  DR4 number of frequencies: 2: 131, 4: 186, 6: 223
+  DR4 period: 41.194 / 57.823 / 1219.344 / 2681.470 / 3994.727  (n 540)
+  DR3 period: 153.466 / 185.432 / 376.867 / 564.731 / 858.979  (n 540)
+  DR4 / DR3 period: 0.164 / 0.262 / 2.800 / 6.613 / 10.407  (n 540); within 10% 7; near 1/2 3; near 2 23
+
+no DR4 Fourier model: 3,805; pass the YSO cut 3,770; XP O-rich 1,855; Galactic 6D 1,063; modelled 710
+  DR3 amplitude: 0.394 / 0.533 / 0.964 / 1.280 / 1.584  (n 3,805); DR3 period: 174.222 / 195.664 / 362.289 / 482.722 / 606.316  (n 3,805); half DR4 trimmed G range: 0.295 / 0.567 / 1.038 / 1.349 / 1.581  (n 3,805)
+
+reference, stars passing with both DR3 and DR4 values (87,795):
+  DR4 amplitude: 0.452 / 0.667 / 1.001 / 1.217 / 1.363  (n 87,795)
+  DR3 amplitude: 0.464 / 0.669 / 1.009 / 1.245 / 1.415  (n 87,795)
+
+no DR4 LPV row (via the 2MASS-file DR3 neighbour): 595; pass the YSO cut 280; XP O-rich 432; Galactic 6D 0; modelled 0
+  in v3 with a DR4 id: 170; that DR4 id is a DR4 LPV row 170; reliable v3 velocity 123
+  DR3 amplitude: 0.388 / 0.487 / 0.912 / 1.220 / 1.406  (n 595); DR3 period: 137.915 / 195.116 / 327.346 / 451.870 / 660.514  (n 595)
