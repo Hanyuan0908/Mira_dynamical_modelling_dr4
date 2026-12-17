@@ -19233,9 +19233,9 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 
 ## Next steps
 
-### Current status and next steps (2026-12-17) — paper draft through Sect. 5
+### Current status and next steps (2026-12-17) — full paper draft written
 
-- **Paper.** Full draft (abstract, Sects. 1–6) written on 2026-12-17; the user reads it next. Before that: Sect. 4 is the MW bar (Ω_b 33.4 +1.5/−1.6 with S_Vc = 1; 33.0 free); Sect. 5 is the discussion.
+- **Paper.** Full draft (abstract, Sects. 1–6) written on 2026-12-17; the user reads it next. Sect. 4 is the MW bar (Ω_b 33.4 +1.5/−1.6 with S_Vc = 1; 33.0 free); Sect. 5 is the discussion.
 - **To regenerate with the readmitted posterior:** the literature figure (add R_0.2 and Khoperskov+26) and the trapping-region figure.
 - **Open decisions (user):**
   - S_Vc = 1 vs free as the headline;
