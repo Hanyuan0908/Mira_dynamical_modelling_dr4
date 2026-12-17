@@ -18819,6 +18819,48 @@ v_R m = 2 at 1 < R < 4 kpc, |z| < 1 kpc (amplitude km/s, node deg; near x < 0, f
 - captions for fig:density and fig:kine_map;
 - `\label{sec:method}` added to Sect. 3.
 
+## 2026-12-17 — Paper Sect. 3 (method and mock tests) written; two validation gaps for the Milky Way set-up
+
+**User:** "In section 3, we will describe our methodology ... concisely (only for reproducibility) with the help from the illustration figure,
+and describe our mock galaxy test. Demonstrate that we reliably recovered the bar pattern speed and bar strength and length even with all
+the observational caveats of Mira variables. Make it a smooth transition ... to discuss our results in the Milky Way".
+
+**Paper** (pushed; ~1,440 words with the two captions):
+- **3.1 Principle:** the concept figure. Quadrupole kept 0.91 in the true potential; with Ω_b +27% it falls to 0.46 at 0.18 Gyr and ends
+  at 0.64; with the bar strength halved it ends at 0.73 (2026-12-11 entry).
+- **3.2 Trial potentials:** Φ = Φ_fix + Φ̄_b + S_A[Φ_b(x/S_L) − Φ̄_b(x/S_L)], plus S_Vc for the MW.
+- **3.3 Library and observational effects:**
+  - 1 Gyr integration, 15 samples from 0.3 Gyr, MW four-fold symmetrisation;
+  - K = 10 distance draws at the median σ_DM;
+  - S/τ weights with S = ρ_obs/ρ_lib in nside 32 × 1 kpc cells.
+  - Evidence: 3.1% vs 4.1% (true S) vs 9.3% (none), from the 2026-11-02/03 entry.
+- **3.4 Likelihood:**
+  - 17 Fourier terms per ring; σ² m = 0 dropped (+11.4% vs +2.4% Ω_b bias, 2026-11-05);
+  - 300 bootstraps, ≥ 50 stars per ring, Hartlap factor;
+  - T = std of χ² over 40 tiny perturbations;
+  - GP emulator (quadratic mean + Matérn 5/2 + white noise) and emcee, flat priors.
+- **3.5 Mock tests:**
+  - 25 galaxies (12 N-body snapshots, Ω 25.2–43.9; 13 Auriga, 16.8–65.1); 12.5% error; G < 16 DR3-Mira selection; ~36k stars; 257-point
+    design; geo20 grid.
+  - Ω_b: mean bias −0.6%, rms 4.4%, median width 11.4%; inside 68% for 20/25 (N-body 11/12, Auriga 9/13).
+  - N-body: S_A inside 12/12, S_L 11/12.
+  - t = 7 A2/A0 peak 0.541 vs 0.548, truth inside the band over 96% of 1–6 kpc.
+  - Auriga: S_A median 0.60, from the softening (bar potential 15–40% too strong inside 1.5 kpc; against the softened truth A2 peak −1.9%).
+  - MW set-up (0.3 kpc rings + potential-bar prior) on t = 7 and Au18: Ω_b 24.83 (23.98–25.77) vs 25.20, S_A 1.11; 36.12 (33.86–38.28) vs
+    36.27, S_A 0.95 (2026-12-07 entry).
+- **Transition** to Sect. 4.
+- **Captions** for fig:method and fig:validation; labels sec:data and sec:barpot; references Vasiliev2019, ForemanMackey2013, Grand2017 and
+  Hartlap2007 (DOIs from arXiv).
+
+**Validation gaps** (TODO in the LaTeX; flagged to the user):
+1. The mocks were fitted without the four-fold symmetrisation that the MW fit uses.
+2. The x1 dynamical length (Sect. 4) has not been validated on mocks with its final pipeline. An earlier p95 version was +9.5% on all 25,
+   from the selection (2026-11-08).
+
+**Also flagged:**
+- the N-body simulation has no reference in the paper yet;
+- the mock suite uses the geo20 grid, while the MW uses 0.3 kpc rings. Two mocks were run in the MW set-up, and 10 of 25 have that grid scored.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
