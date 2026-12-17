@@ -18746,6 +18746,31 @@ new XP O-rich set: 72,515 (old kept by the DR4 cut 65,398 + readmitted 7,117)
   - Fixed: exact ids come from the original catalogue and the readmitted table, with an assert of 52,665.
 - **Proposed fix:** write `source_id_dr4` as Int64 in that script and regenerate (content unchanged).
 
+## 2026-12-17 — Answers of the RV agent (mira_lc doc Sect. 15); what they change for the paper
+
+**User:** "the answers are here. But do you really need these for writing?" Then: "we only need necessary detail for reproducibility purpose,
+we don't need more" (memory: feedback-paper-writing-style, "Scope of detail").
+
+**What the answers change.**
+- **For the text, two things:**
+  - **(i) The flag statistic was stale.** The 47% / 1.4% came from an earlier pipeline version. Final pipeline, hold-out masers: about half
+    of the flagged and < 1% of the reliable are more than 20 km/s off. Fixed in Sect. 2.2 (paper commit 534b23e).
+  - **(ii) The counts depend on which velocity release is adopted.** User decision; the RV agent recommends LPV v2 wherever present,
+    else Mira v2 with bit 8.
+    - Maser statistics for that set: 631 reliable, +0.05, robust sd 2.48, 1.0% beyond 20 km/s; hold-out 297, +0.15 / 2.40.
+    - e_v0 is unchanged.
+- **For the analysis, not the text (Q1):**
+  - 1,765 old candidates are missing from Mira v2 because their DR4 source_id differs from the DR3 id: the Mira run matched DR4 spectra to
+    DR3 target ids, a bookkeeping flaw of that release. 1,386 of them are reliable in LPV v2.
+  - Another 4,091 are faint (DR4 G_RVS ≥ 14).
+  - Wrong-peak sentence and transit count confirmed. Epoch-spectra reference confirmed (Blomme+2026; Sartoretti+2026 for RVS products).
+- **Count with int64 ids, by the RV agent's position match:** 50,480 reliable Mira v2 stars are in LPV v2 and 2,185 are not. My 50,463 /
+  2,202 came from the nearest-DR4-counterpart route of the 2MASS file, so 17 stars are assigned differently. The flagged counts (587; bit 8
+  408; bit 16 179) agree.
+
+**My file fixed:** `results/orich_candidates_missing_from_mira_vlos_release_v2.csv` had `dr4_source_id` written as float (a left merge). It is
+rewritten as Int64 (5,887 rows, 0 float-formatted ids). The RV agent spotted it.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
