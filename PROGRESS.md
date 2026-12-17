@@ -19014,6 +19014,23 @@ competing work; abstract scope).
 **Left as is, flagged to the user:** Sect. 3.1 (first half) still says "Unlike a Schwarzschild model, we do not fit weights to the
 orbits".
 
+## 2026-12-17 — Abstract: the user's own version, language polished
+
+**User:** "I rewrote the abstract in the detail extent I hope it is. Based on what I wrote, improve my language so that it reads better and
+more attractive."
+- The user's version (Overleaf commit e4548f6) dropped the sample counts and the systematic range, and rounded the errors to
+  Ω_b ± 1.5 and R_0.2 ± 0.5.
+- Polished in paper commit after e4548f6; 253 → 248 words; content and numbers kept.
+- **Fixes beyond style:**
+  - "both sides of the Galactic disk" → "Galactic center";
+  - "\kmskpc\," swallowed the comma after the Ω_b unit;
+  - "stationary ..., which implies that the tracer population is in dynamical equilibrium" inverted the logic, since equilibrium is the
+    assumption; it now reads "Assuming that the Miras are in dynamical equilibrium, ...";
+  - "perturb" → "different ... of the bar";
+  - "neighbourhood" → American spelling (the sentence was recast).
+- **Noted to the user, not changed:** the posterior is +1.51/−1.60 (Ω_b) and +0.56/−0.46 (R_0.2), so the symmetric ±1.5 slightly
+  understates the lower error.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
