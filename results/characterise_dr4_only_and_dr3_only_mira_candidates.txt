@@ -1,0 +1,14 @@
+DR4-only 17,911; DR3-only 8,126 (as compare_dr3_based_and_pure_dr4_mira_selection.txt: 17,911 / 8,126)
+DR4-only (pass the DR4 cuts, not in the DR3-based list): 17,911 stars
+  sky: LMC 506; SMC 98; inner Galaxy (|l|<30, |b|<10) 11,942; rest 5,365
+  G: median 17.09; G < 16 6,078; 16-18 5,176; >= 18 6,657; has_epoch_rvs 13,225
+  in velocity release v3: 13,225; reliable 6,535 (of which inner Galaxy 3,828); in_mira_sample 148
+  DR4 RP chemistry: O 8,848, unclassified 8,520, C 543
+DR3-only with a DR4 LPV row: 7,531 (the other 595 have none)
+DR3-only (in our list, fail the cuts with DR4 values): 7,531 stars
+  sky: LMC 361; SMC 81; inner Galaxy (|l|<30, |b|<10) 4,728; rest 2,361
+  G: median 15.27; G < 16 4,624; 16-18 1,524; >= 18 1,383; has_epoch_rvs 6,805
+  in velocity release v3: 4,127; reliable 3,559 (of which inner Galaxy 1,942); in_mira_sample 3,215
+  DR4 RP chemistry: O 4,796, unclassified 2,110, C 625
+  of the DR3-only stars: in the Galactic 6D sample 2,944 of 52,690; in the modelled sample 2,174 of 37,447
+amplitudes, DR3-based stars with a DR4 row (95,326): median DR3 `amplitude` 0.995; DR4 dominant-term model_g_amplitude 0.988; half the DR4 trimmed G range 1.060; median ratio DR4 term / DR3 0.983, half range / DR3 1.064

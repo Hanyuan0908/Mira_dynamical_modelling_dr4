@@ -1,0 +1,11 @@
+DR4 LPV catalogue 4,437,454; with a Fourier model 1,208,338; pure-DR4 selection (80 < P < 1000, A >= 0.35) 105,706
+DR3-based list (period + amplitude cuts on DR3): 95,921
+  with a DR4 LPV counterpart: 95,326; without: 595
+  also pass the cuts with DR4 values: 87,795 (91.5% of the DR3-based list)
+  fail with DR4 values: 7,531 = no DR4 Fourier model 3,805 + DR4 period outside 80-1000 d 540 + DR4 amplitude < 0.35 3,186
+    of the amplitude failures, DR4 amplitude 0.30-0.35: 1,394; median DR3 amplitude 0.400, median DR4 0.289
+    of the period failures, DR4 P < 80: 171; DR4 P > 1000: 369; |log P4 - log P3| > 0.25 (aliases / other periods): 491
+pure-DR4 selection 105,706: in the DR3-based list 87,795; NOT in it 17,911
+  of these: with a DR3 counterpart 17,255 (failed the DR3 cuts or not a DR3 LPV); no DR3 counterpart 656
+  with a DR3 counterpart: not a DR3 LPV row 15,500; DR3 LPV without a period 0; DR3 period outside 80-1000 186; DR3 amplitude < 0.35 1,569
+  DR4 amplitude of the pure-DR4-only stars: median 0.795; 0.35-0.40: 2,296; >= 0.5: 13,206

@@ -19031,6 +19031,50 @@ more attractive."
 - **Noted to the user, not changed:** the posterior is +1.51/−1.60 (Ω_b) and +0.56/−0.46 (R_0.2), so the symmetric ±1.5 slightly
   understates the lower error.
 
+## 2026-12-17 — Before building the final Mira candidate catalogue: our candidate list is DR3-based, not DR4 as Sect. 2.1 says (same cuts on DR4 values: 105,706 vs 95,921, overlap 87,795); v3 velocities differ slightly from those modelled
+
+**User:** "can we prepare a final version of our Mira candidate catalogue, which contains everything that passes our Mira selection"
+(the Sect. 2.1 cuts).
+- Columns asked for: 2MASS photometry; origin (MW / LMC / SMC / others); absolute magnitude ± error; distance ± error; RV ± error and
+  its reliability from `mira_lc/.../dr4_vlos_v3_20261217/dr4_vlos_v3.csv` (empty if not measured); for the 6D stars x, y, z, R, phi,
+  vx, vy, vz, vR, vphi.
+- Mid-turn: "Oh and also its O-rich and C-rich classification".
+- Asked: "Problem? Or anything missing ... that you recommend?"
+
+**1. The selection base** (`scripts/compare_dr3_based_and_pure_dr4_mira_selection.py` → `results/compare_dr3_based_and_pure_dr4_mira_selection.txt`).
+- Our list (`dr3_candidates()`) applies 80 < P < 1000 d and amplitude ≥ 0.35 to the **DR3** LPV table; only the YSO cut uses DR4.
+- Sect. 2.1 describes the cuts as applied to the DR4 LPV catalogue.
+- Same cuts on DR4 values (dominant fundamental by largest G amplitude):
+  - **pure-DR4 selection 105,706; in both lists 87,795;**
+  - **DR4-only 17,911**: 15,500 not DR3 LPV rows, 656 with no DR3 counterpart, 1,569 DR3 amplitude < 0.35, 186 DR3 period outside;
+  - **DR3-only 8,126**: 595 have no DR4 LPV row, 3,805 no DR4 Fourier model, 3,186 DR4 amplitude < 0.35, 540 DR4 period outside.
+- A first run double-counted 722 rows: a left merge made the ids float. Fixed with int64 inner merges and asserts.
+
+**2. Who they are** (`scripts/characterise_dr4_only_and_dr3_only_mira_candidates.py` →
+`results/characterise_dr4_only_and_dr3_only_mira_candidates.txt`; sky apertures rough: LMC 10°, SMC 6°, inner Galaxy |l| < 30°, |b| < 10°).
+- **DR4-only 17,911:**
+  - sky: inner Galaxy 11,942; LMC 506; SMC 98; median G 17.09; epoch RVS 13,225;
+  - v3: measured 13,225, reliable 6,535 (inner Galaxy 3,828);
+  - DR4 RP chemistry: O 8,848, C 543, unclassified 8,520;
+  - no SM23 XP class: they are not DR3 LPVs.
+- **DR3-only 8,126:**
+  - in the Galactic 6D sample 2,944 of 52,690; **in the modelled sample 2,174 of 37,447**;
+  - v3 reliable 3,559; DR4 RP chemistry O 4,796, C 625, unclassified 2,110.
+- **Amplitudes are defined alike:** DR3 `amplitude` median 0.995, DR4 dominant-term 0.988 (ratio 0.983), half the DR4 trimmed range 1.060.
+  The differences come from catalogue membership and threshold scatter.
+
+**3. v3 velocities against those used** (inline → `results/velocity_release_v3_vs_modelled_sample.txt`; DR3-id inner merge):
+
+| sample | stars | in v3 | flagged in v3 (bit 8 / bit 16) | \|Δv0\| > 1 km/s | \|Δv0\| > 10 km/s |
+|---|---|---|---|---|---|
+| Galactic 6D | 52,690 | 52,690 | 555 (400 / 155) | 361 | 50 |
+| modelled, matched by DR3 id | 37,308 | 37,308 | 296 (219 / 77) | 133 | 6 |
+
+- Only 37,308 of the 37,447 modelled stars match by DR3 id in the combined catalogue. The 139 others are to be traced when building.
+
+**Status:** findings and recommendations reported to the user. Decisions are asked for before building: row set (DR3-based / pure DR4
+/ union with flags), chemistry precedence, distances for C-rich stars, the v2-vs-v3 velocities of the modelled sample.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
