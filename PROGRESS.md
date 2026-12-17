@@ -18619,6 +18619,72 @@ new 6D: median d_err/d 12.3%; P < 200 d 10.0%; P > 500 d 18.6%
 - the Bailer-Jones check (1,636 Miras): BJ distances exist only for the 52,665;
 - the PLR paragraph's 902-star ΔG ≥ 0.43 fit, against Fig. 1's ΔG > 0.35 fit (1,144), per the 2026-12-11 decision.
 
+## 2026-12-17 — Overlap with Khoperskov, Kordopatis, van de Ven & Steinmetz (arXiv:2612.26826): a DR4 Schwarzschild model of the whole Galaxy in the Hunter+24 family. Same aim and tools, different method and tracer; their slow solution agrees with ours, and our data reject their fast one
+
+**User:** "See whether our method and results overlapped significantly with https://arxiv.org/pdf/2612.26826".
+- **Source:** the arXiv LaTeX source, read in full.
+- **Our check:** the final run's evaluated χ² by Ω_b. Run: library + DR4-readmitted stars, symmetrised, scheme B, 0.3 kpc rings, T1 = 9.52,
+  no prior.
+
+**Their model.**
+- **Data:** Gaia DR4 `gaia_source`; parallax S/N > 5 within 9.2 kpc of the Sun; 218 M stars, 48 M with RV.
+- **Fitted quantity:** proper-motion and v_los histograms (counts) in 519 sky × parallax cells, never deconvolved.
+- **Orbits:** 10⁴ in a Hunter+24 potential rotating at Ω_b, 8 symmetry images. Non-negative orbit weights fitted by QP, with a
+  regulariser and self-consistency with the trial density.
+- **Errors and selection:** magnitude "flavours" with parallax and PM kernels; the selection function cancels through the counts.
+- **Parameters:** 16 — halo 2, discs 6, long-bar mass f_LB and length s_LB with the X-bar fixed, φ_b, Ω_b, R0, U☉, Δϖ, parallax-error scale.
+- **Search:** Sobol + CMA-ES; profile intervals with pseudo-likelihood exp(−Δres/τ), where τ = 0.225 is the scatter of the objective
+  between libraries with reseeded orbits.
+- **No mock validation.**
+
+**Their results, slow vs fast solution:**
+- Ω_b 35.4 (33.0–37.2) vs 48.2 (46.7–50.5);
+- φ_b 23.8 vs 28.6°;
+- R_bar = 5 s_LB 4.60 vs 3.90 kpc; f_LB 0.10 vs 0.04;
+- R_CR 6.66 vs 4.72 kpc; R_CR/R_bar 1.46 vs 1.22;
+- shared by both: v_c(8.2) 236.3–237.2 km/s; R0 8.16–8.19.
+- "Fit equally well within the orbit-sampling noise"; they attribute the two solutions to a decelerating bar.
+- They cite Zhang+2024a for Ω_b and the bar length.
+
+**Against ours** (final: H24 bar + v_c, library + DR4-readmitted stars, symmetrised, potential-bar prior):
+- **Ω_b:** 33.04 (31.74–34.28) with v_c free; 33.41 (31.80–34.92) with S_Vc = 1. Inside or overlapping their slow 33.0–37.2.
+- **φ_b:** 24.1 (21.2–26.9) vs their slow 23.8 (22.4–25.2).
+- **R_CR:** ours 6.6–7.0 vs their slow 6.66.
+- **Bar length:** our dynamical R_x1 4.26 (3.87–4.66) vs their potential parameter R_bar 4.60 (4.23–4.97). Different definitions.
+- **v_c:** our S_Vc 1.026 → v_c(R0 8.122) 234.8 (232.7–237.1) vs their 236.3 (234.7–238.1).
+  - Their value supports the v_c-rescaled model over S_Vc = 1 (228.9).
+- **Their fast solution:**
+  - Our box ends at Ω_b 45, so 48.2 itself is not evaluated.
+  - Best evaluated χ² per 3 km/s/kpc bin above the overall best (394.77 at Ω 32.1), as −Δln L = Δχ²/(2 T1):
+
+| Ω_b | 15–18 | 18–21 | 21–24 | 24–27 | 27–30 | 30–33 | 33–36 | 36–39 | 39–42 | 42–45 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| −Δln L | 24.4 | 10.0 | 3.6 | 3.8 | 1.3 | 0 | 2.8 | 6.1 | 16.5 | 18.7 |
+
+  - ~102 design points per bin, all other parameters free.
+  - Posterior fraction above Ω_b 40: 0.0000 (adopted and χ²-only chains).
+- **Bar strength, possible tension:** their long bar keeps 4–10% of the H24 long-bar mass (X-bar fixed); our S_A ≈ 1.09 scales the whole
+  non-axisymmetric baryon potential.
+  - Not like-for-like. Test (proposed, not run): the A2/A0(R) of their best potential (H24 with f_LB 0.10, s_LB 0.92) against our posterior band.
+
+**Overlap.**
+- **Same:** aim (Ω_b, φ_b, bar length and mass in a DR4 orbit model); potential family; rotating-frame AGAMA orbits; Sobol design;
+  time-reversal symmetry images; a library-noise likelihood scale (their τ by reseeding ≈ our T1 by tiny perturbations); avoiding a
+  selection model; forward-modelled distance errors.
+- **Different:**
+  - tracer and volume (all ϖ/σ > 5 stars within 9.2 kpc vs 6D Miras with PL distances across the bar to the far side);
+  - model (orbit weights vs the observed stars' own orbits with equal weights, i.e. stationarity of the tracer);
+  - data space (heliocentric histograms vs bar-frame Fourier moments);
+  - free parameters (16 vs 5);
+  - validation (none vs 25 mocks);
+  - our x1 dynamical length.
+
+**For our paper:**
+- cite them in the introduction and the discussion, and avoid a "first DR4 orbit-based bar model" claim;
+- state that our inner-Galaxy tracer agrees with their slow solution and disfavours their fast one (−Δln L 16.5–18.7 at 39–45). Our box
+  ends at 45, so extend it or state the limit;
+- their v_c bears on the S_Vc choice (open with the user).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
