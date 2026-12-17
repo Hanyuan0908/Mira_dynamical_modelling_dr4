@@ -19177,6 +19177,49 @@ C-rich."
 - The losses add up: 37,447 − 1,371 − 3 − 294 − 13 − 3 − 2 = 35,761.
 - The 2,542 additions are not yet split by cause (newly selected by DR4 values / newly reliable in v3 / moved distance).
 
+## 2026-12-17 (night) — FINAL Gaia DR4 Mira candidate catalogue built and verified: 110,042 stars, 358 columns; analysis sample 38,303
+
+**Files** (git-ignored `data/`, Dropbox-synced):
+- `data/gaia_dr4_mira_candidate_catalogue_final.fits`: master, 401 MB, 358 columns incl. 20 DR4 Fourier array columns;
+- `.csv`: 366 MB, 338 columns, arrays omitted;
+- `_README.md`: selection, origin definition, column table, frame, how to reproduce the analysis sample, how to read the ids.
+
+**Scripts:**
+- `scripts/make_final_gaia_dr4_mira_candidate_catalogue.py` (`fetch`, then `build`; archive queries cached in
+  `data/final_mira_catalogue_query_*.csv`) → `results/gaia_dr4_mira_candidate_catalogue_final_summary.txt`;
+- `scripts/verify_final_gaia_dr4_mira_candidate_catalogue.py` → `results/verify_final_gaia_dr4_mira_candidate_catalogue.txt`.
+
+**Counts:**
+- merged selection 110,231 → YSO cut (new query; pass 110,042, fail 139, no classifier row 50). Values from: DR4 105,699; DR3 because
+  no DR4 model 3,783, DR4 period outside 80–1000 d 544, no DR4 LPV row 16.
+- 2MASS: DR4 LPV x 2MASS file 109,354; mira_lc DR3 fallback 174; none 514.
+- v3 velocities: measured 98,440, reliable 68,802. Distances 98,285: O-rich (SM23) 69,092; no SM23 class, O-rich relation 29,193;
+  none (2MASS) 7,021; none (C-rich: SM23 4,138, plus Gaia C without an SM23 class 598) 4,736.
+- origin: MW 106,510, LMC 2,676, SMC 415, other 228, Sgr 180, GC 33.
+- 6D 61,255; **Galactic 6D sample 53,782; modelling sample (R < 8, e_dm < 0.4, log P ≤ 2.6) 38,303**, of which 35,761 were in the
+  previous 37,447.
+- DR3/DR4 period disagreement > 0.15 dex: 1,484 (675 in the Galactic 6D sample), flagged in `period_dr3_dr4_disagree`.
+
+**Verified, read back from disk:**
+- ids int64 and unique; FITS and CSV identical row by row; the selection holds on every row;
+- no C-rich distances;
+- v_los, e_v_los and flag identical to v3 for all 100,146 matched stars;
+- 6D only with reliable velocities;
+- the 149 stars of the old catalogue with periods < 80 d now use DR3 periods (5/50/95%: 97 / 187 / 381 d; dm +2.33 mag median);
+- the 51,816 stars with unchanged period, 2MASS and velocity reproduce the old dm to 7e-15 mag, x/y/z to 1e-13 kpc, vR/vphi to
+  2e-3 km/s;
+- v_phi median 215.5 km/s at 7 < R < 9, |z| < 1;
+- median errors e_vphi 18.0, e_vR 7.7 km/s, e_R 0.53 kpc.
+
+**Bugs met while building (fixed):**
+- one-to-one DR3↔DR4 map across routes;
+- a float round trip of DR3 ids in a left merge (caught before running);
+- object-typed text columns (FITS write);
+- the checker's own `.where()` id conversion and its bytes comparisons.
+
+**Next:** the user will ask the other agent to re-evaluate the results on this catalogue. Sect. 2.1 and 2.2 of the paper need the new rule
+and counts.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

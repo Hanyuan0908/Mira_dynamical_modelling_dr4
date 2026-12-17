@@ -416,6 +416,19 @@ def write_readme(t, n_arrays):
           "## Frame and relation", "",
           f"- PL relation: {R['label']}; sigma(P) = {R['err_label']}.",
           "- Solar frame: R0 = 8.122 kpc, z_sun = 20.8 pc, v_sun = (12.9, 245.6, 7.78) km/s (AGAMA, observe.to_galactocentric).", ""]
+    gal = np.asarray(t["in_galactic_6d_sample"]).astype(bool)
+    modl = gal & (np.asarray(t["R"]) < 8) & (np.asarray(t["e_dm"]) < 0.4) & (np.asarray(t["logp"]) <= 2.6)
+    prev = np.asarray(t["in_previous_modelling_sample"]).astype(bool)
+    L += ["## For the dynamical analysis", "",
+          f"- Galactic 6D sample: `in_galactic_6d_sample` ({int(gal.sum()):,} stars): has_6d, chem_sm23 = O, origin = MW, d_kpc < 30.",
+          f"- Modelling sample of the paper: `in_galactic_6d_sample & (R < 8) & (e_dm < 0.4) & (logp <= 2.6)` -> **{int(modl.sum()):,}** stars "
+          f"(previously 37,447 with the DR3-based selection and the v2 velocities; {int((modl & prev).sum()):,} in common).",
+          "- 6D inputs for orbit integration: l, b, d_kpc, pml, pmb, v_los (barycentric), with the solar frame given above; or x..vphi directly.",
+          "- Distance errors for forward modelling: e_dm (Gaussian in distance modulus).", "",
+          "## Reading the files", "",
+          "- FITS (master): `astropy.table.Table.read(...)`. Text columns come back as bytes (decode them), and empty text cells as "
+          "masked. Array columns (`model_*`) are only here.",
+          "- CSV: `pandas.read_csv(..., dtype={'source_id': 'Int64', 'dr3_source_id': 'Int64'}, low_memory=False)`.", ""]
     rp = OUT.parent / (OUT.name + "_README.md")
     rp.write_text("\n".join(L))
     say(f"wrote {rp.relative_to(ROOT)}")
@@ -687,7 +700,7 @@ def main():
             if num.notna().sum() == s_.notna().sum() and s_.notna().any() and not s_.map(lambda x: isinstance(x, (bool, np.bool_, str))).any():
                 t[c] = Column(num.values.astype(float))
             else:
-                t[c] = Column(s_.where(s_.notna(), "").astype(str).values)
+                t[c] = Column(np.array(s_.where(s_.notna(), "").astype(str).tolist(), dtype=str))      # fixed-width unicode for FITS
         else:
             t[c] = Column(s_.values)
     for c, a in arrays.items():

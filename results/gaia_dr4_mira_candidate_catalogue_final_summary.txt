@@ -1,0 +1,40 @@
+DR4 LPV catalogue 4,437,454 (Fourier model 1,208,338); DR3 LPV catalogue 1,720,588
+DR4 values pass (dominant fundamental 80-1000 d, semi-amplitude >= 0.35): 105,706
+DR3 values pass: 95,921
+  dr3_neighbourhood: cached data/final_mira_catalogue_query_dr3_neighbourhood.csv
+  global DR3<->DR4 map: 4,322,268 pairs (2MASS-file neighbour 4,321,701, gaiadr4.dr3_neighbourhood 392, mira_lc position map 175)
+  DR3-passing stars with a DR4 id: 95,893 (2MASS-file neighbour 95,326, gaiadr4.dr3_neighbourhood 392, mira_lc position map 175); without: 28
+  DR3-passing stars by DR4 status: DR4 88,192, DR3: no DR4 light-curve model 3,819, drop: DR4 amplitude < 0.35 3,204, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134
+  overlaps removed: DR4 id already selected 0; DR3 id already selected 0
+merged sample before the YSO cut: 110,231 (DR4 105,706, DR3: no DR4 light-curve model 3,819, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134, DR3: no DR4 counterpart 28)
+  classifier: cached data/final_mira_catalogue_query_classifier.csv
+classifier rows: 110,181 of 110,203 DR4 ids (OvrCv for training sources: 82,288)
+YSO cut (max(prob_lpv, prob_m) > 0.8): pass 110,042; fail 139; no classifier row 50
+  DR3: DR4 dominant period outside 80-1000 d: 544 -> 544
+  DR3: no DR4 LPV row: 134 -> 16
+  DR3: no DR4 counterpart: 28 -> 0
+  DR3: no DR4 light-curve model: 3,819 -> 3,783
+  DR4: 105,706 -> 105,699
+  astrometry_non_lpv: cached data/final_mira_catalogue_query_astrometry_non_lpv.csv
+  photometry_non_lpv: cached data/final_mira_catalogue_query_photometry_non_lpv.csv
+  flags_non_lpv: cached data/final_mira_catalogue_query_flags_non_lpv.csv
+  DR4 LPV: 110,026 rows matched
+  astrometry: 110,026 rows matched
+  photometry: 110,026 rows matched
+  vari_summary: 110,026 rows matched
+  gaia_rv: 102,489 rows matched
+  astrometry_non_lpv: 16 non-LPV sources, 39 shared columns filled
+  photometry_non_lpv: 16 non-LPV sources, 20 shared columns filled
+  flags_non_lpv: 16 non-LPV sources, 10 shared columns filled
+2MASS: DR4 LPV x 2MASS file 109,354; mira_lc DR3 fallback 174; none 514
+velocities (v3): measured 98,440; reliable (flag 0) 68,802; v3 rows not in the catalogue 7,098
+positions: DR4 110,042; DR3 fallback 0; none 0
+distances: 98,285 (O-rich (SM23) 69,092, no SM23 class; O-rich relation assumed 29,193, none: no 2MASS J and Ks of quality A-C 7,021, none: C-rich 4,736)
+origin: MW 106,510, LMC 2,676, SMC 415, other 228, Sgr 180, GC 33
+6D: 61,255 stars (distance, proper motion, reliable v_los); Monte Carlo 200 draws
+Galactic 6D sample (6D, SM23 O-rich, origin MW, d < 30): 53,782; with R < 8, e_dm < 0.4, log P <= 2.6: 38,303
+previous modelling sample (37,447 ids of gaia_dr4_mira_lmcw0686_observed_R8_plus_dr4_readmitted.hdf5): matched 36,076; of these still in the Galactic 6D sample 35,774; values_source DR4 35,263, DR3: no DR4 light-curve model 710, DR3: DR4 dominant period outside 80-1000 d 103
+period: DR3 and DR4 disagree by > 0.15 dex: 1,484; in the Galactic 6D sample 675
+wrote data/gaia_dr4_mira_candidate_catalogue_final.fits (110,042 rows, 358 columns incl. 20 array columns) and data/gaia_dr4_mira_candidate_catalogue_final.csv (338 columns, arrays omitted)
+ids survive the CSV round trip (int64)
+wrote data/gaia_dr4_mira_candidate_catalogue_final_README.md

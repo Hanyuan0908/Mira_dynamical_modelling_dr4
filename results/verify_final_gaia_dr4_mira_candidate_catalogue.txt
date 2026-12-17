@@ -1,0 +1,17 @@
+FITS: 110,042 rows, 358 columns; source_id dtype int64, masked 0; dr3_source_id masked 259
+  unique: source_id True, dr3_source_id True
+CSV: 110,042 rows, 338 columns; ids identical to the FITS row by row: True
+selection holds for every row: True (violations 0)
+values_source: DR4 105,699, DR3: no DR4 light-curve model 3,783, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 16
+chem_sm23: O 72,764, C 4,138; Gaia chemical_type: O 76,156, C 4,217
+C-rich by SM23 4,138; no SM23 class but Gaia chemical_type C 598
+distances of C-rich stars: 0 (of 4,736 C-rich)
+distance_note: O-rich (SM23) 69,092, no SM23 class; O-rich relation assumed 29,193, none: no 2MASS J and Ks of quality A-C 7,021, none: C-rich 4,736
+velocities vs v3 (100,146 stars): v0, e_v0, flag identical: True; v_los_reliable == (flag == 0): True
+6D only with a reliable velocity: True; has_6d 61,255; finite vphi 61,255; finite e_vphi 61,255
+previous catalogue stars with period_used < 80 d: 149; now values_source DR3: DR4 dominant period outside 80-1000 d 149; new period_distance 5/50/95%: [96.6, 187.0, 380.7]; dm change median +2.33 mag
+stars with the same period, 2MASS and velocity as the previous catalogue: 51,816; max |d dm| 7.11e-15 mag
+  of these with 6D in both: 49,326; max |d x|, |d y|, |d z| 3.0e-14, 9.2e-14, 5.7e-14 kpc; max |d vR|, |d vphi| 1.7e-03, 8.1e-04 km/s
+  period changed (|dlog P| > 1e-6) for 240 of 57,137 common stars; velocity changed for 2,198
+Galactic 6D sample 53,782; modelling cuts (R < 8, e_dm < 0.4, logp <= 2.6) 38,303; v_phi at 7 < R < 9, |z| < 1 (4,819): median 215.5 km/s; median e_vphi 18.0, e_vR 7.7 km/s, e_R 0.53 kpc
+origin: MW 106,510, LMC 2,676, SMC 415, other 228, Sgr 180, GC 33
