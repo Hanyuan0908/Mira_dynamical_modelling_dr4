@@ -119,9 +119,11 @@ def plot_compact(edges, maps, qz, t):
         ax.lines[0].remove()                                   # style_map's dotted y = 0: replaced by the dashed axes of circular_map
         circular_map(ax, im, cs)
         if k == 0:                                             # the bar's major axis, start map only
-            ax.add_patch(Ellipse((0, 0), 2 * BAR_A, 2 * BAR_B, fill=False, ec=INK, lw=1.4, zorder=6))
-            ax.text(BAR_A - 0.15, -BAR_B - 0.2, "bar", ha="right", va="top", fontsize=10.5, color=INK, zorder=7,
-                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
+            # subtle (user, 2026-12-17: "The bar ellipse is too ugly there. Make it fainter ... we only want to notice the audience that
+            # this is the bar orientation"): a translucent grey band under the contours, a thin faint edge, a small grey italic label
+            ax.add_patch(Ellipse((0, 0), 2 * BAR_A, 2 * BAR_B, fc="0.25", ec="none", alpha=0.13, zorder=2))
+            ax.add_patch(Ellipse((0, 0), 2 * BAR_A, 2 * BAR_B, fill=False, ec="0.3", lw=0.8, alpha=0.55, zorder=2))
+            ax.text(BAR_A - 0.35, 0.22, "bar", ha="right", va="bottom", fontsize=9.5, style="italic", color="0.25", zorder=7)
         ax.set_title(ttl, fontsize=11.5, color=col, pad=5, linespacing=1.15)
         if k == 0:
             ax.set_ylabel(r"$y_\mathrm{bar}$ [kpc]")

@@ -19378,6 +19378,18 @@ paper's figure).
   - Semi-minor axis 1.5 kpc, illustrative (no bar axis ratio on record).
 - The grid and tree layouts of the script are unchanged; the numbers are unchanged.
 
+## 2026-12-17 — Concept figure: the bar ellipse made faint
+
+**User:** "The bar ellipse is too ugly there. Make it fainter maybe? ... we only want to notice the audience that this is the bar
+orientation here".
+
+**Change** (`scripts/plot_dynamical_modelling_concept_correct_vs_wrong_potential.py --layout compact` →
+`figures/paper/dynamical_modelling_concept_vR_quadrupole_true_vs_wrong_pattern_speed_and_bar_strength_compact_single_start_map.{png,pdf}`):
+- The bar in (a) is a translucent grey band (fill 0.25 grey, alpha 0.13) with a thin faint edge (0.8 pt, alpha 0.55), under the contours
+  and the dashed axes (zorder 2).
+- The label is a small grey italic "bar" (9.5 pt) above the major axis near the tip, with no box.
+- Was a solid black 1.4 pt outline with a boxed label. Size unchanged (semi-axes 5.05 × 1.5 kpc).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
