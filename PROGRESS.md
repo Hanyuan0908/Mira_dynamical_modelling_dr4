@@ -19337,6 +19337,26 @@ Khoperskov+26, can you add these two measurements in the discussion section".
   - bib: `Dillamore2026` (arXiv; TODO journal).
 - Ours against Dillamore+26: 33.4 − 30.4 = 3.0 km/s/kpc, 1.5 times the facing errors in quadrature (1.6, 1.2). Not in the text.
 
+## 2026-12-17 — Method illustration figure: circular map panels, dashed axes, bar ellipse
+
+**User:** "In the method illustration figure, can we make it more beautiful by changing the upper panels into circular panels instead of
+box, and add dashed line for both x=0 and y=0, and add a bar ellipse to label the bar major axis in the left one".
+
+**Changes** (`scripts/plot_dynamical_modelling_method_illustration.py --replot`; numbers unchanged, cache reused) →
+`figures/paper/dynamical_modelling_method_illustration_steady_state_idea_and_dr4_likelihood.{png,pdf}`:
+- **Six maps of (a):**
+  - each map clipped to a circle of R = 5.85 kpc (just inside the maps' R < 6 kpc mask, so its pixel steps do not show), with a circular
+    border, no box spines and no tick marks (tick labels kept);
+  - dashed lines at x_bar = 0 and y_bar = 0 (was a dotted y = 0 only).
+- **Bar ellipse** in (a), t = 0, true potential, along x_bar, labelled "bar".
+  - Semi-major axis 5.05 kpc = the true dynamical length of this N-body snapshot (the fiducial t = 7, |Ω_b| 26.02;
+    `results/bar_dynamical_length.csv`, row `nbody`, L_true).
+  - Semi-minor axis 1.5 kpc, illustrative only: no bar axis ratio is on record. The stored 0.86 is the median y_max / x_max of single x1
+    orbits, not the bar's.
+- **Row labels:** "true potential" and "wrong Ω_b (+27%)" are now vertical row headers left of the y labels; the circles leave no free
+  corner.
+- Panels (c)–(f) unchanged; (d) and (e) are still square-framed maps.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
