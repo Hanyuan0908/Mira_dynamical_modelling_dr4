@@ -19253,6 +19253,45 @@ and counts.
 - Outputs: `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/`; bulky files in `~/mira_dr4_runs/<run>/final_catalogue/`.
 - Expected done ~4.3 h after launch.
 
+## 2026-12-17 (night) — "other" origin label explained; paper Sect. 2.1 updated to the final selection
+
+**User:** "What's 'other' label means in origin? They are from other galaxies?"
+(inline → `results/origin_other_label_breakdown.txt`)
+- The 228 "other" stars:
+  - 16 in the M31 aperture (PL d 412–709 kpc, median 515);
+  - 13 in the M33 aperture (461–762, median 629);
+  - none of these 29 is at d < 50 kpc or has a significant parallax.
+- 199 more at d > 50 kpc elsewhere:
+  - 17 in known dwarfs, with PL d 10–25% short of the literature: Fornax 6 (105 vs 147 kpc), NGC 6822 6 (365 vs 459), IC 1613 2,
+    Sculptor 1, Sextans 1, Leo I 1;
+  - 34 within 30° of the Magellanic Clouds, outside the 12° / 6° apertures;
+  - **148 unexplained** (d 51–234 kpc, median 69; 93 at |b| < 10°).
+- *Hypothesis, untested:* most of the 148 are distance errors (blends, periods, dust, unclassified C stars), not extragalactic.
+- **Proposed, not done:** name the systems (M31, M33, the dwarfs), a "Magellanic outskirts" label, and "distant (d > 50 kpc),
+  unexplained" for the rest. None of the 228 is in the Galactic 6D or modelling samples.
+
+**User:** "can you update section 2.1 with our new selection?"
+(`scripts/section_2p1_numbers_from_final_catalogue.py` → `results/section_2p1_numbers_from_final_catalogue.txt`; paper commit f4273a9)
+- **Selection text:**
+  - DR4 dominant fundamental period and amplitude;
+  - DR3 LPV values (Lebzelter et al. 2023) for stars without a DR4 model or with a dominant DR4 period outside 80–1000 d.
+- **Counts:**
+  - 110,231 selected (105,706 with DR4 values);
+  - YSO cut 110,042;
+  - 2MASS J and Ks 109,510;
+  - SM23 O-rich **72,555** (C 4,126, no class 32,829).
+- New sentence: stars without an XP classification, including those not in the DR3 LPV catalogue, are not included.
+- **DR4 RP chemistry of the O-rich:** 72,550 with a DR4 LPV counterpart (all but five); O 80.6%, C 58 (0.1%), unclassified 19.3%.
+- **Period for the distance of the O-rich:** DR4 dominant 70,435; Lomb-Scargle 1,208; DR3 912.
+- **Distance errors, Galactic 6D sample (53,782):** 12.3% / 10.0% (P < 200 d) / 18.5% (P > 500 d).
+- **TODO in the LaTeX:** the Bailer-Jones check (1,636 Miras) is still from the earlier catalogue.
+
+**Stale elsewhere in the paper** (not changed; the user asked for Sect. 2.1 only):
+- Sect. 2.2 counts: 72,464 with epoch RVS, 56,503 reliable, 56,552, 6D 52,690. The maser statistics should come from v3 (650
+  reliable, +0.04, robust sd 2.47, 1.1%; hold-out 305: +0.14, 2.37, 0.7%).
+- Sect. 2.3: the 73,340 and 50,436 of the figures.
+- Sect. 4: 37,447 → 38,303, and all results pending the re-evaluation.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

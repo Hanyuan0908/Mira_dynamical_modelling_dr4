@@ -1,0 +1,14 @@
+origin = other: 228; in the M31 aperture 16, M33 aperture 13, d > 50 kpc elsewhere 199
+
+M31 aperture: 16; with a distance 16; d [kpc] 5/50/95%: [412.0, 514.7, 708.6]; d < 50 kpc (Milky Way foreground, mislabelled by the aperture rule): 0; G median 18.89; parallax/error > 5: 0; chem_sm23 {'none': 16}
+
+M33 aperture: 13; with a distance 13; d [kpc] 5/50/95%: [461.3, 628.7, 762.0]; d < 50 kpc (Milky Way foreground, mislabelled by the aperture rule): 0; G median 18.52; parallax/error > 5: 0; chem_sm23 {'none': 12, 'O': 1}
+
+d > 50 kpc elsewhere: 199; d [kpc] 5/16/50/84/95%: [52.0, 55.0, 81.0, 158.0, 338.0]; median e_dm 0.37 mag
+  distance_note: {'no SM23 class; O-rich relation assumed': 101, 'O-rich (SM23)': 98}
+  chem_sm23: {'none': 101, 'O': 98}; Gaia chemical_type: {'unclassified': 142, 'O': 57}
+  G: 5/50/95% [14.83, 17.14, 19.58]; |b| > 20 deg: 88; |b| < 5: 70
+  within 30 deg of the LMC or SMC centre (Magellanic periphery, outside the 12 / 6 deg apertures): 34
+  in known dwarf galaxies (n, literature d, median PL d): {'Fornax': (6, 147, np.float64(105.0)), 'Sculptor': (1, 86, np.float64(64.0)), 'Sextans': (1, 86, np.float64(71.0)), 'Leo I': (1, 254, np.float64(201.0)), 'NGC 6822': (6, 459, np.float64(365.0)), 'IC 1613': (2, 730, np.float64(671.0))}
+  remaining (not Magellanic periphery, not a known dwarf): 148; d 5/50/95% [51.0, 69.0, 234.0]; distance_note {'O-rich (SM23)': 77, 'no SM23 class; O-rich relation assumed': 71}; |b| < 10: 93; G 5/50/95% [14.64, 17.0, 19.47]
+  of all 'other': with a reliable velocity 42; in the Galactic 6D sample: 0 by definition

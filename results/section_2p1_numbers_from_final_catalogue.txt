@@ -1,0 +1,19 @@
+DR4 values pass (dominant fundamental 80-1000 d, semi-amplitude >= 0.35): 105,706
+DR3 values pass: 95,921
+  DR3-passing stars with a DR4 id: 95,893 (2MASS-file neighbour 95,326, gaiadr4.dr3_neighbourhood 392, mira_lc position map 175); without: 28
+  DR3-passing stars by DR4 status: DR4 88,192, DR3: no DR4 light-curve model 3,819, drop: DR4 amplitude < 0.35 3,204, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134
+merged sample before the YSO cut: 110,231 (DR4 105,706, DR3: no DR4 light-curve model 3,819, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 134, DR3: no DR4 counterpart 28)
+YSO cut (max(prob_lpv, prob_m) > 0.8): pass 110,042; fail 139; no classifier row 50
+  DR3: DR4 dominant period outside 80-1000 d: 544 -> 544
+  DR3: no DR4 LPV row: 134 -> 16
+  DR3: no DR4 counterpart: 28 -> 0
+  DR3: no DR4 light-curve model: 3,819 -> 3,783
+  DR4: 105,706 -> 105,699
+  DR4 LPV: 110,026 rows matched
+catalogue rows (after the YSO cut): 110,042; values_source DR4 105,699, DR3: no DR4 light-curve model 3,783, DR3: DR4 dominant period outside 80-1000 d 544, DR3: no DR4 LPV row 16
+with 2MASS J and Ks: 109,510
+  SM23 among them: O 72,555, C 4,126, no class 32,829
+  O-rich: 72,555; in the DR4 LPV catalogue 72,550 (not: 5); DR4 RP chemistry O 80.6% (58,479), C 58 (0.1%), unclassified 19.3%
+  O-rich by values_source: DR4 70,435, DR3: no DR4 light-curve model 1,841, DR3: DR4 dominant period outside 80-1000 d 274, DR3: no DR4 LPV row 5
+  O-rich, period for the distance: DR4 dominant fundamental 70,435, Lomb-Scargle of the DR4 epoch G photometry (release v3) 1,208, DR3 912
+Galactic 6D sample 53,782: median fractional distance error 12.3%; P < 200 d 10.0%; P > 500 d 18.5%
