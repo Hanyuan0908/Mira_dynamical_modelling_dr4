@@ -18771,6 +18771,54 @@ we don't need more" (memory: feedback-paper-writing-style, "Scope of detail").
 **My file fixed:** `results/orich_candidates_missing_from_mira_vlos_release_v2.csv` had `dr4_source_id` written as float (a left merge). It is
 rewritten as Int64 (5,887 rows, 0 float-formatted ids). The RV agent spotted it.
 
+## 2026-12-17 — Paper Sect. 2.3 written: the Mira maps against Bovy+19, Gaia DR3, Hey+23, Vislosky+24, Zhang+24a and a barred N-body seen through our distance errors
+
+**User:** "compare the kinematic maps with the previous literatures, like Bovy 2019, Hey 2023, Vislosky 2024, Zhang 2024 etc and also
+simulation results". The figures had been reshuffled just before: the distribution figure is now in Sect. 2.3 (paper commit 54a188c).
+
+**Like-for-like numbers** (`scripts/compare_mira_kinematic_maps_with_osarg_and_nbody.py` → `results/compare_mira_kinematic_maps_with_osarg_and_nbody.{csv,txt}`):
+- Same per-star estimator for every sample (`test_dr4_mira_vR_quadrupole_vs_osarg.m2`): v_R m = 2 at 1 < R < 4 kpc, |z| < 1, node = phase − 45°.
+- ⟨|v_R|/v_xy⟩ m = 2 A2/A0 and the angle of its maximum.
+- N-body: 600k particles, bar at 27°, 5 realisations of the Mira 6D sample's dm_err.
+```
+dm_err of the Mira 6D sample: median 0.266 mag (12.3%)
+v_R m = 2 at 1 < R < 4 kpc, |z| < 1 kpc (amplitude km/s, node deg; near x < 0, far x > 0); <|v_R|/v_xy> m = 2 A2/A0 and angle:
+  DR4 Miras, all (new sample): N 16,661; all 26.1 +- 0.9 at -17.4 +- 1.1; near 25.0 +- 1.3 at -17.1; far 28.2 +- 1.8 at -18.6; far/near 1.13; |v_R|/v_xy A2/A0 0.189 at -21.2
+  DR4 Miras, log P <= 2.6: N 14,245; all 24.7 +- 1.1 at -17.0 +- 1.3; near 24.1 +- 1.4 at -16.1; far 25.8 +- 1.8 at -19.1; far/near 1.07; |v_R|/v_xy A2/A0 0.182 at -20.1
+  OSARG, Zhang+2024a (DR3): N 7,924; all 20.1 +- 1.6 at -11.3 +- 2.5; near 19.8 +- 2.0 at -12.7; far 21.4 +- 2.8 at -7.4; far/near 1.08; |v_R|/v_xy A2/A0 0.128 at -27.0
+  N-body, true positions: N 134,300; all 17.3 +- 0.5 at -25.9 +- 0.8; near 16.4 +- 0.8 at -27.1; far 18.2 +- 0.8 at -24.8; far/near 1.11; |v_R|/v_xy A2/A0 0.100 at -27.5
+  N-body, Mira distance errors (mean of 5): N 180,474; all 22.6 +- 0.3 at -10.7 +- 0.2; near 21.3 +- 0.5 at -11.2; far 23.8 +- 0.4 at -10.3; far/near 1.12; |v_R|/v_xy A2/A0 0.104 at -22.6
+  N-body, Mira distance errors, |b| > 2 deg (mean of 5): N 100,483; all 21.2 +- 0.5 at -12.3 +- 0.6; near 20.0 +- 0.9 at -13.4; far 22.6 +- 0.5 at -11.2; far/near 1.13; |v_R|/v_xy A2/A0 0.099 at -23.1
+```
+- **Distance errors (median 12.3%) in the N-body:**
+  - the node rotates by 15° (−25.9 → −10.7; −12.3 with |b| > 2°);
+  - the amplitude rises 31% (17.3 → 22.6 km/s);
+  - far/near stays 1.11 → 1.12;
+  - the ⟨|v_R|/v_xy⟩ angle moves only 5° (−27.5 → −22.6).
+- **Miras:**
+  - node −17.4°, less rotated than the N-body with the same errors (−10.7°). Stated in the paper without a cause: the node also depends on
+    the bar (2026-11-01 entries);
+  - far/near 1.13 (log P ≤ 2.6: 1.07);
+  - ⟨|v_R|/v_xy⟩ angle −21.2°, A2/A0 0.189;
+  - against Zhang+24a's OSARGs: 20.1 ± 1.6 at −11.3°, ⟨|v_R|/v_xy⟩ A2/A0 0.128.
+- **Distribution figure, new sample:** 73,340 stars (55,132 with a reliable RV); median d 7.6 kpc (5–95% 2.9–14.5); 44,004 at R < 5.
+  - Plane density |z| < 0.25 vs 0.25–0.75 per kpc: far side (1 < x < 8) 0.17, near side 2.02.
+
+**Paper** (commit 78ce2de, pushed; ~480 words with the two captions):
+- the distribution: coverage, and the far-side plane gap (faint, no XP class beyond G ≈ 17.7, per the 2026-12-11 entry);
+- the map method: 5σ kinematic outliers (239) removed; adaptive Gaussian kernel h = (N_eff/4πn)^½, N_eff 300, h 0.2–0.8 kpc; σ_R deconvolved
+  as Zhang+24a;
+- the v_R quadrupole and literature, all checked against the arXiv abstracts:
+  - Bovy+19 (APOGEE + Gaia maps);
+  - Gaia DR3 (Drimmel+23);
+  - Leung+23 (bar kinematics used for R0);
+  - Hey+23 (far side mirrors the near side; N-body: distance errors misalign the kinematic axes);
+  - Vislosky+24 (errors > 10–15% distort the quadrupole and lower its apparent angle);
+  - Zhang+24a;
+- the N-body test;
+- captions for fig:density and fig:kine_map;
+- `\label{sec:method}` added to Sect. 3.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
