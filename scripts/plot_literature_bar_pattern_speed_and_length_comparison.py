@@ -115,6 +115,15 @@ REFS = [
         [e(3.242, kind="dyn"), e(5.193, kind="dyn"), e(5.94, kind="dyn")],
         src_o="arXiv:2605.12424 text (Conclusion table: agama_00301 / 00372 / 00419)",
         src_l="arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)"),
+    # added 2026-12-17 (user: "add the measurement in the paper today: https://arxiv.org/abs/2612.26826"): a self-consistent Schwarzschild
+    # orbit-superposition model of the whole Galaxy fitted to Gaia DR4 astrometry + RVs (out to 9.2 kpc from the Sun); two bar solutions fit
+    # equally well, both plotted; R_bar = 5 s_LB kpc is the fitted length of the potential's long-bar component (Hunter+24 form), not an
+    # orbit-based (x1) length -> no dagger. Placed with the bar-region stellar dynamical models (the authors compare the slow solution with
+    # Portail+17, Zhang+24, Clarke & Gerhard 22).
+    ref("inner", "Khoperskov et al. (2026)", 2026, False, [e(35.4, 33.0, 37.2, fit=True), e(48.2, 46.7, 50.5, fit=True)],
+        [e(4.60, 4.23, 4.97, fit=True), e(3.90, 3.50, 4.37, fit=True)],
+        src_o=ab("2612.26826") + " (slow 35.4 +1.8 -2.4 and fast 48.2 +2.3 -1.5; 68% ranges 33.0-37.2 / 46.7-50.5 from the results table)",
+        src_l="arXiv:2612.26826 text (R_bar = 5 s_LB: slow 4.60 (4.23-4.97), fast 3.90 (3.50-4.37) kpc)"),
     # gas dynamics: hydrodynamical models of the (l, v) diagram
     ref("gas", "Weiner & Sellwood (1999)", 1999, True, [e(42.0)], [e(3.6)], src_o=ab("astro-ph/9904130"),
         src_l=ab("astro-ph/9904130") + " (model bar semi-major axis)"),
@@ -154,6 +163,10 @@ REFS = [
         src_o=ab("2503.02926") + " (resonant orbits fitted to stream tracks; 31.9 +1.8 -1.9)"),
     ref("halo", "Byström et al. (2026)", 2026, False, [e(29.1, 28.7, 29.8, fit=True)],
         src_o=ab("2605.07918") + " (M92 stream, probabilistic; 29.1 +0.7 -0.4)"),
+    # added 2026-12-17 (user: "add the measurement in the paper today: https://arxiv.org/abs/2612.25297"): bar resonances located in frequency
+    # space of the Gaia DR4 stellar halo, fitted with the potential; no bar length
+    ref("halo", "Dillamore et al. (2026)", 2026, False, [e(30.4, 29.3, 31.6, fit=True)],
+        src_o=ab("2612.25297") + " (halo resonances in Gaia DR4 frequency space; 30.4 +1.2 -1.1)"),
     # star counts: density extent of the bar
     ref("counts", "Benjamin et al. (2005)", 2005, True, length=[pm(4.4, 0.5, fit=True)], src_l=ab("astro-ph/0508325")),
     ref("counts", "López-Corredoira et al. (2007)", 2007, True, length=[e(3.9)], src_l=ab("astro-ph/0606201") + " (7.8 kpc full length)"),

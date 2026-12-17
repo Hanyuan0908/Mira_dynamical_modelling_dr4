@@ -22,6 +22,10 @@ Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,Fal
 bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,3.242,3.242,3.242,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
 bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,5.193,5.193,5.193,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
 bar_half_length_kpc,Inner-Galaxy stellar kinematics,Langford et al. (2026),2026,False,5.94,5.94,5.94,False,dyn,yes,arXiv:2605.12424 text (Conclusion table: intrinsic Warm-ILR dynamical length R_ILRw of agama_00301 / 00372 / 00419)
+Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Khoperskov et al. (2026),2026,False,35.4,33.0,37.2,True,est,yes,arXiv:2612.26826 abstract (slow 35.4 +1.8 -2.4 and fast 48.2 +2.3 -1.5; 68% ranges 33.0-37.2 / 46.7-50.5 from the results table)
+Omega_b_km_s_kpc,Inner-Galaxy stellar kinematics,Khoperskov et al. (2026),2026,False,48.2,46.7,50.5,True,est,yes,arXiv:2612.26826 abstract (slow 35.4 +1.8 -2.4 and fast 48.2 +2.3 -1.5; 68% ranges 33.0-37.2 / 46.7-50.5 from the results table)
+bar_half_length_kpc,Inner-Galaxy stellar kinematics,Khoperskov et al. (2026),2026,False,4.6,4.23,4.97,True,est,yes,"arXiv:2612.26826 text (R_bar = 5 s_LB: slow 4.60 (4.23-4.97), fast 3.90 (3.50-4.37) kpc)"
+bar_half_length_kpc,Inner-Galaxy stellar kinematics,Khoperskov et al. (2026),2026,False,3.9,3.5,4.37,True,est,yes,"arXiv:2612.26826 text (R_bar = 5 s_LB: slow 4.60 (4.23-4.97), fast 3.90 (3.50-4.37) kpc)"
 Omega_b_km_s_kpc,Gas dynamics,Weiner & Sellwood (1999),1999,True,42.0,42.0,42.0,False,est,yes,arXiv:astro-ph/9904130 abstract
 bar_half_length_kpc,Gas dynamics,Weiner & Sellwood (1999),1999,True,3.6,3.6,3.6,False,est,yes,arXiv:astro-ph/9904130 abstract (model bar semi-major axis)
 Omega_b_km_s_kpc,Gas dynamics,Bissantz et al. (2003),2003,True,58.7,53.8,63.6,False,est,yes,arXiv:astro-ph/0212516 abstract (60 +- 5 Gyr^-1)
@@ -52,6 +56,7 @@ Omega_b_km_s_kpc,Stellar halo,Dillamore et al. (2023),2023,False,37.5,35.0,40.0,
 Omega_b_km_s_kpc,Stellar halo,Dillamore et al. (2024),2024,False,35.0,35.0,35.0,False,est,yes,arXiv:2402.14907 abstract; HV25 qualitative
 Omega_b_km_s_kpc,Stellar halo,Dillamore et al. (2025),2025,False,31.9,30.0,33.7,True,est,yes,arXiv:2503.02926 abstract (resonant orbits fitted to stream tracks; 31.9 +1.8 -1.9)
 Omega_b_km_s_kpc,Stellar halo,Byström et al. (2026),2026,False,29.1,28.7,29.8,True,est,yes,"arXiv:2605.07918 abstract (M92 stream, probabilistic; 29.1 +0.7 -0.4)"
+Omega_b_km_s_kpc,Stellar halo,Dillamore et al. (2026),2026,False,30.4,29.3,31.6,True,est,yes,arXiv:2612.25297 abstract (halo resonances in Gaia DR4 frequency space; 30.4 +1.2 -1.1)
 bar_half_length_kpc,Star counts,Benjamin et al. (2005),2005,True,4.4,3.9,4.9,True,est,yes,arXiv:astro-ph/0508325 abstract
 bar_half_length_kpc,Star counts,López-Corredoira et al. (2007),2007,True,3.9,3.9,3.9,False,est,yes,arXiv:astro-ph/0606201 abstract (7.8 kpc full length)
 bar_half_length_kpc,Star counts,Wegg et al. (2015),2015,True,5.0,4.8,5.2,True,est,yes,arXiv:1504.01401 abstract

@@ -19292,6 +19292,32 @@ and counts.
 - Sect. 2.3: the 73,340 and 50,436 of the figures.
 - Sect. 4: 37,447 → 38,303, and all results pending the re-evaluation.
 
+## 2026-12-17 — Literature figure: two Gaia DR4 papers of today added (Khoperskov et al. 2026; Dillamore et al. 2026)
+
+**User:** "add the measurement in the paper today: https://arxiv.org/abs/2612.26826; https://arxiv.org/abs/2612.25297 into the pattern
+speed and bar length comparison figure".
+
+**Read from the LaTeX sources** (arXiv tex downloads):
+- **Khoperskov, Kordopatis, van de Ven & Steinmetz (2026), arXiv:2612.26826.** A self-consistent Schwarzschild orbit-superposition model of
+  the whole Galaxy, fitted to Gaia DR4 astrometry and RVs out to 9.2 kpc from the Sun; 16 parameters (Hunter+24 potential form, bar, Sun,
+  astrometry).
+  - Two bar solutions fit equally well: slow Ω_b 35.4 (+1.8 / −2.4; 68% 33.0–37.2) and fast 48.2 (+2.3 / −1.5; 46.7–50.5).
+  - R_bar = 5 s_LB kpc (the fitted long-bar length of the potential): slow 4.60 (4.23–4.97), fast 3.90 (3.50–4.37).
+  - φ_b: slow 23.8°, fast 28.6°. Values from `figs/results_dr4.tex`.
+- **Dillamore, Davies & Hunt (2026), arXiv:2612.25297.** Bar resonances located in frequency / angle space of the Gaia DR4 stellar halo,
+  fitted with the potential: Ω_b 30.4 (+1.2 / −1.1), M(< 20 kpc) 2.06 ± 0.07 × 10¹¹ M☉. No bar length.
+
+**Placement** (`scripts/plot_literature_bar_pattern_speed_and_length_comparison.py`, REFS):
+- Khoperskov+26: "Bar-region stars", with the stellar dynamical models of the bar (the authors compare their slow solution with Portail+17,
+  Zhang+24, Clarke & Gerhard 22).
+  - Both solutions plotted, filled (fit to data).
+  - R_bar without the dynamical-length dagger: it is a potential length, not an x1-orbit length.
+  - Its data are all-sky. A separate "global dynamical models" group is possible if preferred.
+- Dillamore+26: "Stellar halo", filled.
+- Both versions re-rendered: `figures/paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method{,_without_rotation_curve_rescaling}.{png,pdf}`
+  and their CSVs. 51 rows (39 Ω_b, 11 length references).
+- "This work" is unchanged (adopted 32.91; S_Vc = 1 33.01). The new-sample posterior (33.04 / 33.41, 2026-12-16) is not used yet.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
