@@ -18861,6 +18861,85 @@ the observational caveats of Mira variables. Make it a smooth transition ... to 
 - the N-body simulation has no reference in the paper yet;
 - the mock suite uses the geo20 grid, while the MW uses 0.3 kpc rings. Two mocks were run in the MW set-up, and 10 of 25 have that grid scored.
 
+## 2026-12-17 — Paper Sect. 4 (Galactic bar potential) and new Sect. 5 (Discussion) written; the bar in physical units (|A2/A0|_max 0.39, R_0.2 5.2 kpc, R_x1 4.2 kpc, R_CR 6.8 kpc); the disc/halo trade-off of the resonances measured
+
+**User:** "Let's write section 4 ... the bar angle and pattern speed we recovered, the bar length in two definition, length which A2/A0
+fall below 0.2 following most of the simulation definition, and dynamical length, and ... the Milky Way's bar strength in terms of
+|A2/A0|_max ... And we add another section after 4 and before conclusion: Discussion and compare to other literature values ... the
+comparison figure; and ... the resonance structure in the solar neighourhood, in the context of the vR-vphi's vR asymmetry plot. We show
+that our pattern speed is compatible to most of the resonance structure ..., except for Beret (the halo's OLR resonance), which requires a
+lower pattern speed. The disk resonance features at high Lz would fit slightly better at a higher pattern speed, however, that will make
+the halo resonance fit worse". The user will read everything once all of it is drafted.
+
+**1. The bar in physical units** (`scripts/final_bar_parameters_plus_dr4_readmitted.py --n 300` →
+`results/final_bar_parameters_plus_dr4_readmitted.{csv,txt}`). Chains: library + DR4-readmitted stars, symmetrised, 0.3 kpc rings, scheme
+B at T1 9.52, ±30% potential-bar prior; 300 draws (seed 17) for the derived quantities. Quantiles 16 / 50 / 84%.
+
+| quantity | S_Vc = 1 (paper headline) | S_Vc free |
+|---|---|---|
+| Ω_b | 33.41 (31.80–34.92) | 33.04 (31.74–34.28) |
+| φ_b | 23.34 (20.32–26.28) | 24.14 (21.24–26.89) |
+| S_L / S_A | 1.138 (1.009–1.278) / 1.108 (0.966–1.294) | 1.178 / 1.088 |
+| S_Vc; v_c(R0 8.122) | 1; 228.9 | 1.026 (1.016–1.036); 234.8 (232.4–237.2) |
+| midplane |A2/A0|_max; R of max | 0.394 (0.325–0.495); 3.5 (2.9–3.9) | 0.372 (0.309–0.474); 3.5 |
+| midplane R_0.2 | 5.17 (4.71–5.73) | 5.36 (4.88–5.82) |
+| surface-density |A2/A0|_max; R_0.2 | 0.273 (0.239–0.317) at 1.9; 3.57 (2.81–4.06) | 0.277; 3.72 |
+| R_CR | 6.85 (6.55–7.19) | 7.10 (6.84–7.40) |
+| R_x1 (linear model + 0.324 scatter) | 4.23 (3.83–4.64) | 4.30 (3.90–4.74) |
+| R_CR / R_0.2; share > 1.4 | 1.31 (1.17–1.49); 0.31 | 1.32 (1.21–1.47); 0.28 |
+| R_CR / R_x1; share > 1.4 | 1.62 (1.45–1.86); 0.89 | 1.64 (1.49–1.86); 0.95 |
+
+Published Hunter+24 bar: midplane 0.416 at 2.9 kpc, R_0.2 4.47; surface density 0.236 at 1.7, R_0.2 3.05; v_c(8.122) 228.9.
+The paper uses the midplane-density definition (as panel (a) of the corner figure) and states it.
+
+**2. Tensions with the literature** (inline, from `results/literature_bar_pattern_speed_and_half_length_compilation_without_rotation_curve_rescaling.csv`,
+fitted measurements with errors, against 33.41 +1.51 / −1.60; σ = difference over the two facing errors in quadrature):
+Horta+24 −2.8; Byström+26 −2.5; Dillamore+25 −0.6; Clarke & Gerhard 22 −0.05; Zhang+24 +0.2; Baba & Hattori 26 +0.3; Binney 20 +0.3;
+Khoperskov+26 slow +0.7; Chiba & Schönrich 21 +1.2; Portail+17 +1.5; Bovy+19 and Sanders+19 +2.3; Leung+23 +2.9; Dehnen 00 +4.0;
+Debattista+02 +4.9; Khoperskov+26 fast +7.0.
+
+**3. Resonances: how much of each trapping region lies on DR4 excess**
+(`scripts/resonance_fit_of_disc_and_halo_features_vs_pattern_speed.py` → `results/resonance_fit_of_disc_and_halo_features_vs_pattern_speed.{json,txt}`;
+same excess map (Dillamore+25 style) and region files as the paper figure; S_Vc = 1 posterior bar of the earlier libraries).
+- **Why:** the figure's feature shares measure only coverage. They peak at Ω_b 33.0 for Hercules (0.82 / 0.86 / 0.82), the Hat
+  (0.42 / 0.69 / 0.47) and Iphicles (0.43 / 0.50 / 0.42), so on their own they do not support "the disc fits better at a higher Ω_b".
+
+| Ω_b | disc (L_z/R0 ≥ 100): on-excess fraction CR / OLR / 1:1 / union | disc coverage; F1 | halo (< 100): union; coverage; F1 | Beret share |
+|---|---|---|---|---|
+| 31 | 0.69 / 0.70 / 0.27 / **0.60** | 0.42; 0.49 | **0.79**; 0.40; 0.53 | 0.43 |
+| 33.0 | 0.78 / 0.69 / 0.38 / **0.65** | 0.44; 0.52 | **0.74**; 0.47; 0.57 | 0.18 |
+| 35 | 0.81 / 0.71 / 0.51 / **0.71** | 0.43; 0.54 | **0.71**; 0.40; 0.51 | 0.03 |
+
+- **Reading:** the disc fraction grows with Ω_b, because the CR and 1:1 regions move down onto the disc features. The halo fraction falls,
+  and the Beret leaves the OLR region. This supports the user's narrative.
+- **Not supporting it:** the DR4 excess-weighted mean L_z/R0 inside the upper pockets (v_R 0–150) lies above the pocket's own mean by
+  +8 / +15 / +22 (CR) and +9 / +10 / +12 (OLR) at 31 / 33.0 / 35. This is dominated by the Hercules peak at ~190 and is not used in the paper.
+
+**Paper** (`~/Desktop/PhD_projects/Mira_bar_modelling_DR4_paper`, commits 6d6f08d and 272747f; Sect. 4 ~870 words, Sect. 5 ~920 words):
+- **Sect. 4:**
+  - sample (37,447; why log P ≤ 2.6: PLR scatter 0.38 / 0.46 at log P 2.7 / 2.8 and far/near 1.67 ± 0.26 vs 0.89–1.20);
+  - frame; the Hunter+24 family (Multipole: SgrA*, NSC, NSD, spherical Einasto halo; CylSpline: bar of Sormani+22, discs, gas);
+  - design box (1,024 Sobol; Ω 15–45, φ_b 15–30, S_L 0.5–1.8, S_A 0.25–1.5 log-uniform, S_Vc 0.85–1.15); T 9.5; best χ² 395 for 340 terms;
+  - the slow/weak mode (71% at S_Vc = 1, S_A ≈ 0.6) and the ±30% prior (mock truths 0.79–1.27, median 1.10; slow mode 0.50);
+  - the results of table 1;
+  - systematics: no ⟨v_φ⟩ m0 30.6 (+1.9/−2.4; 31.7 free); Sormani+22 35.0 (+1.1/−3.2) (old sample).
+  The corner figure is switched to the readmitted posterior (`final_model_corner_hunter24_bar_without_rotation_curve_rescaling_single_column_plus_dr4_readmitted.pdf`).
+- **Sect. 5.1:** the σ list above; Khoperskov+26 (slow agrees, fast disfavoured: −Δln L 16.5 / 18.7 at 39–42 / 42–45, the box ends at 45);
+  lengths: R_x1 close to Zhang+24a 4 and Vislosky+24 3.6, above Lucey+23 3.5; R_0.2 with Wegg+15 5.0 ± 0.2.
+- **Sect. 5.2:** shares, the Beret, the trade-off table above, the +9 / +12 shift with v_c × 1.026 (2026-12-14) and Ω_b 35–36 from the
+  forward models (2026-12-10).
+- New references: Hunter2024, Sormani2022, Horta2024, Khoperskov2026 (TODO: journal refs for the last two).
+- **Claims removed while checking** (before the user read them):
+  - "our two lengths bracket the published values" — seven published values lie below 4.2;
+  - "R_x1 agrees with Lucey+23" — 3.5 is below the 16th percentile 3.83;
+  - "features are best covered close to our Ω_b" — true for the shares, but contradicted by the on-excess fractions above.
+
+**Open, flagged to the user:**
+1. S_Vc = 1 as the headline (the paper figures use it; Khoperskov+26's v_c 236.3 supports S_Vc free).
+2. fig:compare and fig:resonance are still from the earlier libraries (33.0, R_x1 4.15). fig:compare lacks R_0.2 and Khoperskov+26.
+3. R_x1 is not mock-validated, and its linear model comes from x1 orbits of the earlier library.
+4. The Sormani+22 systematic value is from the earlier sample.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -19129,6 +19208,17 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `bar_strength_profile_A2_over_A0_hunter24_bar_length_rescaled_1p5_diagnostic.png` | diagnostic: A2/A0(R) and Q_T(R) of Hunter+24, its bar length alone × 1.5, and the adopted fit median (2026-12-11) |
 
 ## Next steps
+
+### Current status and next steps (2026-12-17) — paper draft through Sect. 5
+
+- **Paper.** Sects. 1–5 drafted. Sect. 4 is the MW bar (Ω_b 33.4 +1.5/−1.6 with S_Vc = 1; 33.0 free); Sect. 5 is the discussion. The
+  Conclusion and the abstract are still to write. The user reads everything after the full draft.
+- **To regenerate with the readmitted posterior:** the literature figure (add R_0.2 and Khoperskov+26) and the trapping-region figure.
+- **Open decisions (user):**
+  - S_Vc = 1 vs free as the headline;
+  - LPV v2 velocities everywhere (RV agent's recommendation);
+  - the float-id fix of the combined catalogue.
+- **Validation gaps:** mocks not symmetrised; R_x1 not mock-validated.
 
 ### Current status and next steps (2026-12-10, evening) — CONSENSUS on the solar-neighbourhood resonance structure (this session)
 

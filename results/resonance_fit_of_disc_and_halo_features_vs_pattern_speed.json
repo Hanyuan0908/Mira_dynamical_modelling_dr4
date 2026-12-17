@@ -1,0 +1,92 @@
+{
+ "31": {
+  "disc (L_z/R0 >= 100)": {
+   "precision CR": 0.6936416184971098,
+   "area CR [px]": 173,
+   "precision OLR": 0.7029702970297029,
+   "area OLR [px]": 101,
+   "precision 1:1": 0.2727272727272727,
+   "area 1:1 [px]": 77,
+   "precision union": 0.603988603988604,
+   "area union [px]": 351,
+   "coverage union": 0.418768771378532,
+   "F1 union": 0.49460717020622486
+  },
+  "halo (L_z/R0 < 100)": {
+   "precision CR": 0.8548387096774194,
+   "area CR [px]": 62,
+   "precision OLR": 0.7692307692307693,
+   "area OLR [px]": 26,
+   "precision 1:1": 0.6190476190476191,
+   "area 1:1 [px]": 21,
+   "precision union": 0.7889908256880734,
+   "area union [px]": 109,
+   "coverage union": 0.40357779832946356,
+   "F1 union": 0.5340056310732786
+  },
+  "CR upper: region mean L_z/R0": 178.44262295081967,
+  "CR upper: DR4 excess-weighted mean L_z/R0 inside the region": 186.50259747173942,
+  "OLR upper: region mean L_z/R0": 283.4,
+  "OLR upper: DR4 excess-weighted mean L_z/R0 inside the region": 292.30395924843157
+ },
+ "33.0": {
+  "disc (L_z/R0 >= 100)": {
+   "precision CR": 0.7763975155279503,
+   "area CR [px]": 161,
+   "precision OLR": 0.6880733944954128,
+   "area OLR [px]": 109,
+   "precision 1:1": 0.375,
+   "area 1:1 [px]": 88,
+   "precision union": 0.6508379888268156,
+   "area union [px]": 358,
+   "coverage union": 0.4380349899125679,
+   "F1 union": 0.5236419994562195
+  },
+  "halo (L_z/R0 < 100)": {
+   "precision CR": 0.7956989247311828,
+   "area CR [px]": 93,
+   "precision OLR": 0.53125,
+   "area OLR [px]": 32,
+   "precision 1:1": 0.8235294117647058,
+   "area 1:1 [px]": 17,
+   "precision union": 0.7394366197183099,
+   "area union [px]": 142,
+   "coverage union": 0.4694134197339121,
+   "F1 union": 0.5742672143117795
+  },
+  "CR upper: region mean L_z/R0": 168.125,
+  "CR upper: DR4 excess-weighted mean L_z/R0 inside the region": 183.0644649067288,
+  "OLR upper: region mean L_z/R0": 275.0,
+  "OLR upper: DR4 excess-weighted mean L_z/R0 inside the region": 284.81635632766995
+ },
+ "35": {
+  "disc (L_z/R0 >= 100)": {
+   "precision CR": 0.8108108108108109,
+   "area CR [px]": 148,
+   "precision OLR": 0.7083333333333334,
+   "area OLR [px]": 120,
+   "precision 1:1": 0.5125,
+   "area 1:1 [px]": 80,
+   "precision union": 0.7068965517241379,
+   "area union [px]": 348,
+   "coverage union": 0.4339713577055351,
+   "F1 union": 0.5377885621525507
+  },
+  "halo (L_z/R0 < 100)": {
+   "precision CR": 0.7317073170731707,
+   "area CR [px]": 123,
+   "precision OLR": 0.5428571428571428,
+   "area OLR [px]": 35,
+   "precision 1:1": 0.8181818181818182,
+   "area 1:1 [px]": 22,
+   "precision union": 0.7055555555555556,
+   "area union [px]": 180,
+   "coverage union": 0.40311064356122933,
+   "F1 union": 0.5130795081419105
+  },
+  "CR upper: region mean L_z/R0": 157.88135593220338,
+  "CR upper: DR4 excess-weighted mean L_z/R0 inside the region": 179.80779134977058,
+  "OLR upper: region mean L_z/R0": 266.7647058823529,
+  "OLR upper: DR4 excess-weighted mean L_z/R0 inside the region": 278.51250417620565
+ }
+}

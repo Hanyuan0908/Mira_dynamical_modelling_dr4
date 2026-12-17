@@ -1,0 +1,19 @@
+excess map (84, 55), 1263 significant pixels; L_z split at 100.0
+
+Omega_b 31:
+  disc (L_z/R0 >= 100): precision CR 0.69 (173 px), OLR 0.70 (101 px), 1:1 0.27 (77 px), union 0.60; coverage 0.42; F1 0.49
+  halo (L_z/R0 < 100): precision CR 0.85 (62 px), OLR 0.77 (26 px), 1:1 0.62 (21 px), union 0.79; coverage 0.40; F1 0.53
+  CR upper pocket (v_R 0-150): region mean L_z/R0 178.4; DR4 excess-weighted mean inside it 186.5
+  OLR upper pocket (v_R 0-150): region mean L_z/R0 283.4; DR4 excess-weighted mean inside it 292.3
+
+Omega_b 33.0:
+  disc (L_z/R0 >= 100): precision CR 0.78 (161 px), OLR 0.69 (109 px), 1:1 0.38 (88 px), union 0.65; coverage 0.44; F1 0.52
+  halo (L_z/R0 < 100): precision CR 0.80 (93 px), OLR 0.53 (32 px), 1:1 0.82 (17 px), union 0.74; coverage 0.47; F1 0.57
+  CR upper pocket (v_R 0-150): region mean L_z/R0 168.1; DR4 excess-weighted mean inside it 183.1
+  OLR upper pocket (v_R 0-150): region mean L_z/R0 275.0; DR4 excess-weighted mean inside it 284.8
+
+Omega_b 35:
+  disc (L_z/R0 >= 100): precision CR 0.81 (148 px), OLR 0.71 (120 px), 1:1 0.51 (80 px), union 0.71; coverage 0.43; F1 0.54
+  halo (L_z/R0 < 100): precision CR 0.73 (123 px), OLR 0.54 (35 px), 1:1 0.82 (22 px), union 0.71; coverage 0.40; F1 0.51
+  CR upper pocket (v_R 0-150): region mean L_z/R0 157.9; DR4 excess-weighted mean inside it 179.8
+  OLR upper pocket (v_R 0-150): region mean L_z/R0 266.8; DR4 excess-weighted mean inside it 278.5
