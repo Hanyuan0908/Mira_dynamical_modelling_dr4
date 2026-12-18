@@ -19426,6 +19426,65 @@ orientation here".
 - **What matters for the adopted result:** the posterior with the potential-bar prior, which excludes the weak-bar mode. It comes from
   the same chain: plain soon, symmetrised after ~3 h.
 
+
+## 2026-12-18 (02:24) — FINAL-catalogue sample (38,303), symmetrised posterior: Ω_b 33.17 (31.84–34.47) against the adopted 32.91 (31.71–34.04); S_Vc = 1: 33.66 (31.76–35.42). T1 is now measured at design point 47 (the slow / weak mode, outside the prior): user to decide
+
+**Chain** `run_dr4_h24_bar4_vc_final_catalogue_sample.sh`, all steps exit 0, 22:15 → 02:23:
+- integration 24.5 min;
+- plain re-score 28.3 min;
+- plain T1: 41 full jitter runs, as the best point moved;
+- symmetrised re-score 166 min (2 workers, ~19.5 s per point per worker, peak RSS 6.3–6.4 GB, no memory pause);
+- symmetrised T1, posteriors, paper corners.
+
+- Best point (B, 0.3 kpc rings): **idx 47** in both libraries; plain χ² 433.06, symmetrised 416.35.
+- **T1** (at idx 47):
+  - plain: B r0.3 10.33, noM0 10.19, geo20 B 9.71, noM0 8.45;
+  - **symmetrised: B r0.3 6.59**, noM0 5.96, geo20 B 7.04, noM0 6.44.
+  - Earlier: symmetrised B r0.3 8.17 (original, idx 973), 9.52 (+readmitted, idx 973).
+
+**Symmetrised posteriors, 0.3 kpc rings** (16 / 50 / 84%):
+
+| metric, v_c | original 34,990 | + readmitted 37,447 | **final 38,303** | final: φ_b / S_L / S_A / S_Vc; slow / weak share |
+|---|---|---|---|---|
+| **B, free + potential-bar prior (adopted variant)** | 32.91 (31.71–34.04) | 33.04 (31.74–34.28) | **33.17 (31.84–34.47)** | 25.15 / 1.108 / 1.051 / 1.029 (1.021–1.038); 0.01 / 0.00 |
+| **B, = 1 + prior** | 33.01 (31.40–34.57) | 33.41 (31.80–34.92) | **33.66 (31.76–35.42)** | 24.27 / 1.075 / 1.072 / 1; 0.02 / 0.00 |
+| B, free | 31.35 (25.39–33.47) | 31.39 (25.53–33.70) | 29.62 (25.76–33.43) | 24.7 / 1.12 / 0.79 / 1.03; 0.52 / 0.40 |
+| B, = 1 | 25.45 (24.05–31.46) | 26.28 (24.17–33.05) | 25.77 (24.40–29.49) | 24.0 / 1.13 / 0.53 / 1; 0.86 / 0.74 |
+| noM0, free + prior | 31.47 (28.11–33.82) | 31.72 (28.57–34.12) | 30.89 (28.57–33.46) | 24.9 / 1.06 / 1.08 / 1.02; 0.36 / 0.00 |
+| noM0, = 1 + prior | 30.64 (28.23–32.50) | 30.63 (28.25–32.53) | 30.05 (28.46–31.73) | 24.4 / 1.06 / 1.09 / 1; 0.49 / 0.00 |
+
+(geo20, v_c free: B 32.15 (27.75–33.85); noM0 29.81 (26.63–32.91).)
+
+**Plain posteriors** (final; T1 at idx 47):
+- B free + prior 33.21 (31.76–34.67);
+- B = 1 + prior 34.55 (32.95–35.95);
+- B free 31.16 (25.14–33.97).
+
+**Derived (adopted variant, final):**
+- A2/A0 peak 0.370 (0.298–0.431) at R 3.3 kpc (adopted 0.352 at 3.3);
+- R_x1 (linear model on the chain, LOO scatter 0.324, seed 12) **4.10 (3.74–4.47)** (adopted 4.22; +readmitted 4.26);
+- S_Vc = 1: A2/A0 0.399 (0.312–0.467) at 3.1 kpc; R_x1 4.08 (3.70–4.46).
+- The x1 inset still shows design point 973 (R_x1 4.37), and the R_x1 linear model is from the old library stars (as for the adopted
+  figure).
+
+**Reading:**
+- With the potential-bar prior the pattern speed is stable to all three sample changes: 32.91 → 33.04 → 33.17 (v_c free), 33.01 → 33.41
+  → 33.66 (v_c = 1). The shifts are 0.1–0.4σ.
+- Without the prior, the slow / weak mode gains weight (slow share 0.42 → 0.52), as the χ² swing at design point 47 showed (entry
+  23:20).
+- **Open methodological point (user to decide):** T1 is defined at the best run, which is now idx 47, inside the region the potential-bar
+  prior excludes (bar_frac 0.59).
+  - There T1 = 6.59 (symmetrised). At idx 973 (the best prior-allowed point) it was 8.17 / 9.52 for the earlier samples.
+  - A smaller T1 narrows the prior posterior.
+  - Measuring T1 at idx 973 for the final sample: the stored jitter trajectories at 973 (readmitted run) can be reused, with the 3,387
+    new / changed stars integrated (~10 min plus scoring).
+
+**Figures:**
+- `figures/dr4_mira_hunter24_bar4_vc_symmetrised_library_corner_regular_grid_*_final_catalogue.png` (four variants);
+- the same with plain_library;
+- paper corners `figures/paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column_final_catalogue.{png,pdf}`.
+- Results: `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/`.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
@@ -19540,6 +19599,8 @@ below is still found by `find figures -name <name>`; most of the Test 1b set is 
 | `dr4_mira_hunter24_bar4_vc_plain_library_corner_regular_grid_*_plus_dr4_readmitted.png` | adopted library + 2,827 DR4-readmitted stars, PLAIN library posteriors (four variants; scheme B vs no m0) (2026-12-16) |
 | `dr4_mira_hunter24_bar4_vc_symmetrised_library_corner_regular_grid_*_plus_dr4_readmitted.png` | adopted library + DR4-readmitted stars, SYMMETRISED posteriors (final; four variants) (2026-12-16) |
 | `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column_plus_dr4_readmitted.png` | paper corner plots remade with the posterior including the DR4-readmitted stars (2026-12-16) |
+| `dr4_mira_hunter24_bar4_vc_{plain,symmetrised}_library_corner_regular_grid_*_final_catalogue.png` | posteriors with the FINAL catalogue's modelling sample (38,303), four variants each (2026-12-18) |
+| `paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column_final_catalogue.png` | paper corner plots with the final-catalogue posterior (2026-12-18) |
 | `bar_pattern_speed_scan_local_vR_asymmetry_hunter24_vs_gaia_dr4.png` | bar-only Ω_b scan of the local v_R asymmetry (2026-12-09) |
 | `halo_stream_peaks_vs_pattern_speed_and_rotation_curve.png` | halo streams: Ω_b against rotation curve (2026-12-09) |
 | `spiral_arms_with_final_bar_local_asymmetry_and_disc_median_vR.png` | Khalil-type spirals on the final bar: local asymmetry and disc median v_R (2026-12-09) |
