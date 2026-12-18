@@ -15,8 +15,12 @@ Per posterior draw (N_DRAW, seed 17):
     rms; bar_x1_dynamical_length_posterior_spread_hunter24_vc_model.py, fitted on x1 orbits of the library WITHOUT the readmitted stars);
   the corotation ratios R_CR / R_0.2 and R_CR / R_x1.
 Also the published Hunter+24 bar (S_L = S_A = 1). Quantiles 16 / 50 / 84%.
-Usage: python final_bar_parameters_plus_dr4_readmitted.py [--n 300]
-Output: results/final_bar_parameters_plus_dr4_readmitted.{csv,txt}
+--sample final_catalogue (added 2026-12-18; user: "Change the values accordingly to our last result"): the same for the chains of the
+final catalogue's modelling sample (38,303; dr4_h24_bar4_vc_final_catalogue_sample.py), plus: the slow-mode share and its S_A without the
+prior (S_Vc = 1), the best symmetrised chi2 and its number of data terms, T1 from the symmetrised jitter runs, and -Delta ln L of the best
+design point per 3 km/s/kpc bin of Omega_b (as the Khoperskov+26 comparison of 2026-12-17).
+Usage: python final_bar_parameters_plus_dr4_readmitted.py [--n 300] [--sample plus_dr4_readmitted | final_catalogue]
+Output: results/final_bar_parameters_<sample>.{csv,txt}
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -26,10 +30,10 @@ import pandas as pd
 
 from common import RESULTS_DIR
 
-RUN = RESULTS_DIR / "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_plus_dr4_readmitted"
-CHAINS = {"S_Vc = 1": RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy",
-          "S_Vc free": RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"}
-OUT = RESULTS_DIR / "final_bar_parameters_plus_dr4_readmitted"
+RUNS = {"plus_dr4_readmitted": RESULTS_DIR / "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_plus_dr4_readmitted",
+        "final_catalogue": RESULTS_DIR / "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue"}
+CHAIN_NAMES = {"S_Vc = 1": "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy",
+               "S_Vc free": "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"}
 X1_A, X1_L, X1_S, X1_SCAT = 0.870, 1.584, 1.370, 0.324
 
 
@@ -62,7 +66,11 @@ def r_cr(omega, svc, R, vc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=300)
+    ap.add_argument("--sample", choices=list(RUNS), default="plus_dr4_readmitted")
     a = ap.parse_args()
+    RUN = RUNS[a.sample]
+    CHAINS = {k: RUN / v for k, v in CHAIN_NAMES.items()}
+    OUT = RESULTS_DIR / f"final_bar_parameters_{a.sample}"
     from potential_family import load_axi
     pot = load_axi("mw")
     R = np.linspace(1.0, 15.0, 2801)
@@ -98,6 +106,24 @@ def main():
                 rows.append(dict(model=lab, quantity=k, p16=p16, p50=p50, p84=p84, n=len(v)))
                 L.append(f"  {k:14s} {p50:8.3f}  (16-84%: {p16:.3f} - {p84:.3f})  [+{p84 - p50:.3f} / -{p50 - p16:.3f}]  n {len(v)}")
             L.append(f"  share R_CR/R_0.2 > 1.4 (slow): {np.mean(rcr / prof[:, 2] > 1.4):.2f}; R_CR/R_x1 > 1.4: {np.mean(rcr / rx1 > 1.4):.2f}")
+    # extras: slow mode without the prior, best chi2, T1, -Delta ln L per Omega_b bin
+    ch = np.load(RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1.npy")
+    slow = ch[:, 0] < 30
+    L.append(f"\nno prior, S_Vc = 1 ({len(ch):,}): share Omega_b < 30: {slow.mean():.2f}; median S_A there {np.median(ch[slow, 3]):.2f}; "
+             f"median S_A overall {np.median(ch[:, 3]):.2f}; median Omega_b {np.median(ch[:, 0]):.2f}")
+    ev = pd.read_csv(RUN / "evals_sym.csv")
+    b = ev["chi2_B_r0.3_z2_dz2"].idxmin()
+    L.append(f"best symmetrised chi2 (B, 0.3 kpc rings): idx {int(ev.idx[b])}, chi2 {ev.loc[b, 'chi2_B_r0.3_z2_dz2']:.2f}, ndata "
+             f"{int(ev.loc[b, 'ndata_B_r0.3_z2_dz2'])}; Omega {ev.Omega_abs[b]:.2f}, bar_frac {np.exp(ev.lnf[b]):.3f}, S {np.exp(ev.lnS[b]):.3f}")
+    jit = pd.read_csv(RUN / "chi2_jitter_sym.csv")
+    jj = jit[(jit.grid.astype(str) == "_r0.3_z2_dz2") & (jit.scheme == "B")].sort_values("run")
+    T1 = float(np.std(jj.chi2.values[1:] - jj.chi2.values[0], ddof=1))     # the pipeline's definition (dr4_h24_bar4_vc_search.py)
+    L.append(f"T1 (pipeline definition: std of chi2 - chi2(run 0) over the {len(jj) - 1} perturbed runs, scheme B, 0.3 kpc rings): {T1:.2f}")
+    allowed = np.exp(ev.lnf) >= 0                                       # every design point
+    for lo in range(15, 45, 3):
+        m = (ev.Omega_abs >= lo) & (ev.Omega_abs < lo + 3)
+        L.append(f"  Omega_b {lo}-{lo + 3}: best chi2 {ev.loc[m, 'chi2_B_r0.3_z2_dz2'].min():.2f}; -Delta ln L "
+                 f"{(ev.loc[m, 'chi2_B_r0.3_z2_dz2'].min() - ev.loc[b, 'chi2_B_r0.3_z2_dz2']) / (2 * T1):.1f} ({int(m.sum())} points)")
     pd.DataFrame(rows).to_csv(OUT.with_suffix(".csv"), index=False)
     txt = "\n".join(L)
     OUT.with_suffix(".txt").write_text(txt + "\n")

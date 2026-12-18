@@ -19485,6 +19485,59 @@ orientation here".
 - paper corners `figures/paper/final_model_corner_hunter24_bar_{and_rotation_curve_rescaled,without_rotation_curve_rescaling}_single_column_final_catalogue.{png,pdf}`.
 - Results: `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/`.
 
+## 2026-12-18 — Paper results updated to the final-catalogue posterior (38,303 Miras)
+
+**User:** "The results figure has updated in the paper. Change the values accordingly to our last result".
+- The corner figure in the paper is now `final_model_corner_..._without_rotation_curve_rescaling_single_column_final_catalogue.pdf`.
+- **Numbers:** `scripts/final_bar_parameters_plus_dr4_readmitted.py --n 300 --sample final_catalogue` (new `--sample` option) →
+  `results/final_bar_parameters_final_catalogue.{csv,txt}`; inline additions to the txt give the full-chain R_x1, R_CR and correlations.
+
+**S_Vc = 1 + prior (paper headline):**
+
+| quantity | value |
+|---|---|
+| Ω_b | 33.66 (31.76–35.42) |
+| φ_b | 24.27 (21.71–26.76) |
+| S_L / S_A | 1.075 (0.980–1.181) / 1.072 (0.963–1.229) |
+| midplane \|A2/A0\|_max | 0.402 (0.341–0.500) at R 3.1 (2.9–3.5) |
+| R_0.2 | 4.85 (4.52–5.20) |
+| R_x1 (full chain, seed 12) | 4.08 (3.70–4.47) |
+| R_CR (full chain) | 6.80 (6.45–7.21) |
+| R_CR / R_0.2 | 1.40 (1.28–1.55); slow share 0.50 |
+| R_CR / R_x1 | 1.68 (1.52–1.88); slow share 0.96 |
+| surface \|A2/A0\| | 0.258 at 1.8; R_0.2 3.33 |
+| corr(Ω, S_L) / corr(Ω, S_A) | 0.22 / 0.51 |
+
+**S_Vc free + prior:** Ω_b 33.17 (31.84–34.47); φ_b 25.15; S_L 1.108; S_A 1.051; S_Vc 1.029 (1.021–1.038); v_c(R0) 235.6
+(233.7–237.6); R_x1 4.10; R_CR 7.11; ratios 1.44 / 1.75.
+
+**Without the prior, S_Vc = 1:** Ω_b < 30 for 86% of the posterior, S_A there 0.51. noM0 + prior: 30.05 (28.46–31.73); free 30.89
+(28.57–33.46).
+
+**Fit and likelihood:**
+- Best symmetrised χ² 416.35 for 340 terms at idx 47 (Ω 27.4, bar_frac 0.59: the slow mode).
+- T1 = 6.59. My first estimate, 6.51, included run 0; the pipeline uses std(χ²[1:] − χ²[0], ddof = 1).
+- −Δln L per 3 km/s/kpc bin, against the overall best: 39–42 → 17.7; 42–45 → 25.1. Against the best point in 33–36 (χ² 455.86):
+  14.6 / 22.1.
+
+**Text changes** (paper commit 463d955):
+- abstract numbers (250 words);
+- Sect. 4: 38,303; T 6.6 and χ² 416 (the best point is in the slow mode); 86% slow, S_A ≈ 0.5; all parameters and derived
+  quantities; the bar is at the fast/slow boundary by R_0.2 (half the posterior on either side) and slow by R_x1 (96%); systematics
+  30.1–35.0;
+- Sect. 5: 33.7; v_c 235.6; Khoperskov fast 17.7 / 25.1; lengths 4.1 / 4.9; R 1.40 / 1.68; correlations 0.22 / 0.51;
+- Sect. 6: 72,555; 38,303; (iv) and (v).
+- **Made accurate:**
+  - the corner panel (b) caption: it shows design point 973 of the earlier fit (Ω 32.1, S_L 1.24, S_A 1.04), not the point closest
+    to the new median; TODO to redraw it;
+  - the resonance shares are now quoted "at Ω_b = 33.0", the figure's middle panel, and not as "our pattern speed".
+
+**Open:**
+1. **T1 measured at idx 47 (outside the prior)** — the other agent's open point, user to decide. A T1 at idx 973 would widen the
+   posterior.
+2. fig:compare and fig:resonance are still from earlier fits (33.0); the corner inset (b) too.
+3. Sect. 2.2 counts (72,515 / 72,464 / 56,503 / 56,552 / 52,690) and conclusion item (i) are still from the v2 velocity catalogue.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
