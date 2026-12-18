@@ -1,0 +1,39 @@
+{
+ "partial": false,
+ "chain": "../results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy",
+ "k": 12,
+ "adopted_model": {
+  "params": [
+   "S_L",
+   "S_A"
+  ],
+  "coef": [
+   0.8702780761745533,
+   1.583751361866787,
+   1.3696159497608622
+  ],
+  "rms": 0.2192452981814179,
+  "loo_rms": 0.3237894060193503
+ },
+ "R_x1_adopted_no_scatter_q16_50_84": [
+  3.877398646842035,
+  4.050890471496978,
+  4.286544086222219
+ ],
+ "R_x1_adopted_q16_50_84": [
+  3.702985681847641,
+  4.079017307117763,
+  4.464294503624131
+ ],
+ "check_S_L_S_A_S_Vc_model_q16_50_84": [
+  3.7638410433877922,
+  4.159748232988203,
+  4.56451704880954
+ ],
+ "adopted_chain_R_x1_q16_50_84": [
+  3.8321943715219526,
+  4.21737500263195,
+  4.606336717285798
+ ],
+ "adopted": "linear fit in S_L+S_A from x1_dynamical_length_posterior_spread.json (K = 12 design points), the chain gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy propagated, Gaussian scatter = leave-one-out rms (0.324 kpc) added"
+}

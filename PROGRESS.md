@@ -19538,6 +19538,43 @@ orientation here".
 2. fig:compare and fig:resonance are still from earlier fits (33.0); the corner inset (b) too.
 3. Sect. 2.2 counts (72,515 / 72,464 / 56,503 / 56,552 / 52,690) and conclusion item (i) are still from the v2 velocity catalogue.
 
+## 2026-12-18 — Literature-comparison and resonance figures moved to the final-catalogue fit (38,303 Miras)
+
+**User:** "We have updated the pattern speed and bar length using a new catalogue. Can you update the literature comparison figure and
+resonance figure accordingly to our new result?" The new result is the final-catalogue fit (entries 2026-12-18 02:24 and "Paper results
+updated").
+- The paper includes `literature_comparison_..._without_rotation_curve_rescaling.pdf` (S_Vc = 1) and
+  `bar_trapping_regions_at_three_pattern_speeds_on_dr4_velocity_plane.pdf` (Dillamore-style contours); checked in the paper's main.tex.
+
+**R_x1 for the final chains** (`scripts/bar_x1_dynamical_length_posterior_spread_vc_fixed_at_1.py`, new `--chain` / `--out`; the adopted
+linear model with LOO scatter, seed 12):
+- S_Vc = 1 + prior: **4.08 (3.70–4.46)**; S_Vc free + prior: 4.10 (3.74–4.47). These reproduce
+  `results/final_bar_parameters_final_catalogue.txt` (4.079 (3.703–4.465) and 4.10 (3.738–4.475)).
+- → `results/gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30_final_catalogue/x1_dynamical_length_posterior_spread_vc_scale_{fixed_at_1,free}.json`.
+
+**Literature figure** (`plot_literature_bar_pattern_speed_and_length_comparison.py`, "This work" from RUN_FINAL; both versions):
+- S_Vc = 1 (paper): Ω_b **33.66 (+1.76 / −1.89)**, R_x1 **4.08 (+0.39 / −0.38)**; was 33.01 / 4.15.
+- S_Vc free: Ω_b 33.17 (+1.30 / −1.33), R_x1 4.10 (+0.37 / −0.36); was 32.91 / 4.22.
+
+**Resonance figure** (`plot_paper_bar_trapping_regions_three_pattern_speeds_on_dr4.py`; both contour styles):
+- Steady trapping regions with the final S_Vc = 1 bar (medians Ω_b 33.657, φ_b 24.27, S_L 1.075, S_A 1.072, v_c × 1): 3 runs of
+  `resonance_separatrices_adopted_model.py ... --tag _final_catalogue_vc_fixed_at_1_posterior_bar`, 1.5–1.7 min each, 99.5% finite.
+- Middle panel "Ω_b = 33.7 (this work)", was 33.0 with the earlier bar (φ_b 23.38, S_L 1.108, S_A 1.082).
+
+**Shares inside the resonances** (old middle panel 33.0 / earlier bar → new 33.7 / final bar):
+
+| style | Hercules / CR | Hat / OLR | Iphicles / CR | Beret / OLR |
+|---|---|---|---|---|
+| Dillamore-style (paper) | 0.86 → 0.89 | **0.69 → 0.36** | 0.50 → 0.46 | 0.18 → **0.06** |
+| significant pixels only | 0.83 → 0.85 | 0.71 → 0.51 | 0.57 → 0.52 | 0.18 → 0.00 |
+
+- At 33.7 the OLR region sits lower (upper OLR mean L_z/R0 272.8 → 269.9), so it covers less of the Hat arc and misses the Beret.
+- The outer panels with the final bar, Dillamore style: Ω_b 31: Hercules 0.84, Hat 0.37, Iphicles 0.46, Beret 0.43; Ω_b 35: 0.89, 0.41,
+  0.43, 0.03.
+- **Paper text not updated.** main.tex quotes the 33.0 shares (Sect. 5 at line ~275: "covers 86% ...", the pixel fractions at ~277 from
+  `results/resonance_fit_of_disc_and_halo_features_vs_pattern_speed.txt` with the earlier bar, and conclusion (vii) at ~293).
+- The new figures are not copied into the paper repo, so the text and figure stay consistent until the user decides.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

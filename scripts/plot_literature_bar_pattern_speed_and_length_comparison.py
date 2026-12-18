@@ -44,13 +44,17 @@ from matplotlib.transforms import blended_transform_factory
 from common import ACCENT, FIG_DIR, INK, INK_MUTED, RESULTS_DIR, rel, set_style
 
 RUN = "gaia_dr4_mira_lmcw0686_hunter24_bar4_vc_phib15to30"
-CHAIN = RESULTS_DIR / RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"
-X1_SPREAD = RESULTS_DIR / RUN / "x1_dynamical_length_posterior_spread.json"
+# "This work" from the FINAL-catalogue fit (38,303 Miras; user, 2026-12-18: "We have updated the pattern speed and bar length using a new
+# catalogue. Can you update the literature comparison figure"); R_x1 = the adopted linear model propagated through that chain
+# (bar_x1_dynamical_length_posterior_spread_vc_fixed_at_1.py --chain ...), as the paper quotes it. Earlier: RUN (34,990 Miras).
+RUN_FINAL = RUN + "_final_catalogue"
+CHAIN = RESULTS_DIR / RUN_FINAL / "chain_sym_r0.3_z2_dz2_B_vc_scale_free_with_potential_bar_prior.npy"
+X1_SPREAD = RESULTS_DIR / RUN_FINAL / "x1_dynamical_length_posterior_spread_vc_scale_free.json"
 X1_POINT = RESULTS_DIR / RUN / "x1_adopted_model_point.json"
 FIG = "paper/literature_comparison_bar_pattern_speed_and_bar_half_length_by_method"
 # the final fit WITHOUT the rotation-curve rescaling, S_Vc = 1 (user, 2026-12-14): --vc-fixed-at-1 swaps "This work" and the output names
-CHAIN_VC1 = RESULTS_DIR / RUN / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy"
-X1_SPREAD_VC1 = RESULTS_DIR / RUN / "x1_dynamical_length_posterior_spread_vc_fixed_at_1.json"
+CHAIN_VC1 = RESULTS_DIR / RUN_FINAL / "chain_sym_r0.3_z2_dz2_B_vc_scale_fixed_at_1_with_potential_bar_prior.npy"
+X1_SPREAD_VC1 = RESULTS_DIR / RUN_FINAL / "x1_dynamical_length_posterior_spread_vc_scale_fixed_at_1.json"
 X1_POINT_VC1 = RESULTS_DIR / RUN / "x1_vc_fixed_at_1_model_point.json"
 SFX_VC1 = "_without_rotation_curve_rescaling"
 CSV = RESULTS_DIR / "literature_bar_pattern_speed_and_half_length_compilation.csv"
