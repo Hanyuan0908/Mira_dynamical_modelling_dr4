@@ -1,0 +1,5 @@
+design points 1,024; allowed by the potential-bar prior 179; Miras' A2 (1-4 kpc) at phi_b 15/22.5/30: [0.296, 0.28, 0.244]
+best overall: idx 47, chi2 416.35 for 340 data terms (20 rings of 17 terms); Omega_b 27.42, phi_b 26.54, S_L 1.054, S_A 0.594, S_Vc 1.0260; ratio r 0.46
+best allowed by the prior: idx 90, chi2 455.86 for 340 data terms (20 rings of 17 terms); Omega_b 34.95, phi_b 22.04, S_L 1.257, S_A 0.984, S_Vc 1.0404; ratio r 0.77
+  five best allowed: idx 90 chi2 455.9 (Omega 34.9, S_A 0.98); idx 973 chi2 457.2 (Omega 32.1, S_A 1.04); idx 933 chi2 516.7 (Omega 35.0, S_A 1.29); idx 266 chi2 547.8 (Omega 37.0, S_A 1.47); idx 538 chi2 550.2 (Omega 35.3, S_A 1.23)
+modelling sample 38,303: median d 7.55 kpc; median proper-motion error 0.019 mas/yr -> 0.7 km/s; median e_v_los 3.0 km/s; median tangential speed 234 km/s and its error from the distance alone 27 km/s (median fractional distance error 0.120)

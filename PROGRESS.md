@@ -19575,6 +19575,68 @@ linear model with LOO scatter, seed 12):
   `results/resonance_fit_of_disc_and_halo_features_vs_pattern_speed.txt` with the earlier bar, and conclusion (vii) at ~293).
 - The new figures are not copied into the paper repo, so the text and figure stay consistent until the user decides.
 
+## 2026-12-31 — Collaborators' draft (paper/Mira_bar_modelling_DR4_draft1231.pdf, built 2026-12-26) reviewed: their edits, their comments, and the numbers they ask for; the 21 Dec Overleaf sync reverted the final-catalogue results
+
+**User:** "Check the paper ... What my collaborators has changed the texts, and how do you find it, and what's their comments about the extra
+numbers or plots that they want?"
+
+**How found:**
+- no PDF annotations; comments are bold red text (`\hanyuan` macro): 1,194 red characters against 148 in the 21 Dec PDF
+  (`paper/Mira_bar_modelling_DR4.pdf`);
+- a sentence-level diff of the two PDFs' text with the red text removed (PyMuPDF; scratch output, not kept).
+
+**Reverted results (to fix).** The Overleaf sync of 2026-12-21 16:59 (paper commit 9181b69, the user's rewrite of Sects. 2.3, 3.2 and 4)
+restored the pre-2026-12-18 numbers: 33.4 (+1.5/−1.6), 37,447, 72,515, R_0.2 5.2, ratios 1.31 / 1.62, T 9.5. Commit 463d955
+(2026-12-18) had replaced them; the corner figure in the same draft shows the final 33.7.
+
+**Collaborators' text edits (HWR):**
+- title; abstract wording; small edits to the introduction, Sects. 2.2, 2.3 and 3.1;
+- Sect. 3.2 rewritten (Φ_axi, ΔΦ, Poisson scaling S_A/S_L²);
+- Sect. 3.3 rewritten (distance errors in the initial conditions, PM/RV errors neglected, selection not stationary, S/S_i weights);
+- Sect. 3.4 rewritten (explicit data vector, χ², the tempering called heuristic, a √Δχ² widening);
+- new Sect. 3.5 "Prior on the bar strength" (moved from Sect. 4, framed as weak self-consistency);
+- Sect. 4: a χ²_min sentence with XXX placeholders and a new data-vs-model figure;
+- acknowledgment (Neige Frankel).
+- Typos introduced: "saampling", "the the", "described described in 3.5", a doubled "3.6".
+- **One claim too strong:** "the weighted library then follows the spatial distribution of the data by construction". The per-orbit
+  normalisation S(x_j)/S_i makes this approximate, not exact.
+
+**Answers prepared** (`scripts/best_design_point_allowed_by_potential_bar_prior.py` → `results/best_design_point_allowed_by_potential_bar_prior.txt`;
+final-catalogue run, symmetrised, B, 0.3 kpc rings):
+- **χ²_min:**
+  - best overall: idx 47, χ² 416.35 for 340 terms (20 rings × 17) at Ω_b 27.4, S_A 0.59, potential/Miras ratio 0.46 (excluded);
+  - **best allowed by the prior** (179 of 1,024 points allowed): idx 90, χ² 455.86, Ω_b 34.95, φ_b 22.0, S_L 1.26, S_A 0.98, S_Vc
+    1.040, ratio 0.77; next idx 973, 457.2;
+  - χ²/(340 − 4) = 1.36;
+  - the excluded slow mode is better by Δχ² 39.5 = Δln L 3.0 at T1 6.59.
+- **PM / v_los errors neglected** (modelling sample, 38,303): median PM error 0.019 mas/yr = 0.7 km/s at the median 7.55 kpc; e_v_los
+  3.0 km/s; against 27 km/s of tangential-velocity error from the 12.0% distance error.
+- **ΔΦ:** 3D. Φ_b is the baryonic CylSpline (bar + stellar and gas discs, mmax 8), Φ̄_b its mmax 0 version, ΔΦ = Φ_b − Φ̄_b;
+  Φ_axi = Multipole (SgrA*, NSC, NSD, spherical Einasto) + Φ̄_b (`build_mw_potential.py`). The rotation curve is unchanged exactly,
+  since ΔΦ(x/S_L) has zero azimuthal mean.
+- **S_Vc:** the code multiplies the WHOLE potential by S_Vc², ΔΦ included (`dr4_h24_bar4_vc_search.py`), not only Φ_axi.
+- **3.1 / 4.1 / 9.3%:** Test 2 of 2026-11-02/03 (five N-body snapshots, 12.5% error, 257-point design, scheme B, geo grid), not the
+  25-mock suite and not the final pipeline.
+- **Prior definition** confirmed: bar-aligned A2/A0 of the surface density, |z| < 3, mean of the 0.25 kpc rings at 1–4 kpc. Potential:
+  baryons only. Miras: the observed stars rotated by the trial φ_b (`dr4_h24_bar4_vc_search.posterior`).
+- **Mocks and the prior:**
+  - the 25-mock suite was fitted without it;
+  - t = 7 and Au18 in the Milky Way set-up with it: 24.83 vs truth 25.20, and 36.12 vs 36.27 (χ² only: 24.97, 37.45);
+  - **a second mode without the prior was seen** in the steady-state Hunter+24 mock (2026-11-25): Ω_b 24.0, bar_frac 0.50, against
+    the truth 32.5 / 1. Its χ² equalled the main mode's on the old default grid (+6 ± 14) and was worse by 25 ± 3 (2.35 T1) on geo20.
+- **Not available yet:** an emulator cross-validation error for the final run (an earlier T1 leave-one-out was queued, then stopped),
+  and the requested data-vs-model Fourier figure.
+
+**Requests for plots and numbers** (to do, user to decide):
+1. an example RVS spectrum (the user's own note, p5);
+2. χ²_min / terms / rings (above);
+3. the data-vs-library Fourier amplitudes figure at the posterior median, saying which moments and radii fit and which fail (one
+   integration at the median plus plotting, ~1 h);
+4. the emulator cross-validation error (minutes);
+5. the model covariance added to C instead of tempering (library coefficients are stored, so a re-score needs no integration; ~1–2 h);
+6. references: Fragkoudi+25 (A2/A0 < 0.2 lengths in simulations), Valluri et al. (frequency analysis);
+7. the S_Vc decision (the user proposes dropping it).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
