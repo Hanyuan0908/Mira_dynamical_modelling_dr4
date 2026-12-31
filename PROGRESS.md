@@ -19690,6 +19690,58 @@ yet ... Make a Data-versus-model Fourier figure and we see before taking any act
   - the ⟨v_φ⟩ cos 2φ dip at 2–3 kpc is deeper in the data (~ −20) than in the models (~ −15);
   - the unfitted σ² m0 terms of the model are ~10–15% above the data at all R.
 
+## 2026-12-31 — HWR's model covariance in χ² instead of tempering: the library noise is 9% of the data error per term, so C_m barely changes χ² (416 → 409) or its jitter (6.6 → 6.3); untempered, the posterior is ~2× narrower and, with S_Vc = 1, pushed against the prior edge
+
+**User:** "try the covariance method HWR proposed. What exactly is that implementation and how can that capture the model noise?"
+
+**Script:** `scripts/model_covariance_in_chi2_instead_of_tempering.py` → `results/model_covariance_in_chi2_instead_of_tempering.{txt,json}`.
+Chains: `results/<run>_final_catalogue/chain_sym_r0.3_B_modelcov_T1_*.npy`.
+
+**Method:**
+- m-hat = m + ε, ε ~ N(0, C_m), independent of the data, so d − m-hat ~ N(0, C_d + C_m): χ² with C_d + C_m and ln L = −χ²/2,
+  with no temperature.
+- C_m per ring (17 × 17) from the 40 jitter runs at idx 47, detrended on the offsets ([1, five offsets] regression, 34 dof); raw and
+  diagonal variants too.
+- C_m is added to the rotated bootstrap C_d (Hartlap on the inverse).
+- All 1,024 design points are re-scored from the stored library coefficients; the emulator and emcee are those of the pipeline.
+
+**Model noise:** σ_m/σ_d median 0.09 (16–84% 0.07–0.15, max 0.28; raw 0.10). The largest are the σ_R² terms (0.10–0.15).
+
+| χ² | best (idx 47) | idx 90 (best allowed) | idx 973 | jitter scale T1 |
+|---|---|---|---|---|
+| C_d (current) | 416.35 | 455.86 | 457.21 | 6.59 |
+| C_d + C_m diagonal | 408.21 | 446.43 | 447.50 | 6.39 |
+| C_d + C_m detrended | 409.29 | 447.56 | 448.21 | 6.32 |
+| C_d + C_m raw | 406.68 | 443.56 | 445.21 | 6.19 |
+
+**Posteriors** (16 / 50 / 84%):
+
+| likelihood | S_Vc = 1 + prior: Ω_b; S_A | S_Vc free + prior: Ω_b | S_Vc = 1, no prior: Ω_b; slow share |
+|---|---|---|---|
+| current, re-run (check; the paper's chain: 33.66, 31.76–35.42) | 33.58 (31.78–35.35); 1.07 (0.96–1.23) | 33.18 (31.87–34.48) | 25.69 (24.38–29.01); 0.87 |
+| **C_d + C_m, T = 1 (HWR)** | **32.50 (31.57–33.50); 0.99 (0.95–1.05)** | **32.94 (32.35–33.50)** | 25.12 (24.76–25.52); 1.00 |
+| C_d + C_m at its own T1 (6.32) | 33.61 (31.78–35.39) | 33.09 (31.75–34.38) | 25.69; 0.87 |
+
+**Prior edge:** potential/Miras bar ratio of the samples (allowed 0.7–1.3; inline, appended to the txt).
+
+| posterior | ratio 16 / 50 / 84% | share with ratio < 0.75 |
+|---|---|---|
+| current, S_Vc = 1 | 0.73 / 0.80 / 0.92 | 0.27 |
+| HWR, S_Vc = 1 | 0.71 / 0.74 / 0.79 | **0.60** |
+| HWR, S_Vc free | 0.76 / 0.80 / 0.84 | 0.12 |
+
+**Reading:**
+1. Adding C_m captures the per-term library noise, but that noise is small (9% of σ_d). It lowers χ² by ~7 and leaves its jitter
+   between near-identical potentials at 6.3. The tempering addresses that jitter.
+2. *My estimate, not derived in full:* the cross term 2(d − m)^T C^-1 ε sums a 9–11% per-term noise over 340 terms into a χ² scatter
+   of order 4. The rest of the measured 6.3 is not explained here.
+3. Untempered, the width shrinks by 1.8× (S_Vc = 1) and 2.3× (S_Vc free). The likelihood alone prefers the slow mode (Δχ² ≈ 38 at
+   T = 1), so with S_Vc = 1 the posterior presses on the prior's lower edge and its value depends on where that edge is (Ω_b 32.5).
+4. **Not addressed by C_m:**
+   - the misfit (best χ² 409 for 340 terms; best allowed 448; ⟨v_φ⟩ m0 pulls 72 vs 20 expected);
+   - the correlation between data and library noise: the library is built from the same stars, so a joint bootstrap of d − m would
+     be needed (not run).
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name
