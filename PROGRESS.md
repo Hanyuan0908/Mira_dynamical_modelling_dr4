@@ -19637,6 +19637,59 @@ final-catalogue run, symmetrised, B, 0.3 kpc rings):
 6. references: Fragkoudi+25 (A2/A0 < 0.2 lengths in simulations), Valluri et al. (frequency analysis);
 7. the S_Vc decision (the user proposes dropping it).
 
+## 2026-12-31 — Paper numbers restored to the final-catalogue posterior (purple); the data-versus-model Fourier figure
+
+**User:** "update our new results numbers in the paper, but remember to highlight them in purple text ... Don't change any other text just
+yet ... Make a Data-versus-model Fourier figure and we see before taking any actions, and also try the covariance method HWR proposed."
+
+**Paper** (commit a339e81, after pulling the Overleaf commit dcf89c5):
+- `\newnum{}` (purple) marks 44 changed numbers in the abstract, Sect. 4, Sect. 5 and Sect. 6;
+- the user's wording and notation (R_{b,A2}, R_{b,dyn}, R_dyn) are kept.
+- **Values:**
+  - Ω_b 33.7 (+1.8/−1.9) (abstract ±1.8); φ_b 24.3 (abstract 24°); S_L 1.08; S_A 1.07;
+  - |A2/A0|_max 0.40 at R 3.1; R_{b,0.2} 4.9 ± 0.3; R_dyn 4.1; R_CR 6.8 ± 0.4;
+  - R 1.40 / 1.68 (50% / 96% of the posterior); Δχ² (model noise) 6.6; S_A ≈ 0.5; 38,303; 72,555;
+  - v_c 235.6 (Sect. 5), ≈ 236 (Sect. 4);
+  - χ² gap at Ω_b > 40: "≳ 290". The best point there has χ² 745.41 at Ω 40.10: 329.1 above the overall best and 289.5 above the
+    best prior-allowed point (inline → `results/best_design_point_allowed_by_potential_bar_prior.txt`).
+- **Not changed, flagged to the user:**
+  - the user's sentence says the χ² at Ω_b > 40 is "lower" (it is higher);
+  - wording that no longer fits the numbers: "fast by its density extent", "on either side of the boundary", "between the fast and
+    slow regimes";
+  - the +9 / +12 shift in Sect. 5.3 was measured for v_c 234.8;
+  - Sect. 2.2 and conclusion item (i) still use the v2 velocity counts (72,515 / 56,552 / 52,690) and "12.5%";
+  - the corner caption (b);
+  - the XXX placeholders (figure pending).
+
+**Data versus model** (`scripts/plot_data_versus_model_fourier_moments_by_ring.py` →
+`figures/data_versus_model_fourier_moments_by_ring_final_catalogue_posterior_median.png`,
+`results/data_versus_model_fourier_moments_by_ring_final_catalogue_posterior_median.{txt,npz}`):
+- Setup:
+  - the final sample integrated at the posterior median (S_Vc = 1 + prior: Ω_b 33.657, φ_b 24.272, S_L 1.0754, S_A 1.0716), 67 s;
+    trajectories cached at `<RUNS>/final_catalogue/posterior_median_traj.npy`;
+  - the symmetrised library;
+  - data rotated to its frame;
+  - the slow-mode best point (idx 47) rotated into the same frame. Check: its χ² in the median's frame is 416.3, equal to its stored
+    416.35.
+- **Posterior median:** χ² 462.96 for 340 terms (20 rings).
+- **Diagonal Σ pull² per term** (20 expected):
+
+| field | m = 0 | cos 2φ | sin 2φ | cos 4φ | sin 4φ |
+|---|---|---|---|---|---|
+| ⟨v_R⟩ | not fitted | 32.2 | 25.9 | 11.5 | 11.2 |
+| ⟨v_φ⟩ | **72.0** | 28.7 | 20.5 | 11.5 | 18.9 |
+| σ_R² | not fitted | 28.3 | 17.5 | 29.2 | 28.3 |
+| σ_φ² | not fitted | 18.3 | 26.9 | 24.3 | 20.1 |
+
+- **Rings:**
+  - worst: 2.85 kpc (39.4), 2.25 (34.1);
+  - slow mode better at 2.55–3.45 and 4.65–5.55 kpc; worse at 4.35 (25.3 vs 12.7) and 5.85 (31.8 vs 22.7).
+- **Visual reading:**
+  - the v_R quadrupole (sin 2φ) is reproduced, with the model peak slightly low at 2–3 kpc;
+  - ⟨v_φ⟩ m0 follows the data within a few km/s, but the errors are tiny;
+  - the ⟨v_φ⟩ cos 2φ dip at 2–3 kpc is deeper in the data (~ −20) than in the models (~ −15);
+  - the unfitted σ² m0 terms of the model are ~10–15% above the data at all R.
+
 ## Figure index (Test 1b, N-body, perfect mock)
 
 Figures are now filed by purpose - see `figures/README.md`. Nothing was renamed, so every name

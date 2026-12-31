@@ -1,0 +1,11 @@
+posterior median (S_Vc = 1 + prior): Omega_b 33.657, phi_b 24.272, S_L 1.0754, S_A 1.0716
+posterior median: chi2 (B, symmetrised) 462.96 for 340 terms
+slow-mode best point idx 47: chi2 416.35 (its own frame, phi_b 26.54)
+chi2 per ring (R [kpc]: posterior median | slow mode in the median's frame):
+  0.15: 16.1 | 16.8; 0.45: 26.7 | 27.5; 0.75: 18.1 | 16.6; 1.05: 15.8 | 17.6; 1.35: 18.4 | 18.2; 1.65: 8.4 | 7.5; 1.95: 11.5 | 12.6; 2.25: 34.1 | 33.7; 2.55: 26.3 | 22.7; 2.85: 39.4 | 24.4; 3.15: 29.8 | 20.2; 3.45: 23.5 | 17.9; 3.75: 28.5 | 28.0; 4.05: 28.7 | 24.4; 4.35: 12.7 | 25.3; 4.65: 26.9 | 18.7; 4.95: 25.7 | 19.1; 5.25: 23.0 | 13.1; 5.55: 26.6 | 20.3; 5.85: 22.7 | 31.8
+  sums: posterior median 463.0; slow mode (median frame) 416.3
+diagonal pull^2 summed over the 20 rings, per term (posterior median; 20 = expected):
+  vR: cos2 32.2, sin2 25.9, cos4 11.5, sin4 11.2
+  vphi: m0 72.0, cos2 28.7, sin2 20.5, cos4 11.5, sin4 18.9
+  sigR2: cos2 28.3, sin2 17.5, cos4 29.2, sin4 28.3
+  sigphi2: cos2 18.3, sin2 26.9, cos4 24.3, sin4 20.1
